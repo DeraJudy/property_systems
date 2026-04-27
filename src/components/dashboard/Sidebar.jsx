@@ -43,7 +43,7 @@ import {
   ShieldCheck, // Keep this one here
   Moon,
   Sun,
-  FileArchiveIcon, 
+  FileArchiveIcon, BellIcon,
   File,
   HardDriveUpload,
   DownloadCloud
@@ -82,6 +82,7 @@ const navSections = [
       { title: "Repository", url: "/repository", icon: FileArchiveIcon },
       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
+      { title: "Inbox", url: "/inbox", icon: BellIcon },
       // { title: "Permissions", url: "/permissions", icon: ShieldCheck },
     ],
   },

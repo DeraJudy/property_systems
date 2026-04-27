@@ -14,7 +14,7 @@ import {
   PoundSterling,
   CheckSquare,
   FolderOpen,
-  BarChart3,
+  BarChart3, BellIcon,
   FileArchiveIcon, HardDriveUpload
 } from "lucide-react";
 
@@ -27,6 +27,7 @@ const navItems = [
   { title: "Repository", url: "/repository", icon: FileArchiveIcon },
   { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
   { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
+   { title: "Inbox", url: "/inbox", icon: BellIcon },
   // { title: "Support Logs", url: "/support-logs", icon: FileText },
   // { title: "Cases", url: "/cases", icon: AlertTriangle },
   // { title: "Finance", url: "/finance", icon: PoundSterling },
