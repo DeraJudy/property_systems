@@ -31,7 +31,6 @@ const SocialSection = () => {
   return (
     /* Increased py-32 to py-48 for high-impact vertical spacing */
     <section id="connect" className="bg-foreground py-32 md:py-48">
-      /* px-8 md:px-12 to align with Video and Footer containers */
       <div className="container mx-auto px-8 md:px-12">
         
         <motion.div

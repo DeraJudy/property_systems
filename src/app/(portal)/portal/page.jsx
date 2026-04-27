@@ -123,7 +123,7 @@ const page = () => {
               accent="bg-gradient-to-br from-primary/30 to-warning/30"
               meta={
                 <div className="flex flex-wrap gap-2">
-                  {["Properties", "Finance", "Compliance", "Reports"].map((t) => (
+                  {["Properties", "Service users", "Compliance", "Reports"].map((t) => (
                     <span key={t} className="rounded-full border border-black/10 bg-background/60 px-2.5 py-1 text-[11px] font-medium">
                       {t}
                     </span>
