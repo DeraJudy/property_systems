@@ -582,7 +582,12 @@ export default function RepositoryPage() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading && viewMode === "list") {
+        // Updated condition to trigger in Folder View (when no folder is selected) OR List View
+        const isAtBottom = entries[0].isIntersecting;
+        const isInFolderGrid = viewMode === "folder" && !selectedFolder;
+        const isInListView = viewMode === "list";
+
+        if (isAtBottom && hasMore && !loading && (isInListView || isInFolderGrid)) {
           setPage((prev) => prev + 1);
         }
       },
@@ -595,7 +600,7 @@ export default function RepositoryPage() {
     return () => {
       if (currentTarget) observer.unobserve(currentTarget);
     };
-  }, [hasMore, loading, viewMode]);
+  }, [hasMore, loading, viewMode, selectedFolder]); // Added selectedFolder to deps
 
   const closeModal = () => {
     setIsUploadModalOpen(false);
@@ -741,49 +746,39 @@ export default function RepositoryPage() {
         </div>
       </CardHeader>
 
-      {/* --- FOLDER VIEW --- */}
-      {/* {viewMode === "folder" && !selectedFolder && (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {folders.map((folderName) => (
-            <div 
-              key={folderName} 
-              onClick={() => setSelectedFolder(folderName)}
-              className="group cursor-pointer flex flex-col items-center gap-3"
-            >
-              <div className="w-full aspect-square bg-[#FFFDD0] border-2 border-black rounded-2xl flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] group-hover:translate-y-[-2px] group-hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all">
-                <Folder className="w-16 h-16 text-yellow-400 fill-yellow-400 stroke-[1.5px]" />
-              </div>
-              <span className="text-[10px] font-black uppercase text-center break-all px-2">{folderName}</span>
-            </div>
-          ))}
-          {folders.length === 0 && !loading && (
-            <div className="col-span-full py-20 text-center text-slate-400 font-bold uppercase text-xs tracking-widest">No Folders Found</div>
-          )}
-        </div>
-      )} */}
-
-      {/* --- FOLDER VIEW --- */}
+      
       {/* --- FOLDER VIEW (WINDOWS EXPLORER STYLE) --- */}
       {viewMode === "folder" && !selectedFolder && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-          {folders.map((folderName) => (
-            <div 
-              key={folderName} 
-              onClick={() => setSelectedFolder(folderName)}
-              className="group cursor-pointer flex flex-col items-center p-2 rounded-lg border border-transparent hover:bg-blue-50/50 hover:border-blue-200 transition-all"
-            >
-              <div className="relative mb-2">
-                {/* Classic Windows-style Folder Icon */}
-                <Folder className="w-16 h-16 text-yellow-400 fill-yellow-400 stroke-[1.5px]" />
-                <div className="absolute inset-0 flex items-center justify-center pt-2">
-                   <span className="text-[9px] font-black text-yellow-700/30 select-none uppercase">KWS</span>
+        <div className="space-y-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+            {folders.map((folderName) => (
+              <div 
+                key={folderName} 
+                onClick={() => setSelectedFolder(folderName)}
+                className="group cursor-pointer flex flex-col items-center p-2 rounded-lg border border-transparent hover:bg-blue-50/50 hover:border-blue-200 transition-all"
+              >
+                <div className="relative mb-2">
+                  <Folder className="w-16 h-16 text-yellow-400 fill-yellow-400 stroke-[1.5px]" />
+                  <div className="absolute inset-0 flex items-center justify-center pt-2">
+                     <span className="text-[9px] font-black text-yellow-700/30 select-none uppercase">KWS</span>
+                  </div>
                 </div>
+                <span className="text-[11px] font-semibold text-slate-700 text-center line-clamp-2 break-all px-1 leading-tight select-none">
+                  {folderName}
+                </span>
               </div>
-              <span className="text-[11px] font-semibold text-slate-700 text-center line-clamp-2 break-all px-1 leading-tight select-none">
-                {folderName}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          {/* Observer Target for Folder Grid - Loads more folders as you scroll */}
+          <div ref={observerTarget} className="p-10 flex justify-center">
+            {loading ? (
+              <Loader2 className="animate-spin w-5 h-5 text-slate-400" />
+            ) : (
+              hasMore && <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Scroll to load more folders</span>
+            )}
+          </div>
+
           {folders.length === 0 && !loading && (
             <div className="col-span-full py-20 text-center text-slate-400 font-bold uppercase text-xs tracking-widest">No Folders Found</div>
           )}
@@ -813,67 +808,60 @@ export default function RepositoryPage() {
           
           <div className="p-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-8">
-              {folderFiles.map((doc) => {
-                const isVideo = doc.media_url?.match(/\.(mp4|webm|mov|ogg)/i);
-                
-                return (
-                  <div key={doc.id} className="group flex flex-col items-center gap-2 w-full max-w-[100px]">
-                    <div className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-blue-50/80 group-hover:border-blue-200 transition-all cursor-pointer">
-                      
-                      {/* Main File Icon - Click plays video or opens doc */}
-                      <div 
-                        className="flex flex-col items-center"
-                        onClick={() => {
-                          if (doc.media_url) setViewingMedia(doc.media_url);
-                          else if (doc.doc_url) window.open(doc.doc_url, "_blank");
-                        }}
-                      >
-                        {isVideo ? (
-                          <Film className="w-12 h-12 text-slate-600 fill-slate-100" />
-                        ) : (
-                          <FileText className={`w-12 h-12 ${doc.doc_url ? 'text-blue-500 fill-blue-50' : 'text-slate-300'}`} />
-                        )}
+              {folderFiles.flatMap((doc) => {
+                const items = [];
+                // Separate Document Entry
+                if (doc.doc_url) {
+                  items.push({ id: `${doc.id}-doc`, type: 'DOC', url: doc.doc_url, date: doc.created_at, original: doc });
+                }
+                // Separate Media Entry
+                if (doc.media_url) {
+                  const isVideo = doc.media_url.match(/\.(mp4|webm|mov|ogg)/i);
+                  items.push({ id: `${doc.id}-media`, type: isVideo ? 'VIDEO' : 'IMG', url: doc.media_url, date: doc.created_at, original: doc });
+                }
+                return items;
+              }).map((file) => (
+                <div key={file.id} className="group flex flex-col items-center gap-2 w-full max-w-[100px]">
+                  <div 
+                    className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-blue-50/80 group-hover:border-blue-200 transition-all cursor-pointer"
+                    onClick={() => {
+                      if (file.type === 'VIDEO' || file.type === 'IMG') setViewingMedia(file.url);
+                      else window.open(file.url, "_blank");
+                    }}
+                  >
+                    {file.type === 'VIDEO' ? (
+                      <Film className="w-12 h-12 text-slate-600 fill-slate-100" />
+                    ) : file.type === 'IMG' ? (
+                      <div className="w-12 h-12 rounded overflow-hidden border border-slate-200">
+                        <img src={file.url} alt="thumb" className="w-full h-full object-cover" />
                       </div>
+                    ) : (
+                      <FileText className="w-12 h-12 text-blue-500 fill-blue-50" />
+                    )}
 
-                      {/* Floating Quick Action Menu (Visible on Hover) */}
-                      <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 flex flex-col gap-1 transition-opacity z-10">
-                        <Button 
-                          variant="secondary" 
-                          size="icon" 
-                          className="h-6 w-6 rounded-full bg-white shadow-md border border-slate-200 text-slate-600 hover:text-black"
-                          onClick={() => { setEditingId(doc.id); setKwsName(doc.kws_name); setDocUrl(doc.doc_url); setMediaUrl(doc.media_url); setIsUploadModalOpen(true); }}
-                        >
-                          <Edit3 className="w-3 h-3" />
-                        </Button>
-                        <Button 
-                          variant="secondary" 
-                          size="icon" 
-                          className="h-6 w-6 rounded-full bg-white shadow-md border border-red-100 text-red-500 hover:bg-red-50"
-                          onClick={() => setDocToDelete(doc)}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
-                      </div>
-
-                      {/* Small Indicator if entry has BOTH media and doc */}
-                      {doc.doc_url && doc.media_url && (
-                        <div className="absolute bottom-1 right-1 bg-emerald-500 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
-                          <Plus className="w-2 h-2" />
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="text-center space-y-0.5 overflow-hidden w-full">
-                      <p className="text-[10px] font-bold text-slate-800 truncate">
-                        {new Date(doc.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
-                      </p>
-                      <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tighter">
-                        {isVideo ? 'Video' : 'Document'}
-                      </p>
+                    {/* Quick Actions Hover Overlay */}
+                    <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 flex flex-col gap-1 transition-opacity z-10">
+                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-white shadow-md border border-slate-200 text-slate-600" 
+                        onClick={(e) => { e.stopPropagation(); setEditingId(file.original.id); setKwsName(file.original.kws_name); setDocUrl(file.original.doc_url); setMediaUrl(file.original.media_url); setIsUploadModalOpen(true); }}>
+                        <Edit3 className="w-3 h-3" />
+                      </Button>
+                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-white shadow-md border border-red-100 text-red-500" 
+                        onClick={(e) => { e.stopPropagation(); setDocToDelete(file.original); }}>
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
                     </div>
                   </div>
-                );
-              })}
+                  
+                  <div className="text-center space-y-0.5 overflow-hidden w-full">
+                    <p className="text-[10px] font-bold text-slate-800 truncate">
+                      {new Date(file.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    </p>
+                    <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tighter">
+                      {file.type}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
             
             {folderFiles.length === 0 && (
