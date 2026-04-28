@@ -755,7 +755,7 @@ export default function RepositoryPage() {
               <div 
                 key={folderName} 
                 onClick={() => setSelectedFolder(folderName)}
-                className="group cursor-pointer flex flex-col items-center p-2 rounded-lg border border-transparent hover:bg-blue-50/50 hover:border-blue-200 transition-all"
+                className="group cursor-pointer flex flex-col items-center p-2  transition-all"
               >
                 <div className="relative mb-2">
                   <Folder className="w-16 h-16 text-yellow-400 fill-yellow-400 stroke-[1.5px]" />
