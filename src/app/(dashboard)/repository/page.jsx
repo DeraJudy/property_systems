@@ -758,10 +758,10 @@ export default function RepositoryPage() {
                 className="group cursor-pointer flex flex-col items-center p-2  transition-all"
               >
                 <div className="relative mb-2">
-                  <Folder className="w-16 h-16 text-yellow-400 fill-yellow-400 stroke-[1.5px]" />
-                  <div className="absolute inset-0 flex items-center justify-center pt-2">
+                  <Folder className="w-16 h-16 text-black fill-black stroke-[1.5px]" />
+                  {/* <div className="absolute inset-0 flex items-center justify-center pt-2">
                      <span className="text-[9px] font-black text-yellow-700/30 select-none uppercase">KWS</span>
-                  </div>
+                  </div> */}
                 </div>
                 <span className="text-[11px] font-semibold text-slate-700 text-center line-clamp-2 break-all px-1 leading-tight select-none">
                   {folderName}

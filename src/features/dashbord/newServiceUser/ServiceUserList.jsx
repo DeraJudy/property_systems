@@ -2101,19 +2101,19 @@ export default function ServiceUserList() {
 
         {/* Action Buttons: Refresh -> Export -> Add New User */}
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" className="h-11 bg-white border-b-[4px] 
-          border-gray-300 active:border-b-0 active:translate-y-[4px] hover:bg-[#FFFDD0] transition-all 
+          <Button variant="outline" className="h-11 bg-white border-b-4 
+          border-gray-300 active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all 
           font-bold" >
             <RefreshCw className="mr-2 h-4 w-4 text-[#123d2b]" /> Refresh
           </Button>
-          <Button variant="outline" className="h-11 bg-white border-b-[4px] border-gray-300 
-          active:border-b-0 active:translate-y-[4px] hover:bg-[#FFFDD0] transition-all font-bold" 
+          <Button variant="outline" className="h-11 bg-white border-b-4 border-gray-300 
+          active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all font-bold" 
           >
             <FileSpreadsheet className="mr-2 h-4 w-4 text-[#123d2b]" /> Export
           </Button>
           <Button className="h-11 bg-black text-white hover:bg-[#123d2b] 
-          border-b-[4px] border-gray-800 hover:border-[#0a2419] active:border-b-0 
-          active:translate-y-[4px] transition-all font-bold shadow-lg" 
+          border-b-4 border-gray-800 hover:border-[#0a2419] active:border-b-0 
+          active:translate-y-1 transition-all font-bold shadow-lg" 
           onClick={() => router.push("/serviceUsers/add")}>
             <Plus className="mr-2 h-5 w-5" /> Add New User
           </Button>
