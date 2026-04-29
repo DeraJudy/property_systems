@@ -1,5 +1,3 @@
-
-
 // "use client";
 
 // import React, { useEffect, useState } from "react";
@@ -128,7 +126,6 @@
 //     .filter(name => name.startsWith(folderName + "/"));
 // };
 
-
 // const handleDeleteEmployee = async () => {
 //   if (deleteConfirmation !== "DELETE" || !employeeToDelete) return;
 
@@ -187,11 +184,11 @@
 //     // 2. Storage Cleanup (Must happen before DB delete)
 //     if (pathsToDelete.length > 0) {
 //       console.log("Attempting to delete files:", pathsToDelete);
-      
+
 //       const { error: storageError } = await supabase.storage
 //         .from("employee-docs")
 //         .remove(pathsToDelete);
-        
+
 //       if (storageError) {
 //         console.error("Storage cleanup warning:", storageError.message);
 //         // We continue anyway so the DB record can be removed
@@ -211,7 +208,7 @@
 //     setEmployeeToDelete(null);
 //     setDeleteConfirmation("");
 //     setIsDeleteDialogOpen(false);
-    
+
 //     // Refresh the table
 //     if (typeof fetchEmployees === "function") {
 //       fetchEmployees();
@@ -230,7 +227,7 @@
 //     if (employeeList.length === 0) return;
 //     const headers = ["Full Name", "Job Role", "Email", "DOB", "Start Date", "DBS #", "Induction", "File Link"];
 //     const dataRows = employeeList.map((e) => [
-//       e.full_name, e.job_role, e.email_address, e.dob, e.start_date, 
+//       e.full_name, e.job_role, e.email_address, e.dob, e.start_date,
 //       e.dbs_number || "N/A", e.induction_completed_date ? "Completed" : "Incomplete", e.photo_id_url || ""
 //     ]);
 //     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
@@ -251,10 +248,10 @@
 //     XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
 //     XLSX.writeFile(workbook, `${employee.full_name}_Report.xlsx`);
 //   };
-  
+
 //   const handleDownloadAll = async (employee) => {
 //   const toastId = toast.loading(`Preparing documents for ${employee.full_name}...`);
-  
+
 //   try {
 //     const zip = new JSZip();
 //     const folder = zip.folder(`${employee.full_name}_Documents`);
@@ -279,7 +276,7 @@
 //       if (files) {
 //         for (const file of files) {
 //           const filePath = `${employee.id}/${cat.name}/${file.name}`;
-          
+
 //           // Download file blob
 //           const { data: blob, error: downloadError } = await supabase
 //             .storage
@@ -310,7 +307,7 @@
 //     const ws = XLSX.utils.json_to_sheet(spreadsheetData);
 //     const wb = XLSX.utils.book_new();
 //     XLSX.utils.book_append_sheet(wb, ws, "Document Links");
-    
+
 //     // Convert workbook to buffer
 //     const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
 //     folder.file("Document_Index_Links.xlsx", excelBuffer);
@@ -318,17 +315,17 @@
 //     // 4. Generate and save the ZIP
 //     const content = await zip.generateAsync({ type: "blob" });
 //     saveAs(content, `${employee.full_name}_All_Docs.zip`);
-    
+
 //     toast.success("Download complete!", { id: toastId });
 //   } catch (error) {
 //     console.error("Error generating bundle:", error);
 //     toast.error("Failed to bundle documents.", { id: toastId });
 //   }
 // };
-  
+
 //   // --- Stats Calculations ---
 //   const complianceIssuesList = employeeList.filter(e => !e.dbs_number || !e.induction_completed_date);
-//   const expiringContractsList = employeeList.filter(e => e.last_appraisal_date === null); 
+//   const expiringContractsList = employeeList.filter(e => e.last_appraisal_date === null);
 //   const totalEmployees = employeeList.length;
 //   const dbsCompliant = employeeList.filter(e => e.dbs_number).length;
 //   const dbsPercent = totalEmployees ? Math.round((dbsCompliant / totalEmployees) * 100) : 0;
@@ -349,15 +346,15 @@
 //           {data.map((e) => (
 //             <TableRow key={e.id} className="hover:bg-[#e6f2ec] cursor-pointer" onClick={() => router.push(`/hrList/${e.id}`)}>
 //               <TableCell className="font-medium text-black">{e.full_name}</TableCell>
-              
+
 //               <TableCell className="text-right" onClick={(ev) => ev.stopPropagation()}>
 //                 <div className="flex justify-end gap-1">
 //                   {/* <Button variant="ghost" size="sm" onClick={(ev) => downloadEmployeeData(e, ev)}>
 //                     <Download className="h-4 w-4" />
 //                   </Button> */}
-//                   <Button 
-//   variant="outline" 
-//   size="sm" 
+//                   <Button
+//   variant="outline"
+//   size="sm"
 //   onClick={(ev) => {
 //     ev.stopPropagation(); // Prevents the row click (navigation) from firing
 //     handleDownloadAll(e);  // Passes the employee object 'e'
@@ -410,7 +407,6 @@
 //         </div>
 //       </div>
 
-
 //       <Tabs defaultValue="all">
 //         <TabsList className="bg-[#ece7df]">
 //           <TabsTrigger className="bg-[#FFFDD0]" value="all">All Staff</TabsTrigger>
@@ -418,9 +414,9 @@
 //         </TabsList>
 //         <TabsContent value="all">
 //   {/* Pass the filtered list here instead of employeeList */}
-//   <EmployeeTable 
-//     data={filteredEmployees} 
-//     emptyMessage={searchTerm ? `No employees found matching "${searchTerm}"` : "No records found."} 
+//   <EmployeeTable
+//     data={filteredEmployees}
+//     emptyMessage={searchTerm ? `No employees found matching "${searchTerm}"` : "No records found."}
 //   />
 // </TabsContent>
 //         {/* <TabsContent value="all"><EmployeeTable data={employeeList} /></TabsContent> */}
@@ -465,7 +461,6 @@
 
 // export default AllEmployees;
 
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -498,8 +493,11 @@ import {
   RefreshCw,
   Plus,
   FileSpreadsheet,
-  Loader2, Search,
-  LayoutGrid, List, Folder // Added icons for view switching
+  Loader2,
+  Search,
+  LayoutGrid,
+  List,
+  Folder, // Added icons for view switching
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/superbase/client";
@@ -516,7 +514,10 @@ import { toast } from "sonner";
 
 import PageBanner from "@/components/dashboard/PageBanner";
 
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.04 } },
+};
 const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } };
 
 const AllEmployees = () => {
@@ -544,60 +545,59 @@ const AllEmployees = () => {
   };
 
   // --- Search Filtering Logic ---
-const filteredEmployees = employeeList.filter((employee) => {
-  const searchLower = searchTerm.toLowerCase();
-  return (
-    employee.full_name?.toLowerCase().includes(searchLower) ||
-    employee.job_role?.toLowerCase().includes(searchLower) ||
-    employee.email_address?.toLowerCase().includes(searchLower)
-  );
-});
+  const filteredEmployees = employeeList.filter((employee) => {
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      employee.full_name?.toLowerCase().includes(searchLower) ||
+      employee.job_role?.toLowerCase().includes(searchLower) ||
+      employee.email_address?.toLowerCase().includes(searchLower)
+    );
+  });
 
   const getAllFiles = async (folder) => {
-  // 🚨 HARD GUARD (this fixes your error)
-  if (!folder || typeof folder !== "string" || folder.trim() === "") {
-    throw new Error("Invalid folder path passed to Supabase");
-  }
-
-  const { data, error } = await supabase.storage
-    .from("employee-docs")
-    .list(folder);
-
-  if (error) throw error;
-
-  let files = [];
-
-  for (const item of data) {
-    const fullPath = `${folder}/${item.name}`;
-
-    if (item.metadata) {
-      files.push(fullPath);
-    } else {
-      const nested = await getAllFiles(fullPath);
-      files = files.concat(nested);
+    // 🚨 HARD GUARD (this fixes your error)
+    if (!folder || typeof folder !== "string" || folder.trim() === "") {
+      throw new Error("Invalid folder path passed to Supabase");
     }
-  }
 
-  return files;
-};
+    const { data, error } = await supabase.storage
+      .from("employee-docs")
+      .list(folder);
+
+    if (error) throw error;
+
+    let files = [];
+
+    for (const item of data) {
+      const fullPath = `${folder}/${item.name}`;
+
+      if (item.metadata) {
+        files.push(fullPath);
+      } else {
+        const nested = await getAllFiles(fullPath);
+        files = files.concat(nested);
+      }
+    }
+
+    return files;
+  };
 
   const getAllFilesFlat = async (folderName) => {
-  const { data, error } = await supabase.storage
-    .from("employee-docs")
-    .list("", {
-      limit: 1000
-    });
+    const { data, error } = await supabase.storage
+      .from("employee-docs")
+      .list("", {
+        limit: 1000,
+      });
 
-  if (error) throw error;
+    if (error) throw error;
 
-  // 🔥 filter EVERYTHING under folder
-  return data
-    .map(item => item.name)
-    .filter(name => name.startsWith(folderName + "/"));
-};
+    // 🔥 filter EVERYTHING under folder
+    return data
+      .map((item) => item.name)
+      .filter((name) => name.startsWith(folderName + "/"));
+  };
 
-
-const handleDeleteEmployee = async () => {
+  const handleDeleteEmployee = async () => {
   if (deleteConfirmation !== "DELETE" || !employeeToDelete) return;
 
   setIsDeleting(true);
@@ -655,11 +655,11 @@ const handleDeleteEmployee = async () => {
     // 2. Storage Cleanup (Must happen before DB delete)
     if (pathsToDelete.length > 0) {
       console.log("Attempting to delete files:", pathsToDelete);
-      
+
       const { error: storageError } = await supabase.storage
         .from("employee-docs")
         .remove(pathsToDelete);
-        
+
       if (storageError) {
         console.error("Storage cleanup warning:", storageError.message);
         // We continue anyway so the DB record can be removed
@@ -679,7 +679,7 @@ const handleDeleteEmployee = async () => {
     setEmployeeToDelete(null);
     setDeleteConfirmation("");
     setIsDeleteDialogOpen(false);
-    
+
     // Refresh the table
     if (typeof fetchEmployees === "function") {
       fetchEmployees();
@@ -696,15 +696,33 @@ const handleDeleteEmployee = async () => {
   // --- Spreadsheet Export Logic ---
   const exportAllEmployees = () => {
     if (employeeList.length === 0) return;
-    const headers = ["Full Name", "Job Role", "Email", "DOB", "Start Date", "DBS #", "Induction", "File Link"];
+    const headers = [
+      "Full Name",
+      "Job Role",
+      "Email",
+      "DOB",
+      "Start Date",
+      "DBS #",
+      "Induction",
+      "File Link",
+    ];
     const dataRows = employeeList.map((e) => [
-      e.full_name, e.job_role, e.email_address, e.dob, e.start_date, 
-      e.dbs_number || "N/A", e.induction_completed_date ? "Completed" : "Incomplete", e.photo_id_url || ""
+      e.full_name,
+      e.job_role,
+      e.email_address,
+      e.dob,
+      e.start_date,
+      e.dbs_number || "N/A",
+      e.induction_completed_date ? "Completed" : "Incomplete",
+      e.photo_id_url || "",
     ]);
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Staff Directory");
-    XLSX.writeFile(workbook, `Staff_Directory_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(
+      workbook,
+      `Staff_Directory_${new Date().toISOString().split("T")[0]}.xlsx`,
+    );
   };
 
   const downloadEmployeeData = (employee, ev) => {
@@ -719,102 +737,107 @@ const handleDeleteEmployee = async () => {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
     XLSX.writeFile(workbook, `${employee.full_name}_Report.xlsx`);
   };
-  
+
   const handleDownloadAll = async (employee) => {
-  const toastId = toast.loading(`Preparing documents for ${employee.full_name}...`);
-  
-  try {
-    const zip = new JSZip();
-    const folder = zip.folder(`${employee.full_name}_Documents`);
-    const spreadsheetData = [];
+    const toastId = toast.loading(
+      `Preparing documents for ${employee.full_name}...`,
+    );
 
-    // 1. List all files in the employee's storage folder
-    // Based on your AddEmployee.jsx code, path is: employeeId/category/filename
-    const { data: categories, error: listError } = await supabase
-      .storage
-      .from("employee-docs")
-      .list(employee.id.toString());
+    try {
+      const zip = new JSZip();
+      const folder = zip.folder(`${employee.full_name}_Documents`);
+      const spreadsheetData = [];
 
-    if (listError) throw listError;
-
-    // 2. Loop through categories (Staff Documents, Qualifications, etc.)
-    for (const cat of categories) {
-      const { data: files } = await supabase
-        .storage
+      // 1. List all files in the employee's storage folder
+      // Based on your AddEmployee.jsx code, path is: employeeId/category/filename
+      const { data: categories, error: listError } = await supabase.storage
         .from("employee-docs")
-        .list(`${employee.id}/${cat.name}`);
+        .list(employee.id.toString());
 
-      if (files) {
-        for (const file of files) {
-          const filePath = `${employee.id}/${cat.name}/${file.name}`;
-          
-          // Download file blob
-          const { data: blob, error: downloadError } = await supabase
-            .storage
-            .from("employee-docs")
-            .download(filePath);
+      if (listError) throw listError;
 
-          if (blob) {
-            // Add to ZIP folder
-            folder.file(`${cat.name}/${file.name}`, blob);
+      // 2. Loop through categories (Staff Documents, Qualifications, etc.)
+      for (const cat of categories) {
+        const { data: files } = await supabase.storage
+          .from("employee-docs")
+          .list(`${employee.id}/${cat.name}`);
 
-            // Get Public URL for the spreadsheet
-            const { data: urlData } = supabase
-              .storage
+        if (files) {
+          for (const file of files) {
+            const filePath = `${employee.id}/${cat.name}/${file.name}`;
+
+            // Download file blob
+            const { data: blob, error: downloadError } = await supabase.storage
               .from("employee-docs")
-              .getPublicUrl(filePath);
+              .download(filePath);
 
-            spreadsheetData.push({
-              Category: cat.name,
-              FileName: file.name,
-              OnlineViewLink: urlData.publicUrl
-            });
+            if (blob) {
+              // Add to ZIP folder
+              folder.file(`${cat.name}/${file.name}`, blob);
+
+              // Get Public URL for the spreadsheet
+              const { data: urlData } = supabase.storage
+                .from("employee-docs")
+                .getPublicUrl(filePath);
+
+              spreadsheetData.push({
+                Category: cat.name,
+                FileName: file.name,
+                OnlineViewLink: urlData.publicUrl,
+              });
+            }
           }
         }
       }
+
+      // 3. Create the Spreadsheet
+      const ws = XLSX.utils.json_to_sheet(spreadsheetData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Document Links");
+
+      // Convert workbook to buffer
+      const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      folder.file("Document_Index_Links.xlsx", excelBuffer);
+
+      // 4. Generate and save the ZIP
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, `${employee.full_name}_All_Docs.zip`);
+
+      toast.success("Download complete!", { id: toastId });
+    } catch (error) {
+      console.error("Error generating bundle:", error);
+      toast.error("Failed to bundle documents.", { id: toastId });
     }
+  };
 
-    // 3. Create the Spreadsheet
-    const ws = XLSX.utils.json_to_sheet(spreadsheetData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Document Links");
-    
-    // Convert workbook to buffer
-    const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    folder.file("Document_Index_Links.xlsx", excelBuffer);
-
-    // 4. Generate and save the ZIP
-    const content = await zip.generateAsync({ type: "blob" });
-    saveAs(content, `${employee.full_name}_All_Docs.zip`);
-    
-    toast.success("Download complete!", { id: toastId });
-  } catch (error) {
-    console.error("Error generating bundle:", error);
-    toast.error("Failed to bundle documents.", { id: toastId });
-  }
-};
-  
   // --- Stats Calculations ---
-  const complianceIssuesList = employeeList.filter(e => !e.dbs_number || !e.induction_completed_date);
-  const expiringContractsList = employeeList.filter(e => e.last_appraisal_date === null); 
+  const complianceIssuesList = employeeList.filter(
+    (e) => !e.dbs_number || !e.induction_completed_date,
+  );
+  const expiringContractsList = employeeList.filter(
+    (e) => e.last_appraisal_date === null,
+  );
   const totalEmployees = employeeList.length;
-  const dbsCompliant = employeeList.filter(e => e.dbs_number).length;
-  const dbsPercent = totalEmployees ? Math.round((dbsCompliant / totalEmployees) * 100) : 0;
+  const dbsCompliant = employeeList.filter((e) => e.dbs_number).length;
+  const dbsPercent = totalEmployees
+    ? Math.round((dbsCompliant / totalEmployees) * 100)
+    : 0;
 
   // --- Folder View Component ---
 
   const FolderView = ({ data, emptyMessage }) => {
-    if (data.length === 0) return (
-      <Card className="p-20 text-center bg-transparent border-dashed border-2">
-        {emptyMessage}
-      </Card>
-    );
+    if (data.length === 0)
+      return (
+        <Card className="p-20 text-center bg-transparent border-dashed border-2">
+          {emptyMessage}
+        </Card>
+      );
 
     return (
       // Added motion.div wrapper here to ensure variants trigger correctly on mount
-      <motion.div 
-        variants={container} 
-        initial="hidden" 
+      <motion.div
+        variants={container}
+        initial="hidden"
         animate="show"
         className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-y-10 gap-x-6"
       >
@@ -827,51 +850,61 @@ const handleDeleteEmployee = async () => {
             {/* Action Bar Overlay */}
             <div className="absolute -top-4 right-2 z-30 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-2 group-hover:translate-y-0">
               <div className="flex gap-1 bg-white border border-[#123d2b]/10 rounded-full p-1 shadow-lg ring-1 ring-black/5">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-[#123d2b] hover:text-white" 
-                  onClick={(ev) => { ev.stopPropagation(); handleDownloadAll(e); }}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full hover:text-white"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    handleDownloadAll(e);
+                  }}
                 >
                   <Download size={12} />
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-black hover:text-white" 
-                  onClick={(ev) => { ev.stopPropagation(); router.push(`/hrList/${e.id}/edit`); }}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full hover:bg-black hover:text-white"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    router.push(`/hrList/${e.id}/edit`);
+                  }}
                 >
                   <Edit size={12} />
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-7 w-7 rounded-full text-red-600 hover:bg-red-600 hover:text-white" 
-                  onClick={(ev) => { ev.stopPropagation(); setEmployeeToDelete(e); setIsDeleteDialogOpen(true); }}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full text-red-600 hover:bg-red-600 hover:text-white"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    setEmployeeToDelete(e);
+                    setIsDeleteDialogOpen(true);
+                  }}
                 >
                   <Trash2 size={12} />
                 </Button>
               </div>
             </div>
 
-            <div 
+            <div
               onClick={() => router.push(`/hrList/${e.id}`)}
               className="cursor-pointer relative flex flex-col items-center w-full"
             >
               <div className="relative mb-3 transition-transform duration-200 group-hover:scale-110">
-                <Folder 
-                  className="h-20 w-24 text-amber-400 fill-amber-300 group-hover:fill-amber-400 transition-colors drop-shadow-sm" 
+                <Folder
+                  className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm"
                   strokeWidth={1.2}
                 />
                 <div className="absolute inset-0 flex items-center justify-center pt-3">
-                  <Avatar className="h-7 w-7 border border-amber-200 shadow-sm">
+                  {/* <Avatar className="h-7 w-7 border border-amber-200 shadow-sm">
                     <AvatarFallback className="bg-white text-[10px] font-black text-amber-600">
                       {e.full_name?.split(" ").map(n => n[0]).join("")}
                     </AvatarFallback>
-                  </Avatar>
+                  </Avatar> */}
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-center text-black uppercase tracking-wider line-clamp-2 px-2 group-hover:text-[#123d2b]">
+              <span className="text-[11px] font-bold text-center text-black uppercase tracking-wider line-clamp-2 px-2">
                 {e.full_name}
               </span>
             </div>
@@ -882,44 +915,122 @@ const handleDeleteEmployee = async () => {
   };
 
   // --- Grid View Component ---
+  // const GridView = ({ data, emptyMessage }) => {
+  //   if (data.length === 0) return <Card className="p-20 text-center">{emptyMessage}</Card>;
+  //   return (
+  //     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  //       {data.map((e) => (
+  //         <Card
+  //           key={e.id}
+  //           className="bg-[#FFFDD0] border-[#e1dbd2] overflow-hidden hover:shadow-md transition-all cursor-pointer group"
+  //           onClick={() => router.push(`/hrList/${e.id}`)}
+  //         >
+  //           <div className="p-4 flex items-center gap-4">
+  //             <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
+  //               <AvatarFallback className="bg-[#123d2b] text-white text-xs font-bold">
+  //                 {e.full_name?.split(" ").map(n => n[0]).join("")}
+  //               </AvatarFallback>
+  //             </Avatar>
+  //             <div className="flex-1 min-w-0">
+  //               <h3 className="font-bold text-black truncate">{e.full_name}</h3>
+  //               <p className="text-xs text-[#123d2b] font-medium opacity-70 truncate">{e.job_role}</p>
+  //             </div>
+  //           </div>
+  //           <div className="px-4 py-3 bg-black/5 flex justify-between items-center border-t border-[#e1dbd2]">
+  //              <div className="flex gap-1" onClick={(ev) => ev.stopPropagation()}>
+  //                 <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => router.push(`/hrList/${e.id}/edit`)}>
+  //                   <Edit className="h-4 w-4 text-black" />
+  //                 </Button>
+  //                 <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-500" onClick={() => { setEmployeeToDelete(e); setIsDeleteDialogOpen(true); }}>
+  //                   <Trash2 className="h-4 w-4" />
+  //                 </Button>
+  //              </div>
+  //              <Button
+  //                variant="outline"
+  //                size="sm"
+  //                className="h-8 text-[10px] font-bold border-[#123d2b] text-[#123d2b] hover:bg-[#123d2b] hover:text-white"
+  //                onClick={(ev) => { ev.stopPropagation(); handleDownloadAll(e); }}
+  //              >
+  //                <Download className="h-3.5 w-3.5 mr-1" /> DOWNLOAD
+  //              </Button>
+  //           </div>
+  //         </Card>
+  //       ))}
+  //     </div>
+  //   );
+  // };
+
   const GridView = ({ data, emptyMessage }) => {
-    if (data.length === 0) return <Card className="p-20 text-center">{emptyMessage}</Card>;
+    if (data.length === 0)
+      return (
+        <Card className="p-20 text-center shadow-inner">{emptyMessage}</Card>
+      );
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
         {data.map((e) => (
-          <Card 
-            key={e.id} 
-            className="bg-[#FFFDD0] border-[#e1dbd2] overflow-hidden hover:shadow-md transition-all cursor-pointer group"
+          <Card
+            key={e.id}
+            className="bg-linear-to-br from-[#FFFDD0] to-[#f7f5d9] border border-white/60 border-b-[6px] 
+            border-r-2 shadow-lg hover:shadow-2xl hover:-translate-y-2 active:translate-y-0 active:shadow-md transition-all duration-300 cursor-pointer group overflow-hidden rounded-xl"
             onClick={() => router.push(`/hrList/${e.id}`)}
           >
-            <div className="p-4 flex items-center gap-4">
-              <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-                <AvatarFallback className="bg-[#123d2b] text-white text-xs font-bold">
-                  {e.full_name?.split(" ").map(n => n[0]).join("")}
+            <div className="p-5 flex items-center gap-4 relative z-10">
+              <Avatar className="h-14 w-14 border-[3px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.15)]">
+                <AvatarFallback className="bg-black text-white text-sm font-bold">
+                  {e.full_name
+                    ?.split(" ")
+                    .map((n) => n[0])
+                    .join("")}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-black truncate">{e.full_name}</h3>
-                <p className="text-xs text-[#123d2b] font-medium opacity-70 truncate">{e.job_role}</p>
+                <h3 className="font-extrabold text-black truncate text-lg drop-shadow-sm">
+                  {e.full_name}
+                </h3>
+                <p className="text-sm text-black font-semibold opacity-80 truncate">
+                  {e.job_role}
+                </p>
               </div>
             </div>
-            <div className="px-4 py-3 bg-black/5 flex justify-between items-center border-t border-[#e1dbd2]">
-               <div className="flex gap-1" onClick={(ev) => ev.stopPropagation()}>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => router.push(`/hrList/${e.id}/edit`)}>
-                    <Edit className="h-4 w-4 text-black" />
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-500" onClick={() => { setEmployeeToDelete(e); setIsDeleteDialogOpen(true); }}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-               </div>
-               <Button 
-                 variant="outline" 
-                 size="sm" 
-                 className="h-8 text-[10px] font-bold border-[#123d2b] text-[#123d2b] hover:bg-[#123d2b] hover:text-white"
-                 onClick={(ev) => { ev.stopPropagation(); handleDownloadAll(e); }}
-               >
-                 <Download className="h-3.5 w-3.5 mr-1" /> DOWNLOAD
-               </Button>
+
+            {/* 3D Action Bar inside Card */}
+            <div className="px-4 py-3 bg-black/5 flex justify-between items-center border-t border-black/5 shadow-[inset_0_4px_6px_-4px_rgba(0,0,0,0.1)]">
+              <div
+                className="flex gap-2"
+                onClick={(ev) => ev.stopPropagation()}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 w-9 p-0 bg-white shadow-sm border border-black/5 hover:bg-black hover:text-white active:scale-95 transition-all"
+                  onClick={() => router.push(`/hrList/${e.id}/edit`)}
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 w-9 p-0 bg-white shadow-sm border border-black/5 text-red-600 hover:bg-red-600 hover:text-white active:scale-95 transition-all"
+                  onClick={() => {
+                    setEmployeeToDelete(e);
+                    setIsDeleteDialogOpen(true);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 text-[11px] font-bold border-b-[3px] border-black text-black 
+                 hover:bg-black hover:text-white active:border-b-0 active:translate-y-0.75 transition-all"
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  handleDownloadAll(e);
+                }}
+              >
+                <Download className="h-3.5 w-3.5 mr-1" /> DOWNLOAD
+              </Button>
             </div>
           </Card>
         ))}
@@ -928,60 +1039,92 @@ const handleDeleteEmployee = async () => {
   };
 
   const EmployeeTable = ({ data, emptyMessage = "No records found." }) => {
-  if (data.length === 0) return <Card className="p-20 text-center">{emptyMessage}</Card>;
-  return (
-    <Card className="bg-[#FFFDD0]  border-[#e1dbd2] overflow-hidden">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {/* Arranged Header: Only Name and Actions */}
-            <TableHead className="font-bold text-black">Employee</TableHead>
-            <TableHead className="text-right font-bold text-[#123d2b]">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((e) => (
-            <TableRow key={e.id} className="hover:bg-[#e6f2ec] cursor-pointer" onClick={() => router.push(`/hrList/${e.id}`)}>
-              <TableCell className="font-medium text-black">{e.full_name}</TableCell>
-              
-              <TableCell className="text-right" onClick={(ev) => ev.stopPropagation()}>
-                <div className="flex justify-end gap-1">
-                  {/* <Button variant="ghost" size="sm" onClick={(ev) => downloadEmployeeData(e, ev)}>
+    if (data.length === 0)
+      return <Card className="p-20 text-center">{emptyMessage}</Card>;
+    return (
+      <Card className="bg-[#FFFDD0]  border-[#e1dbd2] overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {/* Arranged Header: Only Name and Actions */}
+              <TableHead className="font-bold text-black">Employee</TableHead>
+              <TableHead className="text-right font-bold text-black">
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((e) => (
+              <TableRow
+                key={e.id}
+                className="hover:bg-[#e6f2ec] cursor-pointer"
+                onClick={() => router.push(`/hrList/${e.id}`)}
+              >
+                <TableCell className="font-medium text-black">
+                  {e.full_name}
+                </TableCell>
+
+                <TableCell
+                  className="text-right"
+                  onClick={(ev) => ev.stopPropagation()}
+                >
+                  <div className="flex justify-end gap-1">
+                    {/* <Button variant="ghost" size="sm" onClick={(ev) => downloadEmployeeData(e, ev)}>
                     <Download className="h-4 w-4" />
                   </Button> */}
-                  <Button 
-  variant="outline" 
-  size="sm" 
-  onClick={(ev) => {
-    ev.stopPropagation(); // Prevents the row click (navigation) from firing
-    handleDownloadAll(e);  // Passes the employee object 'e'
-  }}
-  className="flex items-center gap-2 border-[#123d2b] text-[#123d2b] hover:bg-[#123d2b] hover:text-white"
->
-  <Download className="h-4 w-4" />
-</Button>
-                  <Button variant="ghost" size="sm" onClick={() => router.push(`/hrList/${e.id}/edit`)}>
-                    <Edit className="h-4 w-4 text-black " />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => { setEmployeeToDelete(e); setIsDeleteDialogOpen(true); }}>
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
-  );
-};
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(ev) => {
+                        ev.stopPropagation(); // Prevents the row click (navigation) from firing
+                        handleDownloadAll(e); // Passes the employee object 'e'
+                      }}
+                      className="flex items-center gap-2 border-black text-black hover:text-white"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => router.push(`/hrList/${e.id}/edit`)}
+                    >
+                      <Edit className="h-4 w-4 text-black " />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setEmployeeToDelete(e);
+                        setIsDeleteDialogOpen(true);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+    );
+  };
 
-  if (loading) return <div className="p-10 text-center">Loading Workforce...</div>;
+  if (loading)
+    return <div className="p-10 text-center">Loading Workforce...</div>;
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="p-6 min-h-screen space-y-6 ">
-
-      <PageBanner title="Workforce Directory" subtitle="Manage employee records and compliance" category="hr" />
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="p-6 min-h-screen space-y-6 "
+    >
+      <PageBanner
+        title="Workforce Directory"
+        subtitle="Manage employee records and compliance"
+        category="hr"
+      />
 
       <div className="flex justify-between items-center">
         {/* <div>
@@ -989,107 +1132,134 @@ const handleDeleteEmployee = async () => {
           <p className="text-[#6b7d74]">Manage employee records and compliance</p>
         </div> */}
         <div className="relative w-full max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
-                  <Input
-                    placeholder="Search users..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-black/10 bg-white focus:ring-black"
-                  />
-                </div>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
+          <Input
+            placeholder="Search users..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 border-black/10 bg-white focus:ring-black"
+          />
+        </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={fetchEmployees}><RefreshCw className="mr-2 h-4 w-4 bg-[#FFFDD0] " /> Refresh</Button>
-          <Button variant="outline" onClick={exportAllEmployees}><FileSpreadsheet className="mr-2 h-4 w-4 bg-[#FFFDD0] " /> Export</Button>
-          <Button className="bg-black text-white hover:bg-[#123d2b]" onClick={() => router.push("/hrList/addEmployee")}><Plus className="mr-2 h-4 w-4" /> Add New Employee</Button>
+          <Button variant="outline" onClick={fetchEmployees}>
+            <RefreshCw className="mr-2 h-4 w-4 bg-[#FFFDD0] " /> Refresh
+          </Button>
+          <Button variant="outline" onClick={exportAllEmployees}>
+            <FileSpreadsheet className="mr-2 h-4 w-4 bg-[#FFFDD0] " /> Export
+          </Button>
+          <Button
+            className="bg-black text-white"
+            onClick={() => router.push("/hrList/addEmployee")}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Add New Employee
+          </Button>
         </div>
       </div>
 
-
       <Tabs defaultValue="all">
-        <div className="flex justify-between items-center bg-[#ece7df] rounded-lg p-1">
-          <TabsList className="bg-transparent">
-            <TabsTrigger className="data-[state=active]:bg-[#FFFDD0]" value="all">All Staff</TabsTrigger>
+        <div className="flex justify-between items-center bg-black/5 shadow-[inset_0_3px_6px_rgba(0,0,0,0.1)] rounded-xl p-1.5 border border-black/5">
+          <TabsList className="bg-transparent gap-2">
+            <TabsTrigger
+              className="data-[state=active]:bg-linear-to-b data-[state=active]:from-white data-[state=active]:to-[#FFFDD0] data-[state=active]:shadow-[0_4px_8px_rgba(0,0,0,0.1)] data-[state=active]:border-b-[3px] data-[state=active]:border-gray-300 data-[state=active]:font-bold transition-all rounded-lg px-4 py-2"
+              value="all"
+            >
+              All Staff
+            </TabsTrigger>
           </TabsList>
-          
-          {/* View Mode Toggle */}
-          <div className="flex gap-1 pr-1">
-            <Button 
-              variant={viewMode === "folder" ? "secondary" : "ghost"} 
-              size="sm" 
-              onClick={() => setViewMode("folder")}
-              className={`h-8 px-3 ${viewMode === "folder" ? "bg-[#FFFDD0] shadow-sm text-black" : "text-black/60"}`}
-            >
-              <Folder className="h-4 w-4 mr-2" /> Folder
-            </Button>
-            <Button 
-              variant={viewMode === "grid" ? "secondary" : "ghost"} 
-              size="sm" 
-              onClick={() => setViewMode("grid")}
-              className={`h-8 px-3 ${viewMode === "grid" ? "bg-[#FFFDD0] shadow-sm text-black" : "text-black/60"}`}
-            >
-              <LayoutGrid className="h-4 w-4 mr-2" /> Grid
-            </Button>
-            <Button 
-              variant={viewMode === "list" ? "secondary" : "ghost"} 
-              size="sm" 
-              onClick={() => setViewMode("list")}
-              className={`h-8 px-3 ${viewMode === "list" ? "bg-[#FFFDD0] shadow-sm text-black" : "text-black/60"}`}
-            >
-              <List className="h-4 w-4 mr-2" /> List
-            </Button>
+
+          {/* View Mode Toggle (3D tactile style) */}
+          <div className="flex gap-2 pr-1">
+            {[
+              { id: "folder", icon: Folder, label: "Folder" },
+              { id: "grid", icon: LayoutGrid, label: "Grid" },
+              { id: "list", icon: List, label: "List" },
+            ].map((view) => (
+              <Button
+                key={view.id}
+                variant={viewMode === view.id ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode(view.id)}
+                className={`h-9 px-3 transition-all ${
+                  viewMode === view.id
+                    ? "bg-white shadow-[0_3px_5px_rgba(0,0,0,0.1)] border-b-[3px] border-gray-300 text-black font-bold transform -translate-y-0.5"
+                    : "text-black/60 hover:bg-black/5 active:scale-95"
+                }`}
+              >
+                <view.icon className="h-4 w-4 mr-2" /> {view.label}
+              </Button>
+            ))}
           </div>
         </div>
 
-        <TabsContent value="all" className="mt-6">
+        <TabsContent value="all" className="mt-8">
           {viewMode === "folder" && (
-            <FolderView 
-              data={filteredEmployees} 
-              emptyMessage={searchTerm ? `No employees found matching "${searchTerm}"` : "No records found."} 
+            <FolderView
+              data={filteredEmployees}
+              emptyMessage={
+                searchTerm
+                  ? `No employees found matching "${searchTerm}"`
+                  : "No records found."
+              }
             />
           )}
           {viewMode === "grid" && (
-            <GridView 
-              data={filteredEmployees} 
-              emptyMessage={searchTerm ? `No employees found matching "${searchTerm}"` : "No records found."} 
+            <GridView
+              data={filteredEmployees}
+              emptyMessage={
+                searchTerm
+                  ? `No employees found matching "${searchTerm}"`
+                  : "No records found."
+              }
             />
           )}
           {viewMode === "list" && (
-            <EmployeeTable 
-              data={filteredEmployees} 
-              emptyMessage={searchTerm ? `No employees found matching "${searchTerm}"` : "No records found."} 
+            <EmployeeTable
+              data={filteredEmployees}
+              emptyMessage={
+                searchTerm
+                  ? `No employees found matching "${searchTerm}"`
+                  : "No records found."
+              }
             />
           )}
         </TabsContent>
       </Tabs>
 
+      {/* 3D Dialog Overlay */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="bg-[#fbf8f2]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><AlertCircle className="text-red-600" /> Warning</DialogTitle>
-            <DialogDescription>
-              Permanently delete <b>{employeeToDelete?.full_name}</b> and all their files in <b>employee-docs</b>?
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4 space-y-2">
-            <p className="text-sm">Type <span className="font-bold text-red-600">DELETE</span> to confirm:</p>
-            <Input value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} placeholder="DELETE" />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
-            <Button disabled={deleteConfirmation !== "DELETE" || isDeleting} onClick={handleDeleteEmployee} className="bg-red-600">
-              {isDeleting ? <Loader2 className="animate-spin" /> : "Confirm Deletion"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+         <DialogContent className="bg-[#fbf8f2]">
+           <DialogHeader>
+             <DialogTitle className="flex items-center gap-2"><AlertCircle className="text-red-600" /> Warning</DialogTitle>
+             <DialogDescription>
+               Permanently delete <b>{employeeToDelete?.full_name}</b> and all their files in <b>employee-docs</b>?
+             </DialogDescription>
+           </DialogHeader>
+           <div className="py-4 space-y-2">
+             <p className="text-sm">Type <span className="font-bold text-red-600">DELETE</span> to confirm:</p>
+             <Input value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} placeholder="DELETE" />
+           </div>
+           <DialogFooter>
+             <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
+             <Button disabled={deleteConfirmation !== "DELETE" || isDeleting} onClick={handleDeleteEmployee} className="bg-red-600">
+               {isDeleting ? <Loader2 className="animate-spin" /> : "Confirm Deletion"}
+             </Button>
+           </DialogFooter>
+         </DialogContent>
+       </Dialog>
     </motion.div>
   );
 };
 
 const StatCard = ({ icon, value, label, isPrimary, isWarning }) => (
-  <Card className={`p-4 border-[#e1dbd2] ${isPrimary ? 'bg-[#1f6b4a] text-white' : 'bg-white'}`}>
+  <Card
+    className={`p-4 border-[#e1dbd2] ${isPrimary ? "bg-[#1f6b4a] text-white" : "bg-white"}`}
+  >
     <div className="flex items-center gap-3">
-      <div className={`p-2 rounded ${isWarning ? 'bg-red-100 text-red-600' : 'bg-green-50 text-[#1f6b4a]'}`}>{icon}</div>
+      <div
+        className={`p-2 rounded ${isWarning ? "bg-red-100 text-red-600" : "bg-green-50 text-[#1f6b4a]"}`}
+      >
+        {icon}
+      </div>
       <div>
         <p className="text-xl font-bold">{value}</p>
         <p className="text-xs opacity-80">{label}</p>

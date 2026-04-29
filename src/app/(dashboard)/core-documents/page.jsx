@@ -636,8 +636,9 @@ const CoreDocumentPage = () => {
                     </DropdownMenu>
                  </div>
                  <div className="flex flex-col items-center text-center">
-                    <div className={`h-12 w-12 flex items-center justify-center rounded-xl mb-2 ${node.type === 'folder' ? 'bg-primary/10 text-primary' : 'bg-background shadow-sm'}`}>
-                      {node.type === 'folder' ? <Folder className="h-6 w-6" /> : <FileTypeIcon kind={node.kind} />}
+                    <div className={`h-12 w-12 flex items-center justify-center rounded-xl mb-2 ${node.type === 'folder' ? 'text-black' : 'bg-background shadow-sm'}`}>
+                      {/* {node.type === 'folder' ? <Folder className="h-6 w-6" /> : <FileTypeIcon kind={node.kind} />} */}
+                      {node.type === 'folder' ? <Folder className="w-16 h-16 text-black fill-black stroke-[1.5px]" /> : <FileTypeIcon kind={node.kind} />}
                     </div>
                     <span className="text-xs font-medium truncate w-full">{node.name}</span>
                  </div>

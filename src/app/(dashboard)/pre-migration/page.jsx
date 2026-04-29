@@ -1125,11 +1125,12 @@ const PreMigrationPage = () => {
                 <Card key={node.id} onClick={() => handleNodeClick(node)} className={`group relative p-4 cursor-pointer transition-all hover:shadow-md ${selectedId === node.id ? "ring-2 ring-primary border-primary" : "shadow-card"}`}>
                   <div className="absolute top-1 right-1">{itemMenu(node)}</div>
                   <div className="flex flex-col items-center text-center pt-2">
-                    <div className={`flex h-14 w-14 items-center justify-center rounded-xl mb-3 ${node.type === "folder" ? "bg-primary/10 text-primary" : "bg-muted text-foreground/70"}`}>
-                      {node.type === "folder" ? <Folder className="h-7 w-7" /> : <FileTypeIcon kind={node.kind} className="h-7 w-7" />}
+                    <div className={`flex h-14 w-14 items-center justify-center mb-3 ${node.type === "folder" ? "text-black" : "text-black"}`}>
+                      {/* {node.type === "folder" ? <Folder className="h-7 w-7" /> : <FileTypeIcon kind={node.kind} className="h-7 w-7" />} */}
+                      {node.type === "folder" ? <Folder className="w-16 h-16 text-black fill-black stroke-[1.5px]" /> : <FileTypeIcon kind={node.kind} className="h-7 w-7" />}
                     </div>
                     <p className="text-xs font-medium truncate w-full px-1">{node.name}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{node.type === "folder" ? "Folder" : node.size}</p>
+                    <p className="text-[10px] text-black mt-0.5">{node.type === "folder" ? "Folder" : node.size}</p>
                   </div>
                 </Card>
               ))}
