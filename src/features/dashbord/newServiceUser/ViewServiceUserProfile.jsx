@@ -21,7 +21,7 @@ import {
   Play,
   Video,
   Fingerprint,
-  ImageIcon,
+  ImageIcon, Download,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
 import { toast } from "sonner";
@@ -41,6 +41,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import SignatureCanvas from "react-signature-canvas";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import Link from "next/link";
 
 const supabase = createClient();
@@ -148,6 +150,11 @@ export default function ViewServiceUserProfile() {
   // -For Deleting All from Support Logs and KWS Tables-
   const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
   const [deleteAllTarget, setDeleteAllTarget] = useState(""); // "logs" or "kws"
+
+  // Export State
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportStartDate, setExportStartDate] = useState("");
+  const [exportEndDate, setExportEndDate] = useState("");
 
   // Helper to clear canvas
   const clearSignature = () => sigCanvas.current?.clear();
@@ -668,6 +675,129 @@ export default function ViewServiceUserProfile() {
     }
   };
 
+  const handleExportLogs = (type) => {
+    let logsToExport = logs;
+
+    // Filter by date range if 'custom' is selected
+    if (type === "custom") {
+      if (!exportStartDate || !exportEndDate) {
+        return toast.error("Please select both a start and end date.");
+      }
+
+      const start = new Date(exportStartDate).getTime();
+      const end = new Date(exportEndDate);
+      end.setHours(23, 59, 59, 999);
+      const endTime = end.getTime();
+
+      logsToExport = logs.filter((log) => {
+        const logTime = new Date(log.session_date).getTime();
+        return logTime >= start && logTime <= endTime;
+      });
+    }
+
+    if (logsToExport.length === 0) {
+      return toast.error("No logs found for the selected date range.");
+    }
+
+    // Initialize jsPDF in landscape mode
+    const doc = new jsPDF("landscape");
+
+    // Add Document Title
+    doc.setFontSize(16);
+    doc.setTextColor(18, 61, 43); // #123d2b
+    doc.text(`${userData?.service_user_name || "Resident"} - Support Logs`, 14, 20);
+
+    // Add Date Range Subtitle if applicable
+    if (type === "custom") {
+      doc.setFontSize(10);
+      doc.setTextColor(100, 100, 100);
+      doc.text(
+        `Date Range: ${new Date(exportStartDate).toLocaleDateString()} to ${new Date(exportEndDate).toLocaleDateString()}`,
+        14,
+        28
+      );
+    }
+
+    // Prepare Data for the Table
+    const tableData = logsToExport.map((log) => [
+      new Date(log.session_date).toLocaleDateString(),
+      log.support_worker_name || "",
+      (log.session_type || "").toUpperCase(),
+      log.duration || "",
+      log.notes || "",
+      log.file_url
+        ? {
+            content: "View Document",
+            // Make the text look like a link
+            styles: { textColor: [0, 112, 201], fontStyle: "bold" }, 
+            url: log.file_url, // Store the URL for the hook below
+          }
+        : "None",
+    ]);
+
+    // Generate the Styled Table
+    autoTable(doc, {
+      startY: type === "custom" ? 35 : 30,
+      head: [["DATE ↓ (YOUNGEST)", "STAFF", "TYPE", "DURATION", "NOTES", "ATTACHMENT"]],
+      body: tableData,
+      theme: "plain",
+      styles: {
+        font: "helvetica",
+        fontSize: 9,
+        textColor: [40, 40, 40],
+        lineColor: [240, 240, 240],
+        lineWidth: { bottom: 0.5 },
+        cellPadding: { top: 6, right: 6, bottom: 6, left: 4 },
+        valign: "middle",
+      },
+      headStyles: {
+        fillColor: [255, 253, 208], // Cream background (#FFFDD0)
+        textColor: [18, 61, 43], // Forest Green text (#123d2b)
+        fontStyle: "bold",
+        fontSize: 8,
+        halign: "left",
+      },
+      columnStyles: {
+        0: { fontStyle: "bold", cellWidth: 35 },
+        1: { fontStyle: "bold", cellWidth: 35, textColor: [0, 0, 0] },
+        2: { cellWidth: 30, fontSize: 8 },
+        3: { cellWidth: 25 },
+        4: { cellWidth: "auto", textColor: [100, 100, 100] },
+        5: { fontStyle: "italic", textColor: [150, 150, 150], cellWidth: 35 },
+      },
+      margin: { top: 30, right: 14, bottom: 20, left: 14 },
+      
+      // NEW: Hook to inject clickable links
+      didDrawCell: function (data) {
+        // Check if we are in the "Attachment" column (index 5) and the cell has a URL
+        if (data.column.index === 5 && data.cell.raw && data.cell.raw.url) {
+          // doc.link creates an invisible clickable rectangle over the cell coordinates
+          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, {
+            url: data.cell.raw.url,
+          });
+        }
+      },
+
+      didDrawPage: function (data) {
+        // Add footer with page numbers
+        const str = "Page " + doc.internal.getNumberOfPages();
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text(str, data.settings.margin.left, doc.internal.pageSize.height - 10);
+      },
+    });
+
+    // Save and download the PDF
+    const fileName = `${userData?.service_user_name || "Service_User"}_Support_Logs.pdf`;
+    doc.save(fileName.replace(/\s+/g, "_"));
+
+    // Cleanup states
+    setIsExportModalOpen(false);
+    setExportStartDate("");
+    setExportEndDate("");
+    toast.success("PDF exported successfully!");
+  };
+
   // This function now handles both single URL fields (like about_file_url) and array fields
   // (like additional_documents)
   // const handleDeleteItem = async (field, itemToDelete = null) => {
@@ -1084,6 +1214,14 @@ export default function ViewServiceUserProfile() {
                       <option value="session_type-desc">Type: Z to A</option>
                     </select>
                   </div>
+
+                  <Button
+    variant="outline"
+    onClick={() => setIsExportModalOpen(true)}
+    className="border-black text-black hover:bg-[#FFFDD0] h-9"
+  >
+    <Download className="mr-2 h-4 w-4" /> Export
+  </Button>
 
                   <Link href={`/service-users/${id}/add`}>
                     <Button
@@ -2066,6 +2204,72 @@ export default function ViewServiceUserProfile() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* EXPORT LOGS MODAL */}
+        <Dialog open={isExportModalOpen} onOpenChange={setIsExportModalOpen}>
+          <DialogContent className="sm:max-w-md bg-[#FFFDD0] border border-black">
+            <DialogHeader>
+              <DialogTitle className="text-black flex items-center gap-2">
+                <Download className="w-5 h-5" /> Export Support Logs
+              </DialogTitle>
+              <DialogDescription className="text-black/70">
+                Choose to export all historical logs or filter by a specific date range. The file will download as a CSV.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-6 py-4">
+              {/* Custom Date Range Export */}
+              <div className="space-y-4 bg-white p-4 rounded-xl border border-black/10">
+                <Label className="text-xs font-bold uppercase text-black">Export Date Range</Label>
+                <div className="flex gap-4">
+                  <div className="flex-1 space-y-2">
+                    <Label className="text-[10px] text-gray-500 uppercase">Start Date</Label>
+                    <Input
+                      type="date"
+                      value={exportStartDate}
+                      onChange={(e) => setExportStartDate(e.target.value)}
+                      className="bg-white border-[#e1dbd2]"
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <Label className="text-[10px] text-gray-500 uppercase">End Date</Label>
+                    <Input
+                      type="date"
+                      value={exportEndDate}
+                      onChange={(e) => setExportEndDate(e.target.value)}
+                      className="bg-white border-[#e1dbd2]"
+                    />
+                  </div>
+                </div>
+                <Button
+                  className="w-full bg-[#123d2b] hover:bg-[#1f6b4a] text-white"
+                  onClick={() => handleExportLogs("custom")}
+                >
+                  Export Selected Range
+                </Button>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Separator className="flex-1 bg-black/20" />
+                <span className="text-xs font-bold text-black/40 uppercase">OR</span>
+                <Separator className="flex-1 bg-black/20" />
+              </div>
+
+              {/* Export All Logs */}
+              <div>
+                <Button
+                  variant="outline"
+                  className="w-full border-black text-black bg-transparent hover:bg-white"
+                  onClick={() => handleExportLogs("all")}
+                >
+                  Export All Logs
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+
       </div>
     </div>
   );

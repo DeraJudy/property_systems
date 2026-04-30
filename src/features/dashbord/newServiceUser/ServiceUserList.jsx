@@ -2114,7 +2114,7 @@ export default function ServiceUserList() {
           <Button className="h-11 bg-black text-white hover:bg-[#123d2b] 
           border-b-4 border-gray-800 hover:border-[#0a2419] active:border-b-0 
           active:translate-y-1 transition-all font-bold shadow-lg" 
-          onClick={() => router.push("/serviceUsers/add")}>
+          onClick={() => router.push("/addServiceUser")}>
             <Plus className="mr-2 h-5 w-5" /> Add New User
           </Button>
         </div>
