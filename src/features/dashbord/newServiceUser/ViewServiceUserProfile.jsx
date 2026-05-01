@@ -1,6 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
+import jsPDF from "jspdf";
+// Use this specific import for compatibility with Next.js/Turbopack
+import autoTable from "jspdf-autotable"
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -21,7 +26,8 @@ import {
   Play,
   Video,
   Fingerprint,
-  ImageIcon, Download,
+  ImageIcon,
+  Download,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
 import { toast } from "sonner";
@@ -41,8 +47,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import SignatureCanvas from "react-signature-canvas";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import Link from "next/link";
 
 const supabase = createClient();
@@ -155,6 +159,15 @@ export default function ViewServiceUserProfile() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [exportStartDate, setExportStartDate] = useState("");
   const [exportEndDate, setExportEndDate] = useState("");
+
+  // New Export Modal State
+  const [isFullExportModalOpen, setIsFullExportModalOpen] = useState(false);
+  const [exportConfig, setExportConfig] = useState({
+    format: "pdf", // 'pdf' or 'zip'
+    timeframe: "all", // 'all' or 'custom'
+    startDate: "",
+    endDate: "",
+  });
 
   // Helper to clear canvas
   const clearSignature = () => sigCanvas.current?.clear();
@@ -705,7 +718,11 @@ export default function ViewServiceUserProfile() {
     // Add Document Title
     doc.setFontSize(16);
     doc.setTextColor(18, 61, 43); // #123d2b
-    doc.text(`${userData?.service_user_name || "Resident"} - Support Logs`, 14, 20);
+    doc.text(
+      `${userData?.service_user_name || "Resident"} - Support Logs`,
+      14,
+      20,
+    );
 
     // Add Date Range Subtitle if applicable
     if (type === "custom") {
@@ -714,7 +731,7 @@ export default function ViewServiceUserProfile() {
       doc.text(
         `Date Range: ${new Date(exportStartDate).toLocaleDateString()} to ${new Date(exportEndDate).toLocaleDateString()}`,
         14,
-        28
+        28,
       );
     }
 
@@ -729,7 +746,7 @@ export default function ViewServiceUserProfile() {
         ? {
             content: "View Document",
             // Make the text look like a link
-            styles: { textColor: [0, 112, 201], fontStyle: "bold" }, 
+            styles: { textColor: [0, 112, 201], fontStyle: "bold" },
             url: log.file_url, // Store the URL for the hook below
           }
         : "None",
@@ -738,7 +755,16 @@ export default function ViewServiceUserProfile() {
     // Generate the Styled Table
     autoTable(doc, {
       startY: type === "custom" ? 35 : 30,
-      head: [["DATE ↓ (YOUNGEST)", "STAFF", "TYPE", "DURATION", "NOTES", "ATTACHMENT"]],
+      head: [
+        [
+          "DATE ↓ (YOUNGEST)",
+          "STAFF",
+          "TYPE",
+          "DURATION",
+          "NOTES",
+          "ATTACHMENT",
+        ],
+      ],
       body: tableData,
       theme: "plain",
       styles: {
@@ -766,15 +792,21 @@ export default function ViewServiceUserProfile() {
         5: { fontStyle: "italic", textColor: [150, 150, 150], cellWidth: 35 },
       },
       margin: { top: 30, right: 14, bottom: 20, left: 14 },
-      
+
       // NEW: Hook to inject clickable links
       didDrawCell: function (data) {
         // Check if we are in the "Attachment" column (index 5) and the cell has a URL
         if (data.column.index === 5 && data.cell.raw && data.cell.raw.url) {
           // doc.link creates an invisible clickable rectangle over the cell coordinates
-          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, {
-            url: data.cell.raw.url,
-          });
+          doc.link(
+            data.cell.x,
+            data.cell.y,
+            data.cell.width,
+            data.cell.height,
+            {
+              url: data.cell.raw.url,
+            },
+          );
         }
       },
 
@@ -783,7 +815,11 @@ export default function ViewServiceUserProfile() {
         const str = "Page " + doc.internal.getNumberOfPages();
         doc.setFontSize(8);
         doc.setTextColor(150, 150, 150);
-        doc.text(str, data.settings.margin.left, doc.internal.pageSize.height - 10);
+        doc.text(
+          str,
+          data.settings.margin.left,
+          doc.internal.pageSize.height - 10,
+        );
       },
     });
 
@@ -800,126 +836,265 @@ export default function ViewServiceUserProfile() {
 
   // For Exporting both Support logs and KWS
   const handleExportProfile = () => {
-  const doc = new jsPDF("p", "mm", "a4");
-  const userName = userData?.service_user_name || "Resident";
-  const cream = [245, 240, 230]; // #f5f0e6
-  const black = [0, 0, 0];
+    const doc = new jsPDF("p", "mm", "a4");
+    const userName = userData?.service_user_name || "Resident";
+    const cream = [245, 240, 230]; // #f5f0e6
+    const black = [0, 0, 0];
 
-  // --- 1. Background & Letterhead Framing ---
-  // Set page background to Cream
-  doc.setFillColor(...cream);
-  doc.rect(0, 0, 210, 297, "F");
+    // --- 1. Background & Letterhead Framing ---
+    // Set page background to Cream
+    doc.setFillColor(...cream);
+    doc.rect(0, 0, 210, 297, "F");
 
-  // Top Black Bar
-  doc.setFillColor(...black);
-  doc.rect(0, 10, 210, 12, "F");
+    // Top Black Bar
+    doc.setFillColor(...black);
+    doc.rect(0, 10, 210, 12, "F");
 
-  // Logo Square (Top Left)
-  doc.rect(15, 0, 45, 35, "F");
-  doc.setTextColor(...cream);
-  doc.setFontSize(16);
-  doc.setFont("helvetica", "bold");
-  doc.text("Kenley", 20, 15);
-  doc.text("Group", 20, 22);
-  doc.setFontSize(6);
-  doc.setFont("helvetica", "normal");
-  doc.text("HOMES WITH A HEARTBEAT", 20, 28);
+    // Logo Square (Top Left)
+    doc.rect(15, 0, 45, 35, "F");
+    doc.setTextColor(...cream);
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Kenley", 20, 15);
+    doc.text("Group", 20, 22);
+    doc.setFontSize(6);
+    doc.setFont("helvetica", "normal");
+    doc.text("HOMES WITH A HEARTBEAT", 20, 28);
 
-  // Footer Black Bar
-  doc.setFillColor(...black);
-  doc.rect(0, 282, 210, 15, "F");
-  
-  // Footer Text (Contact Info)
-  doc.setTextColor(...cream);
-  doc.setFontSize(8);
-  doc.text("01733 567888 - 07429690208", 15, 291);
-  doc.text("kenleygroup.co.uk", 90, 291);
-  doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 145, 291);
+    // Footer Black Bar
+    doc.setFillColor(...black);
+    doc.rect(0, 282, 210, 15, "F");
 
-  // --- 2. Profile Content ---
-  doc.setTextColor(...black);
-  doc.setFontSize(22);
-  doc.text(userName.toUpperCase(), 15, 55);
-  
-  doc.setFontSize(10);
-  doc.text(`PROPERTY: ${userData?.property_name || "N/A"}`, 15, 62);
-  doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 15, 67);
+    // Footer Text (Contact Info)
+    doc.setTextColor(...cream);
+    doc.setFontSize(8);
+    doc.text("01733 567888 - 07429690208", 15, 291);
+    doc.text("kenleygroup.co.uk", 90, 291);
+    doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 145, 291);
 
-  // --- 3. Support Logs Table ---
-  doc.setFontSize(12);
-  doc.text("SUPPORT LOGS & ATTACHMENTS", 15, 80);
+    // --- 2. Profile Content ---
+    doc.setTextColor(...black);
+    doc.setFontSize(22);
+    doc.text(userName.toUpperCase(), 15, 55);
 
-  const logRows = logs.map(log => [
-    new Date(log.session_date).toLocaleDateString(),
-    log.support_worker_name || "",
-    (log.session_type || "").toUpperCase(),
-    log.duration || "",
-    log.notes || "",
-    log.file_url ? { content: "LINK", url: log.file_url } : "NONE"
-  ]);
+    doc.setFontSize(10);
+    doc.text(`PROPERTY: ${userData?.property_name || "N/A"}`, 15, 62);
+    doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 15, 67);
 
-  autoTable(doc, {
-    startY: 85,
-    head: [["DATE ↓", "STAFF", "TYPE", "DUR", "NOTES", "FILE"]],
-    body: logRows,
-    theme: "plain",
-    styles: {
-      font: "helvetica",
-      fontSize: 8,
-      textColor: black,
-      lineColor: [200, 200, 200],
-      lineWidth: { bottom: 0.1 },
-      cellPadding: 4,
-    },
-    headStyles: {
-      fillColor: black,
-      textColor: cream,
-      fontStyle: "bold",
-    },
-    columnStyles: {
-      0: { fontStyle: "bold", cellWidth: 25 },
-      4: { cellWidth: 60 },
-      5: { fontStyle: "bold" }
-    },
-    didDrawCell: (data) => {
-      if (data.column.index === 5 && data.cell.raw?.url) {
-        doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: data.cell.raw.url });
-      }
-    }
-  });
+    // --- 3. Support Logs Table ---
+    doc.setFontSize(12);
+    doc.text("SUPPORT LOGS & ATTACHMENTS", 15, 80);
 
-  // --- 4. KWS Table ---
-  const kwsStartY = doc.lastAutoTable.finalY + 15;
-  if (kwsStartY < 260) { // Check for page overflow
-    doc.text("KEY WORKING SESSIONS", 15, kwsStartY);
-    
-    const kwsRows = kwsDocs.map(kws => [
-      kws.kws_name || "Untitled",
-      kws.doc_url ? { content: "VIEW DOCUMENT", url: kws.doc_url } : "N/A",
-      kws.media_url ? { content: "VIEW VIDEO", url: kws.media_url } : "N/A"
+    const logRows = logs.map((log) => [
+      new Date(log.session_date).toLocaleDateString(),
+      log.support_worker_name || "",
+      (log.session_type || "").toUpperCase(),
+      log.duration || "",
+      log.notes || "",
+      log.file_url ? { content: "View Document", url: log.file_url } : "NONE",
     ]);
 
     autoTable(doc, {
-      startY: kwsStartY + 5,
-      head: [["SESSION TITLE", "DOC LINK", "VIDEO LINK"]],
-      body: kwsRows,
+      startY: 85,
+      head: [["DATE ↓", "STAFF", "TYPE", "DUR", "NOTES", "FILE"]],
+      body: logRows,
       theme: "plain",
-      headStyles: { fillColor: black, textColor: cream },
-      styles: { fontSize: 8, textColor: black },
+      styles: {
+        font: "helvetica",
+        fontSize: 8,
+        textColor: black,
+        lineColor: [200, 200, 200],
+        lineWidth: { bottom: 0.1 },
+        cellPadding: 4,
+      },
+      headStyles: {
+        fillColor: black,
+        textColor: cream,
+        fontStyle: "bold",
+      },
+      columnStyles: {
+        0: { fontStyle: "bold", cellWidth: 25 },
+        4: { cellWidth: 60 },
+        5: { fontStyle: "bold" },
+      },
       didDrawCell: (data) => {
-        if ((data.column.index === 1 || data.column.index === 2) && data.cell.raw?.url) {
-          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: data.cell.raw.url });
+        if (data.column.index === 5 && data.cell.raw?.url) {
+          doc.link(
+            data.cell.x,
+            data.cell.y,
+            data.cell.width,
+            data.cell.height,
+            { url: data.cell.raw.url },
+          );
         }
-      }
+      },
     });
+
+    // --- 4. KWS Table ---
+    const kwsStartY = doc.lastAutoTable.finalY + 15;
+    if (kwsStartY < 260) {
+      // Check for page overflow
+      doc.text("KEY WORKING SESSIONS", 15, kwsStartY);
+
+      const kwsRows = kwsDocs.map((kws) => [
+        kws.kws_name || "Untitled",
+        kws.doc_url ? { content: "VIEW DOCUMENT", url: kws.doc_url } : "N/A",
+        kws.media_url ? { content: "VIEW VIDEO", url: kws.media_url } : "N/A",
+      ]);
+
+      autoTable(doc, {
+        startY: kwsStartY + 5,
+        head: [["SESSION TITLE", "DOC LINK", "VIDEO LINK"]],
+        body: kwsRows,
+        theme: "plain",
+        headStyles: { fillColor: black, textColor: cream },
+        styles: { fontSize: 8, textColor: black },
+        didDrawCell: (data) => {
+          if (
+            (data.column.index === 1 || data.column.index === 2) &&
+            data.cell.raw?.url
+          ) {
+            doc.link(
+              data.cell.x,
+              data.cell.y,
+              data.cell.width,
+              data.cell.height,
+              { url: data.cell.raw.url },
+            );
+          }
+        },
+      });
+    }
+
+    // Save the document
+    const fileName = `${userName.replace(/\s+/g, "_")}_Record.pdf`;
+    doc.save(fileName);
+    toast.success("PDF Exported in Black & Cream format");
+  };
+
+  const handleFullProfileExport = async () => {
+  const { format, timeframe, startDate, endDate } = exportConfig;
+
+  if (timeframe === "custom" && (!startDate || !endDate)) {
+    return toast.error("Please select a valid date range");
   }
 
-  // Save the document
-  const fileName = `${userName.replace(/\s+/g, "_")}_Record.pdf`;
-  doc.save(fileName);
-  toast.success("PDF Exported in Black & Cream format");
+  toast.info(`Preparing your ${format.toUpperCase()} export...`);
+
+  try {
+    if (format === "zip") {
+      await generateZipExport(timeframe, startDate, endDate);
+    } else {
+      // PDF Only logic
+      handleExportProfile();
+    }
+    setIsFullExportModalOpen(false);
+  } catch (error) {
+    console.error("Export error:", error);
+    toast.error("Export failed. Please try again.");
+  }
 };
 
+  const generateZipExport = async (timeframe, start, end) => {
+  const zip = new JSZip();
+  const residentName = userData?.service_user_name || "TESTING USER";
+  const folderName = `${residentName}_Export`.replace(/\s+/g, "_");
+  const mainFolder = zip.folder(folderName);
+  const attachmentsFolder = mainFolder.folder("attachments");
+
+  const doc = new jsPDF("p", "mm", "a4");
+  const forestGreen = [18, 61, 43];
+
+  // Branding Section
+  doc.setTextColor(18, 61, 43);
+  doc.setFontSize(22);
+  doc.text("Kenley Group", 105, 20, { align: "center" });
+  doc.setFontSize(10);
+  doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
+  
+  doc.setFontSize(14);
+  doc.text(residentName.toUpperCase(), 14, 40);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text(`PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`, 14, 46);
+  doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
+
+  // --- Support Logs Table ---
+  // Using the imported autoTable function directly
+  autoTable(doc, {
+    startY: 60,
+    head: [['DATE', 'STAFF', 'TYPE', 'DUR', 'NOTES']],
+    body: logs.map(log => [
+      new Date(log.session_date).toLocaleDateString(),
+      log.staff_name || "N/A",
+      log.type || "GENERAL",
+      log.duration || "01:00",
+      log.notes || "N/A"
+    ]),
+    headStyles: { fillColor: forestGreen },
+    theme: 'striped',
+    styles: { fontSize: 9 }
+  });
+
+  // --- Key Working Sessions Table ---
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 10,
+    head: [['SESSION TITLE', 'DOC LINK', 'VIDEO LINK']],
+    body: kwsDocs.map(kws => [
+      kws.title || "N/A",
+      kws.doc_url ? "VIEW DOCUMENT" : "N/A",
+      "N/A" // Video link removed per request
+    ]),
+    headStyles: { fillColor: forestGreen },
+    theme: 'grid'
+  });
+
+  // Footer
+  const finalY = doc.internal.pageSize.height - 20;
+  doc.setFontSize(8);
+  doc.setTextColor(150);
+  doc.text("01733 567888 | kenleygroup.co.uk | 217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, { align: "center" });
+
+  const pdfBlob = doc.output("blob");
+  mainFolder.file("Summary_Report.pdf", pdfBlob);
+
+  // File Attachment Fetching
+  const fetchPromises = [];
+  const addFileToZip = async (url, fileName) => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const blob = await response.blob();
+      attachmentsFolder.file(fileName, blob);
+    } catch (err) {
+      console.error(`Error fetching ${fileName}:`, err);
+    }
+  };
+
+  // Support Log naming logic
+  logs.forEach((log, i) => {
+    if (log.file_url) {
+      const date = new Date(log.session_date).toISOString().split('T')[0];
+      const ext = log.file_url.split('.').pop().split('?')[0];
+      const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
+      fetchPromises.push(addFileToZip(log.file_url, name));
+    }
+  });
+
+  // KWS naming logic[cite: 4]
+  kwsDocs.forEach((kws, i) => {
+    if (kws.doc_url) {
+      const ext = kws.doc_url.split('.').pop().split('?')[0];
+      const name = `KWS_${kws.title?.replace(/\s+/g, '_') || i}.${ext}`;
+      fetchPromises.push(addFileToZip(kws.doc_url, name));
+    }
+  });
+
+  await Promise.allSettled(fetchPromises);
+  const content = await zip.generateAsync({ type: "blob" });
+  saveAs(content, `${folderName}.zip`);
+  toast.success("Download started!");
+};
 
   // This function now handles both single URL fields (like about_file_url) and array fields
   // (like additional_documents)
@@ -972,57 +1147,61 @@ export default function ViewServiceUserProfile() {
   // };
 
   const handleDeleteItem = async (field, docToDelete) => {
-  // 1. Physical Confirmation
-  const confirm = window.confirm(`Are you sure you want to delete "${docToDelete.name || 'this document'}"?`);
-  if (!confirm) return;
+    // 1. Physical Confirmation
+    const confirm = window.confirm(
+      `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
+    );
+    if (!confirm) return;
 
-  try {
-    const bucketName = "service-user-intake-docs";
-    
-    // 2. Extract the correct path for Supabase Storage
-    // Ensure docToDelete.file_path is the relative path (e.g., "folder/file.pdf")
-    const filePath = docToDelete.file_path || docToDelete.path;
+    try {
+      const bucketName = "service-user-intake-docs";
 
-    if (filePath) {
-      const { error: storageError } = await supabase.storage
-        .from(bucketName)
-        .remove([filePath]);
+      // 2. Extract the correct path for Supabase Storage
+      // Ensure docToDelete.file_path is the relative path (e.g., "folder/file.pdf")
+      const filePath = docToDelete.file_path || docToDelete.path;
 
-      if (storageError) {
-        console.error("Storage Error:", storageError);
-        // We continue to DB update even if storage fails to keep UI in sync, 
-        // or you can return here if you want strict deletion.
+      if (filePath) {
+        const { error: storageError } = await supabase.storage
+          .from(bucketName)
+          .remove([filePath]);
+
+        if (storageError) {
+          console.error("Storage Error:", storageError);
+          // We continue to DB update even if storage fails to keep UI in sync,
+          // or you can return here if you want strict deletion.
+        }
       }
+
+      // 3. Update the Database
+      let updatedData;
+      if (field === "independence_passport") {
+        updatedData = null; // Reset single object
+      } else {
+        // Filter out the item from the array (Onboarding/Additional)
+        updatedData = userData[field].filter(
+          (item) => item.file_path !== filePath,
+        );
+      }
+
+      const { error: dbError } = await supabase
+        .from("service_user_intake")
+        .update({ [field]: updatedData })
+        .eq("id", id);
+
+      if (dbError) throw dbError;
+
+      // 4. Update Local State for instant UI feedback
+      setUserData((prev) => ({
+        ...prev,
+        [field]: updatedData,
+      }));
+
+      toast.success("Document deleted successfully");
+    } catch (err) {
+      console.error("Delete operation failed:", err);
+      toast.error("Failed to delete the document");
     }
-
-    // 3. Update the Database
-    let updatedData;
-    if (field === "independence_passport") {
-      updatedData = null; // Reset single object
-    } else {
-      // Filter out the item from the array (Onboarding/Additional)
-      updatedData = userData[field].filter((item) => item.file_path !== filePath);
-    }
-
-    const { error: dbError } = await supabase
-      .from("service_user_intake")
-      .update({ [field]: updatedData })
-      .eq("id", id);
-
-    if (dbError) throw dbError;
-
-    // 4. Update Local State for instant UI feedback
-    setUserData((prev) => ({
-      ...prev,
-      [field]: updatedData,
-    }));
-
-    toast.success("Document deleted successfully");
-  } catch (err) {
-    console.error("Delete operation failed:", err);
-    toast.error("Failed to delete the document");
-  }
-};
+  };
 
   // --- Add this near your other delete functions (approx. line 270) ---
   const handleConfirmDeleteAll = async () => {
@@ -1135,30 +1314,39 @@ export default function ViewServiceUserProfile() {
 
         {/* HERO HEADER */}
         <div className="bg-[#FFFDD0] text-white p-8 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
-  <div className="flex items-center gap-6">
-    <div>
-      <h1 className="text-3xl mt-10 text-black font-bold uppercase">
-        {userData.service_user_name}
-      </h1>
+          <div className="flex items-center gap-6">
+            <div>
+              <h1 className="text-3xl mt-10 text-black font-bold uppercase">
+                {userData.service_user_name}
+              </h1>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2 text-slate-500">
-          <Home className="h-4 w-4" />
-          <span className="text-xs font-bold uppercase tracking-tight">
-            {userData?.property_name || "No Property Assigned"}
-          </span>
-        </div>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 text-slate-500">
+                  <Home className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-tight">
+                    {userData?.property_name || "No Property Assigned"}
+                  </span>
+                </div>
 
-        {/* NEW: Export Button under Name and Address */}
-        <Button 
-          onClick={handleExportProfile}
-          className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
-        >
-          <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE (PDF)
-        </Button>
-      </div>
-    </div>
-  </div>
+                {/* NEW: Export Button under Name and Address */}
+                {/* <Button
+                  onClick={handleExportProfile}
+                  className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
+                >
+                  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
+                  (PDF)
+                </Button> */}
+
+                <Button 
+  onClick={() => setIsFullExportModalOpen(true)}
+  className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
+>
+  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
+</Button>
+
+              </div>
+            </div>
+          </div>
 
           {/* Profile Image Section */}
           <div className="relative group">
@@ -1346,12 +1534,12 @@ export default function ViewServiceUserProfile() {
                   </div>
 
                   <Button
-    variant="outline"
-    onClick={() => setIsExportModalOpen(true)}
-    className="border-black text-black hover:bg-[#FFFDD0] h-9"
-  >
-    <Download className="mr-2 h-4 w-4" /> Export
-  </Button>
+                    variant="outline"
+                    onClick={() => setIsExportModalOpen(true)}
+                    className="border-black text-black hover:bg-[#FFFDD0] h-9"
+                  >
+                    <Download className="mr-2 h-4 w-4" /> Export
+                  </Button>
 
                   <Link href={`/service-users/${id}/add`}>
                     <Button
@@ -2343,17 +2531,22 @@ export default function ViewServiceUserProfile() {
                 <Download className="w-5 h-5" /> Export Support Logs
               </DialogTitle>
               <DialogDescription className="text-black/70">
-                Choose to export all historical logs or filter by a specific date range. The file will download as a CSV.
+                Choose to export all historical logs or filter by a specific
+                date range. The file will download as a CSV.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6 py-4">
               {/* Custom Date Range Export */}
               <div className="space-y-4 bg-white p-4 rounded-xl border border-black/10">
-                <Label className="text-xs font-bold uppercase text-black">Export Date Range</Label>
+                <Label className="text-xs font-bold uppercase text-black">
+                  Export Date Range
+                </Label>
                 <div className="flex gap-4">
                   <div className="flex-1 space-y-2">
-                    <Label className="text-[10px] text-gray-500 uppercase">Start Date</Label>
+                    <Label className="text-[10px] text-gray-500 uppercase">
+                      Start Date
+                    </Label>
                     <Input
                       type="date"
                       value={exportStartDate}
@@ -2362,7 +2555,9 @@ export default function ViewServiceUserProfile() {
                     />
                   </div>
                   <div className="flex-1 space-y-2">
-                    <Label className="text-[10px] text-gray-500 uppercase">End Date</Label>
+                    <Label className="text-[10px] text-gray-500 uppercase">
+                      End Date
+                    </Label>
                     <Input
                       type="date"
                       value={exportEndDate}
@@ -2381,7 +2576,9 @@ export default function ViewServiceUserProfile() {
 
               <div className="flex items-center gap-4">
                 <Separator className="flex-1 bg-black/20" />
-                <span className="text-xs font-bold text-black/40 uppercase">OR</span>
+                <span className="text-xs font-bold text-black/40 uppercase">
+                  OR
+                </span>
                 <Separator className="flex-1 bg-black/20" />
               </div>
 
@@ -2399,6 +2596,96 @@ export default function ViewServiceUserProfile() {
           </DialogContent>
         </Dialog>
 
+        <Dialog open={isFullExportModalOpen} onOpenChange={setIsFullExportModalOpen}>
+  <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
+    <DialogHeader>
+      <DialogTitle className="text-xl font-bold text-[#123d2b] flex items-center gap-2">
+        <FileText /> Export Options
+      </DialogTitle>
+      <DialogDescription>
+        Select the format and date range for the resident's full record.
+      </DialogDescription>
+    </DialogHeader>
+
+    <div className="space-y-6 py-4">
+      {/* 1. Format Selection */}
+      <div className="space-y-3">
+        <Label className="text-[10px] font-black uppercase text-gray-400">File Format</Label>
+        <div className="flex gap-3">
+          <Button
+            variant={exportConfig.format === "pdf" ? "default" : "outline"}
+            className={exportConfig.format === "pdf" ? "bg-black flex-1" : "flex-1 border-black"}
+            onClick={() => setExportConfig({ ...exportConfig, format: "pdf" })}
+          >
+            PDF Only
+          </Button>
+          <Button
+            variant={exportConfig.format === "zip" ? "default" : "outline"}
+            className={exportConfig.format === "zip" ? "bg-black flex-1" : "flex-1 border-black"}
+            onClick={() => setExportConfig({ ...exportConfig, format: "zip" })}
+          >
+            ZIP Bundle (Inc. Media)
+          </Button>
+        </div>
+      </div>
+
+      {/* 2. Timeframe Selection */}
+      <div className="space-y-3">
+        <Label className="text-[10px] font-black uppercase text-gray-400">Timeframe</Label>
+        <div className="flex gap-3">
+          <Button
+            variant={exportConfig.timeframe === "all" ? "secondary" : "outline"}
+            className={`flex-1 ${exportConfig.timeframe === "all" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+            onClick={() => setExportConfig({ ...exportConfig, timeframe: "all" })}
+          >
+            Export All
+          </Button>
+          <Button
+            variant={exportConfig.timeframe === "custom" ? "secondary" : "outline"}
+            className={`flex-1 ${exportConfig.timeframe === "custom" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+            onClick={() => setExportConfig({ ...exportConfig, timeframe: "custom" })}
+          >
+            Custom Range
+          </Button>
+        </div>
+      </div>
+
+      {/* 3. Date Inputs (Conditional) */}
+      {exportConfig.timeframe === "custom" && (
+        <div className="grid grid-cols-2 gap-4 p-4 bg-white border border-black/10 rounded-xl animate-in fade-in slide-in-from-top-2">
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold">Start Date</Label>
+            <Input 
+              type="date" 
+              value={exportConfig.startDate}
+              onChange={(e) => setExportConfig({ ...exportConfig, startDate: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold">End Date</Label>
+            <Input 
+              type="date" 
+              value={exportConfig.endDate}
+              onChange={(e) => setExportConfig({ ...exportConfig, endDate: e.target.value })}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+
+    <DialogFooter className="bg-[#f7f2e9] -m-6 p-6 mt-2">
+      <Button variant="ghost" onClick={() => setIsFullExportModalOpen(false)}>
+        Cancel
+      </Button>
+      <Button 
+        className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white px-8"
+        onClick={handleFullProfileExport}
+      >
+        Generate {exportConfig.format.toUpperCase()}
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
 
       </div>
     </div>
