@@ -160,6 +160,34 @@ const page = () => {
               }
             />
           </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+            <TiltCard
+              href="/support-logs"
+              badge="On-site"
+              title="Support Logs"
+              description="Mobile-first inspection flow for Support logs"
+              icon={<ClipboardCheck className="h-7 w-7" />}
+              accent="bg-gradient-to-br from-success/30 to-info/30"
+              // meta={
+              //   <div className="rounded-2xl border border-black/10 bg-background/70 p-3 backdrop-blur">
+              //     <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              //       <MapPin className="h-3.5 w-3.5" /> Next Scheduled
+              //     </div>
+              //     <div className="mt-1 flex items-center justify-between gap-3">
+              //       <div className="flex items-center gap-2 text-sm font-semibold">
+              //         <Building2 className="h-4 w-4" />
+              //         Property #{NEXT_SCHEDULED.id} · {NEXT_SCHEDULED.name}
+              //       </div>
+              //       <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+              //         {NEXT_SCHEDULED.scheduledFor}
+              //       </span>
+              //     </div>
+              //   </div>
+              // }
+            />
+          </motion.div>
+
         </div>
 
         <footer className="mt-12 text-center text-xs text-muted-foreground">
