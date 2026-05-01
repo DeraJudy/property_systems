@@ -798,6 +798,129 @@ export default function ViewServiceUserProfile() {
     toast.success("PDF exported successfully!");
   };
 
+  // For Exporting both Support logs and KWS
+  const handleExportProfile = () => {
+  const doc = new jsPDF("p", "mm", "a4");
+  const userName = userData?.service_user_name || "Resident";
+  const cream = [245, 240, 230]; // #f5f0e6
+  const black = [0, 0, 0];
+
+  // --- 1. Background & Letterhead Framing ---
+  // Set page background to Cream
+  doc.setFillColor(...cream);
+  doc.rect(0, 0, 210, 297, "F");
+
+  // Top Black Bar
+  doc.setFillColor(...black);
+  doc.rect(0, 10, 210, 12, "F");
+
+  // Logo Square (Top Left)
+  doc.rect(15, 0, 45, 35, "F");
+  doc.setTextColor(...cream);
+  doc.setFontSize(16);
+  doc.setFont("helvetica", "bold");
+  doc.text("Kenley", 20, 15);
+  doc.text("Group", 20, 22);
+  doc.setFontSize(6);
+  doc.setFont("helvetica", "normal");
+  doc.text("HOMES WITH A HEARTBEAT", 20, 28);
+
+  // Footer Black Bar
+  doc.setFillColor(...black);
+  doc.rect(0, 282, 210, 15, "F");
+  
+  // Footer Text (Contact Info)
+  doc.setTextColor(...cream);
+  doc.setFontSize(8);
+  doc.text("01733 567888 - 07429690208", 15, 291);
+  doc.text("kenleygroup.co.uk", 90, 291);
+  doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 145, 291);
+
+  // --- 2. Profile Content ---
+  doc.setTextColor(...black);
+  doc.setFontSize(22);
+  doc.text(userName.toUpperCase(), 15, 55);
+  
+  doc.setFontSize(10);
+  doc.text(`PROPERTY: ${userData?.property_name || "N/A"}`, 15, 62);
+  doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 15, 67);
+
+  // --- 3. Support Logs Table ---
+  doc.setFontSize(12);
+  doc.text("SUPPORT LOGS & ATTACHMENTS", 15, 80);
+
+  const logRows = logs.map(log => [
+    new Date(log.session_date).toLocaleDateString(),
+    log.support_worker_name || "",
+    (log.session_type || "").toUpperCase(),
+    log.duration || "",
+    log.notes || "",
+    log.file_url ? { content: "LINK", url: log.file_url } : "NONE"
+  ]);
+
+  autoTable(doc, {
+    startY: 85,
+    head: [["DATE ↓", "STAFF", "TYPE", "DUR", "NOTES", "FILE"]],
+    body: logRows,
+    theme: "plain",
+    styles: {
+      font: "helvetica",
+      fontSize: 8,
+      textColor: black,
+      lineColor: [200, 200, 200],
+      lineWidth: { bottom: 0.1 },
+      cellPadding: 4,
+    },
+    headStyles: {
+      fillColor: black,
+      textColor: cream,
+      fontStyle: "bold",
+    },
+    columnStyles: {
+      0: { fontStyle: "bold", cellWidth: 25 },
+      4: { cellWidth: 60 },
+      5: { fontStyle: "bold" }
+    },
+    didDrawCell: (data) => {
+      if (data.column.index === 5 && data.cell.raw?.url) {
+        doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: data.cell.raw.url });
+      }
+    }
+  });
+
+  // --- 4. KWS Table ---
+  const kwsStartY = doc.lastAutoTable.finalY + 15;
+  if (kwsStartY < 260) { // Check for page overflow
+    doc.text("KEY WORKING SESSIONS", 15, kwsStartY);
+    
+    const kwsRows = kwsDocs.map(kws => [
+      kws.kws_name || "Untitled",
+      kws.doc_url ? { content: "VIEW DOCUMENT", url: kws.doc_url } : "N/A",
+      kws.media_url ? { content: "VIEW VIDEO", url: kws.media_url } : "N/A"
+    ]);
+
+    autoTable(doc, {
+      startY: kwsStartY + 5,
+      head: [["SESSION TITLE", "DOC LINK", "VIDEO LINK"]],
+      body: kwsRows,
+      theme: "plain",
+      headStyles: { fillColor: black, textColor: cream },
+      styles: { fontSize: 8, textColor: black },
+      didDrawCell: (data) => {
+        if ((data.column.index === 1 || data.column.index === 2) && data.cell.raw?.url) {
+          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: data.cell.raw.url });
+        }
+      }
+    });
+  }
+
+  // Save the document
+  const fileName = `${userName.replace(/\s+/g, "_")}_Record.pdf`;
+  doc.save(fileName);
+  toast.success("PDF Exported in Black & Cream format");
+};
+
+
   // This function now handles both single URL fields (like about_file_url) and array fields
   // (like additional_documents)
   // const handleDeleteItem = async (field, itemToDelete = null) => {
@@ -1011,24 +1134,31 @@ export default function ViewServiceUserProfile() {
         </div>
 
         {/* HERO HEADER */}
-        <div className="bg-[#FFFDD0]  text-white p-8 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-6">
-            {/* <div className="w-20 h-20 bg-[#1f6b4a] rounded-2xl flex items-center justify-center text-3xl font-bold uppercase">
-              {userData.service_user_name?.[0]}
-            </div> */}
-            <div>
-              <h1 className="text-3xl mt-10 text-black font-bold uppercase">
-                {userData.service_user_name}
-              </h1>
+        <div className="bg-[#FFFDD0] text-white p-8 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
+  <div className="flex items-center gap-6">
+    <div>
+      <h1 className="text-3xl mt-10 text-black font-bold uppercase">
+        {userData.service_user_name}
+      </h1>
 
-              <div className="flex items-center gap-2 text-slate-500">
-                <Home className="h-4 w-4" />
-                <span className="text-xs font-bold uppercase tracking-tight">
-                  {userData?.property_name || "No Property Assigned"}
-                </span>
-              </div>
-            </div>
-          </div>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2 text-slate-500">
+          <Home className="h-4 w-4" />
+          <span className="text-xs font-bold uppercase tracking-tight">
+            {userData?.property_name || "No Property Assigned"}
+          </span>
+        </div>
+
+        {/* NEW: Export Button under Name and Address */}
+        <Button 
+          onClick={handleExportProfile}
+          className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
+        >
+          <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE (PDF)
+        </Button>
+      </div>
+    </div>
+  </div>
 
           {/* Profile Image Section */}
           <div className="relative group">
