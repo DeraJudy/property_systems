@@ -1003,62 +1003,84 @@ export default function ViewServiceUserProfile() {
   const attachmentsFolder = mainFolder.folder("attachments");
 
   const doc = new jsPDF("p", "mm", "a4");
-  const forestGreen = [18, 61, 43];
+  
+  // Colors based on your preferences
+  const creamBackground = [255, 253, 208]; // #FFFDD0
+  const blackText = [0, 0, 0];
 
-  // Branding Section
-  doc.setTextColor(18, 61, 43);
+  // Apply Cream Background to the entire page
+  doc.setFillColor(...creamBackground);
+  doc.rect(0, 0, doc.internal.pageSize.width, doc.internal.pageSize.height, 'F');
+
+  // --- HEADER SECTION ---
+  doc.setTextColor(...blackText);
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(22);
   doc.text("Kenley Group", 105, 20, { align: "center" });
+  
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
   
   doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
   doc.text(residentName.toUpperCase(), 14, 40);
+  
   doc.setFontSize(10);
-  doc.setTextColor(100);
+  doc.setFont("helvetica", "normal");
   doc.text(`PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`, 14, 46);
   doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
 
-  // --- Support Logs Table ---
-  // Using the imported autoTable function directly
+  // --- SUPPORT LOGS & ATTACHMENTS ---
+  doc.setFont("helvetica", "bold");
+  doc.text("SUPPORT LOGS & ATTACHMENTS", 14, 62);
+
   autoTable(doc, {
-    startY: 60,
-    head: [['DATE', 'STAFF', 'TYPE', 'DUR', 'NOTES']],
+    startY: 65,
+    head: [['DATE', 'STAFF', 'TYPE', 'DUR', 'NOTES', 'FILE']],
     body: logs.map(log => [
       new Date(log.session_date).toLocaleDateString(),
       log.staff_name || "N/A",
       log.type || "GENERAL",
       log.duration || "01:00",
-      log.notes || "N/A"
+      log.notes || "N/A",
+      log.file_url ? "View Document" : "N/A"
     ]),
-    headStyles: { fillColor: forestGreen },
+    headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+    bodyStyles: { fillColor: creamBackground, textColor: blackText },
+    alternateRowStyles: { fillColor: [245, 245, 220] }, // Slightly darker cream for stripes
     theme: 'striped',
-    styles: { fontSize: 9 }
   });
 
-  // --- Key Working Sessions Table ---
+  // --- KEY WORKING SESSIONS ---
+  const currentY = doc.lastAutoTable.finalY + 10;
+  doc.setFont("helvetica", "bold");
+  doc.text("KEY WORKING SESSIONS", 14, currentY);
+
   autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 10,
+    startY: currentY + 3,
     head: [['SESSION TITLE', 'DOC LINK', 'VIDEO LINK']],
     body: kwsDocs.map(kws => [
       kws.title || "N/A",
       kws.doc_url ? "VIEW DOCUMENT" : "N/A",
-      "N/A" // Video link removed per request
+      kws.video_url ? "VIEW VIDEO" : "N/A" // Links shown in table
     ]),
-    headStyles: { fillColor: forestGreen },
-    theme: 'grid'
+    headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+    bodyStyles: { fillColor: creamBackground, textColor: blackText },
+    theme: 'grid',
   });
 
-  // Footer
-  const finalY = doc.internal.pageSize.height - 20;
+  // --- FOOTER SECTION ---
+  const finalY = doc.internal.pageSize.height - 15;
   doc.setFontSize(8);
-  doc.setTextColor(150);
-  doc.text("01733 567888 | kenleygroup.co.uk | 217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, { align: "center" });
+  doc.setTextColor(50);
+  doc.text("01733 567888 - 07429690208 | kenleygroup.co.uk", 105, finalY - 4, { align: "center" });
+  doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, { align: "center" });
 
   const pdfBlob = doc.output("blob");
   mainFolder.file("Summary_Report.pdf", pdfBlob);
 
-  // File Attachment Fetching
+  // --- FILE ATTACHMENTS (In the ZIP) ---
   const fetchPromises = [];
   const addFileToZip = async (url, fileName) => {
     try {
@@ -1067,11 +1089,11 @@ export default function ViewServiceUserProfile() {
       const blob = await response.blob();
       attachmentsFolder.file(fileName, blob);
     } catch (err) {
-      console.error(`Error fetching ${fileName}:`, err);
+      console.error(`Failed to fetch ${fileName}`);
     }
   };
 
-  // Support Log naming logic
+  // Naming Support Logs based on your reference[cite: 4, 5]
   logs.forEach((log, i) => {
     if (log.file_url) {
       const date = new Date(log.session_date).toISOString().split('T')[0];
@@ -1081,19 +1103,20 @@ export default function ViewServiceUserProfile() {
     }
   });
 
-  // KWS naming logic[cite: 4]
+  // Naming KWS docs[cite: 4, 5]
   kwsDocs.forEach((kws, i) => {
     if (kws.doc_url) {
       const ext = kws.doc_url.split('.').pop().split('?')[0];
-      const name = `KWS_${kws.title?.replace(/\s+/g, '_') || i}.${ext}`;
+      const name = `KWS_Doc_${kws.title?.replace(/\s+/g, '_') || i}.${ext}`;
       fetchPromises.push(addFileToZip(kws.doc_url, name));
     }
+    // We do NOT add video files to the ZIP to prevent timeout, but the link remains in the PDF
   });
 
   await Promise.allSettled(fetchPromises);
   const content = await zip.generateAsync({ type: "blob" });
   saveAs(content, `${folderName}.zip`);
-  toast.success("Download started!");
+  toast.success("Export successful!");
 };
 
   // This function now handles both single URL fields (like about_file_url) and array fields

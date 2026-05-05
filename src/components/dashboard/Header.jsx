@@ -116,8 +116,15 @@ export default function Header({ setSidebarOpen }) {
         <User className="mr-2 h-4 w-4" />
         <span>Profile</span>
       </DropdownMenuItem> */}
+
+      <Link href="/profile">
+        <DropdownMenuItem className="cursor-pointer text-[#123d2b] hover:bg-[#f1ede4]">
+           <User className="mr-2 h-4 w-4" />
+          <span>Profile Page</span>
+        </DropdownMenuItem>
+      </Link>
       
-      {/* <DropdownMenuSeparator className="bg-[#e1dbd2]" /> */}
+      <DropdownMenuSeparator className="bg-[#e1dbd2]" />
       
       {/* Logout Link */}
       <Link href="/logout">
