@@ -497,6 +497,7 @@ export default function SupportLogs() {
                     serviceUsers.map((user) => (
                       <button
                         key={user.id}
+                        onClick={() => window.location.href = `/support-logs/${user.id}`}
                         className="group flex flex-col items-center gap-3 transition-transform hover:scale-105 relative"
                       >
                         <div className="relative">
