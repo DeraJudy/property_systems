@@ -395,7 +395,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Folder, User, ChevronLeft } from 'lucide-react';
+import { Folder, ChevronLeft, UserCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageBanner from '@/components/dashboard/PageBanner';
 
@@ -424,7 +424,6 @@ export default function SupportLogs() {
     setSelectedProperty(propertyName);
     setLoading(true);
     
-    // Fetch real data from service_user_intake table
     const { data, error } = await supabase
       .from('service_user_intake')
       .select('*')
@@ -438,22 +437,18 @@ export default function SupportLogs() {
   return (
     <div className="min-h-screen bg-[#FFFDD0] p-8 text-black font-sans">
       <div className="max-w-6xl mx-auto">
-
+        
         <PageBanner title="Support Logs" subtitle="Manage resident support logs" category="people" />
-
-        {/* <header className="mb-12 border-b border-black/10 pb-6">
-          <h1 className="text-4xl font-black uppercase tracking-tighter">Support Logs</h1>
-          <p className="text-sm font-medium mt-2">Select a property folder to view residents</p>
-        </header> */}
 
         <AnimatePresence mode="wait">
           {!selectedProperty ? (
-            /* FOLDER VIEW */
+            /* PROPERTY FOLDERS */
             <motion.div 
+              key="properties"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8"
+              className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mt-12"
             >
               {properties.map((prop) => (
                 <button
@@ -461,68 +456,69 @@ export default function SupportLogs() {
                   onClick={() => handlePropertyClick(prop.property_name)}
                   className="group flex flex-col items-center gap-3 transition-transform hover:scale-105"
                 >
-                  <div className="relative mt-9">
-                    <Folder 
-                      size={100} 
-                      className="text-black fill-black group-hover:text-black group-hover:fill-black transition-all filter drop-shadow-md" 
-                      strokeWidth={1.5}
-                    />
-                  </div>
-                  <span className="text-center font-bold text-sm  tracking-wide wrap-break-word max-w-30">
+                  <Folder 
+                    size={100} 
+                    className="text-black fill-black filter drop-shadow-md transition-all group-hover:opacity-80" 
+                    strokeWidth={1.5}
+                  />
+                  <span className="text-center font-bold text-sm tracking-tight uppercase break-words max-w-[120px]">
                     {prop.property_name}
                   </span>
                 </button>
               ))}
             </motion.div>
           ) : (
-            /* SERVICE USERS LIST */
+            /* SERVICE USER FOLDERS */
             <motion.div 
+              key="users"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="space-y-6"
+              className="space-y-8 mt-8"
             >
-              <button 
-                onClick={() => setSelectedProperty(null)}
-                className="flex items-center gap-2 font-bold uppercase text-xs border-b-2 border-black pb-1 hover:opacity-70 transition-opacity"
-              >
-                <ChevronLeft size={16} /> Back to Folders
-              </button>
-
-              <div className="bg-black text-[#FFFDD0] p-6 rounded-sm mb-8">
-                <h2 className="text-2xl font-black uppercase">{selectedProperty}</h2>
-                <p className="text-xs opacity-80">{serviceUsers.length} Active Residents</p>
+              <div className="flex justify-between items-end border-b-2 border-black pb-4">
+                <div>
+                  <button 
+                    onClick={() => setSelectedProperty(null)}
+                    className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest mb-2 hover:bg-black hover:text-[#FFFDD0] px-2 transition-colors"
+                  >
+                    <ChevronLeft size={14} /> Back to Properties
+                  </button>
+                  <h2 className="text-3xl font-black uppercase tracking-tighter">{selectedProperty}</h2>
+                </div>
+                <p className="font-bold text-xs uppercase opacity-60">{serviceUsers.length} Files Found</p>
               </div>
 
               {loading ? (
-                <div className="py-20 text-center font-bold uppercase animate-pulse">Loading Residents...</div>
+                <div className="py-20 text-center font-black uppercase tracking-widest animate-pulse">Accessing Files...</div>
               ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
                   {serviceUsers.length > 0 ? (
                     serviceUsers.map((user) => (
-                      <div 
-                        key={user.id} 
-                        className="group flex items-center justify-between p-5 border-2 border-black bg-white hover:bg-black hover:text-[#FFFDD0] transition-all"
+                      <button
+                        key={user.id}
+                        className="group flex flex-col items-center gap-3 transition-transform hover:scale-105 relative"
                       >
-                        <div className="flex items-center gap-4">
-                          <User size={24} />
-                          <div>
-                            <p className="font-black uppercase text-lg leading-tight">
-                              {user.service_user_name}
-                            </p>
-                            <p className="text-[10px] font-bold uppercase tracking-widest opacity-60">
-                              Status: {user.status}
-                            </p>
-                          </div>
+                        <div className="relative">
+                          <Folder 
+                            size={100} 
+                            className="text-black fill-black group-hover:text-black group-hover:fill-black transition-all filter drop-shadow-md"
+                            strokeWidth={2}
+                          />
                         </div>
-                        <button className="px-4 py-2 border-2 border-black font-black uppercase text-xs group-hover:border-[#FFFDD0]">
-                          Open Logs
-                        </button>
-                      </div>
+                        <div className="text-center">
+                          <p className="font-bold text-sm  leading-tight tracking-tight px-2">
+                            {user.service_user_name}
+                          </p>
+                          <span className="text-[8px] font-black bg-black text-[#FFFDD0] px-1 mt-1 inline-block uppercase">
+                            {user.status}
+                          </span>
+                        </div>
+                      </button>
                     ))
                   ) : (
-                    <div className="border-2 border-dashed border-black/20 py-20 text-center font-bold uppercase text-black/40">
-                      No service users found in this property
+                    <div className="col-span-full border-4 border-dashed border-black/10 py-20 text-center font-black uppercase text-black/20">
+                      Empty Directory
                     </div>
                   )}
                 </div>
