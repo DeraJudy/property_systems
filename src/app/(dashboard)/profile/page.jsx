@@ -501,7 +501,7 @@ export default function ProfilePage() {
                 <div>
                   <Label>Date Format</Label>
                   <Select defaultValue="dd/mm/yyyy">
-                    <SelectTrigger className="mt-1 w-full sm:w-[200px]">
+                    <SelectTrigger className="mt-1 w-full sm:w-50">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

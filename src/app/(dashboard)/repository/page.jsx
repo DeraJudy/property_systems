@@ -787,7 +787,7 @@ export default function RepositoryPage() {
 
       {/* --- FOLDER CONTENT (INSIDE A FOLDER) --- */}
       {viewMode === "folder" && selectedFolder && (
-        <div className="flex flex-col border border-slate-200 rounded-xl bg-white overflow-hidden shadow-sm min-h-[400px]">
+        <div className="flex flex-col border border-slate-200 rounded-xl bg-white overflow-hidden shadow-sm min-h-100">
           {/* Explorer Address Bar */}
           <div className="flex items-center gap-3 p-3 bg-slate-50 border-b border-slate-200 text-[11px] select-none">
             <Button 
@@ -821,7 +821,7 @@ export default function RepositoryPage() {
                 }
                 return items;
               }).map((file) => (
-                <div key={file.id} className="group flex flex-col items-center gap-2 w-full max-w-[100px]">
+                <div key={file.id} className="group flex flex-col items-center gap-2 w-full max-w-25">
                   <div 
                     className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-blue-50/80 group-hover:border-blue-200 transition-all cursor-pointer"
                     onClick={() => {

@@ -2969,7 +2969,7 @@ export default function ServiceUserList() {
                             </div>
                           </div>
                           <div className="text-center space-y-1">
-                            <p className="text-[11px] font-black uppercase text-black leading-tight max-w-[140px] line-clamp-2">
+                            <p className="text-[11px] font-black uppercase text-black leading-tight max-w-35 line-clamp-2">
                               {property}
                             </p>
                             <p className="text-[9px] font-bold text-gray-400 uppercase">
@@ -2990,7 +2990,8 @@ export default function ServiceUserList() {
                           onClick={() =>
                             router.push(`/service-users/${user.id}`)
                           }
-                          className="cursor-pointer w-28 h-28 relative bg-white rounded-2xl flex items-center justify-center border border-black/5 shadow-xl shadow-black/[0.03] group-hover:border-black group-hover:shadow-black/10 transition-all overflow-hidden"
+                          className="cursor-pointer w-28 h-28 relative bg-white rounded-2xl flex 
+                          items-center justify-center border border-black/5 shadow-xl shadow-black/3 group-hover:border-black group-hover:shadow-black/10 transition-all overflow-hidden"
                         >
                           <div className="absolute top-0 inset-x-0 h-1 bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
 
@@ -3043,7 +3044,7 @@ export default function ServiceUserList() {
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -20 }}
   >
-    <Card className="border-black/5 bg-white shadow-xl shadow-black/[0.02] overflow-hidden rounded-3xl">
+    <Card className="border-black/5 bg-white shadow-xl shadow-black/2 overflow-hidden rounded-3xl">
       <CardContent className="p-0">
         {/* Scrollable wrapper for mobile accessibility */}
         <div className="overflow-x-auto scrollbar-hide">
@@ -3091,7 +3092,8 @@ export default function ServiceUserList() {
                           getInitials(user.service_user_name)
                         )}
                       </div>
-                      <span className="font-black text-black uppercase tracking-tight text-xs md:text-sm truncate max-w-[120px] md:max-w-none">
+                      <span className="font-black text-black uppercase tracking-tight text-xs md:text-sm 
+                      truncate max-w-30 md:max-w-none">
                         {user.service_user_name}
                       </span>
                     </div>
@@ -3244,7 +3246,7 @@ export default function ServiceUserList() {
         open={!!userToDelete}
         onOpenChange={(open) => !open && setUserToDelete(null)}
       >
-        <AlertDialogContent className="bg-white border-black/10 rounded-[2rem] p-8 shadow-3xl">
+        <AlertDialogContent className="bg-white border-black/10 rounded-4xl p-8 shadow-3xl">
           <AlertDialogHeader>
             <div className="h-14 w-14 rounded-2xl bg-red-50 flex items-center justify-center mb-4">
               <Trash2 className="text-red-600" size={28} />

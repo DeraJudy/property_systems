@@ -108,7 +108,7 @@ const page = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-background via-background to-secondary/30">
+    <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-background via-background to-secondary/30">
       {/* Decorative Glow */}
       <div className="pointer-events-none absolute -top-32 right-0 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 

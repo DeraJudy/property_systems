@@ -180,7 +180,7 @@ const AuditRunPage = () => {
   // --- Completion View ---
   if (completed) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-emerald-500/10 px-4 py-10 sm:py-16">
+      <div className="min-h-screen bg-linear-to-br from-background via-background to-emerald-500/10 px-4 py-10 sm:py-16">
         <div className="mx-auto max-w-2xl space-y-6">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
@@ -248,7 +248,7 @@ const AuditRunPage = () => {
     <div className="min-h-screen bg-background pb-32">
       <div className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
         <motion.div
-          className="h-1 bg-gradient-to-r from-emerald-500 via-blue-500 to-amber-500"
+          className="h-1 bg-linear-to-r from-emerald-500 via-blue-500 to-amber-500"
           animate={{ width: `${progress}%` }}
           style={{ boxShadow: "0 0 15px rgba(16, 185, 129, 0.5)" }}
         />
