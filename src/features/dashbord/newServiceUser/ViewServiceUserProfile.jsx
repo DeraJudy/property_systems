@@ -1478,19 +1478,19 @@ export default function ViewServiceUserProfile() {
           <TabsList className="bg-[#e8e1d6] p-1 border border-[#e1dbd2] overflow-x-auto justify-start h-auto">
             <TabsTrigger
               value="about"
-              className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
               About Me
             </TabsTrigger>
             <TabsTrigger
               value="logs"
-              className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
               Support Logs
             </TabsTrigger>
             <TabsTrigger
               value="documents"
-              className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
               Documents
             </TabsTrigger>
@@ -1502,7 +1502,7 @@ export default function ViewServiceUserProfile() {
             </TabsTrigger>
             <TabsTrigger
               value="onboarding"
-              className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text-black"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
               Onboarding
             </TabsTrigger>
@@ -1514,7 +1514,7 @@ export default function ViewServiceUserProfile() {
             </TabsTrigger>
             <TabsTrigger
               value="kws"
-              className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text-black"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
               Key Working Session
             </TabsTrigger>

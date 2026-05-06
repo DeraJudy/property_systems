@@ -1,20 +1,39 @@
 "use client";
 
-import React, { useState, useEffect, use, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { 
-  ChevronLeft, Calendar, User, Download, Search, 
-  FileClock, ClipboardList, Trash2, Plus, FileText, Edit 
-} from 'lucide-react';
-
+import React, { useState, useEffect, use, useMemo } from "react";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  ChevronLeft,
+  Calendar,
+  User,
+  Download,
+  Search,
+  FileClock,
+  ClipboardList,
+  Trash2,
+  Plus,
+  FileText,
+  Edit, ShieldAlert,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 // Shadcn UI components (Assumed paths)
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import PageBanner from '@/components/dashboard/PageBanner';
+import PageBanner from "@/components/dashboard/PageBanner";
+import { toast } from "sonner";
 
 export default function UserSupportLogs({ params: paramsPromise }) {
   const params = use(paramsPromise);
@@ -26,19 +45,27 @@ export default function UserSupportLogs({ params: paramsPromise }) {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  
+
+  const [docToDelete, setDocToDelete] = useState(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [logToDelete, setLogToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   // Sorting State
-  const [sortConfig, setSortConfig] = useState({ key: 'session_date', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState({
+    key: "session_date",
+    direction: "desc",
+  });
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      
+
       // 1. Get User Name
       const { data: userData, error: userError } = await supabase
-        .from('service_user_intake')
-        .select('service_user_name')
-        .eq('id', id)
+        .from("service_user_intake")
+        .select("service_user_name")
+        .eq("id", id)
         .single();
 
       if (userError || !userData) {
@@ -50,13 +77,13 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
       // 2. Get Logs
       const { data: logData, error: logError } = await supabase
-        .from('support_logs')
-        .select('*')
-        .eq('service_user_name', userData.service_user_name);
+        .from("support_logs")
+        .select("*")
+        .eq("service_user_name", userData.service_user_name);
 
       if (logError) console.error("Error fetching logs:", logError);
       else setLogs(logData || []);
-      
+
       setLoading(false);
     };
 
@@ -69,17 +96,22 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
     // Filter
     if (searchTerm) {
-      result = result.filter(log => 
-        log.support_worker_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.session_type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.notes?.toLowerCase().includes(searchTerm.toLowerCase())
+      result = result.filter(
+        (log) =>
+          log.support_worker_name
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          log.session_type?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          log.notes?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
     // Sort
     result.sort((a, b) => {
-      if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
+      if (a[sortConfig.key] < b[sortConfig.key])
+        return sortConfig.direction === "asc" ? -1 : 1;
+      if (a[sortConfig.key] > b[sortConfig.key])
+        return sortConfig.direction === "asc" ? 1 : -1;
       return 0;
     });
 
@@ -88,22 +120,73 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
   // Handlers
   const toggleSortOrder = () => {
-    setSortConfig(prev => ({
-      key: 'session_date',
-      direction: prev.direction === 'asc' ? 'desc' : 'asc'
+    setSortConfig((prev) => ({
+      key: "session_date",
+      direction: prev.direction === "asc" ? "desc" : "asc",
     }));
+  };
+
+  // Add this function to handle the database deletion(Support Plan)
+    const handleDeleteLog = (log) => {
+      setLogToDelete(log);
+      setDeleteConfirmText(""); // Reset text when opening modal
+    };
+  
+    const confirmDelete = async () => {
+    // 1. Pattern Check: Double check the text matches "DELETE"
+    if (deleteConfirmText !== "DELETE") {
+      return toast.error("Please type DELETE to confirm");
+    }
+    if (!logToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      // 2. Step 1: Delete from Storage first using the exact file_path from DB
+      // This matches the ${id}/${fileName} structure from SupportLogNewPage
+      if (logToDelete.file_path) {
+        const { error: storageError } = await supabase.storage
+          .from("support_documents")
+          .remove([logToDelete.file_path]);
+
+        if (storageError) {
+          console.error("Storage cleanup error:", storageError.message);
+          // We continue to ensure the DB record is removed even if the file is missing
+        }
+      }
+
+      // 3. Step 2: Delete from Database
+      const { error: dbError } = await supabase
+        .from("support_logs")
+        .delete()
+        .eq("id", logToDelete.id);
+
+      if (dbError) throw dbError;
+
+      toast.success("Support log and file deleted successfully");
+      setLogToDelete(null);
+      setDeleteConfirmText("");
+      fetchAllData(); // Refresh your table list
+    } catch (err) {
+      console.error(err);
+      toast.error("Deletion failed");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#FFFDD0] p-8 text-black font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
-        
         {/* Banner Section */}
-        <PageBanner title="Resident Support Logs" subtitle={userName || "Loading..."} category="people" />
+        <PageBanner
+          title="Resident Support Logs"
+          subtitle={userName || "Loading..."}
+          category="people"
+        />
 
         {/* Top Navigation & Search Bar */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mt-4">
-          <button 
+          <button
             onClick={() => router.back()}
             className="flex items-center gap-2 font-black uppercase text-xs border-b-2 border-black pb-1 hover:opacity-70 transition-opacity"
           >
@@ -112,7 +195,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 opacity-40 text-black" />
-            <input 
+            <input
               type="text"
               placeholder="SEARCH LOGS..."
               className="w-full bg-white border-2 border-black p-2 pl-10 font-bold text-xs uppercase focus:bg-black focus:text-[#FFFDD0] transition-all outline-none"
@@ -142,10 +225,16 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                     setSortConfig({ key, direction });
                   }}
                 >
-                  <option value="session_date-desc">Date: Newest to Oldest</option>
-                  <option value="session_date-asc">Date: Oldest to Newest</option>
+                  <option value="session_date-desc">
+                    Date: Newest to Oldest
+                  </option>
+                  <option value="session_date-asc">
+                    Date: Oldest to Newest
+                  </option>
                   <option value="support_worker_name-asc">Staff: A to Z</option>
-                  <option value="support_worker_name-desc">Staff: Z to A</option>
+                  <option value="support_worker_name-desc">
+                    Staff: Z to A
+                  </option>
                   <option value="session_type-asc">Type: A to Z</option>
                   <option value="session_type-desc">Type: Z to A</option>
                 </select>
@@ -156,7 +245,10 @@ export default function UserSupportLogs({ params: paramsPromise }) {
               </Button> */}
 
               <Link href={`/service-users/${id}/add`}>
-                <Button variant="outline" className="border-[#123d2b] text-black hover:bg-[#123d2b] hover:text-white h-9 uppercase font-black text-[10px]">
+                <Button
+                  variant="outline"
+                  className="border-[#123d2b] text-black hover:bg-[#123d2b] hover:text-white h-9 uppercase font-black text-[10px]"
+                >
                   <Plus className="mr-2 h-4 w-4" /> Add Support Log
                 </Button>
               </Link>
@@ -165,20 +257,26 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
           <CardContent className="pt-6">
             {loading ? (
-              <div className="text-center py-20 font-black uppercase text-xs animate-pulse">Loading Logs...</div>
+              <div className="text-center py-20 font-black uppercase text-xs animate-pulse">
+                Loading Logs...
+              </div>
             ) : sortedAndFilteredLogs.length > 0 ? (
               <div className="overflow-hidden border border-black rounded-xl bg-white shadow-sm">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
                     <tr className="bg-black text-[#FFFDD0] uppercase text-[10px] font-black tracking-widest">
-                      <th 
+                      <th
                         className="py-4 px-4 cursor-pointer hover:bg-zinc-800 transition-colors"
                         onClick={toggleSortOrder}
                       >
                         <div className="flex items-center gap-1">
                           Date {sortConfig.direction === "asc" ? "↑" : "↓"}
                           <span className="text-[8px] opacity-50 ml-1">
-                            ({sortConfig.direction === "asc" ? "Oldest" : "Newest"})
+                            (
+                            {sortConfig.direction === "asc"
+                              ? "Oldest"
+                              : "Newest"}
+                            )
                           </span>
                         </div>
                       </th>
@@ -192,7 +290,10 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                   </thead>
                   <tbody className="divide-y divide-black/5">
                     {sortedAndFilteredLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-[#FFFDD0]/50 transition-colors group cursor-pointer">
+                      <tr
+                        key={log.id}
+                        className="hover:bg-[#FFFDD0]/50 transition-colors group cursor-pointer"
+                      >
                         <td className="py-4 px-4 whitespace-nowrap font-bold text-black">
                           {new Date(log.session_date).toLocaleDateString()}
                         </td>
@@ -200,32 +301,58 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                           {log.support_worker_name}
                         </td>
                         <td className="py-4 px-4">
-                          <Badge variant="outline" className="text-[10px] uppercase border-black text-black bg-transparent font-black">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] uppercase border-black text-black bg-transparent font-black"
+                          >
                             {log.session_type}
                           </Badge>
                         </td>
                         <td className="py-4 px-4 font-mono text-xs text-black font-bold">
                           {log.duration}
                         </td>
-                        <td className="py-4 px-4 text-xs text-black/60 max-w-40 truncate" title={log.notes}>
+                        <td
+                          className="py-4 px-4 text-xs text-black/60 max-w-40 truncate"
+                          title={log.notes}
+                        >
                           {log.notes}
                         </td>
                         <td className="py-4 px-4">
                           {log.file_url ? (
                             <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#123d2b]/10 px-2 py-1 rounded w-fit">
-                              <FileText className="w-3 h-3 text-[#123d2b]" /> Linked
+                              <FileText className="w-3 h-3 text-[#123d2b]" />{" "}
+                              Linked
                             </div>
                           ) : (
-                            <span className="text-[10px] text-gray-400 italic">None</span>
+                            <span className="text-[10px] text-gray-400 italic">
+                              None
+                            </span>
                           )}
                         </td>
-                        <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                        <td
+                          className="py-4 px-4 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-black hover:bg-black hover:text-[#FFFDD0]" 
-                              onClick={() => router.push(`/service-users/${id}/editSupport`)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-black hover:bg-black hover:text-[#FFFDD0]"
+                              onClick={() =>
+                                router.push(`/service-users/${id}/editSupport`)
+                              }
+                            >
                               <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:bg-red-50">
+                            {/* <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:bg-red-50">
+                              <Trash2 className="h-4 w-4" />
+                            </Button> */}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-red-500 hover:bg-red-50"
+                              onClick={() => handleDeleteLog(log)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
@@ -238,12 +365,58 @@ export default function UserSupportLogs({ params: paramsPromise }) {
             ) : (
               <div className="text-center py-20 bg-white border border-black rounded-xl">
                 <FileClock size={40} className="mx-auto opacity-10 mb-4" />
-                <p className="font-black uppercase text-xs opacity-40">No logs found for this resident</p>
+                <p className="font-black uppercase text-xs opacity-40">
+                  No logs found for this resident
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
+
+      {/* DELETE CONFIRMATION */}
+              <Dialog
+  open={!!logToDelete}
+  onOpenChange={(open) => !open && setLogToDelete(null)}
+>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle className="text-red-600 flex items-center gap-2">
+        <ShieldAlert /> Confirm Deletion
+      </DialogTitle>
+      <DialogDescription>
+        This action is permanent. This will delete the log for {logToDelete?.support_worker_name} and any attached files.
+      </DialogDescription>
+    </DialogHeader>
+    <div className="space-y-4 py-4">
+      <p className="text-sm">
+        Type <span className="font-bold text-red-600">DELETE</span> to confirm.
+      </p>
+      <Input
+        value={deleteConfirmText}
+        onChange={(e) => setDeleteConfirmText(e.target.value)}
+        placeholder="DELETE"
+      />
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          className="flex-1"
+          onClick={() => setLogToDelete(null)}
+        >
+          Cancel
+        </Button>
+        <Button
+          variant="destructive"
+          className="flex-1"
+          disabled={deleteConfirmText !== "DELETE" || isDeleting}
+          onClick={confirmDelete}
+        >
+          {isDeleting ? "Deleting..." : "Delete"}
+        </Button>
+      </div>
+    </div>
+  </DialogContent>
+</Dialog>
     </div>
   );
 }
