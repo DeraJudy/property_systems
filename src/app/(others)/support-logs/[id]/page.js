@@ -15,7 +15,9 @@ import {
   Trash2,
   Plus,
   FileText,
-  Edit, ShieldAlert, Copy,
+  Edit,
+  ShieldAlert,
+  Copy,
 } from "lucide-react";
 import {
   Dialog,
@@ -128,12 +130,12 @@ export default function UserSupportLogs({ params: paramsPromise }) {
   };
 
   // Add this function to handle the database deletion(Support Plan)
-    const handleDeleteLog = (log) => {
-      setLogToDelete(log);
-      setDeleteConfirmText(""); // Reset text when opening modal
-    };
-  
-    const confirmDelete = async () => {
+  const handleDeleteLog = (log) => {
+    setLogToDelete(log);
+    setDeleteConfirmText(""); // Reset text when opening modal
+  };
+
+  const confirmDelete = async () => {
     // 1. Pattern Check: Double check the text matches "DELETE"
     if (deleteConfirmText !== "DELETE") {
       return toast.error("Please type DELETE to confirm");
@@ -272,20 +274,18 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                       >
                         <div className="flex items-center gap-1">
                           Date {sortConfig.direction === "asc" ? "↑" : "↓"}
-                          <span className="text-[8px] opacity-50 ml-1">
-                            (
-                            {sortConfig.direction === "asc"
-                              ? "Oldest"
-                              : "Newest"}
-                            )
-                          </span>
                         </div>
                       </th>
-                      <th className="py-4 px-4">Staff</th>
-                      <th className="py-4 px-4">Type</th>
-                      <th className="py-4 px-4">Duration</th>
-                      <th className="py-4 px-4">Notes</th>
-                      <th className="py-4 px-4">Attachment</th>
+                      {/* Hide these on mobile, show on medium screens and up */}
+                      <th className="py-4 px-4 hidden md:table-cell">Staff</th>
+                      <th className="py-4 px-4 hidden md:table-cell">Type</th>
+                      <th className="py-4 px-4 hidden md:table-cell">
+                        Duration
+                      </th>
+                      <th className="py-4 px-4 hidden md:table-cell">Notes</th>
+                      <th className="py-4 px-4 hidden md:table-cell">
+                        Attachment
+                      </th>
                       <th className="py-4 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -299,10 +299,12 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                         <td className="py-4 px-4 whitespace-nowrap font-bold text-black">
                           {new Date(log.session_date).toLocaleDateString()}
                         </td>
-                        <td className="py-4 px-4 text-black font-bold uppercase text-xs">
+
+                        {/* Apply hidden md:table-cell to match headers */}
+                        <td className="py-4 px-4 text-black font-bold uppercase text-xs hidden md:table-cell">
                           {log.support_worker_name}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-4 hidden md:table-cell">
                           <Badge
                             variant="outline"
                             className="text-[10px] uppercase border-black text-black bg-transparent font-black"
@@ -310,16 +312,16 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                             {log.session_type}
                           </Badge>
                         </td>
-                        <td className="py-4 px-4 font-mono text-xs text-black font-bold">
+                        <td className="py-4 px-4 font-mono text-xs text-black font-bold hidden md:table-cell">
                           {log.duration}
                         </td>
                         <td
-                          className="py-4 px-4 text-xs text-black/60 max-w-40 truncate"
+                          className="py-4 px-4 text-xs text-black/60 max-w-40 truncate hidden md:table-cell"
                           title={log.notes}
                         >
                           {log.notes}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-4 hidden md:table-cell">
                           {log.file_url ? (
                             <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#123d2b]/10 px-2 py-1 rounded w-fit">
                               <FileText className="w-3 h-3 text-[#123d2b]" />{" "}
@@ -331,6 +333,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                             </span>
                           )}
                         </td>
+
                         <td
                           className="py-4 px-4 text-right"
                           onClick={(e) => e.stopPropagation()}
@@ -346,9 +349,6 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
-                            {/* <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:bg-red-50">
-                              <Trash2 className="h-4 w-4" />
-                            </Button> */}
                             <Button
                               variant="ghost"
                               size="icon"
@@ -377,163 +377,162 @@ export default function UserSupportLogs({ params: paramsPromise }) {
       </div>
 
       {/* DELETE CONFIRMATION */}
-              <Dialog
-  open={!!logToDelete}
-  onOpenChange={(open) => !open && setLogToDelete(null)}
->
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle className="text-red-600 flex items-center gap-2">
-        <ShieldAlert /> Confirm Deletion
-      </DialogTitle>
-      <DialogDescription>
-        This action is permanent. This will delete the log for {logToDelete?.support_worker_name} and any attached files.
-      </DialogDescription>
-    </DialogHeader>
-    <div className="space-y-4 py-4">
-      <p className="text-sm">
-        Type <span className="font-bold text-red-600">DELETE</span> to confirm.
-      </p>
-      <Input
-        value={deleteConfirmText}
-        onChange={(e) => setDeleteConfirmText(e.target.value)}
-        placeholder="DELETE"
-      />
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="flex-1"
-          onClick={() => setLogToDelete(null)}
-        >
-          Cancel
-        </Button>
-        <Button
-          variant="destructive"
-          className="flex-1"
-          disabled={deleteConfirmText !== "DELETE" || isDeleting}
-          onClick={confirmDelete}
-        >
-          {isDeleting ? "Deleting..." : "Delete"}
-        </Button>
-      </div>
-    </div>
-  </DialogContent>
-</Dialog>
-
-<Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
-          <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
-            <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
-              <DialogTitle className="text-black flex items-center gap-2">
-                <ClipboardList className="h-5 w-5" /> Support Log Details
-              </DialogTitle>
-            </DialogHeader>
-
-            {/* SCROLLABLE AREA START */}
-            <div className="py-6 space-y-6 overflow-y-auto flex-1 pr-2 custom-scrollbar">
-              {selectedLog && (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-[10px] font-black uppercase text-gray-400">
-                        Date & Time
-                      </Label>
-                      <p className="text-sm font-bold text-black">
-                        {new Date(
-                          selectedLog.session_date,
-                        ).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div>
-                      <Label className="text-[10px] font-black uppercase text-gray-400">
-                        Duration
-                      </Label>
-                      <p className="text-sm font-bold text-black">
-                        {selectedLog.duration}
-                      </p>
-                    </div>
-                    <div>
-                      <Label className="text-[10px] font-black uppercase text-gray-400">
-                        Support Worker
-                      </Label>
-                      <p className="text-sm font-bold text-black">
-                        {selectedLog.support_worker_name}
-                      </p>
-                    </div>
-                    <div>
-                      <Label className="text-[10px] font-black uppercase text-gray-400">
-                        Session Type
-                      </Label>
-                      <div>
-                        <Badge className="bg-black text-white text-[10px] uppercase">
-                          {selectedLog.session_type}
-                        </Badge>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
-                    <div className="flex justify-between items-center mb-2">
-                      <Label className="text-[10px] font-black uppercase text-gray-400 block">
-                        Detailed Notes
-                      </Label>
-                      <button
-                        onClick={() => {
-                          if (selectedLog?.notes) {
-                            navigator.clipboard.writeText(selectedLog.notes);
-                            toast.success("Notes copied to clipboard");
-                          }
-                        }}
-                        className="flex items-center gap-1 text-[10px] font-black text-black 
-                        hover:text-black transition-colors uppercase"
-                      >
-                        <Copy className="h-3 w-3" /> Copy
-                      </button>
-                    </div>
-                    {/* Notes will wrap and expand this container, which is now scrollable */}
-                    <p className="text-sm text-gray-700 leading-relaxed italic whitespace-pre-wrap">
-                      "
-                      {selectedLog.notes ||
-                        "No notes provided for this session."}
-                      "
-                    </p>
-                  </div>
-
-
-                  {selectedLog.file_url && (
-                    <div className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] 
-                    rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-5 w-5 text-black" />
-                        <span className="text-xs font-bold text-black">
-                          Attached Record
-                        </span>
-                      </div>
-                      <Button
-                        size="sm"
-                        className="bg-black hover:bg-black h-8 text-[10px] font-black"
-                        onClick={() => openDocument(selectedLog.file_url)}
-                      >
-                        VIEW ATTACHMENT
-                      </Button>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-            {/* SCROLLABLE AREA END */}
-
-            <DialogFooter className="border-t border-[#f7f2e9] pt-4 shrink-0">
+      <Dialog
+        open={!!logToDelete}
+        onOpenChange={(open) => !open && setLogToDelete(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-red-600 flex items-center gap-2">
+              <ShieldAlert /> Confirm Deletion
+            </DialogTitle>
+            <DialogDescription>
+              This action is permanent. This will delete the log for{" "}
+              {logToDelete?.support_worker_name} and any attached files.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm">
+              Type <span className="font-bold text-red-600">DELETE</span> to
+              confirm.
+            </p>
+            <Input
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+            />
+            <div className="flex gap-2">
               <Button
                 variant="outline"
-                onClick={() => setSelectedLog(null)}
-                className="w-full"
+                className="flex-1"
+                onClick={() => setLogToDelete(null)}
               >
-                Close Record
+                Cancel
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              <Button
+                variant="destructive"
+                className="flex-1"
+                disabled={deleteConfirmText !== "DELETE" || isDeleting}
+                onClick={confirmDelete}
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
+      <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
+        <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
+          <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
+            <DialogTitle className="text-black flex items-center gap-2">
+              <ClipboardList className="h-5 w-5" /> Support Log Details
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* SCROLLABLE AREA START */}
+          <div className="py-6 space-y-6 overflow-y-auto flex-1 pr-2 custom-scrollbar">
+            {selectedLog && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-[10px] font-black uppercase text-gray-400">
+                      Date & Time
+                    </Label>
+                    <p className="text-sm font-bold text-black">
+                      {new Date(selectedLog.session_date).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-[10px] font-black uppercase text-gray-400">
+                      Duration
+                    </Label>
+                    <p className="text-sm font-bold text-black">
+                      {selectedLog.duration}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-[10px] font-black uppercase text-gray-400">
+                      Support Worker
+                    </Label>
+                    <p className="text-sm font-bold text-black">
+                      {selectedLog.support_worker_name}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-[10px] font-black uppercase text-gray-400">
+                      Session Type
+                    </Label>
+                    <div>
+                      <Badge className="bg-black text-white text-[10px] uppercase">
+                        {selectedLog.session_type}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
+                  <div className="flex justify-between items-center mb-2">
+                    <Label className="text-[10px] font-black uppercase text-gray-400 block">
+                      Detailed Notes
+                    </Label>
+                    <button
+                      onClick={() => {
+                        if (selectedLog?.notes) {
+                          navigator.clipboard.writeText(selectedLog.notes);
+                          toast.success("Notes copied to clipboard");
+                        }
+                      }}
+                      className="flex items-center gap-1 text-[10px] font-black text-black 
+                        hover:text-black transition-colors uppercase"
+                    >
+                      <Copy className="h-3 w-3" /> Copy
+                    </button>
+                  </div>
+                  {/* Notes will wrap and expand this container, which is now scrollable */}
+                  <p className="text-sm text-gray-700 leading-relaxed italic whitespace-pre-wrap">
+                    "
+                    {selectedLog.notes || "No notes provided for this session."}
+                    "
+                  </p>
+                </div>
+
+                {selectedLog.file_url && (
+                  <div
+                    className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] 
+                    rounded-lg"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-black" />
+                      <span className="text-xs font-bold text-black">
+                        Attached Record
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      className="bg-black hover:bg-black h-8 text-[10px] font-black"
+                      onClick={() => openDocument(selectedLog.file_url)}
+                    >
+                      VIEW ATTACHMENT
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {/* SCROLLABLE AREA END */}
+
+          <DialogFooter className="border-t border-[#f7f2e9] pt-4 shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => setSelectedLog(null)}
+              className="w-full"
+            >
+              Close Record
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
