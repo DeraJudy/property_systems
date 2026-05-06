@@ -423,7 +423,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
           <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
             <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
-              <DialogTitle className="text-[#123d2b] flex items-center gap-2">
+              <DialogTitle className="text-black flex items-center gap-2">
                 <ClipboardList className="h-5 w-5" /> Support Log Details
               </DialogTitle>
             </DialogHeader>
@@ -437,7 +437,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Date & Time
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {new Date(
                           selectedLog.session_date,
                         ).toLocaleDateString()}
@@ -447,7 +447,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Duration
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {selectedLog.duration}
                       </p>
                     </div>
@@ -455,7 +455,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Support Worker
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {selectedLog.support_worker_name}
                       </p>
                     </div>
@@ -464,7 +464,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                         Session Type
                       </Label>
                       <div>
-                        <Badge className="bg-[#1f6b4a] text-white text-[10px] uppercase">
+                        <Badge className="bg-black text-white text-[10px] uppercase">
                           {selectedLog.session_type}
                         </Badge>
                       </div>
@@ -483,7 +483,8 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                             toast.success("Notes copied to clipboard");
                           }
                         }}
-                        className="flex items-center gap-1 text-[10px] font-black text-black hover:text-[#123d2b] transition-colors uppercase"
+                        className="flex items-center gap-1 text-[10px] font-black text-black 
+                        hover:text-black transition-colors uppercase"
                       >
                         <Copy className="h-3 w-3" /> Copy
                       </button>
@@ -499,16 +500,17 @@ export default function UserSupportLogs({ params: paramsPromise }) {
 
 
                   {selectedLog.file_url && (
-                    <div className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] rounded-lg">
+                    <div className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] 
+                    rounded-lg">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-5 w-5 text-[#1f6b4a]" />
-                        <span className="text-xs font-bold text-[#123d2b]">
+                        <FileText className="h-5 w-5 text-black" />
+                        <span className="text-xs font-bold text-black">
                           Attached Record
                         </span>
                       </div>
                       <Button
                         size="sm"
-                        className="bg-[#1f6b4a] hover:bg-[#123d2b] h-8 text-[10px] font-black"
+                        className="bg-black hover:bg-black h-8 text-[10px] font-black"
                         onClick={() => openDocument(selectedLog.file_url)}
                       >
                         VIEW ATTACHMENT
