@@ -5262,7 +5262,24 @@ const handleCopy = (log) => {
                         </Badge>
                       </div>
                     </div>
+                    <div>
+                      <Label className="text-[10px] font-black uppercase text-gray-400">
+                        Follow Up Date
+                      </Label>
+                      <p className="text-sm font-bold text-[#123d2b]">
+                        {selectedLog.follow_up_date}
+                      </p>
                   </div>
+                    <div>
+                      <Label className="text-[10px] font-black uppercase text-gray-400">
+                        Session Mode
+                      </Label>
+                      <p className="text-sm font-bold capitalize text-[#123d2b]">
+                        {selectedLog.session_mode}
+                      </p>
+                  </div>
+                  </div>
+
 
                   <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
@@ -5283,10 +5300,8 @@ const handleCopy = (log) => {
                     </div>
                     {/* Notes will wrap and expand this container, which is now scrollable */}
                     <p className="text-sm text-gray-700 leading-relaxed italic whitespace-pre-wrap">
-                      "
                       {selectedLog.notes ||
                         "No notes provided for this session."}
-                      "
                     </p>
                   </div>
 
