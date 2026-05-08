@@ -83,7 +83,7 @@ const navSections = [
       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
       { title: "Inbox", url: "/inbox", icon: BellIcon },
-      // { title: "Permissions", url: "/permissions", icon: ShieldCheck },
+      { title: "Permissions", url: "/permissions", icon: ShieldCheck },
     ],
   },
   // {
