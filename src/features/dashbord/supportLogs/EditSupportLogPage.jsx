@@ -132,41 +132,55 @@ const fetchLogData = async () => {
   };
 
   const handleUpdate = async () => {
-  setLoading(true);
-  try {
-    let uploadedFilePath = formData.file_path;
-    let publicUrl = formData.file_url;
+    setLoading(true);
+    try {
+      let uploadedFilePath = formData.file_path;
+      let publicUrl = formData.file_url;
 
-    if (selectedFile) {
-      // ... (your existing file upload logic)
+      // 1. Handle New File Upload
+      if (selectedFile) {
+        const fileExt = selectedFile.name.split(".").pop();
+        const fileName = `${Math.random()}.${fileExt}`;
+        const filePath = `support-logs/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("support_documents") // Replace with your actual bucket name
+          .upload(filePath, selectedFile);
+
+        if (uploadError) throw uploadError;
+
+        uploadedFilePath = filePath;
+        const { data: urlData } = supabase.storage
+          .from("support_documents")
+          .getPublicUrl(filePath);
+        
+        publicUrl = urlData.publicUrl;
+      }
+
+      // 2. Destructure to avoid sending DB-generated fields
+      const { id, created_at, updated_at, file_url, file_path, ...updateData } = formData;
+
+      // 3. Update Database
+      const { error: updateError } = await supabase
+        .from("support_logs")
+        .update({
+          ...updateData,
+          file_path: uploadedFilePath, // Use the new path if uploaded, or old if not
+          file_url: publicUrl,         // Use the new URL if uploaded, or old if not
+        })
+        .eq("id", logId);
+
+      if (updateError) throw updateError;
+
+      toast.success("Support log updated successfully");
+      router.back();
+    } catch (error) {
+      console.error("Full Update Error:", error);
+      toast.error(`Update failed: ${error.message}`);
+    } finally {
+      setLoading(false);
     }
-
-    // DESTRICTURING: Remove columns that Supabase shouldn't manually update
-    // We remove 'id' because it's the primary key
-    // We remove 'created_at' and 'updated_at' because the DB handles them
-    const { id, created_at, updated_at, ...updateData } = formData;
-
-    const { error: updateError } = await supabase
-      .from("support_logs")
-      .update({
-        ...updateData,
-        file_path: uploadedFilePath,
-        file_url: publicUrl,
-        // Remove 'updated_at: new Date()' from here
-      })
-      .eq("id", logId);
-
-    if (updateError) throw updateError;
-
-    toast.success("Support log updated successfully");
-    router.back();
-  } catch (error) {
-    console.error("Full Update Error:", error);
-    toast.error(`Update failed: ${error.message}`);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
 
   if (fetching) {
