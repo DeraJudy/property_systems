@@ -123,7 +123,7 @@ const VideoSection = () => {
           transition={{ duration: 0.7 }}
           className="mx-auto max-w-5xl"
         >
-          <div className="overflow-hidden rounded-4xl border border-border bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-4xl border border-border bg-primary shadow-2xl">
             <div className="relative aspect-video">
               <iframe
                 src="https://player.vimeo.com/video/1081663648?h=35d90c4ba0&badge=0&autopause=0&player_id=0&app_id=58479&transparent=0&color=000000"
@@ -158,7 +158,7 @@ const VideoSection = () => {
                 </p>
               </div>
               <div className="overflow-hidden rounded-xl border border-border shadow-lg md:w-80">
-                <div className="relative aspect-video bg-black">
+                <div className="relative aspect-video bg-primary">
                   <iframe
                     src="https://player.vimeo.com/video/1035980441?h=d3875df656&badge=0&autopause=0&player_id=0&app_id=58479&transparent=0&color=000000"
                     className="absolute inset-0 h-full w-full"

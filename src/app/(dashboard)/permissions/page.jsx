@@ -64,27 +64,27 @@ export default function PermissionsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 rounded-xl border border-border shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-blue-600" />
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <ShieldCheck className="h-6 w-6 text-muted-foreground" />
             Access Control Matrix
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Define which user roles can view specific sections of the platform.
           </p>
         </div>
         <div className="flex gap-3">
-          <button 
+          <button
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-lg hover:bg-muted"
           >
             <RefreshCw className="h-4 w-4" />
             Reset
           </button>
-          <button 
+          <button
             onClick={handleSave}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             <Save className="h-4 w-4" />
             Save Changes
@@ -93,16 +93,16 @@ export default function PermissionsPage() {
       </div>
 
       {/* Matrix Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="p-4 text-xs font-semibold uppercase text-gray-500 sticky left-0 bg-gray-50 z-10">
+              <tr className="bg-muted border-b border-border">
+                <th className="p-4 text-xs font-semibold uppercase text-muted-foreground sticky left-0 bg-muted z-10">
                   Page / Feature
                 </th>
                 {roles.map((role) => (
-                  <th key={role.id} className="p-4 text-xs font-semibold uppercase text-gray-500 text-center">
+                  <th key={role.id} className="p-4 text-xs font-semibold uppercase text-muted-foreground text-center">
                     {role.label}
                   </th>
                 ))}
@@ -110,10 +110,10 @@ export default function PermissionsPage() {
             </thead>
             <tbody>
               {pages.map((page) => (
-                <tr key={page.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                  <td className="p-4 font-medium text-gray-700 sticky left-0 bg-white z-10 border-r border-gray-50">
+                <tr key={page.id} className="border-b border-border hover:bg-muted transition-colors">
+                  <td className="p-4 font-medium text-foreground sticky left-0 bg-card z-10 border-r border-border">
                     {page.label}
-                    <div className="text-[10px] text-gray-400 font-normal">{page.id}</div>
+                    <div className="text-[10px] text-muted-foreground font-normal">{page.id}</div>
                   </td>
                   {roles.map((role) => {
                     const hasAccess = permissions[role.id]?.includes(page.id);
@@ -123,9 +123,9 @@ export default function PermissionsPage() {
                           onClick={() => togglePermission(role.id, page.id)}
                           disabled={role.id === "admin"} // Protect Admin role
                           className={`inline-flex items-center justify-center w-10 h-10 rounded-full transition-all ${
-                            hasAccess 
-                              ? "bg-green-100 text-green-700 hover:bg-green-200" 
-                              : "bg-red-50 text-red-400 hover:bg-red-100"
+                            hasAccess
+                              ? "bg-muted text-foreground hover:bg-accent"
+                              : "bg-muted/40 text-muted-foreground hover:bg-accent"
                           } ${role.id === 'admin' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                         >
                           {hasAccess ? (
@@ -146,21 +146,21 @@ export default function PermissionsPage() {
 
       {/* Legend / Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg">
-          <h3 className="text-sm font-semibold text-blue-800 flex items-center gap-2">
+        <div className="p-4 bg-muted/40 border border-border rounded-lg">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4" />
             Active Permissions
           </h3>
-          <p className="text-xs text-blue-700 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Roles with "Unlock" icons will see these items in their sidebar navigation and have access to the routes.
           </p>
         </div>
-        <div className="p-4 bg-amber-50 border border-amber-100 rounded-lg">
-          <h3 className="text-sm font-semibold text-amber-800 flex items-center gap-2">
+        <div className="p-4 bg-muted/40 border border-border rounded-lg">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <XCircle className="h-4 w-4" />
             Inheritance Note
           </h3>
-          <p className="text-xs text-amber-700 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             The Admin role has hardcoded access to all pages to prevent accidental lockout.
           </p>
         </div>

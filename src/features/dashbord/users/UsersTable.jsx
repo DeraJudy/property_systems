@@ -345,19 +345,19 @@ import {
 import { motion } from "framer-motion";
 import Link from "next/link";
 
-// Refined Helper functions for Theme Consistency
+// Hierarchy via weight + surface, never hue — per the no-accent rule.
 const roleColor = (r) => {
   if (r === "admin") return "bg-primary text-primary-foreground";
-  if (r === "support_worker") return "bg-accent text-primary";
-  if (r === "finance") return "bg-amber-100 text-amber-800";
-  if (r === "hr") return "bg-emerald-100 text-emerald-800";
+  if (r === "support_worker") return "bg-accent text-foreground";
+  if (r === "finance") return "bg-muted text-foreground";
+  if (r === "hr") return "bg-muted text-foreground";
   return "bg-muted text-muted-foreground";
 };
 
 const statusDot = (s) => {
-  if (s === "active") return "bg-emerald-500";
-  if (s === "pending") return "bg-amber-500";
-  return "bg-muted-foreground";
+  if (s === "active") return "bg-foreground";
+  if (s === "pending") return "bg-muted-foreground";
+  return "bg-muted-foreground/40";
 };
 
 const container = {

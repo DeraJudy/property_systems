@@ -485,7 +485,7 @@ export default function ServiceUsersTable() {
 
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        <Badge className={`text-[9px] font-bold uppercase ${user.is_employed ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                        <Badge className={`text-[9px] font-medium uppercase tracking-wider ${user.is_employed ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                           {user.is_employed ? "Employed" : "Unemployed"}
                         </Badge>
                       </div>
@@ -502,7 +502,7 @@ export default function ServiceUsersTable() {
                             <Target className="w-4 h-4" />
                           </Link>
                         </Button>
-                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-blue-600" title="Edit Profile">
+                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-foreground" title="Edit profile">
                           <Link href={`/service-users/${user.id}/edit`}>
                             <Edit3 className="w-4 h-4" />
                           </Link>
@@ -512,7 +512,7 @@ export default function ServiceUsersTable() {
            variant="ghost" 
            onClick={() => setUserToDelete(user)} // TRIGGERS MODAL
          >
-           <Trash2 className="w-4 h-4 text-red-500" />
+           <Trash2 className="w-4 h-4 text-foreground" />
          </Button>
                       </div>
                     </TableCell>
@@ -542,7 +542,7 @@ export default function ServiceUsersTable() {
                 e.preventDefault();
                 confirmDelete();
               }}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
               disabled={isDeleting}
             >
               {isDeleting ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : null}

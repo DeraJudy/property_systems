@@ -94,10 +94,10 @@ export default function OrganisationsPage() {
 
   const getStatusStyle = (status) => {
     switch (status) {
-      case "Active": return "bg-emerald-100 text-emerald-700 border-emerald-200";
-      case "Onboarding": return "bg-blue-100 text-blue-700 border-blue-200";
-      case "Inactive": return "bg-slate-100 text-slate-700 border-slate-200";
-      default: return "bg-slate-50 text-slate-500";
+      case "Active": return "bg-muted text-foreground border-border";
+      case "Onboarding": return "bg-muted text-muted-foreground border-border";
+      case "Inactive": return "bg-muted text-muted-foreground border-border";
+      default: return "bg-muted text-muted-foreground";
     }
   };
 
@@ -109,7 +109,7 @@ export default function OrganisationsPage() {
         
         <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#123d2b]">Organisations</h1>
+            <h1 className="text-2xl font-bold text-foreground">Organisations</h1>
             <p className="text-sm text-muted-foreground">Manage parent and child organisations</p>
           </div>
           <AddOrganisationModal onOrganisationAdded={fetchOrganisations} />
@@ -118,15 +118,15 @@ export default function OrganisationsPage() {
         <motion.div variants={item} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input 
-              placeholder="Search organisations..." 
-              className="pl-9 bg-white border-[#e1dbd2] focus-visible:ring-[#1f6b4a]" 
+            <Input
+              placeholder="Search organisations..."
+              className="pl-9 bg-card border-border focus-visible:ring-ring"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-40 bg-white border-[#e1dbd2]">
+            <SelectTrigger className="w-full sm:w-40 bg-card border-border">
               <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Status" />
             </SelectTrigger>
@@ -140,21 +140,21 @@ export default function OrganisationsPage() {
         </motion.div>
 
         <motion.div variants={item}>
-          <Card className="border-[#e1dbd2] shadow-sm overflow-hidden bg-white">
+          <Card className="border-border shadow-sm overflow-hidden bg-card">
             <Table>
-              <TableHeader className="bg-[#fbf8f2]">
+              <TableHeader className="bg-muted">
                 <TableRow>
-                  <TableHead className="font-bold text-[#123d2b]">Organisation</TableHead>
-                  <TableHead className="font-bold text-center text-[#123d2b]">Properties</TableHead>
-                  <TableHead className="font-bold text-[#123d2b]">Status</TableHead>
-                  <TableHead className="text-right text-[#123d2b] px-6">Actions</TableHead>
+                  <TableHead className="font-bold text-foreground">Organisation</TableHead>
+                  <TableHead className="font-bold text-center text-foreground">Properties</TableHead>
+                  <TableHead className="font-bold text-foreground">Status</TableHead>
+                  <TableHead className="text-right text-foreground px-6">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
                     <TableCell colSpan={4} className="h-32 text-center">
-                      <Loader2 className="animate-spin h-6 w-6 mx-auto text-[#1f6b4a]" />
+                      <Loader2 className="animate-spin h-6 w-6 mx-auto text-foreground" />
                     </TableCell>
                   </TableRow>
                 ) : filteredOrgs.length === 0 ? (
@@ -165,16 +165,16 @@ export default function OrganisationsPage() {
                   </TableRow>
                 ) : (
                   filteredOrgs.map((org) => (
-                    <TableRow key={org.id} className="hover:bg-[#f7f2e9]/50 transition-colors">
+                    <TableRow key={org.id} className="hover:bg-accent transition-colors">
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-lg bg-[#e6f2ec] flex items-center justify-center">
-                            <Building2 className="h-5 w-5 text-[#1f6b4a]" />
+                          <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                            <Building2 className="h-5 w-5 text-foreground" />
                           </div>
-                          <span className="font-medium text-[#123d2b]">{org.name}</span>
+                          <span className="font-medium text-foreground">{org.name}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-center font-semibold text-slate-700">
+                      <TableCell className="text-center font-semibold text-foreground">
                         {org.properties?.[0]?.count || 0}
                       </TableCell>
                       <TableCell>
@@ -185,35 +185,35 @@ export default function OrganisationsPage() {
                       <TableCell className="text-right px-6">
                         <div className="flex justify-end gap-1">
                           <Link href={`/organisations/${org.id}`}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-[#1f6b4a]">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
                               <Eye className="h-4 w-4" />
                             </Button>
                           </Link>
                           <Link href={`/organisations/${org.id}/edit`}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
                               <Pencil className="h-4 w-4" />
                             </Button>
                           </Link>
-                          
+
                           {/* Alert Dialog for Delete */}
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-600">
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </AlertDialogTrigger>
-                            <AlertDialogContent className="bg-white border-[#e1dbd2]">
+                            <AlertDialogContent className="bg-card border-border">
                               <AlertDialogHeader>
-                                <AlertDialogTitle className="text-[#123d2b]">Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogTitle className="text-foreground">Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                   This will permanently delete <strong>{org.name}</strong>. This action cannot be undone and may fail if properties are still linked.
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel className="border-[#e1dbd2]">Cancel</AlertDialogCancel>
-                                <AlertDialogAction 
+                                <AlertDialogCancel className="border-border">Cancel</AlertDialogCancel>
+                                <AlertDialogAction
                                   onClick={() => handleDelete(org.id)}
-                                  className="bg-red-600 hover:bg-red-700 text-white"
+                                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
                                 >
                                   Delete Organisation
                                 </AlertDialogAction>

@@ -182,7 +182,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/lib/supabase";
-import { Building2, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -222,12 +222,12 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
       <div className="container mx-auto flex h-16 items-center justify-between px-6">
         
-        {/* Logo */}
+        {/* Logo — circle + point */}
         <Link href="/" className="flex items-center gap-2 transition-transform hover:-translate-y-0.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Building2 className="h-5 w-5" />
-          </div>
-          <span className="text-sm font-bold uppercase tracking-widest text-foreground">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-foreground/70">
+            <span className="block h-1.5 w-1.5 rounded-full bg-foreground" />
+          </span>
+          <span className="text-sm font-medium tracking-tight text-foreground">
             Kenley Group
           </span>
         </Link>
@@ -238,7 +238,7 @@ const Navbar = () => {
             <a
               key={link.name}
               href={link.href}
-              className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.name}
             </a>
@@ -252,7 +252,7 @@ const Navbar = () => {
               {user ? (
                 <>
                   <Link href="/portal">
-                    <Button variant="ghost" size="sm" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground">
+                    <Button variant="ghost" size="sm" className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground">
                       Portal
                     </Button>
                   </Link>
@@ -297,7 +297,7 @@ const Navbar = () => {
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-sm font-bold uppercase tracking-widest text-foreground hover:text-primary"
+                  className="text-sm font-medium uppercase tracking-widest text-foreground hover:text-primary"
                 >
                   {link.name}
                 </a>
@@ -308,7 +308,7 @@ const Navbar = () => {
                   user ? (
                     <>
                       <Link href="/portal" onClick={() => setMobileOpen(false)}>
-                        <Button variant="outline" className="w-full justify-center text-xs font-bold uppercase tracking-widest">
+                        <Button variant="outline" className="w-full justify-center text-xs font-medium uppercase tracking-widest">
                           Portal
                         </Button>
                       </Link>

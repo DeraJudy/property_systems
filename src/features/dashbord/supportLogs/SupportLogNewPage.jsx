@@ -648,11 +648,11 @@ const  SupportLogNewPage = () => {
                   className="sm:col-span-2"
                 >
                   <div className="pt-2">
-                    <Label className="text-amber-600 font-semibold">Follow-up Date</Label>
-                    <Input 
-                      className="mt-1 border-amber-200 focus:ring-amber-500" 
-                      type="date" 
-                      onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})} 
+                    <Label className="text-foreground font-medium">Follow-up date</Label>
+                    <Input
+                      className="mt-1 border-border focus:ring-ring"
+                      type="date"
+                      onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})}
                     />
                   </div>
                 </motion.div>

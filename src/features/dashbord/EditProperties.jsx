@@ -1444,30 +1444,30 @@ export default function EditPropertyPage() {
     }
   };
 
-  if (loading) return <div className="h-screen flex items-center justify-center bg-[#FFFDD0]"><Loader2 className="animate-spin w-10 h-10" /></div>;
+  if (loading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin w-10 h-10" /></div>;
 
   return (
     <div className="min-h-screen p-4 md:p-8 bg-transparent">
       <div className="mx-auto mb-6 flex items-center justify-between">
-        <Button variant="ghost" onClick={() => router.back()} className="text-black font-semibold gap-2">
+        <Button variant="ghost" onClick={() => router.back()} className="text-foreground font-semibold gap-2">
           <ArrowLeft className="h-4 w-4" /> Back
         </Button>
       </div>
 
       <PageBanner title="Edit Property" subtitle="Update property profile and legal documents" category="properties" />
 
-      <Card className="mx-auto border-[#e1dbd2] bg-[#FFFDD0] shadow-2xl overflow-hidden mt-8">
-        <CardHeader className="bg-black/5 p-8 border-b border-black/5">
-          <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-black">
-            <div className="p-2 bg-black rounded-lg text-[#FFFDD0]"><Home className="w-6 h-6" /></div>
+      <Card className="mx-auto border-border bg-background shadow-2xl overflow-hidden mt-8">
+        <CardHeader className="bg-muted/40 p-8 border-b border-border">
+          <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
+            <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
             Update: {formData.propertyName}
           </CardTitle>
         </CardHeader>
 
         <CardContent className="p-8">
-          <form onSubmit={handleSubmit} className="space-y-10 text-black">
+          <form onSubmit={handleSubmit} className="space-y-10 text-foreground">
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="bg-[#e8e1d6] p-1 rounded-xl mb-8">
+              <TabsList className="bg-muted p-1 rounded-xl mb-8">
                 <TabsTrigger value="basic" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Identity & Yield</TabsTrigger>
                 <TabsTrigger value="compliance" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Legal & Compliance</TabsTrigger>
               </TabsList>
@@ -1476,17 +1476,17 @@ export default function EditPropertyPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                   <div className="md:col-span-1 space-y-4">
                     <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Property Image</Label>
-                    <div 
-                      className="aspect-square bg-white rounded-3xl border-2 border-dashed border-black/10 flex flex-col items-center justify-center cursor-pointer hover:border-black/30 transition-all overflow-hidden relative group"
+                    <div
+                      className="aspect-square bg-card rounded-3xl border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-foreground/30 transition-all overflow-hidden relative group"
                       onClick={() => document.getElementById('image-upload').click()}
                     >
                       {imagePreview ? (
                         <>
                           <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Upload className="text-white w-8 h-8" /></div>
+                          <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Upload className="text-primary-foreground w-8 h-8" /></div>
                         </>
                       ) : (
-                        <ImageIcon className="w-10 h-10 text-black/20" />
+                        <ImageIcon className="w-10 h-10 text-muted-foreground" />
                       )}
                     </div>
                     <input id="image-upload" type="file" className="hidden" onChange={(e) => {
@@ -1501,34 +1501,34 @@ export default function EditPropertyPage() {
                   <div className="md:col-span-2 grid grid-cols-2 gap-6">
                     <div className="col-span-2 space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><Building2 className="w-3 h-3" /> Property Name</Label>
-                      <Input className="bg-white py-6 text-lg font-bold" value={formData.propertyName} onChange={(e) => setFormData({...formData, propertyName: e.target.value})} />
+                      <Input className="bg-card py-6 text-lg font-bold" value={formData.propertyName} onChange={(e) => setFormData({...formData, propertyName: e.target.value})} />
                     </div>
                     <div className="col-span-2 space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><MapPin className="w-3 h-3" /> Full Address</Label>
-                      <Input className="bg-white" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} />
+                      <Input className="bg-card" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} />
                     </div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">City</Label><Input className="bg-white" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Postcode</Label><Input className="bg-white" value={formData.postcode} onChange={(e) => setFormData({...formData, postcode: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">City</Label><Input className="bg-card" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Postcode</Label><Input className="bg-card" value={formData.postcode} onChange={(e) => setFormData({...formData, postcode: e.target.value})} /></div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Organisation</Label>
                       <Select value={formData.organisationId} onValueChange={(v) => setFormData({...formData, organisationId: v})}>
-                        <SelectTrigger className="bg-white"><SelectValue placeholder="Select" /></SelectTrigger>
-                        <SelectContent className="bg-white">{organisations.map(org => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent>
+                        <SelectTrigger className="bg-card"><SelectValue placeholder="Select" /></SelectTrigger>
+                        <SelectContent className="bg-card">{organisations.map(org => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Status</Label>
                       <Select value={formData.status} onValueChange={(v) => setFormData({...formData, status: v})}>
-                        <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-white">
+                        <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-card">
                           <SelectItem value="Active">Active</SelectItem>
                           <SelectItem value="Inactive">Inactive</SelectItem>
                           <SelectItem value="Onboarding">Onboarding</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Rooms</Label><Input type="number" className="bg-white" value={formData.rooms} onChange={(e) => setFormData({...formData, rooms: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Monthly Yield (£)</Label><Input type="number" step="0.01" className="bg-white" value={formData.rent} onChange={(e) => setFormData({...formData, rent: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Rooms</Label><Input type="number" className="bg-card" value={formData.rooms} onChange={(e) => setFormData({...formData, rooms: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Monthly Yield (£)</Label><Input type="number" step="0.01" className="bg-card" value={formData.rent} onChange={(e) => setFormData({...formData, rent: e.target.value})} /></div>
                   </div>
                 </div>
               </TabsContent>
@@ -1536,66 +1536,66 @@ export default function EditPropertyPage() {
               <TabsContent value="compliance" className="space-y-8">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-black uppercase tracking-tighter italic">Certificates</h3>
-                  <Button type="button" variant="outline" className="border-black border-2 font-black" onClick={() => setCertificates([...certificates, { id: crypto.randomUUID(), type: "", expiry: "", file: null }])}>
+                  <Button type="button" variant="outline" className="border-border border-2 font-black" onClick={() => setCertificates([...certificates, { id: crypto.randomUUID(), type: "", expiry: "", file: null }])}>
                     <Plus className="w-4 h-4 mr-2" /> Add New
                   </Button>
                 </div>
 
                 <div className="space-y-4">
                   {certificates.map((cert, idx) => (
-                    <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-white/50 rounded-2xl border border-black/5 items-end">
+                    <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-card/50 rounded-2xl border border-border items-end">
                       <div className="space-y-2">
                         <Label className="text-[9px] font-bold opacity-50 uppercase">Type</Label>
                         <Select value={cert.type} onValueChange={(v) => { const c = [...certificates]; c[idx].type = v; setCertificates(c); }}>
-                          <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white">
+                          <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-card">
                             {["EPC", "EICR", "Emergency Lights", "Fire Alarms", "Gas Safety", "PAT", "FRA", "Asbestos Survey", "Legionella"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[9px] font-bold opacity-50 uppercase">Expiry</Label>
-                        <Input type="date" className="bg-white" value={cert.expiry} onChange={(e) => { const c = [...certificates]; c[idx].expiry = e.target.value; setCertificates(c); }} />
+                        <Input type="date" className="bg-card" value={cert.expiry} onChange={(e) => { const c = [...certificates]; c[idx].expiry = e.target.value; setCertificates(c); }} />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[9px] font-bold opacity-50 uppercase">Replace File</Label>
-                        <Input type="file" className="bg-white" onChange={(e) => { const c = [...certificates]; c[idx].file = e.target.files[0]; setCertificates(c); }} />
+                        <Input type="file" className="bg-card" onChange={(e) => { const c = [...certificates]; c[idx].file = e.target.files[0]; setCertificates(c); }} />
                       </div>
                       <div className="flex gap-2">
-                        {cert.existingUrl && <Button type="button" variant="outline" className="flex-1 bg-white border-black/10" onClick={() => viewFile(cert.existingUrl)}><Eye className="w-4 h-4 mr-2" />View Old</Button>}
-                        <Button variant="ghost" className="text-red-500" onClick={() => setCertificates(certificates.filter((_, i) => i !== idx))}><Trash2 className="w-4 h-4" /></Button>
+                        {cert.existingUrl && <Button type="button" variant="outline" className="flex-1 bg-card border-border" onClick={() => viewFile(cert.existingUrl)}><Eye className="w-4 h-4 mr-2" />View Old</Button>}
+                        <Button variant="ghost" className="text-foreground" onClick={() => setCertificates(certificates.filter((_, i) => i !== idx))}><Trash2 className="w-4 h-4" /></Button>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-[#e6f2ec]/60 rounded-3xl border border-black/10 mt-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-muted/40 rounded-3xl border border-border mt-10">
                   <div className="space-y-3">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Lease Agreement</Label>
-                    <div className="bg-white p-4 rounded-xl border border-black/5 flex items-center justify-between">
+                    <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
                        <span className="text-xs font-bold truncate pr-4">{formData.existingLease ? getFileName(formData.existingLease) : "No File"}</span>
                        {formData.existingLease && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingLease)}><Eye className="w-4 h-4" /></Button>}
                     </div>
-                    <Input type="file" className="bg-white" onChange={(e) => setFormData({...formData, leaseFile: e.target.files[0]})} />
+                    <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, leaseFile: e.target.files[0]})} />
                   </div>
 
                   <div className="space-y-3">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Insurance Policy</Label>
-                    <div className="bg-white p-4 rounded-xl border border-black/5 flex items-center justify-between">
+                    <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
                        <span className="text-xs font-bold truncate pr-4">{formData.existingInsurance ? getFileName(formData.existingInsurance) : "No File"}</span>
                        {formData.existingInsurance && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingInsurance)}><Eye className="w-4 h-4" /></Button>}
                     </div>
-                    <Input type="file" className="bg-white" onChange={(e) => setFormData({...formData, insuranceFile: e.target.files[0]})} />
+                    <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, insuranceFile: e.target.files[0]})} />
                   </div>
                 </div>
               </TabsContent>
             </Tabs>
 
-            <div className="pt-6 border-t border-black/5 flex flex-col md:flex-row gap-4">
-               <Button type="submit" disabled={saving} className="flex-1 bg-black py-8 rounded-2xl text-xl font-black uppercase tracking-widest text-[#FFFDD0] hover:scale-[1.01] transition-all">
+            <div className="pt-6 border-t border-border flex flex-col md:flex-row gap-4">
+               <Button type="submit" disabled={saving} className="flex-1 bg-primary py-8 rounded-2xl text-xl font-black uppercase tracking-widest text-primary-foreground hover:scale-[1.01] transition-all">
                 {saving ? <Loader2 className="animate-spin mr-2" /> : "Save Changes"}
               </Button>
-              <Button type="button" variant="outline" className="md:w-1/3 py-8 rounded-2xl border-2 border-black font-black uppercase tracking-widest" onClick={() => router.push(`/properties/${id}`)}>Cancel</Button>
+              <Button type="button" variant="outline" className="md:w-1/3 py-8 rounded-2xl border-2 border-border font-black uppercase tracking-widest" onClick={() => router.push(`/properties/${id}`)}>Cancel</Button>
             </div>
           </form>
         </CardContent>

@@ -1338,7 +1338,7 @@ export default function ServiceUserTabsForm() {
                           type="button"
                           variant="ghost"
                           onClick={() => removeDocument(doc.id)}
-                          className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-red-100 text-red-600 border border-red-200 hover:bg-red-200"
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-muted text-foreground border border-border hover:bg-accent"
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>

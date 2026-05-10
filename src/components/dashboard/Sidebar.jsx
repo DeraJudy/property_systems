@@ -169,17 +169,17 @@ export default function Sidebar() {
 
   // If not mounted, return a skeleton or null to keep server/client consistent
   if (!isMounted) {
-    return <div className="w-64 bg-gray-100 animate-pulse" />; // Or just return null
+    return <div className="w-64 bg-sidebar animate-pulse" />;
   }
 
   return (
-    <aside className="hidden lg:flex w-64 flex-col bg-black border-r border-[#FFFDD0] h-screen sticky top-0 overflow-hidden">
+    <aside className="hidden lg:flex w-64 flex-col bg-sidebar border-r border-sidebar-border h-screen sticky top-0 overflow-hidden">
       {/* Logo - Fixed at top */}
-      <div className="flex h-16 items-center gap-2 px-5 border-b border-[#FFFDD0] shrink-0">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFFDD0]">
-          <Building2 className="h-4 w-4 text-black" />
+      <div className="flex h-16 items-center gap-2 px-5 border-b border-sidebar-border shrink-0">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-sidebar-foreground/60">
+          <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
         </div>
-        <Link href="/" className="text-sm font-bold text-[#FFFDD0]">
+        <Link href="/" className="text-sm font-medium tracking-tight text-sidebar-foreground">
           Kenley Property
         </Link>
       </div>
@@ -187,7 +187,7 @@ export default function Sidebar() {
       <nav className="flex-1 px-3 py-3">
         {navSections.map((section) => (
           <div key={section.label} className="mb-4">
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#E8E1D6]">
+            <p className="mb-1.5 px-3 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/60">
               {section.label}
             </p>
             <div className="space-y-0.5">
@@ -200,8 +200,8 @@ export default function Sidebar() {
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       isActive
-                        ? "bg-gray-100/20 text-white"
-                        : "text-[#E8E1D6]/70 hover:bg-gray-100/50 hover:text-white"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
                     }`}
                   >
                     <item.icon className="h-3.5 w-3.5 shrink-0" />

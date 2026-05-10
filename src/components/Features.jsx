@@ -34,7 +34,7 @@ const fadeUp = {
 
 export default function Features() {
   return (
-    <section id="features" className="border-t border-border/50 bg-[#fbf8f2]/50">
+    <section id="features" className="border-t border-border/50 bg-card/50">
       <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
         <div className="container">
 
@@ -62,10 +62,10 @@ export default function Features() {
                 animate="visible"
                 variants={fadeUp}
                 custom={i + 1}
-                className="group rounded-xl border border-border/50 bg-[#fbf8f2] p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(20,40,30,0.15)] transform-gpu"
+                className="group rounded-xl border border-border/50 bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl transform-gpu"
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#e6f2ec] transition-colors duration-300 group-hover:bg-[#1f6b4a]">
-                  <feature.icon className="h-6 w-6 text-[#1f6b4a] transition-colors duration-300 group-hover:text-[#f7f2e9]" />
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-muted transition-colors duration-300 group-hover:bg-primary">
+                  <feature.icon className="h-6 w-6 text-foreground transition-colors duration-300 group-hover:text-primary-foreground" />
                 </div>
 
                 <h3 className="mb-2 text-lg font-semibold foreground-text">

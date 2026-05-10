@@ -180,14 +180,14 @@ const AuditRunPage = () => {
   // --- Completion View ---
   if (completed) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-background via-background to-emerald-500/10 px-4 py-10 sm:py-16">
+      <div className="min-h-screen bg-background px-4 py-10 sm:py-16">
         <div className="mx-auto max-w-2xl space-y-6">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="overflow-hidden rounded-3xl border border-border bg-card shadow-2xl"
           >
-            <div className="bg-emerald-600 p-8 text-center text-white">
+            <div className="bg-primary p-8 text-center text-primary-foreground">
               <CheckCircle2 className="mx-auto mb-3 h-14 w-14" />
               <h1 className="text-2xl font-bold sm:text-3xl">Audit Complete</h1>
               <p className="mt-1 text-sm opacity-90">
@@ -230,7 +230,7 @@ const AuditRunPage = () => {
           </motion.div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button className="flex-1 h-12 bg-black text-white" onClick={downloadPdf}>
+            <Button className="flex-1 h-12 bg-primary text-primary-foreground" onClick={downloadPdf}>
               <FileDown className="mr-2 h-4 w-4" /> Preview PDF
             </Button>
             <Button variant="outline" className="flex-1 h-12" onClick={startNew}>
@@ -248,9 +248,8 @@ const AuditRunPage = () => {
     <div className="min-h-screen bg-background pb-32">
       <div className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
         <motion.div
-          className="h-1 bg-linear-to-r from-emerald-500 via-blue-500 to-amber-500"
+          className="h-1 bg-foreground"
           animate={{ width: `${progress}%` }}
-          style={{ boxShadow: "0 0 15px rgba(16, 185, 129, 0.5)" }}
         />
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
@@ -268,7 +267,7 @@ const AuditRunPage = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground">
               <Clock className="h-3 w-3" /> {String(elapsedMin).padStart(2, "0")}:{String(elapsedSec).padStart(2, "0")}
             </span>
           </div>
@@ -289,9 +288,9 @@ const AuditRunPage = () => {
               <p className="mt-2 text-muted-foreground leading-relaxed">{currentTask.prompt}</p>
               
               {currentTask.hint && (
-                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4">
-                  <Lightbulb className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
-                  <p className="text-xs text-blue-700 leading-relaxed font-medium">
+                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-muted/40 p-4">
+                  <Lightbulb className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <p className="text-xs text-muted-foreground leading-relaxed font-medium">
                     {currentTask.hint}
                   </p>
                 </div>
@@ -336,7 +335,7 @@ const AuditRunPage = () => {
           
           {valid ? (
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }}>
-              <Button onClick={goNext} size="lg" className="rounded-xl h-12 px-8 font-bold bg-black text-white shadow-xl">
+              <Button onClick={goNext} size="lg" className="rounded-xl h-12 px-8 font-bold bg-primary text-primary-foreground shadow-xl">
                 {isLast ? "Finish Audit" : "Next Step"} <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
             </motion.div>

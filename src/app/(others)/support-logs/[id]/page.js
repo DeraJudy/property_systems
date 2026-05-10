@@ -805,7 +805,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className={`h-8 px-2 transition-all ${copiedId === log.id ? "text-green-600 bg-green-50" : "text-black hover:bg-[#ece6de]"}`}
+                            className={`h-8 px-2 transition-all ${copiedId === log.id ? "text-foreground bg-accent" : "text-foreground hover:bg-accent"}`}
                             onClick={(e) => handleCopy(log, e)}
                           >
                             {copiedId === log.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -813,7 +813,7 @@ export default function UserSupportLogs({ params: paramsPromise }) {
                           </Button>
                         </td>
                         <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50" onClick={() => handleDeleteLog(log)}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-foreground hover:bg-accent" onClick={() => handleDeleteLog(log)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </td>
@@ -835,9 +835,9 @@ export default function UserSupportLogs({ params: paramsPromise }) {
       {/* Delete Dialog and Detail Dialog remain with your logic, but I've updated the notes copy button in the dialog to match the style */}
       <Dialog open={!!logToDelete} onOpenChange={(open) => !open && setLogToDelete(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle className="text-red-600 flex items-center gap-2"><ShieldAlert /> Confirm Deletion</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="font-serif text-foreground tracking-tight flex items-center gap-2"><ShieldAlert /> Confirm deletion</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
-            <p className="text-sm">Type <span className="font-bold text-red-600">DELETE</span> to confirm.</p>
+            <p className="text-sm">Type <span className="font-medium text-foreground">DELETE</span> to confirm.</p>
             <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" />
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={() => setLogToDelete(null)}>Cancel</Button>
