@@ -223,31 +223,31 @@ export default function AddUserPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-zinc-900 border border-amber-500/30 rounded-2xl p-8 shadow-2xl">
-        
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 shadow-sm">
+
         <div className="text-center mb-8">
-          <div className="inline-flex p-3 rounded-full bg-amber-500/10 mb-4">
-            <UserPlus className="text-amber-500" size={32} />
+          <div className="inline-flex p-3 rounded-full bg-muted mb-4">
+            <UserPlus className="text-foreground" size={28} />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">
-            Add New <span className="text-amber-500">User</span>
+          <h1 className="font-serif text-3xl tracking-tight text-foreground">
+            Add a new user
           </h1>
         </div>
 
         <form onSubmit={handleSignUp} className="space-y-5">
           {/* Full Name */}
           <div>
-            <label className="block text-sm font-medium text-amber-500 mb-1.5">Full Name</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">Full name</label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
               <input
                 type="text"
                 name="full_name"
                 required
                 value={formData.full_name}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+                className="w-full bg-background border border-border text-foreground pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-ring"
                 placeholder="Name"
               />
             </div>
@@ -255,16 +255,16 @@ export default function AddUserPage() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-amber-500 mb-1.5">Email</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">Email</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
               <input
                 type="email"
                 name="email"
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+                className="w-full bg-background border border-border text-foreground pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-ring"
                 placeholder="Email"
               />
             </div>
@@ -272,21 +272,21 @@ export default function AddUserPage() {
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-amber-500 mb-1.5">Password</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white pl-10 pr-12 py-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+                className="w-full bg-background border border-border text-foreground pl-10 pr-12 py-2.5 rounded-lg focus:outline-none focus:border-ring"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -295,22 +295,22 @@ export default function AddUserPage() {
 
           {/* Confirm Password */}
           <div>
-            <label className="block text-sm font-medium text-amber-500 mb-1.5">Confirm Password</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">Confirm password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
               <input
                 type={showPassword ? "text" : "password"}
                 name="confirmPassword"
                 required
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+                className="w-full bg-background border border-border text-foreground pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-ring"
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg text-sm bg-red-500/10 text-red-500 border border-red-500/20">
+            <div className="p-3 rounded-lg text-sm bg-muted text-foreground border border-border">
               {error}
             </div>
           )}
@@ -318,9 +318,9 @@ export default function AddUserPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
           >
-            {loading ? "Creating..." : "Add User"}
+            {loading ? "Creating..." : "Add user"}
           </button>
         </form>
       </div>

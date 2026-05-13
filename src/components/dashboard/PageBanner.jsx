@@ -40,7 +40,7 @@ const PageBanner = ({ title, subtitle, category = "operations" }) => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-2xl font-extrabold text-[#FFFDD0] md:text-3xl"
+            className="font-serif text-2xl tracking-tight text-background md:text-3xl"
           >
             {title}
           </motion.h1>

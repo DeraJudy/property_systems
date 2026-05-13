@@ -3,28 +3,28 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Brand Colors */
+  /* SalahCircle — Brand tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
 
@@ -32,7 +32,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Functional Status Colors */
+  /* Functional status — kept neutral per the no-accent rule. */
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -40,7 +40,7 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
 
-  /* Sidebar Branding */
+  /* Sidebar — Night surface */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -50,97 +50,122 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radius Scale */
+  /* Named brand colours — for direct use (bg-cream, text-ink, etc.) */
+  --color-cream: #EDE6D6;
+  --color-paper: #F8F4E9;
+  --color-muted-warm: #8A8275;
+  --color-ink-soft: #3A352D;
+  --color-ink: #1A1815;
+  --color-night: #14130F;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* SalahCircle typography — Fraunces (display & voice), Inter (UI & body), JetBrains Mono (code only). */
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
 }
 
 :root {
-  /* Core Palette: Black & Cream */
-  --background: hsl(45 30% 98%); /* Architectural Cream */
-  --foreground: hsl(0 0% 5%);    /* Soft Black */
-  
-  --card: hsl(45 20% 96%);
-  --card-foreground: hsl(0 0% 5%);
-  
-  --popover: hsl(45 20% 96%);
-  --popover-foreground: hsl(0 0% 5%);
-  
-  /* Primary Action: Solid Black */
-  --primary: hsl(0 0% 0%);
-  --primary-foreground: hsl(45 30% 98%);
-  
-  /* Secondary: Soft Taupe/Stone */
-  --secondary: hsl(40 10% 90%);
-  --secondary-foreground: hsl(0 0% 10%);
-  
-  --muted: hsl(40 5% 92%);
-  --muted-foreground: hsl(0 0% 40%);
-  
-  --accent: hsl(45 20% 92%);
-  --accent-foreground: hsl(0 0% 0%);
-  
-  --destructive: hsl(0 84% 60%);
-  --destructive-foreground: hsl(0 0% 98%);
+  /* SalahCircle palette — six neutrals. No accent colours, ever. */
+  --background: #EDE6D6;        /* Cream — default surface */
+  --foreground: #1A1815;        /* Ink — primary text */
 
-  --border: hsl(40 10% 85%);
-  --input: hsl(40 10% 85%);
-  --ring: hsl(0 0% 10%);
+  --card: #F8F4E9;              /* Paper — cards on cream */
+  --card-foreground: #1A1815;
 
-  /* Status Colors */
-  --success: hsl(142 70% 35%);
-  --success-foreground: hsl(144 60% 98%);
-  --warning: hsl(38 92% 50%);
-  --warning-foreground: hsl(40 100% 10%);
-  --info: hsl(210 90% 50%);
-  --info-foreground: hsl(0 0% 100%);
+  --popover: #F8F4E9;
+  --popover-foreground: #1A1815;
 
-  /* Sidebar: High Contrast */
-  --sidebar: hsl(0 0% 3%);
-  --sidebar-foreground: hsl(45 20% 90%);
-  --sidebar-primary: hsl(45 30% 98%);
-  --sidebar-primary-foreground: hsl(0 0% 0%);
-  --sidebar-accent: hsl(0 0% 12%);
-  --sidebar-accent-foreground: hsl(45 30% 98%);
-  --sidebar-border: hsl(0 0% 15%);
-  --sidebar-ring: hsl(45 30% 98%);
+  --primary: #1A1815;           /* Ink */
+  --primary-foreground: #EDE6D6;
 
-  --radius: 0.5rem; /* Tighter radius for professional look */
+  --secondary: #F8F4E9;         /* Paper */
+  --secondary-foreground: #3A352D;
+
+  --muted: #F8F4E9;
+  --muted-foreground: #8A8275;  /* Muted — tertiary text */
+
+  --accent: #F8F4E9;
+  --accent-foreground: #1A1815;
+
+  /* No accent colours. Destructive carries weight through Ink, not hue. */
+  --destructive: #1A1815;
+  --destructive-foreground: #EDE6D6;
+
+  --border: rgba(138, 130, 117, 0.22);  /* Muted at low opacity */
+  --input: rgba(138, 130, 117, 0.22);
+  --ring: #1A1815;
+
+  /* Status — neutralised. Hierarchy via weight, not hue. */
+  --success: #1A1815;
+  --success-foreground: #EDE6D6;
+  --warning: #3A352D;
+  --warning-foreground: #EDE6D6;
+  --info: #8A8275;
+  --info-foreground: #EDE6D6;
+
+  /* Sidebar — Night panel */
+  --sidebar: #14130F;
+  --sidebar-foreground: #EDE6D6;
+  --sidebar-primary: #EDE6D6;
+  --sidebar-primary-foreground: #14130F;
+  --sidebar-accent: #1A1815;
+  --sidebar-accent-foreground: #EDE6D6;
+  --sidebar-border: #3A352D;
+  --sidebar-ring: #EDE6D6;
+
+  --radius: 0.5rem;
 }
 
 .dark {
-  /* Inverted Palette: Cream on Black */
-  --background: hsl(0 0% 4%);
-  --foreground: hsl(45 20% 95%);
-  
-  --card: hsl(0 0% 7%);
-  --card-foreground: hsl(45 20% 95%);
-  
-  --popover: hsl(0 0% 7%);
-  --popover-foreground: hsl(45 20% 95%);
-  
-  --primary: hsl(45 30% 98%);
-  --primary-foreground: hsl(0 0% 0%);
-  
-  --secondary: hsl(0 0% 15%);
-  --secondary-foreground: hsl(45 20% 95%);
-  
-  --muted: hsl(0 0% 12%);
-  --muted-foreground: hsl(0 0% 65%);
-  
-  --accent: hsl(0 0% 15%);
-  --accent-foreground: hsl(45 20% 95%);
-  
-  --border: hsl(0 0% 18%);
-  --input: hsl(0 0% 18%);
-  --ring: hsl(45 30% 90%);
+  /* Cream on Night — for dark surfaces (Tahajjud, OOH) */
+  --background: #14130F;
+  --foreground: #EDE6D6;
 
-  --sidebar: hsl(0 0% 2%);
-  --sidebar-foreground: hsl(45 10% 85%);
-  --sidebar-primary: hsl(45 30% 98%);
-  --sidebar-primary-foreground: hsl(0 0% 0%);
+  --card: #1A1815;
+  --card-foreground: #EDE6D6;
+
+  --popover: #1A1815;
+  --popover-foreground: #EDE6D6;
+
+  --primary: #EDE6D6;
+  --primary-foreground: #14130F;
+
+  --secondary: #3A352D;
+  --secondary-foreground: #EDE6D6;
+
+  --muted: #3A352D;
+  --muted-foreground: #8A8275;
+
+  --accent: #3A352D;
+  --accent-foreground: #EDE6D6;
+
+  --destructive: #EDE6D6;
+  --destructive-foreground: #14130F;
+
+  --border: rgba(138, 130, 117, 0.25);
+  --input: rgba(138, 130, 117, 0.25);
+  --ring: #EDE6D6;
+
+  --success: #EDE6D6;
+  --success-foreground: #14130F;
+  --warning: #8A8275;
+  --warning-foreground: #14130F;
+  --info: #8A8275;
+  --info-foreground: #14130F;
+
+  --sidebar: #14130F;
+  --sidebar-foreground: #EDE6D6;
+  --sidebar-primary: #EDE6D6;
+  --sidebar-primary-foreground: #14130F;
+  --sidebar-accent: #1A1815;
+  --sidebar-accent-foreground: #EDE6D6;
+  --sidebar-border: #3A352D;
+  --sidebar-ring: #EDE6D6;
 }
 
 @layer base {
@@ -150,21 +175,40 @@
   body {
     @apply bg-background text-foreground antialiased font-sans;
   }
-  
-  /* Standard Headings */
+
+  /* Fraunces carries the display register — headlines, prayer times, anything in the voice. */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-tight text-primary;
+    @apply font-serif tracking-tight text-foreground;
+    font-weight: 400;
+  }
+
+  p, span, div {
+    @apply font-sans leading-relaxed;
+  }
+
+  /* Inter for working surfaces — buttons, labels, navigation. */
+  button, label,
+  .button-class {
+    @apply font-sans font-medium tracking-tight text-sm;
+  }
+
+  a {
+    @apply font-sans;
+  }
+
+  /* JetBrains Mono is reserved for code — never user-facing copy. */
+  code, pre {
+    @apply font-mono text-sm;
   }
 }
 
-/* Custom Utilities for High Density */
 @layer utilities {
   .glass-card {
     @apply bg-card/80 backdrop-blur-md border border-border/50;
   }
-  
+
   .kenley-shadow {
-    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05), 
-                0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 4px 12px -2px rgba(26, 24, 21, 0.05),
+                0 2px 4px -1px rgba(26, 24, 21, 0.03);
   }
 }

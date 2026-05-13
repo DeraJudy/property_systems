@@ -48,7 +48,7 @@ const StatCard = ({ title, value, icon: Icon, trend }) => (
     </div>
     {trend && (
       <div className="mt-4 flex items-center gap-2">
-        <span className="text-xs font-bold text-emerald-600">{trend}</span>
+        <span className="text-xs font-bold text-foreground">{trend}</span>
         <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">vs last month</span>
       </div>
     )}

@@ -349,7 +349,7 @@
 //               <div className="border-2 border-dashed border-black/10 p-4 rounded-xl text-center relative 
 //               flex flex-col items-center justify-center min-h-27.5 bg-slate-50/50">
 //                 <input type="file" id="d-up" className="hidden" accept=".pdf,.doc,.docx" onChange={(e) => handleImmediateUpload(e.target.files[0], "doc")} disabled={isUploadingDoc} />
-//                 <label htmlFor="d-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingDoc ? 'text-slate-400' : 'text-blue-600'}`}>
+//                 <label htmlFor="d-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingDoc ? 'text-muted-foreground' : 'text-foreground'}`}>
 //                   {isUploadingDoc ? "Uploading..." : "Upload Doc"}
 //                 </label>
                 
@@ -357,18 +357,18 @@
 //                   <div className="w-full mt-3 px-2">
 //                     <div className="text-[10px] font-mono font-bold mb-1">{docUploadProgress}%</div>
 //                     <div className="w-full bg-black/5 h-1.5 rounded-full overflow-hidden">
-//                       <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${docUploadProgress}%` }} />
+//                       <div className="bg-foreground h-full transition-all duration-300" style={{ width: `${docUploadProgress}%` }} />
 //                     </div>
 //                   </div>
 //                 )}
-//                 {docUrl && !isUploadingDoc && <CheckCircle2 className="text-emerald-500 mt-2 h-5 w-5" />}
+//                 {docUrl && !isUploadingDoc && <CheckCircle2 className="text-foreground mt-2 h-5 w-5" />}
 //               </div>
 
 //               {/* MEDIA UPLOAD BOX */}
 //               <div className="border-2 border-dashed border-black/10 p-4 rounded-xl text-center relative 
 //               flex flex-col items-center justify-center min-h-27.5 bg-slate-50/50">
 //                 <input type="file" id="m-up" className="hidden" accept="image/*,video/*" onChange={(e) => handleImmediateUpload(e.target.files[0], "media")} disabled={isUploadingMedia} />
-//                 <label htmlFor="m-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingMedia ? 'text-slate-400' : 'text-blue-600'}`}>
+//                 <label htmlFor="m-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingMedia ? 'text-muted-foreground' : 'text-foreground'}`}>
 //                   {isUploadingMedia ? "Uploading..." : "Upload Media"}
 //                 </label>
 
@@ -376,11 +376,11 @@
 //                   <div className="w-full mt-3 px-2">
 //                     <div className="text-[10px] font-mono font-bold mb-1">{mediaUploadProgress}%</div>
 //                     <div className="w-full bg-black/5 h-1.5 rounded-full overflow-hidden">
-//                       <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${mediaUploadProgress}%` }} />
+//                       <div className="bg-foreground h-full transition-all duration-300" style={{ width: `${mediaUploadProgress}%` }} />
 //                     </div>
 //                   </div>
 //                 )}
-//                 {mediaUrl && !isUploadingMedia && <CheckCircle2 className="text-emerald-500 mt-2 h-5 w-5" />}
+//                 {mediaUrl && !isUploadingMedia && <CheckCircle2 className="text-foreground mt-2 h-5 w-5" />}
 //               </div>
 //             </div>
 
@@ -403,7 +403,7 @@
 //       <Dialog open={!!docToDelete} onOpenChange={() => { setDocToDelete(null); setDeleteConfirmText(""); }}>
 //         <DialogContent>
 //           <DialogHeader>
-//             <DialogTitle className="text-red-600 font-black uppercase">Confirm Deletion</DialogTitle>
+//             <DialogTitle className="font-serif text-foreground tracking-tight">Confirm deletion</DialogTitle>
 //             <DialogDescription className="font-medium">This will permanently remove the record and its files.</DialogDescription>
 //           </DialogHeader>
 //           <div className="space-y-4 pt-2">
@@ -823,7 +823,7 @@ export default function RepositoryPage() {
               }).map((file) => (
                 <div key={file.id} className="group flex flex-col items-center gap-2 w-full max-w-25">
                   <div 
-                    className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-blue-50/80 group-hover:border-blue-200 transition-all cursor-pointer"
+                    className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-muted group-hover:border-border transition-all cursor-pointer"
                     onClick={() => {
                       if (file.type === 'VIDEO' || file.type === 'IMG') setViewingMedia(file.url);
                       else window.open(file.url, "_blank");
@@ -836,7 +836,7 @@ export default function RepositoryPage() {
                         <img src={file.url} alt="thumb" className="w-full h-full object-cover" />
                       </div>
                     ) : (
-                      <FileText className="w-12 h-12 text-blue-500 fill-blue-50" />
+                      <FileText className="w-12 h-12 text-foreground fill-muted" />
                     )}
 
                     {/* Quick Actions Hover Overlay */}
@@ -845,7 +845,7 @@ export default function RepositoryPage() {
                         onClick={(e) => { e.stopPropagation(); setEditingId(file.original.id); setKwsName(file.original.kws_name); setDocUrl(file.original.doc_url); setMediaUrl(file.original.media_url); setIsUploadModalOpen(true); }}>
                         <Edit3 className="w-3 h-3" />
                       </Button>
-                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-white shadow-md border border-red-100 text-red-500" 
+                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-card shadow-md border border-border text-foreground"
                         onClick={(e) => { e.stopPropagation(); setDocToDelete(file.original); }}>
                         <Trash2 className="w-3 h-3" />
                       </Button>
@@ -908,7 +908,7 @@ export default function RepositoryPage() {
                     <td className="p-5 text-right">
                     <div className="flex gap-1 justify-end">
                         <Button variant="ghost" size="icon" onClick={() => { setEditingId(doc.id); setKwsName(doc.kws_name); setDocUrl(doc.doc_url); setMediaUrl(doc.media_url); setIsUploadModalOpen(true); }}><Edit3 className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="icon" className="text-red-600" onClick={() => setDocToDelete(doc)}><Trash2 className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" className="text-foreground" onClick={() => setDocToDelete(doc)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                     </td>
                 </tr>
@@ -938,7 +938,7 @@ export default function RepositoryPage() {
               <div className="border-2 border-dashed border-black/10 p-4 rounded-xl text-center relative 
               flex flex-col items-center justify-center min-h-27.5 bg-slate-50/50">
                 <input type="file" id="d-up" className="hidden" accept=".pdf,.doc,.docx" onChange={(e) => handleImmediateUpload(e.target.files[0], "doc")} disabled={isUploadingDoc} />
-                <label htmlFor="d-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingDoc ? 'text-slate-400' : 'text-blue-600'}`}>
+                <label htmlFor="d-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingDoc ? 'text-muted-foreground' : 'text-foreground'}`}>
                   {isUploadingDoc ? "Uploading..." : "Upload Doc"}
                 </label>
                 
@@ -946,17 +946,17 @@ export default function RepositoryPage() {
                   <div className="w-full mt-3 px-2">
                     <div className="text-[10px] font-mono font-bold mb-1">{docUploadProgress}%</div>
                     <div className="w-full bg-black/5 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${docUploadProgress}%` }} />
+                      <div className="bg-foreground h-full transition-all duration-300" style={{ width: `${docUploadProgress}%` }} />
                     </div>
                   </div>
                 )}
-                {docUrl && !isUploadingDoc && <CheckCircle2 className="text-emerald-500 mt-2 h-5 w-5" />}
+                {docUrl && !isUploadingDoc && <CheckCircle2 className="text-foreground mt-2 h-5 w-5" />}
               </div>
 
               <div className="border-2 border-dashed border-black/10 p-4 rounded-xl text-center relative 
               flex flex-col items-center justify-center min-h-27.5 bg-slate-50/50">
                 <input type="file" id="m-up" className="hidden" accept="image/*,video/*" onChange={(e) => handleImmediateUpload(e.target.files[0], "media")} disabled={isUploadingMedia} />
-                <label htmlFor="m-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingMedia ? 'text-slate-400' : 'text-blue-600'}`}>
+                <label htmlFor="m-up" className={`cursor-pointer text-[10px] font-black uppercase ${isUploadingMedia ? 'text-muted-foreground' : 'text-foreground'}`}>
                   {isUploadingMedia ? "Uploading..." : "Upload Media"}
                 </label>
 
@@ -964,11 +964,11 @@ export default function RepositoryPage() {
                   <div className="w-full mt-3 px-2">
                     <div className="text-[10px] font-mono font-bold mb-1">{mediaUploadProgress}%</div>
                     <div className="w-full bg-black/5 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${mediaUploadProgress}%` }} />
+                      <div className="bg-foreground h-full transition-all duration-300" style={{ width: `${mediaUploadProgress}%` }} />
                     </div>
                   </div>
                 )}
-                {mediaUrl && !isUploadingMedia && <CheckCircle2 className="text-emerald-500 mt-2 h-5 w-5" />}
+                {mediaUrl && !isUploadingMedia && <CheckCircle2 className="text-foreground mt-2 h-5 w-5" />}
               </div>
             </div>
 
@@ -991,12 +991,12 @@ export default function RepositoryPage() {
       <Dialog open={!!docToDelete} onOpenChange={() => { setDocToDelete(null); setDeleteConfirmText(""); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-red-600 font-black uppercase">Confirm Deletion</DialogTitle>
+            <DialogTitle className="font-serif text-foreground tracking-tight">Confirm deletion</DialogTitle>
             <DialogDescription className="font-medium">This will permanently remove the record and its files.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
-            <p className="text-xs font-bold uppercase">Type <span className="text-red-600">DELETE</span> to confirm</p>
-            <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" className="border-red-200" />
+            <p className="text-xs font-medium uppercase tracking-wider">Type <span className="text-foreground font-medium">DELETE</span> to confirm</p>
+            <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" className="border-border focus:ring-ring" />
             <Button variant="destructive" onClick={confirmDelete} disabled={deleteConfirmText !== "DELETE"} className="w-full font-black uppercase text-xs h-12">Permanently Delete</Button>
           </div>
         </DialogContent>

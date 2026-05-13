@@ -390,7 +390,7 @@ export default function DashboardRegister() {
             </div>
 
             {error && (
-              <p className="text-red-500 text-sm font-black">{error}</p>
+              <p className="text-foreground text-sm font-medium">{error}</p>
             )}
 
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>

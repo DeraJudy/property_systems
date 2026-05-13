@@ -126,9 +126,9 @@ const page = () => {
           className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
         >
           {/* Header Section */}
-          <div className="bg-black p-6 text-white">
+          <div className="bg-primary p-6 text-primary-foreground">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider opacity-70">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" /> Daily Property Audit
+              <ShieldCheck className="h-4 w-4 text-primary-foreground" /> Daily Property Audit
             </div>
             <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{property.name}</h1>
             <div className="mt-1 text-sm opacity-80">
@@ -161,7 +161,7 @@ const page = () => {
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     For security, we'll verify you're at the property before starting. Your location, device and the time of audit are silently recorded.
                   </p>
-                  <Button className="w-full h-12 bg-black text-white hover:bg-black/90" onClick={startHandshake}>
+                  <Button className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90" onClick={startHandshake}>
                     <ShieldCheck className="mr-2 h-4 w-4" /> Start Audit
                   </Button>
                 </motion.div>
@@ -177,15 +177,15 @@ const page = () => {
 
               {phase === "ready" && (
                 <motion.div key="ready" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-600">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                       <ShieldCheck className="h-4 w-4" /> Location verified
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       You are ~{Math.round(distance ?? 0)}m from {property.name}. Accuracy ±{Math.round(coords?.accuracy ?? 0)}m.
                     </p>
                   </div>
-                  <Button className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => beginSession(false)}>
+                  <Button className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => beginSession(false)}>
                     Begin Audit →
                   </Button>
                 </motion.div>
@@ -195,7 +195,7 @@ const page = () => {
                 <motion.div key="blocked" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-5 backdrop-blur-sm">
                     <div className="flex items-start gap-3">
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive text-white">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive text-destructive-foreground">
                         <AlertTriangle className="h-5 w-5" />
                       </div>
                       <div className="space-y-1">
@@ -209,7 +209,7 @@ const page = () => {
                       <Button variant="outline" className="flex-1" onClick={() => setPhase("intro")}>
                         Try again
                       </Button>
-                      <Button className="flex-1 bg-black text-white" onClick={() => beginSession(true)}>
+                      <Button className="flex-1 bg-primary text-primary-foreground" onClick={() => beginSession(true)}>
                         Continue (Demo)
                       </Button>
                     </div>

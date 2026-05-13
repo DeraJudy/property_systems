@@ -527,14 +527,14 @@ const handleEditClick = (doc) => {
 
         {/* OVERLAY */}
         <div
-          className={`absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 bg-gradient-to-t from-foreground/90 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`}
         >
           <div className="absolute bottom-3 left-3 flex items-center gap-2">
-            <div className="h-5 w-5 rounded-full bg-red-600 flex items-center justify-center animate-pulse">
-              <div className="h-2 w-2 rounded-full bg-white" />
+            <div className="h-5 w-5 rounded-full bg-background flex items-center justify-center animate-pulse">
+              <div className="h-2 w-2 rounded-full bg-foreground" />
             </div>
-            <span className="text-[10px] font-bold text-white uppercase tracking-widest">
-              Live Preview
+            <span className="text-[10px] font-medium text-background uppercase tracking-widest">
+              Live preview
             </span>
           </div>
         </div>
@@ -755,11 +755,11 @@ const handleEditClick = (doc) => {
                 <Badge
                   className={
                     user.is_employed
-                      ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-100"
+                      ? "bg-primary text-primary-foreground hover:bg-primary"
+                      : "bg-muted text-muted-foreground hover:bg-muted"
                   }
                 >
-                  {user.is_employed ? "Currently Employed" : "Unemployed"}
+                  {user.is_employed ? "Currently employed" : "Unemployed"}
                 </Badge>
               </div>
 
@@ -1235,10 +1235,10 @@ const handleEditClick = (doc) => {
 
                         {/* Document Field */}
                         <div
-                          className={`p-4 rounded-xl border-2 border-dashed ${docUrl ? "bg-emerald-50 border-emerald-200" : "bg-slate-50 border-slate-100"}`}
+                          className={`p-4 rounded-xl border-2 border-dashed ${docUrl ? "bg-accent border-border" : "bg-muted border-border"}`}
                         >
-                          <label className="text-[10px] font-black text-slate-500 block mb-2">
-                            1. KEY WORKING DOCUMENT
+                          <label className="text-[10px] font-medium text-muted-foreground block mb-2 uppercase tracking-wider">
+                            1. Key working document
                           </label>
                           <div className="flex items-center gap-2">
                             <input
@@ -1253,17 +1253,17 @@ const handleEditClick = (doc) => {
                               <Loader2 className="w-4 h-4 animate-spin" />
                             )}
                             {docUrl && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <CheckCircle2 className="w-4 h-4 text-foreground" />
                             )}
                           </div>
                         </div>
 
                         {/* Media Field */}
                         <div
-                          className={`p-4 rounded-xl border-2 border-dashed ${mediaUrl ? "bg-emerald-50 border-emerald-200" : "bg-slate-50 border-slate-100"}`}
+                          className={`p-4 rounded-xl border-2 border-dashed ${mediaUrl ? "bg-accent border-border" : "bg-muted border-border"}`}
                         >
-                          <label className="text-[10px] font-black text-slate-500 block mb-2">
-                            2. VIDEO/IMAGE EVIDENCE
+                          <label className="text-[10px] font-medium text-muted-foreground block mb-2 uppercase tracking-wider">
+                            2. Video/image evidence
                           </label>
                           <div className="flex items-center gap-2">
                             <input
@@ -1281,13 +1281,13 @@ const handleEditClick = (doc) => {
                               <Loader2 className="w-4 h-4 animate-spin" />
                             )}
                             {mediaUrl && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <CheckCircle2 className="w-4 h-4 text-foreground" />
                             )}
                           </div>
                         </div>
 
                         <Button
-                          className="w-full bg-[#123d2b] h-12"
+                          className="w-full bg-primary text-primary-foreground h-12"
                           disabled={
                             !docUrl ||
                             !mediaUrl ||
@@ -1334,23 +1334,23 @@ const handleEditClick = (doc) => {
                     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                   })}
                 </td>
-                        <td className="p-4 font-bold text-sm text-[#123d2b]">
+                        <td className="p-4 font-medium text-sm text-foreground">
                           {doc.kws_name}
                         </td>
                         <td className="p-4">
                           <Button
                             variant="ghost"
-                            className="h-8 text-[10px] font-black gap-2 bg-blue-50 text-blue-600 border border-blue-100 px-3"
+                            className="h-8 text-[10px] font-medium gap-2 bg-muted text-foreground border border-border px-3 uppercase tracking-wider"
                             onClick={() =>
                               doc.doc_url && openDocument(doc.doc_url)
                             }
                           >
-                            <FileText className="w-3 h-3" /> VIEW DOC
+                            <FileText className="w-3 h-3" /> View doc
                           </Button>
                         </td>
                         <td className="p-4">
                           <div
-                            className="relative h-14 w-24 bg-slate-900 rounded overflow-hidden cursor-pointer shadow-sm ring-1 ring-slate-200"
+                            className="relative h-14 w-24 bg-foreground rounded overflow-hidden cursor-pointer shadow-sm ring-1 ring-border"
                             onClick={() =>
                               doc.media_url && setViewingMedia(doc.media_url)
                             }
@@ -1361,7 +1361,7 @@ const handleEditClick = (doc) => {
                                   src={`${doc.media_url}#t=0.1`}
                                   className="object-cover w-full h-full opacity-60"
                                 />
-                                <Play className="absolute inset-0 m-auto text-white w-4 h-4" />
+                                <Play className="absolute inset-0 m-auto text-background w-4 h-4" />
                               </div>
                             ) : (
                               <img
@@ -1375,10 +1375,10 @@ const handleEditClick = (doc) => {
 
                         <td className="p-4 text-right flex gap-2 justify-end">
                           {/* EDIT */}
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-blue-500 hover:bg-blue-50"
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-foreground hover:bg-accent"
                             onClick={() => handleEditClick(doc)}
                           >
                             <Edit3 className="w-4 h-4" />
@@ -1387,7 +1387,7 @@ const handleEditClick = (doc) => {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 text-red-600 bg-red-50 hover:bg-red-100 border border-red-100"
+                            className="h-8 w-8 text-foreground bg-muted hover:bg-accent border border-border"
                             onClick={() => {
                               setDocToDelete(doc); // Set the document to delete
                               setDeleteConfirmText(""); // Reset confirm text
@@ -1414,46 +1414,46 @@ const handleEditClick = (doc) => {
       <Dialog open={isUploadModalOpen} onOpenChange={(open) => !open && closeModal()}>
         <DialogContent className="sm:max-w-[450px]">
           <DialogHeader>
-            <DialogTitle className="text-[#123d2b] font-black">
-              {editingId ? "EDIT SESSION" : "NEW SESSION RECORD"}
+            <DialogTitle className="font-serif text-foreground tracking-tight">
+              {editingId ? "Edit session" : "New session record"}
             </DialogTitle>
           </DialogHeader>
-          
+
           <div className="space-y-4 pt-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-black uppercase text-slate-400">Session Name</label>
-              <Input value={kwsName} onChange={(e) => setKwsName(e.target.value)} placeholder="e.g. Financial Stability" />
+              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">Session name</label>
+              <Input value={kwsName} onChange={(e) => setKwsName(e.target.value)} placeholder="e.g. Financial stability" />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-black uppercase text-slate-400">Manual Date & Time Selection</label>
-              <Input 
-                type="datetime-local" 
-                value={sessionDate} 
+              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">Manual date & time</label>
+              <Input
+                type="datetime-local"
+                value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="cursor-pointer border-emerald-100 focus:ring-emerald-500"
+                className="cursor-pointer border-border focus:ring-ring"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="border-2 border-dashed p-4 rounded-xl text-center bg-slate-50">
-                <p className="text-[10px] font-black mb-2 uppercase">Document</p>
+              <div className="border-2 border-dashed border-border p-4 rounded-xl text-center bg-muted">
+                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">Document</p>
                 <input type="file" className="hidden" id="doc-up" onChange={(e) => handleImmediateUpload(e.target.files[0], 'doc')} />
-                <label htmlFor="doc-up" className="cursor-pointer text-xs font-bold text-blue-600 underline">Upload File</label>
+                <label htmlFor="doc-up" className="cursor-pointer text-xs font-medium text-foreground underline">Upload file</label>
                 {isUploadingDoc && <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />}
-                {docUrl && <CheckCircle2 className="text-emerald-500 mx-auto mt-2 h-4 w-4" />}
+                {docUrl && <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />}
               </div>
-              <div className="border-2 border-dashed p-4 rounded-xl text-center bg-slate-50">
-                <p className="text-[10px] font-black mb-2 uppercase">Media/Evidence</p>
+              <div className="border-2 border-dashed border-border p-4 rounded-xl text-center bg-muted">
+                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">Media/evidence</p>
                 <input type="file" className="hidden" id="med-up" onChange={(e) => handleImmediateUpload(e.target.files[0], 'media')} />
-                <label htmlFor="med-up" className="cursor-pointer text-xs font-bold text-blue-600 underline">Upload Media</label>
+                <label htmlFor="med-up" className="cursor-pointer text-xs font-medium text-foreground underline">Upload media</label>
                 {isUploadingMedia && <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />}
-                {mediaUrl && <CheckCircle2 className="text-emerald-500 mx-auto mt-2 h-4 w-4" />}
+                {mediaUrl && <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />}
               </div>
             </div>
 
-            <Button onClick={finalizeAuditEntry} className="w-full bg-[#123d2b] h-12 text-sm font-bold">
-              {editingId ? "Update Session Info" : "Save Session Record"}
+            <Button onClick={finalizeAuditEntry} className="w-full bg-primary text-primary-foreground h-12 text-sm font-medium">
+              {editingId ? "Update session info" : "Save session record"}
             </Button>
           </div>
         </DialogContent>
@@ -1491,27 +1491,27 @@ const handleEditClick = (doc) => {
         open={!!docToDelete}
         onOpenChange={(open) => !open && setDocToDelete(null)}
       >
-        <DialogContent className="bg-white border-[#e1dbd2]">
+        <DialogContent className="bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="text-red-600 flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5" /> Confirm Deletion
+            <DialogTitle className="font-serif text-foreground tracking-tight flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5" /> Confirm deletion
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <p className="text-sm text-[#123d2b]">
+            <p className="text-sm text-foreground">
               You are about to delete{" "}
-              <span className="font-bold">"{docToDelete?.file_name}"</span>.
+              <span className="font-medium">"{docToDelete?.file_name}"</span>.
               This cannot be undone.
             </p>
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted-foreground">
-                Type <span className="text-red-600">DELETE</span> to confirm
+              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">
+                Type <span className="text-foreground font-medium">DELETE</span> to confirm
               </label>
               <Input
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="DELETE"
-                className="border-red-200 focus:ring-red-500"
+                className="border-border focus:ring-ring"
               />
             </div>
             <div className="flex gap-3 mt-4">
@@ -1524,11 +1524,11 @@ const handleEditClick = (doc) => {
               </Button>
               <Button
                 variant="destructive"
-                className="flex-1 bg-red-600"
+                className="flex-1"
                 onClick={confirmDelete}
                 disabled={deleteConfirmText !== "DELETE"}
               >
-                Delete Permanently
+                Delete permanently
               </Button>
             </div>
           </div>

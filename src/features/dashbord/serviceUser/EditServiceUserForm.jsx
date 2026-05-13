@@ -1539,20 +1539,20 @@ export default function EditServiceUserForm() {
                             <p className="text-sm font-bold">{doc.label}</p>
                             <p className="text-[10px]">
                               {files[doc.field] ? (
-                                <span className="text-green-600 font-bold">
-                                  NEW: {files[doc.field].name}
+                                <span className="text-foreground font-medium">
+                                  New: {files[doc.field].name}
                                 </span>
                               ) : existingUrls[doc.dbKey] ? (
                                 <a
                                   href={existingUrls[doc.dbKey]}
                                   target="_blank"
-                                  className="text-blue-500 underline"
+                                  className="text-foreground underline"
                                 >
-                                  View Existing File
+                                  View existing file
                                 </a>
                               ) : (
-                                <span className="text-red-400">
-                                  NO FILE STORED
+                                <span className="text-muted-foreground">
+                                  No file stored
                                 </span>
                               )}
                             </p>
@@ -1597,7 +1597,7 @@ export default function EditServiceUserForm() {
                           type="button"
                           variant="ghost"
                           onClick={() => removeDocument(doc.id)}
-                          className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-red-100 text-red-600 border border-red-200 hover:bg-red-200"
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-muted text-foreground border border-border hover:bg-accent"
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>

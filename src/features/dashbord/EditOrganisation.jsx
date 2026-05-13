@@ -57,7 +57,7 @@ export default function EditOrganisation() {
             </SelectContent>
           </Select>
         </div>
-        <Button type="submit" className="w-full bg-[#1f6b4a]">Save Changes</Button>
+        <Button type="submit" className="w-full bg-primary">Save Changes</Button>
       </form>
     </div>
   );

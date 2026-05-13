@@ -68,19 +68,19 @@ export default function AddOrganisationModal({ onOrganisationAdded }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-[#1f6b4a] hover:bg-[#123d2b] text-white">
+        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Plus className="mr-2 h-4 w-4" /> Add Organisation
         </Button>
       </DialogTrigger>
-      
-      <DialogContent className="sm:max-w-106.25 bg-white border-[#e1dbd2]">
+
+      <DialogContent className="sm:max-w-106.25 bg-card border-border">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e6f2ec]">
-                <Building2 className="h-5 w-5 text-[#1f6b4a]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                <Building2 className="h-5 w-5 text-foreground" />
               </div>
-              <DialogTitle className="text-[#123d2b]">Add Organisation</DialogTitle>
+              <DialogTitle className="text-foreground">Add Organisation</DialogTitle>
             </div>
             <DialogDescription>
               Enter the details of the new management group.
@@ -89,13 +89,13 @@ export default function AddOrganisationModal({ onOrganisationAdded }) {
 
           <div className="grid gap-4 py-6">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-[#123d2b]">
+              <Label htmlFor="name" className="text-foreground">
                 Organisation Name
               </Label>
               <Input
                 id="name"
                 placeholder="e.g. Kenley Group"
-                className="border-[#e1dbd2] focus-visible:ring-[#1f6b4a]"
+                className="border-border focus-visible:ring-ring"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 disabled={loading}
@@ -103,15 +103,15 @@ export default function AddOrganisationModal({ onOrganisationAdded }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="status" className="text-[#123d2b]">
+              <Label htmlFor="status" className="text-foreground">
                 Status
               </Label>
-              <Select 
-                value={formData.status} 
+              <Select
+                value={formData.status}
                 onValueChange={(val) => setFormData({ ...formData, status: val })}
                 disabled={loading}
               >
-                <SelectTrigger className="border-[#e1dbd2]">
+                <SelectTrigger className="border-border">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,17 +124,17 @@ export default function AddOrganisationModal({ onOrganisationAdded }) {
           </div>
 
           <DialogFooter>
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={() => setOpen(false)}
-              className="border-[#e1dbd2]"
+              className="border-border"
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
-              className="bg-[#1f6b4a] hover:bg-[#123d2b] text-white"
+            <Button
+              type="submit"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={loading}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
