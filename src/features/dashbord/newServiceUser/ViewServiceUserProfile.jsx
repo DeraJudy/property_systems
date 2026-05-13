@@ -27,7 +27,7 @@
 //   Video,
 //   Fingerprint,
 //   ImageIcon,
-//   Download,
+//   Download, Check
 // } from "lucide-react";
 // import { createClient } from "@/lib/superbase/clientUtils";
 // import { toast } from "sonner";
@@ -154,6 +154,19 @@
 //   // -For Deleting All from Support Logs and KWS Tables-
 //   const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
 //   const [deleteAllTarget, setDeleteAllTarget] = useState(""); // "logs" or "kws"
+
+//   const [copiedId, setCopiedId] = useState(null);
+
+// const handleCopy = (log) => {
+//   const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
+//   navigator.clipboard.writeText(textToCopy);
+  
+//   // Set the ID of the copied log to show the feedback
+//   setCopiedId(log.id);
+  
+//   // Hide it after 2 seconds
+//   setTimeout(() => setCopiedId(null), 2000);
+// };
 
 //   // Export State
 //   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -1352,15 +1365,18 @@
 //                  <div className="w-2 h-2 rounded-full bg-black" />
 //               </div>
               
-//               <div>
-//                 {/* <p className="text-[10px] font-bold text-black/40 uppercase">
-//                   {new Date(doc.session_date).toLocaleDateString(undefined, { dateStyle: 'long' })}
-//                 </p> */}
-//                 <h4 className="text-lg font-bold text-black leading-tight">
-//                   {doc.kws_name}
-//                 </h4>
-//                 <p className="text-xs text-black/60 italic">Key Working Session Completed</p>
-//               </div>
+//               <div 
+//   className="flex-1 cursor-pointer group"
+//   onClick={() => router.push(`/service-users/${id}/sessions/${doc.id}`)}
+// >
+//   <h4 className="text-lg font-bold text-black leading-tight group-hover:underline">
+//     {doc.kws_name}
+//   </h4>
+//   <p className="text-xs text-black/60 italic">
+//     Key Working Session Completed
+//   </p>
+// </div>
+              
 //             </div>
 //           ))
 //         ) : (
@@ -1649,109 +1665,125 @@
 //               <CardContent className="pt-6">
 //                 {logs.length > 0 ? (
 //                   <div className="overflow-hidden border border-[#e1dbd2] rounded-xl bg-white shadow-sm">
-//                     <table className="w-full text-left text-sm border-collapse">
-//                       <thead>
-//                         <tr className="bg-[#fcfcfc] border-b border-[#e1dbd2] text-[#123d2b]/60 uppercase text-[10px] font-black tracking-widest">
-//                           {/* <th className="py-4 px-4">Date </th> */}
-//                           {/* Replace the existing <th>Date</th> with this */}
-//                           <th
-//                             className="py-4 px-4 cursor-pointer hover:text-black transition-colors"
-//                             onClick={toggleSortOrder}
-//                           >
-//                             <div className="flex items-center gap-1">
-//                               Date {sortOrder === "asc" ? "↑" : "↓"}
-//                               <span className="text-[8px] opacity-50 ml-1">
-//                                 ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-//                               </span>
-//                             </div>
-//                           </th>
+//   <table className="w-full text-left text-sm border-collapse border border-[#e1dbd2]">
+//     <thead>
+//       <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
+//         {/* Added border-r to all headers for vertical lines */}
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Edit</th>
+//         <th
+//           className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
+//           onClick={toggleSortOrder}
+//         >
+//           <div className="flex items-center gap-1">
+//             Support Date {sortOrder === "asc" ? "↑" : "↓"}
+//             <span className="text-[8px] opacity-50 ml-1">
+//               ({sortOrder === "asc" ? "Oldest" : "Youngest"})
+//             </span>
+//           </div>
+//         </th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Details</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Support Type</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
+//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
+//         <th className="py-4 px-4 text-right">Delete</th>
+//       </tr>
+//     </thead>
+//     <tbody className="divide-y divide-[#e1dbd2]">
+//       {sortedLogs.map((log) => (
+//         <tr
+//           key={log.id}
+//           className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
+//           onClick={() => setSelectedLog(log)}
+//         >
+//           {/* Added border-r to all cells for vertical lines */}
+//           <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
+//             <Button
+//               variant="ghost"
+//               size="icon"
+//               className="h-8 w-8 text-black hover:bg-[#ece6de]"
+//               onClick={() => router.push(`/service-users/${log.id}/editSupport`)}
+//             >
+//               <Edit className="h-4 w-4" />
+//             </Button>
+//           </td>
 
-//                           <th className="py-4 px-4">Staff</th>
-//                           <th className="py-4 px-4">Type</th>
-//                           <th className="py-4 px-4">Duration</th>
-//                           <th className="py-4 px-4">Notes</th>
-//                           <th className="py-4 px-4">Attachment</th>
-//                           <th className="py-4 px-4 text-right">Actions</th>
-//                         </tr>
-//                       </thead>
-//                       <tbody className="divide-y divide-[#f7f2e9]">
-//                         {sortedLogs.map((log) => (
-//                           <tr
-//                             key={log.id}
-//                             className="hover:bg-[#f1f8f5]/50 transition-colors group cursor-pointer"
-//                             onClick={() => setSelectedLog(log)}
-//                           >
-//                             <td className="py-4 px-4 whitespace-nowrap">
-//                               <div className="font-bold  text-black">
-//                                 {new Date(
-//                                   log.session_date,
-//                                 ).toLocaleDateString()}
-//                               </div>
-//                             </td>
-//                             <td className="py-4 px-4 text-black font-bold">
-//                               {log.support_worker_name}
-//                             </td>
-//                             <td className="py-4 px-4">
-//                               <Badge
-//                                 variant="outline"
-//                                 className="text-[10px] uppercase border-[#123d2b]/20 text-black"
-//                               >
-//                                 {log.session_type}
-//                               </Badge>
-//                             </td>
-//                             <td className="py-4 px-4 font-mono text-xs  text-black">
-//                               {log.duration}
-//                             </td>
-//                             <td
-//                               className="py-4 px-4 text-xs text-muted-foreground max-w-40 truncate"
-//                               title={log.notes}
-//                             >
-//                               {log.notes}
-//                             </td>
-//                             <td className="py-4 px-4">
-//                               {log.file_url ? (
-//                                 <div className="flex items-center gap-1 text-[10px] font-black  text-black uppercase bg-[#f1f8f5] px-2 py-1 rounded w-fit">
-//                                   <FileText className="w-3 h-3" /> Linked
-//                                 </div>
-//                               ) : (
-//                                 <span className="text-[10px] text-gray-400 italic">
-//                                   None
-//                                 </span>
-//                               )}
-//                             </td>
+//           <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
+//             {new Date(log.session_date).toLocaleDateString()}
+//           </td>
 
-//                             <td
-//                               className="py-4 px-4 text-right"
-//                               onClick={(e) => e.stopPropagation()}
-//                             >
-//                               <div className="flex justify-end gap-1">
-//                                 <Button
-//                                   variant="ghost"
-//                                   size="icon"
-//                                   className="h-8 w-8 text-black"
-//                                   onClick={() =>
-//                                     router.push(
-//                                       `/service-users/${log.id}/editSupport`,
-//                                     )
-//                                   }
-//                                 >
-//                                   <Edit className="h-4 w-4" />
-//                                 </Button>
-//                                 <Button
-//                                   variant="ghost"
-//                                   size="icon"
-//                                   className="h-8 w-8 text-red-500 hover:bg-red-50"
-//                                   onClick={() => handleDeleteLog(log)}
-//                                 >
-//                                   <Trash2 className="h-4 w-4" />
-//                                 </Button>
-//                               </div>
-//                             </td>
-//                           </tr>
-//                         ))}
-//                       </tbody>
-//                     </table>
-//                   </div>
+//           <td className="py-4 px-4 text-xs text-gray-600 max-w-40 truncate border-r border-[#e1dbd2]" title={log.notes}>
+//             {log.notes}
+//           </td>
+
+//           <td className="py-4 px-4 border-r border-[#e1dbd2]">
+//             <Badge variant="outline" className="text-[10px] uppercase border-black text-black">
+//               {log.session_type}
+//             </Badge>
+//           </td>
+
+//           <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2]">{log.session_mode}</td>
+          
+//           <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">{log.duration}</td>
+          
+//           <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td>
+
+//           <td className="py-4 px-4 border-r border-[#e1dbd2]">
+//             {log.file_url ? (
+//               <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit">
+//                 <FileText className="w-3 h-3" /> View
+//               </div>
+//             ) : (
+//               <span className="text-[10px] text-gray-400 italic">None</span>
+//             )}
+//           </td>
+
+//           {/* THE COPY BUTTON */}
+//           <td className="py-4 px-4 border-r border-[#e1dbd2] relative" onClick={(e) => e.stopPropagation()}>
+//   <Button
+//     variant="ghost"
+//     size="sm"
+//     className={`h-8 px-2 transition-all ${
+//       copiedId === log.id ? "text-green-600 bg-green-50" : "text-black hover:bg-[#ece6de]"
+//     }`}
+//     onClick={() => handleCopy(log)}
+//   >
+//     {copiedId === log.id ? (
+//       <>
+//         <Check className="h-3 w-3 mr-1" />
+//         <span className="text-[10px]">Copied</span>
+//       </>
+//     ) : (
+//       <>
+//         <Copy className="h-3 w-3 mr-1" />
+//         <span className="text-[10px]">Copy</span>
+//       </>
+//     )}
+//   </Button>
+// </td>
+
+//           <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">
+//             {log.support_worker_name}
+//           </td>
+
+//           <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+//             <Button
+//               variant="ghost"
+//               size="icon"
+//               className="h-8 w-8 text-red-600 hover:bg-red-50"
+//               onClick={() => handleDeleteLog(log)}
+//             >
+//               <Trash2 className="h-4 w-4" />
+//             </Button>
+//           </td>
+//         </tr>
+//       ))}
+//     </tbody>
+//   </table>
+// </div>
 //                 ) : (
 //                   <div className="text-center py-12 text-muted-foreground italic text-sm">
 //                     No support logs found for this resident.
@@ -2437,7 +2469,24 @@
 //                         </Badge>
 //                       </div>
 //                     </div>
+//                     <div>
+//                       <Label className="text-[10px] font-black uppercase text-gray-400">
+//                         Follow Up Date
+//                       </Label>
+//                       <p className="text-sm font-bold text-[#123d2b]">
+//                         {selectedLog.follow_up_date}
+//                       </p>
 //                   </div>
+//                     <div>
+//                       <Label className="text-[10px] font-black uppercase text-gray-400">
+//                         Session Mode
+//                       </Label>
+//                       <p className="text-sm font-bold capitalize text-[#123d2b]">
+//                         {selectedLog.session_mode}
+//                       </p>
+//                   </div>
+//                   </div>
+
 
 //                   <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
 //                     <div className="flex justify-between items-center mb-2">
@@ -2458,10 +2507,8 @@
 //                     </div>
 //                     {/* Notes will wrap and expand this container, which is now scrollable */}
 //                     <p className="text-sm text-gray-700 leading-relaxed italic whitespace-pre-wrap">
-//                       "
 //                       {selectedLog.notes ||
 //                         "No notes provided for this session."}
-//                       "
 //                     </p>
 //                   </div>
 
@@ -2794,6 +2841,8 @@
 //   );
 // }
 
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -2964,6 +3013,10 @@ const handleCopy = (log) => {
   setTimeout(() => setCopiedId(null), 2000);
 };
 
+  // To open inpendence timeline media in a dialog
+  const [selectedIndependenceLog, setSelectedIndependenceLog] = useState(null);
+  const [independenceMilestones, setIndependenceMilestones] = useState([]);
+
   // Export State
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [exportStartDate, setExportStartDate] = useState("");
@@ -3103,9 +3156,28 @@ const handleCopy = (log) => {
         .eq("service_user_id", id)
         .order("session_date", { ascending: false });
 
+      // 1. Fetch from Independence Journey
+    const { data: journeyData } = await supabase
+      .from("Independence Journey")
+      .select("*")
+      .eq("service_user_id", id);
+
+    // 2. Fetch from KWS Finalized Records
+    const { data: kwsData } = await supabase
+      .from("kws_finalized_records")
+      .select("*")
+      .eq("service_user_id", id);
+
+    // 3. Combine and sort by date (newest first)
+    const combinedIndependence = [
+        ...(journeyData || []).map(item => ({ ...item, source: 'journey' })),
+        ...(kwsData || []).map(item => ({ ...item, source: 'kws' }))
+      ].sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+
       setUserData(user);
       setLogs(supportLogs || []);
       setExistingKWSList(dropdownData || []);
+      setIndependenceMilestones(combinedIndependence);
       setKwsDocs(tableData || []);
     } catch (err) {
       console.error(err);
@@ -4123,63 +4195,147 @@ const handleCopy = (log) => {
     );
   };
 
-  const IndependenceTimeline = ({ sessions, progress }) => (
-  <div className="p-8 rounded-3xl shadow-2xl space-y-8">
-    {/* Header Section */}
-    <div className="flex justify-between items-end border-b border-black/10 pb-6">
+//   const IndependenceTimeline = ({ sessions, progress }) => (
+//   <div className="p-8 rounded-3xl shadow-2xl space-y-8">
+//     {/* Header Section */}
+//     <div className="flex justify-between items-end border-b border-black/10 pb-6">
+//       <div>
+//         <h3 className="text-3xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
+//         <p className="text-black/60 text-[10px] font-black uppercase tracking-[0.2em] mt-1">
+//           {sessions.length} / 30 Milestones Achieved
+//         </p>
+//       </div>
+//       <div className="text-right text-black">
+//         <span className="text-5xl font-black">{Math.round(progress)}%</span>
+//       </div>
+//     </div>
+
+//     {/* Progress Bar - Cream and Black Theme */}
+//     <div className="relative h-3 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+//       <div 
+//         className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
+//         style={{ width: `${progress}%` }}
+//       />
+//     </div>
+
+//     {/* Scrollable Timeline Section */}
+//     <div className="h-112.5 overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-black">
+//       <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+//         {sessions.length > 0 ? (
+//           sessions.map((doc, i) => (
+//             <div 
+//               key={doc.id} 
+//               className="relative pl-10 group animate-in fade-in slide-in-from-left-4" 
+//               style={{ animationDelay: `${i * 50}ms` }}
+//             >
+//               {/* Timeline Node - Black on Cream */}
+//               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-[#FFFDF5] border-2 border-black flex items-center justify-center transition-transform group-hover:scale-110">
+//                  <div className="w-2 h-2 rounded-full bg-black" />
+//               </div>
+              
+//               <div 
+//   className="flex-1 cursor-pointer group"
+//   onClick={() => router.push(`/service-users/${id}/sessions/${doc.id}`)}
+// >
+//   <h4 className="text-lg font-bold text-black leading-tight group-hover:underline">
+//     {doc.kws_name}
+//   </h4>
+//   <p className="text-xs text-black/60 italic">
+//     Key Working Session Completed
+//   </p>
+// </div>
+              
+//             </div>
+//           ))
+//         ) : (
+//           <div className="h-40 flex items-center justify-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/50">
+//             <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
+//               Waiting for first milestone
+//             </p>
+//           </div>
+//         )}
+//       </div>
+//     </div>
+//   </div>
+// );
+
+  // --- NEW COMPONENT: Independence Timeline ---
+const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
+  <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
+    <div className="flex justify-between items-center border-b border-black/5 pb-6">
       <div>
-        <h3 className="text-3xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
-        <p className="text-black/60 text-[10px] font-black uppercase tracking-[0.2em] mt-1">
+        <h3 className="text-2xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
+        <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
           {sessions.length} / 30 Milestones Achieved
         </p>
       </div>
-      <div className="text-right text-black">
-        <span className="text-5xl font-black">{Math.round(progress)}%</span>
+      <Button 
+        onClick={onAddClick}
+        className="bg-black hover:bg-black/80 text-white rounded-full px-6"
+      >
+        <Plus className="mr-2 h-4 w-4" /> Add Independence
+      </Button>
+    </div>
+
+    {/* Progress Bar */}
+    <div className="space-y-2">
+      <div className="flex justify-between text-[10px] font-black uppercase">
+        <span>Current Progress</span>
+        <span>{Math.round(progress)}%</span>
+      </div>
+      <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+        <div 
+          className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out" 
+          style={{ width: `${progress}%` }} 
+        />
       </div>
     </div>
 
-    {/* Progress Bar - Cream and Black Theme */}
-    <div className="relative h-3 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
-      <div 
-        className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
-        style={{ width: `${progress}%` }}
-      />
-    </div>
-
-    {/* Scrollable Timeline Section */}
-    <div className="h-112.5 overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-black">
-      <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
-        {sessions.length > 0 ? (
-          sessions.map((doc, i) => (
-            <div 
-              key={doc.id} 
-              className="relative pl-10 group animate-in fade-in slide-in-from-left-4" 
-              style={{ animationDelay: `${i * 50}ms` }}
-            >
-              {/* Timeline Node - Black on Cream */}
-              <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-[#FFFDF5] border-2 border-black flex items-center justify-center transition-transform group-hover:scale-110">
-                 <div className="w-2 h-2 rounded-full bg-black" />
+    {/* Vertical Timeline */}
+    <div className="space-y-8 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+      {sessions.length > 0 ? (
+        sessions.map((doc) => (
+          <div key={doc.id} 
+            onClick={() => setSelectedIndependenceLog(doc)}
+            className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/[0.02] p-2 rounded-xl transition-all"
+          >
+            <div className="flex gap-4">
+              <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div className="w-2 h-2 rounded-full bg-black" />
               </div>
-              
-              <div>
-                {/* <p className="text-[10px] font-bold text-black/40 uppercase">
-                  {new Date(doc.session_date).toLocaleDateString(undefined, { dateStyle: 'long' })}
-                </p> */}
+              <div className="flex flex-col">
+                <span className="text-[10px] font-black text-black/40 uppercase">
+                  {new Date(doc.session_date).toLocaleDateString()}
+                  {/* Badge to show if it came from a KWS session */}
+                  {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
+                </span>
                 <h4 className="text-lg font-bold text-black leading-tight">
                   {doc.kws_name}
                 </h4>
-                <p className="text-xs text-black/60 italic">Key Working Session Completed</p>
+                {/* This handles notes from both tables: */}
+                <p className="text-xs text-black/60 italic line-clamp-1">
+                  {doc.service_user_notes || doc.notes || "Milestone achieved"}
+                </p>
               </div>
             </div>
-          ))
-        ) : (
-          <div className="h-40 flex items-center justify-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/50">
-            <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
-              Waiting for first milestone
-            </p>
+
+            {/* Only show Edit button if it's from the "Independence Journey" table */}
+            {doc.source !== 'kws' && (
+              <Link href={`/service-users/${id}/independence/${doc.id}/edit`} onClick={(e) => e.stopPropagation()}>
+                <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity border border-black/10 rounded-full h-8 px-4 text-[10px] font-black uppercase">
+                  <Edit className="h-3 w-3 mr-2" /> Edit Milestone
+                </Button>
+              </Link>
+            )}
           </div>
-        )}
-      </div>
+        ))
+      ) : (
+        <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
+          <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
+            Waiting for first milestone
+          </p>
+        </div>
+      )}
     </div>
   </div>
 );
@@ -4711,12 +4867,21 @@ const handleCopy = (log) => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="personal_independence">
+          {/* <TabsContent value="personal_independence">
             <IndependenceTimeline 
               sessions={kwsDocs} 
               progress={progressPercentage} 
             />
-          </TabsContent>
+          </TabsContent> */}
+
+          <TabsContent value="personal_independence">
+  <IndependenceTimeline 
+    id={id} 
+    sessions={independenceMilestones} 
+    progress={progressPercentage} 
+    onAddClick={() => router.push(`/service-users/${id}/independence/new`)}
+  />
+</TabsContent>
 
           {/* KWS TAB (Integrated logic) */}
           <TabsContent value="kws">
@@ -5629,7 +5794,75 @@ const handleCopy = (log) => {
   </DialogContent>
 </Dialog>
 
+{/* INDEPENDENCE JOURNEY DETAIL POPUP */}
+<Dialog open={!!selectedIndependenceLog} onOpenChange={() => setSelectedIndependenceLog(null)}>
+  <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
+    <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
+      <DialogTitle className="text-[#123d2b] flex items-center gap-2 uppercase font-black">
+        <ClipboardList className="h-5 w-5" /> Milestone Details
+      </DialogTitle>
+    </DialogHeader>
+
+    <div className="py-6 space-y-6 overflow-y-auto flex-1 pr-2 custom-scrollbar">
+      {selectedIndependenceLog && (
+        <>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="text-[10px] font-black uppercase text-gray-400">Session Title</Label>
+              <p className="text-sm font-bold text-[#123d2b] uppercase">{selectedIndependenceLog.kws_name}</p>
+            </div>
+            <div>
+              <Label className="text-[10px] font-black uppercase text-gray-400">Date</Label>
+              <p className="text-sm font-bold text-[#123d2b]">
+                {new Date(selectedIndependenceLog.session_date).toLocaleDateString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+        <div className="p-4 bg-black/5 rounded-xl">
+          <Label className="text-[10px] font-bold uppercase opacity-50">Resident Reflection</Label>
+          <p className="text-sm mt-1">{selectedIndependenceLog?.service_user_notes || "No notes provided"}</p>
+        </div>
+        <div className="p-4 bg-black/5 rounded-xl">
+          <Label className="text-[10px] font-bold uppercase opacity-50">Staff Comments</Label>
+          <p className="text-sm mt-1">{selectedIndependenceLog?.support_worker_notes || "No notes provided"}</p>
+        </div>
+      </div>
+
+          <Separator className="bg-black/5" />
+
+          {/* Attachments Section */}
+          <div className="space-y-4">
+            <Label className="text-[10px] font-black uppercase text-gray-400">Attached Documents</Label>
+            <div className="grid grid-cols-1 gap-3">
+              {selectedIndependenceLog.doc_url && (
+                <DocCard title="Session Document" url={selectedIndependenceLog.doc_url} />
+              )}
+              {selectedIndependenceLog.media_url && (
+                <div className="p-4 bg-white border border-black rounded-xl flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <Video size={18} />
+                    <span className="text-sm font-bold">Video Evidence</span>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => window.open(selectedIndependenceLog.media_url, '_blank')}>
+                    <ExternalLink size={16} />
+                  </Button>
+                </div>
+              )}
+              {!selectedIndependenceLog.doc_url && !selectedIndependenceLog.media_url && (
+                <p className="text-xs text-gray-400 italic">No attachments for this session.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  </DialogContent>
+</Dialog>
+
       </div>
     </div>
+    
   );
 }
