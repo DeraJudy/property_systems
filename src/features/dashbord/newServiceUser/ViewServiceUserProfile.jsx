@@ -3032,7 +3032,7 @@ const handleCopy = (log) => {
 
   // Calculate progress: let's assume 10 sessions represents 100% independence for the visual
   const kwsCount = kwsDocs.length;
-  const maxSessions = 30; 
+  const maxSessions = 50; 
   const progressPercentage = Math.min((kwsCount / maxSessions) * 100, 100);
 
   // Helper to clear canvas
@@ -4207,70 +4207,6 @@ const combinedIndependence = Array.from(itemMap.values())
     );
   };
 
-//   const IndependenceTimeline = ({ sessions, progress }) => (
-//   <div className="p-8 rounded-3xl shadow-2xl space-y-8">
-//     {/* Header Section */}
-//     <div className="flex justify-between items-end border-b border-black/10 pb-6">
-//       <div>
-//         <h3 className="text-3xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
-//         <p className="text-black/60 text-[10px] font-black uppercase tracking-[0.2em] mt-1">
-//           {sessions.length} / 30 Milestones Achieved
-//         </p>
-//       </div>
-//       <div className="text-right text-black">
-//         <span className="text-5xl font-black">{Math.round(progress)}%</span>
-//       </div>
-//     </div>
-
-//     {/* Progress Bar - Cream and Black Theme */}
-//     <div className="relative h-3 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
-//       <div 
-//         className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
-//         style={{ width: `${progress}%` }}
-//       />
-//     </div>
-
-//     {/* Scrollable Timeline Section */}
-//     <div className="h-112.5 overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-black">
-//       <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
-//         {sessions.length > 0 ? (
-//           sessions.map((doc, i) => (
-//             <div 
-//               key={doc.id} 
-//               className="relative pl-10 group animate-in fade-in slide-in-from-left-4" 
-//               style={{ animationDelay: `${i * 50}ms` }}
-//             >
-//               {/* Timeline Node - Black on Cream */}
-//               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-[#FFFDF5] border-2 border-black flex items-center justify-center transition-transform group-hover:scale-110">
-//                  <div className="w-2 h-2 rounded-full bg-black" />
-//               </div>
-              
-//               <div 
-//   className="flex-1 cursor-pointer group"
-//   onClick={() => router.push(`/service-users/${id}/sessions/${doc.id}`)}
-// >
-//   <h4 className="text-lg font-bold text-black leading-tight group-hover:underline">
-//     {doc.kws_name}
-//   </h4>
-//   <p className="text-xs text-black/60 italic">
-//     Key Working Session Completed
-//   </p>
-// </div>
-              
-//             </div>
-//           ))
-//         ) : (
-//           <div className="h-40 flex items-center justify-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/50">
-//             <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
-//               Waiting for first milestone
-//             </p>
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   </div>
-// );
-
   // --- NEW COMPONENT: Independence Timeline ---
 const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
   <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
@@ -4278,7 +4214,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
       <div>
         <h3 className="text-2xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
         <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
-          {sessions.length} / 30 Milestones Achieved
+          {sessions.length} / 50 Milestones Achieved
         </p>
       </div>
       <Button 
@@ -4317,18 +4253,18 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                 <div className="w-2 h-2 rounded-full bg-black" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-black/40 uppercase">
+                {/* Badge to show if it came from a KWS session */}
+                {/* <span className="text-[10px] font-black text-black/40 uppercase">
                   {new Date(doc.session_date).toLocaleDateString()}
-                  {/* Badge to show if it came from a KWS session */}
                   {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
-                </span>
+                </span> */}
                 <h4 className="text-lg font-bold text-black leading-tight">
                   {doc.kws_name}
                 </h4>
                 {/* This handles notes from both tables: */}
-                <p className="text-xs text-black/60 italic line-clamp-1">
+                {/* <p className="text-xs text-black/60 italic line-clamp-1">
                   {doc.service_user_notes || doc.notes || "Milestone achieved"}
-                </p>
+                </p> */}
               </div>
             </div>
 
