@@ -188,6 +188,17 @@ const page = () => {
             />
           </motion.div>
 
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+            <TiltCard
+              href="/personal-independence"
+              badge="On-site"
+              title="Personal Independence Journey"
+              description="Mobile-first inspection flow for Support logs"
+              icon={<ClipboardCheck className="h-7 w-7" />}
+              accent="bg-gradient-to-br from-success/30 to-info/30" 
+            />
+          </motion.div>
+
         </div>
 
         <footer className="mt-12 text-center text-xs text-muted-foreground">

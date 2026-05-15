@@ -511,28 +511,28 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-white border-red-100">
+      <DialogContent className="bg-card border-border">
         <DialogHeader>
-          <div className="flex items-center gap-3 text-red-600 mb-2">
+          <div className="flex items-center gap-3 text-foreground mb-2">
             <AlertTriangle className="w-6 h-6" />
             <DialogTitle className="text-xl font-bold uppercase tracking-tight italic">
               Extreme Caution Required
             </DialogTitle>
           </div>
-          <DialogDescription className="text-gray-600 font-medium">
-            This will permanently remove <span className="font-bold text-black italic">"{itemName}"</span> and all associated legal documents, images, and certificates from the storage bucket. This action cannot be undone.
+          <DialogDescription className="text-muted-foreground font-medium">
+            This will permanently remove <span className="font-bold text-foreground italic">"{itemName}"</span> and all associated legal documents, images, and certificates from the storage bucket. This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
 
         <div className="py-4 space-y-3">
           <Label className="text-[10px] font-black uppercase tracking-widest opacity-60">
-            Type <span className="text-red-600 underline">DELETE</span> to confirm
+            Type <span className="text-foreground underline">DELETE</span> to confirm
           </Label>
           <Input
             value={confirmationText}
             onChange={(e) => setConfirmationText(e.target.value)}
             placeholder="DELETE"
-            className="border-red-200 focus:ring-red-500 h-12 text-center font-bold text-red-600"
+            className="border-border focus:ring-ring h-12 text-center font-bold text-foreground"
           />
         </div>
 
@@ -544,7 +544,7 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
             variant="destructive"
             disabled={confirmationText !== "DELETE" || isDeleting}
             onClick={handleConfirm}
-            className="bg-red-600 hover:bg-red-700 px-8 font-bold uppercase tracking-widest"
+            className="bg-primary hover:bg-primary/90 px-8 font-bold uppercase tracking-widest"
           >
             {isDeleting ? <Loader2 className="animate-spin mr-2" /> : "Permanently Purge"}
           </Button>
@@ -643,7 +643,7 @@ export default function PropertiesTable() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-black" />
+        <Loader2 className="h-8 w-8 animate-spin text-foreground" />
       </div>
     );
   }
@@ -663,33 +663,33 @@ export default function PropertiesTable() {
         
       </div>
 
-      <Card className="border-[#e1dbd2] bg-[#FFFDD0] backdrop-blur-sm shadow-xl overflow-hidden rounded-3xl">
-        <div className="p-6 border-b border-black/5 bg-black/5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <Card className="border-border bg-card backdrop-blur-sm shadow-xl overflow-hidden rounded-3xl">
+        <div className="p-6 border-b border-border bg-muted flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search properties..."
-              className="pl-10 bg-white border-black/10 rounded-xl"
+              className="pl-10 bg-card border-border rounded-xl"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-45 bg-white border-black/10 rounded-xl">
+              <SelectTrigger className="w-45 bg-card border-border rounded-xl">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card">
                 <SelectItem value="All">All Status</SelectItem>
                 <SelectItem value="Active">Active</SelectItem>
                 <SelectItem value="Inactive">Inactive</SelectItem>
                 <SelectItem value="Maintenance">Maintenance</SelectItem>
               </SelectContent>
             </Select>
-            <Button 
+            <Button
               onClick={() => router.push("/addProperties")}
-              className="bg-black hover:bg-black/90 text-[#FFFDD0] rounded-xl px-6 font-bold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-6 font-bold"
             >
               <Plus className="w-4 h-4 mr-2" /> Add Property
             </Button>
@@ -698,8 +698,8 @@ export default function PropertiesTable() {
 
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-black/5">
-              <TableRow className="hover:bg-transparent border-black/5">
+            <TableHeader className="bg-muted">
+              <TableRow className="hover:bg-transparent border-border">
                 <TableHead className="font-black text-[10px] uppercase tracking-widest py-6">Property</TableHead>
                 <TableHead className="font-black text-[10px] uppercase tracking-widest">Location</TableHead>
                 <TableHead className="font-black text-[10px] uppercase tracking-widest">Org</TableHead>
@@ -715,34 +715,34 @@ export default function PropertiesTable() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="group hover:bg-black/2 border-black/5 transition-colors"
+                    className="group hover:bg-accent border-border transition-colors"
                   >
                     <TableCell className="py-5">
                       <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-xl bg-gray-100 overflow-hidden border border-black/5 shadow-inner">
+                        <div className="h-12 w-12 rounded-xl bg-muted overflow-hidden border border-border shadow-inner">
                           {property.image_url ? (
-                            <img 
-                              src={supabase.storage.from("property-documents").getPublicUrl(property.image_url).data.publicUrl} 
+                            <img
+                              src={supabase.storage.from("property-documents").getPublicUrl(property.image_url).data.publicUrl}
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <Home className="h-full w-full p-3 text-gray-300" />
+                            <Home className="h-full w-full p-3 text-muted-foreground" />
                           )}
                         </div>
                         <div>
-                          <p className="font-bold text-black">{property.property_name}</p>
-                          <p className="text-xs text-gray-400 font-medium">Rooms: {property.rooms}</p>
+                          <p className="font-bold text-foreground">{property.property_name}</p>
+                          <p className="text-xs text-muted-foreground font-medium">Rooms: {property.rooms}</p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2 text-gray-500 font-medium">
+                      <div className="flex items-center gap-2 text-muted-foreground font-medium">
                         <MapPin className="h-3 w-3" />
                         <span className="text-sm">{property.city}</span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-xs font-bold bg-black/5 px-3 py-1 rounded-full uppercase tracking-tighter italic">
+                      <span className="text-xs font-bold bg-muted px-3 py-1 rounded-full uppercase tracking-tighter italic">
                         {property.organisation}
                       </span>
                     </TableCell>
@@ -753,19 +753,19 @@ export default function PropertiesTable() {
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-white rounded-xl shadow-2xl border-black/5">
+                        <DropdownMenuContent align="end" className="bg-card rounded-xl shadow-2xl border-border">
                           <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}`)} className="font-bold gap-2 cursor-pointer">
                             <Eye className="w-4 h-4" /> View
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}/edit`)} className="font-bold gap-2 cursor-pointer">
                             <Edit className="w-4 h-4" /> Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem 
+                          <DropdownMenuItem
                             onClick={() => {
                               setPropertyToDelete(property);
                               setDeleteModalOpen(true);
-                            }} 
-                            className="font-bold gap-2 text-red-600 cursor-pointer focus:bg-red-50 focus:text-red-700"
+                            }}
+                            className="font-bold gap-2 text-foreground cursor-pointer focus:bg-accent focus:text-foreground"
                           >
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>

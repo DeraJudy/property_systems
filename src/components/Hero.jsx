@@ -295,9 +295,9 @@ const Hero = () => {
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
             <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-accent/50 px-5 py-2 backdrop-blur-sm">
-              <Heart className="h-4 w-4 text-destructive fill-destructive/20" />
-              <span className="text-xs font-bold uppercase tracking-widest text-foreground">
-                Homes with a Heartbeat
+              <Heart className="h-4 w-4 text-foreground fill-foreground/10" />
+              <span className="text-xs font-medium uppercase tracking-widest text-foreground">
+                Homes with a heartbeat
               </span>
             </div>
           </motion.div>
@@ -307,11 +307,11 @@ const Hero = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="mb-8 text-5xl font-black leading-[1.1] tracking-tight text-primary sm:text-7xl lg:text-8xl"
+            className="mb-8 font-serif text-5xl leading-[1.05] tracking-tight text-foreground sm:text-7xl lg:text-8xl"
           >
-            Stable Homes
+            Stable homes
             <br />
-            <span className="text-muted-foreground/60">Built on Love</span>
+            <span className="italic text-muted-foreground">Built on love.</span>
           </motion.h1>
 
           {/* Paragraph */}

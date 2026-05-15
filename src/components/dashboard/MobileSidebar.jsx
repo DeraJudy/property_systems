@@ -13,25 +13,25 @@ export default function MobileSidebar({ open, setOpen, navItems, navSections, se
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+        className="fixed inset-0 bg-foreground/40 z-40 lg:hidden"
         onClick={() => setOpen(false)}
       />
 
       {/* Drawer */}
-      <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-black border-r flex flex-col lg:hidden">
+      <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border flex flex-col lg:hidden">
 
         {/* Header */}
-        <div className="flex h-16 items-center justify-between px-5 border-b shrink-0">
+        <div className="flex h-16 items-center justify-between px-5 border-b border-sidebar-border shrink-0">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFFDD0]">
-              <Building2 className="h-4 w-4 text-black" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-sidebar-foreground/60">
+              <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
             </div>
-            <Link href="/" className="text-sm font-bold text-[#FFFDD0]">
-              <span className="text-sm font-bold text-white">Kenley Property</span>
+            <Link href="/" className="text-sm font-medium tracking-tight text-sidebar-foreground">
+              Kenley Property
             </Link>
           </div>
 
-          <button onClick={() => setOpen(false)}>
+          <button onClick={() => setOpen(false)} className="text-sidebar-foreground">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -62,7 +62,7 @@ export default function MobileSidebar({ open, setOpen, navItems, navSections, se
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {navSections.map((section) => (
           <div key={section.label} className="mb-4">
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#E8E1D6]">
+            <p className="mb-1.5 px-3 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/60">
               {section.label}
             </p>
             <div className="space-y-0.5">
@@ -75,8 +75,8 @@ export default function MobileSidebar({ open, setOpen, navItems, navSections, se
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       isActive
-                        ? "bg-gray-100/20 text-white"
-                        : "text-[#E8E1D6]/70 hover:bg-gray-100/50 hover:text-white"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
                     }`}
                   >
                     <item.icon className="h-3.5 w-3.5 shrink-0" />

@@ -37,22 +37,22 @@ export default function ViewOrganisation() {
       </Link>
 
       <div className="flex items-center gap-4 border-b pb-6">
-        <div className="h-16 w-16 rounded-xl bg-[#e6f2ec] flex items-center justify-center">
-          <Building2 className="h-8 w-8 text-[#1f6b4a]" />
+        <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center">
+          <Building2 className="h-8 w-8 text-foreground" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-[#123d2b]">{org.name}</h1>
-          <span className="text-sm font-medium px-2 py-1 rounded bg-slate-100">{org.status}</span>
+          <h1 className="text-3xl font-bold text-foreground">{org.name}</h1>
+          <span className="text-sm font-medium px-2 py-1 rounded bg-muted">{org.status}</span>
         </div>
       </div>
 
       <h2 className="text-xl font-bold flex items-center gap-2"><Home className="h-5 w-5" /> Assigned Properties</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {properties.map(prop => (
-          <Card key={prop.id} className="p-4 border-[#e1dbd2]">
-            <h3 className="font-bold text-[#123d2b]">{prop.name}</h3>
+          <Card key={prop.id} className="p-4 border-border">
+            <h3 className="font-bold text-foreground">{prop.name}</h3>
             <p className="text-sm text-muted-foreground">{prop.address || "No address provided"}</p>
-            <div className="mt-4 flex items-center text-sm font-medium text-[#1f6b4a]">
+            <div className="mt-4 flex items-center text-sm font-medium text-foreground">
               <Users className="mr-2 h-4 w-4" /> 
               {prop.tenants?.[0]?.count || 0} Tenants
             </div>

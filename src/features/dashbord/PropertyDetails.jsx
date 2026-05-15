@@ -79,7 +79,7 @@ export default function PropertyDetails() {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center ">
-        <Loader2 className="h-8 w-8 animate-spin text-black" />
+        <Loader2 className="h-8 w-8 animate-spin text-foreground" />
       </div>
     );
   }
@@ -87,7 +87,7 @@ export default function PropertyDetails() {
   if (!property) {
     return (
       <div className="p-10 text-center">
-        <AlertCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
+        <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
         <h2 className="text-xl font-bold">Property not found</h2>
         <Button onClick={() => router.push("/properties")} className="mt-4">
           Return to Dashboard
@@ -100,42 +100,42 @@ export default function PropertyDetails() {
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-6 min-h-screen ">
       
       {/* Navigation */}
-      <Button 
-        variant="ghost" 
-        onClick={() => router.push("/properties")} 
-        className="text-black  hover:bg-[#e1dbd2] mb-2"
+      <Button
+        variant="ghost"
+        onClick={() => router.push("/properties")}
+        className="text-foreground  hover:bg-muted mb-2"
       >
         <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
       </Button>
 
       {/* Header Card */}
-      <Card className="overflow-hidden flex flex-col md:flex-row border-[#e1dbd2] bg-[#FFFDD0] shadow-sm">
-        <div className="w-full md:w-80 h-64 md:h-auto bg-[#e8e1d6] shrink-0 relative">
+      <Card className="overflow-hidden flex flex-col md:flex-row border-border bg-card shadow-sm">
+        <div className="w-full md:w-80 h-64 md:h-auto bg-muted shrink-0 relative">
           {property.image_url ? (
-            <img 
-              src={getFileUrl(property.image_url)} 
-              alt={property.property_name} 
-              className="w-full h-full object-cover" 
+            <img
+              src={getFileUrl(property.image_url)}
+              alt={property.property_name}
+              className="w-full h-full object-cover"
             />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <Home className="h-12 w-12 text-black opacity-20" />
+              <Home className="h-12 w-12 text-foreground opacity-20" />
             </div>
           )}
         </div>
-        
+
         <div className="p-6 flex-1 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-3xl font-bold text-black">{property.property_name}</h1>
+              <h1 className="text-3xl font-bold text-foreground">{property.property_name}</h1>
               <p className="text-muted-foreground">{property.address}, {property.postcode}</p>
             </div>
-            <Badge className="bg-black text-white capitalize px-3 py-1">
+            <Badge className="bg-primary text-primary-foreground capitalize px-3 py-1">
               {property.status}
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-[#f0ede8]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-border">
             <StatBox label="Rooms" value={property.rooms || "0"} />
             <StatBox label="Rent" value={property.rent ? `£${property.rent}` : "—"} />
             <StatBox label="Organisation" value={property.organisation || "N/A"} />
@@ -146,32 +146,32 @@ export default function PropertyDetails() {
 
       {/* Detailed Content Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="bg-[#e1dbd2]/40 p-1">
-          <TabsTrigger value="overview" 
-          className='data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black'>
+        <TabsList className="bg-muted/40 p-1">
+          <TabsTrigger value="overview"
+          className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
             Overview
           </TabsTrigger>
-          <TabsTrigger value="certificates" className='data-[state=active]:bg-[#FFFDD0] 
-          data-[state=active]:text=black'>
+          <TabsTrigger value="certificates" className='data-[state=active]:bg-background
+          data-[state=active]:text-foreground'>
             Compliance
           </TabsTrigger>
-          <TabsTrigger value="documents" className='data-[state=active]:bg-[#FFFDD0] 
-          data-[state=active]:text=black'>
+          <TabsTrigger value="documents" className='data-[state=active]:bg-background
+          data-[state=active]:text-foreground'>
             General Files
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">
-          <Card className="p-6 border-[#e1dbd2] bg-[#FFFDD0]">
+          <Card className="p-6 border-border bg-card">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-4">
-                <h3 className="font-bold text-black uppercase text-xs tracking-wider">Location Details</h3>
+                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Location Details</h3>
                 <DetailItem label="City" value={property.city} />
                 <DetailItem label="Postcode" value={property.postcode} />
                 <DetailItem label="Full Address" value={property.address} />
               </div>
               <div className="space-y-4">
-                <h3 className="font-bold text-black uppercase text-xs tracking-wider">Management</h3>
+                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Management</h3>
                 <DetailItem label="Property Manager" value={property.manager?.full_name} />
                 <DetailItem label="Organisation" value={property.organisation} />
                 <DetailItem label="Current Status" value={property.status} />
@@ -180,20 +180,20 @@ export default function PropertyDetails() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="certificates" className="mt-4 text-black">
-          <Card className="p-6 space-y-4 border-[#e1dbd2] bg-[#FFFDD0]">
-            <h3 className="font-bold text-black flex items-center gap-2 mb-2">
+        <TabsContent value="certificates" className="mt-4 text-foreground">
+          <Card className="p-6 space-y-4 border-border bg-card">
+            <h3 className="font-bold text-foreground flex items-center gap-2 mb-2">
               <ShieldCheck className="h-5 w-5" /> Safety & Compliance
             </h3>
             {certificates.length > 0 ? (
               <div className="grid gap-3">
                 {certificates.map(cert => (
-                  <FileRow 
-                    key={cert.id} 
-                    label={cert.certificate_type} 
-                    subtext={`Expiry: ${cert.expiry_date || 'No date'}`} 
-                    path={cert.document_url} 
-                    icon={<ShieldCheck className="text-black" />} 
+                  <FileRow
+                    key={cert.id}
+                    label={cert.certificate_type}
+                    subtext={`Expiry: ${cert.expiry_date || 'No date'}`}
+                    path={cert.document_url}
+                    icon={<ShieldCheck className="text-foreground" />}
                   />
                 ))}
               </div>
@@ -204,11 +204,11 @@ export default function PropertyDetails() {
         </TabsContent>
 
         <TabsContent value="documents" className="mt-4">
-          <Card className="p-6 space-y-4 border-[#e1dbd2] bg-[#FFFDD0]">
-            <h3 className="font-bold text-black flex items-center gap-2 mb-2">
+          <Card className="p-6 space-y-4 border-border bg-card">
+            <h3 className="font-bold text-foreground flex items-center gap-2 mb-2">
               <FileText className="h-5 w-5" /> Property Documents
             </h3>
-            <div className="grid gap-3 text-black">
+            <div className="grid gap-3 text-foreground">
               {property.lease_url ? (
                 <FileRow label="Lease Agreement" path={property.lease_url} />
               ) : null}
@@ -236,46 +236,46 @@ function StatBox({ label, value }) {
   return (
     <div className="space-y-1">
       <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{label}</p>
-      <p className="text-lg font-bold text-black truncate">{value}</p>
+      <p className="text-lg font-bold text-foreground truncate">{value}</p>
     </div>
   );
 }
 
 function DetailItem({ label, value }) {
   return (
-    <div className="border-b border-[#f0ede8] pb-2">
+    <div className="border-b border-border pb-2">
       <p className="text-xs text-muted-foreground font-medium">{label}</p>
-      <p className="text-black font-semibold">{value || "—"}</p>
+      <p className="text-foreground font-semibold">{value || "—"}</p>
     </div>
   );
 }
 
-function FileRow({ label, subtext, path, icon = <FileText className="text-black" /> }) {
+function FileRow({ label, subtext, path, icon = <FileText className="text-foreground" /> }) {
   const url = getFileUrl(path);
 
   if (!path) return null;
 
   return (
-    <div className="flex items-center justify-between p-4 border rounded-xl border-[#e1dbd2] 
-    bg-white  hover:shadow-md transition-all group">
+    <div className="flex items-center justify-between p-4 border rounded-xl border-border
+    bg-card  hover:shadow-md transition-all group">
       <div className="flex items-center gap-4">
-        <div className="p-2 bg-[#f4f1ea] rounded-lg group-hover:bg-[#e6f2ec] transition-colors">
+        <div className="p-2 bg-muted rounded-lg group-hover:bg-accent transition-colors">
           {icon}
         </div>
         <div>
-          <p className="font-bold text-[#123d2b] capitalize">{label.replace(/_/g, ' ')}</p>
+          <p className="font-bold text-foreground capitalize">{label.replace(/_/g, ' ')}</p>
           {subtext && <p className="text-xs text-muted-foreground font-medium">{subtext}</p>}
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" asChild className="text-black hover:text-[#123d2b] 
-        hover:bg-[#e6f2ec]">
+        <Button variant="ghost" size="sm" asChild className="text-foreground hover:text-foreground
+        hover:bg-accent">
           <a href={url} target="_blank" rel="noreferrer">
             <ExternalLink size={16} className="mr-2" /> View
           </a>
         </Button>
-        <Button variant="ghost" size="sm" asChild className="text-black hover:text-[#123d2b] 
-        hover:bg-[#e6f2ec]">
+        <Button variant="ghost" size="sm" asChild className="text-foreground hover:text-foreground
+        hover:bg-accent">
           <a href={url} download>
             <Download size={16} className="mr-2" /> Get
           </a>
@@ -287,8 +287,8 @@ function FileRow({ label, subtext, path, icon = <FileText className="text-black"
 
 function EmptyState({ message }) {
   return (
-    <div className="text-center py-12 border-2 border-dashed border-[#e1dbd2] rounded-2xl bg-[#fbf8f2]/50">
-      <AlertCircle className="mx-auto h-10 w-10 text-black opacity-20 mb-3" />
+    <div className="text-center py-12 border-2 border-dashed border-border rounded-2xl bg-card/50">
+      <AlertCircle className="mx-auto h-10 w-10 text-foreground opacity-20 mb-3" />
       <p className="text-sm font-medium text-muted-foreground">{message}</p>
     </div>
   );

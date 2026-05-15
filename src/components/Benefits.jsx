@@ -89,12 +89,12 @@ export default function Benefits() {
               viewport={{ once: true }}
               variants={fadeUp}
               custom={2}
-              className="rounded-2xl bg-[linear-gradient(135deg,#1F6B4A,#2A8C5F,#123D2B)] p-8 primary-foreground-text"
+              className="rounded-2xl bg-primary p-8 primary-foreground-text"
             >
               <h3 className="mb-2 text-2xl font-bold">
                 Ready to transform your operations?
               </h3>
-              <p className="mb-6 text-[#f7f2e9]/80">
+              <p className="mb-6 text-primary-foreground/80">
                 Join leading supported housing providers who trust Kenley
                 Property Systems.
               </p>
