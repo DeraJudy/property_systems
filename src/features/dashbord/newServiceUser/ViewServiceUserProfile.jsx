@@ -3013,8 +3013,7 @@ const handleCopy = (log) => {
   setTimeout(() => setCopiedId(null), 2000);
 };
 
-  // To open inpendence timeline media in a dialog
-  const [selectedIndependenceLog, setSelectedIndependenceLog] = useState(null);
+  // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
 
   // Export State
@@ -3167,12 +3166,25 @@ const handleCopy = (log) => {
       .from("kws_finalized_records")
       .select("*")
       .eq("service_user_id", id);
+      
 
-    // 3. Combine and sort by date (newest first)
-    const combinedIndependence = [
-        ...(journeyData || []).map(item => ({ ...item, source: 'journey' })),
-        ...(kwsData || []).map(item => ({ ...item, source: 'kws' }))
-      ].sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+    const itemMap = new Map();
+
+// First, add all KWS records to the map
+(kwsData || []).forEach(item => {
+  itemMap.set(item.id, { ...item, source: 'kws' });
+});
+
+// Second, add Journey records. 
+// If an ID matches one from KWS, this will OVERWRITE it.
+(journeyData || []).forEach(item => {
+  itemMap.set(item.id, { ...item, source: 'journey' });
+});
+
+// Convert the Map back to an array and sort
+const combinedIndependence = Array.from(itemMap.values())
+  .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+
 
       setUserData(user);
       setLogs(supportLogs || []);
@@ -4292,13 +4304,14 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
     </div>
 
     {/* Vertical Timeline */}
-    <div className="space-y-8 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+    <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
       {sessions.length > 0 ? (
         sessions.map((doc) => (
-          <div key={doc.id} 
-            onClick={() => setSelectedIndependenceLog(doc)}
-            className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/[0.02] p-2 rounded-xl transition-all"
-          >
+         <div 
+  key={doc.id} 
+  onClick={() => router.push(`/service-users/${id}/independence/${doc.id}`)}
+  className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
+>
             <div className="flex gap-4">
               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
                 <div className="w-2 h-2 rounded-full bg-black" />
@@ -4320,13 +4333,12 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
             </div>
 
             {/* Only show Edit button if it's from the "Independence Journey" table */}
-            {doc.source !== 'kws' && (
               <Link href={`/service-users/${id}/independence/${doc.id}/edit`} onClick={(e) => e.stopPropagation()}>
-                <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity border border-black/10 rounded-full h-8 px-4 text-[10px] font-black uppercase">
+                <Button variant="ghost" size="sm" className="border border-black/10 rounded-full 
+                h-8 px-4 text-[10px] font-black uppercase">
                   <Edit className="h-3 w-3 mr-2" /> Edit Milestone
                 </Button>
               </Link>
-            )}
           </div>
         ))
       ) : (
@@ -5794,72 +5806,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
   </DialogContent>
 </Dialog>
 
-{/* INDEPENDENCE JOURNEY DETAIL POPUP */}
-<Dialog open={!!selectedIndependenceLog} onOpenChange={() => setSelectedIndependenceLog(null)}>
-  <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
-    <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
-      <DialogTitle className="text-[#123d2b] flex items-center gap-2 uppercase font-black">
-        <ClipboardList className="h-5 w-5" /> Milestone Details
-      </DialogTitle>
-    </DialogHeader>
 
-    <div className="py-6 space-y-6 overflow-y-auto flex-1 pr-2 custom-scrollbar">
-      {selectedIndependenceLog && (
-        <>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="text-[10px] font-black uppercase text-gray-400">Session Title</Label>
-              <p className="text-sm font-bold text-[#123d2b] uppercase">{selectedIndependenceLog.kws_name}</p>
-            </div>
-            <div>
-              <Label className="text-[10px] font-black uppercase text-gray-400">Date</Label>
-              <p className="text-sm font-bold text-[#123d2b]">
-                {new Date(selectedIndependenceLog.session_date).toLocaleDateString()}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-        <div className="p-4 bg-black/5 rounded-xl">
-          <Label className="text-[10px] font-bold uppercase opacity-50">Resident Reflection</Label>
-          <p className="text-sm mt-1">{selectedIndependenceLog?.service_user_notes || "No notes provided"}</p>
-        </div>
-        <div className="p-4 bg-black/5 rounded-xl">
-          <Label className="text-[10px] font-bold uppercase opacity-50">Staff Comments</Label>
-          <p className="text-sm mt-1">{selectedIndependenceLog?.support_worker_notes || "No notes provided"}</p>
-        </div>
-      </div>
-
-          <Separator className="bg-black/5" />
-
-          {/* Attachments Section */}
-          <div className="space-y-4">
-            <Label className="text-[10px] font-black uppercase text-gray-400">Attached Documents</Label>
-            <div className="grid grid-cols-1 gap-3">
-              {selectedIndependenceLog.doc_url && (
-                <DocCard title="Session Document" url={selectedIndependenceLog.doc_url} />
-              )}
-              {selectedIndependenceLog.media_url && (
-                <div className="p-4 bg-white border border-black rounded-xl flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    <Video size={18} />
-                    <span className="text-sm font-bold">Video Evidence</span>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => window.open(selectedIndependenceLog.media_url, '_blank')}>
-                    <ExternalLink size={16} />
-                  </Button>
-                </div>
-              )}
-              {!selectedIndependenceLog.doc_url && !selectedIndependenceLog.media_url && (
-                <p className="text-xs text-gray-400 italic">No attachments for this session.</p>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  </DialogContent>
-</Dialog>
 
       </div>
     </div>

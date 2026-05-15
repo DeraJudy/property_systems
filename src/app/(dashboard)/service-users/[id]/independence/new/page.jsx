@@ -239,7 +239,7 @@ export default function NewIndependencePage() {
                 placeholder="How do you feel about this milestone?"
                 value={notes.serviceUser}
                 onChange={(e) => setNotes({ ...notes, serviceUser: e.target.value })}
-                className="min-h-[120px] bg-white border-black/10 text-black"
+                className="min-h-30 bg-white border-black/10 text-black"
               />
               <div className="bg-white border-2 border-black/10 rounded-xl p-2">
                 <SignatureCanvas ref={userSigRef} penColor="black" canvasProps={{ className: "w-full h-32" }} />
@@ -256,7 +256,7 @@ export default function NewIndependencePage() {
                 placeholder="Staff observations on progress..."
                 value={notes.supportWorker}
                 onChange={(e) => setNotes({ ...notes, supportWorker: e.target.value })}
-                className="min-h-[120px] bg-white border-black/10 text-black"
+                className="min-h-30 bg-white border-black/10 text-black"
               />
               <div className="bg-white border-2 border-black/10 rounded-xl p-2">
                 <SignatureCanvas ref={workerSigRef} penColor="black" canvasProps={{ className: "w-full h-32" }} />
