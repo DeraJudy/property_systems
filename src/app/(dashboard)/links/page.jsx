@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import emailjs from '@emailjs/browser'; // 1. Import EmailJS
+import emailjs from '@emailjs/browser'; 
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -20,7 +20,7 @@ export default function ShareLinkPage() {
   const [duration, setDuration] = useState('72'); 
   const [customMessage, setCustomMessage] = useState('');
 
-  const [step, setStep] = useState(1); 
+  const [step, setStep] = useState(1); // 1: Config, 2: Compose Email, 3: Success Screen
   const [generatedLink, setGeneratedLink] = useState('');
   const [loading, setLoading] = useState(false);
   const [emailStatus, setEmailStatus] = useState('');
@@ -55,11 +55,9 @@ export default function ShareLinkPage() {
     setLoading(false);
   }
 
-    const handleCreateRecord = async (e) => {
+  const handleCreateRecord = async (e) => {
     e.preventDefault();
     if (!selectedUser) return alert('Please select a service user');
-    
-    // We move to Step 2 first so they can write their message
     setStep(2); 
   };
 
@@ -72,23 +70,26 @@ export default function ShareLinkPage() {
     const expiresAt = new Date(Date.now() + parseInt(duration) * 60 * 60 * 1000).toISOString();
 
     try {
-      // 1. Save to Supabase NOW, capturing the final message text
+      // 1. Save record to your Supabase database backend
       const { data, error } = await supabase
         .from('expiring_links')
         .insert([{ 
           original_url: constructedTargetUrl, 
           allowed_email: email.toLowerCase().trim(), 
           expires_at: expiresAt,
-          custom_message: customMessage // Now capturing the actual typed message
+          custom_message: customMessage 
         }])
         .select().single();
 
       if (error) throw error;
 
+      // 2. DYNAMIC LINK SELECTION RULE
+      // This builds exactly what you requested: /support-logs/[id] or /personal-independence/[id]
       const baseUrl = window.location.origin;
-      const finalGeneratedLink = `${baseUrl}/view/${data.id}`;
+      const finalGeneratedLink = `${baseUrl}${selectedPage}/${data.id}`;
+      setGeneratedLink(finalGeneratedLink);
 
-      // 2. Prepare the dynamic parameters matching your EmailJS fields
+      // 3. Prepare parameters for EmailJS execution
       const templateParams = {
         to_email: email.toLowerCase().trim(),
         secure_link: finalGeneratedLink,
@@ -96,7 +97,6 @@ export default function ShareLinkPage() {
         expiry_hours: duration,
       };
 
-      // 3. Dispatch via EmailJS
       const result = await emailjs.send(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,   
         process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,  
@@ -106,6 +106,7 @@ export default function ShareLinkPage() {
 
       if (result.status === 200) {
         setEmailStatus('success');
+        setStep(3); // Route forward to clean Success/Refresh Screen
       } else {
         throw new Error('EmailJS rejection');
       }
@@ -117,11 +118,23 @@ export default function ShareLinkPage() {
     }
   };
 
+  // Resets the client form cleanly back to initial state
+  const handleRefreshAndReset = () => {
+    setSelectedProperty('');
+    setSelectedUser('');
+    setEmail('');
+    setCustomMessage('');
+    setDuration('72');
+    setEmailStatus('');
+    setGeneratedLink('');
+    setStep(1);
+  };
+
   return (
     <div className="min-h-screen bg-[#f5f0e6] text-black flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-md bg-[#FFFDD0] border border-black/10 rounded-lg p-8 shadow-sm">
         
-        {step === 1 ? (
+        {step === 1 && (
           <>
             <h1 className="text-2xl font-serif font-bold mb-1 text-center text-[#123d2b]">Configure Secure Link</h1>
             <p className="text-xs text-center text-black/50 mb-6 uppercase tracking-wider">Step 1 of 2</p>
@@ -204,7 +217,9 @@ export default function ShareLinkPage() {
               </button>
             </form>
           </>
-        ) : (
+        )}
+
+        {step === 2 && (
           <>
             <h1 className="text-2xl font-serif font-bold mb-1 text-center text-[#123d2b]">Compose Delivery Email</h1>
             <p className="text-xs text-center text-black/50 mb-6 uppercase tracking-wider">Step 2 of 2</p>
@@ -227,19 +242,13 @@ export default function ShareLinkPage() {
                 />
               </div>
 
-              {emailStatus === 'success' ? (
-                <div className="bg-emerald-950/10 border border-emerald-900/20 text-emerald-900 p-4 rounded text-center text-sm">
-                  ✓ Secure communication successfully dispatched to client inbox.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-black text-[#FFFDD0] py-3 rounded font-medium hover:bg-black/90 transition text-sm uppercase tracking-widest disabled:opacity-50"
-                >
-                  {emailStatus === 'sending' ? 'Dispatching Mail...' : 'Send Secure Access Email'}
-                </button>
-              )}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-black text-[#FFFDD0] py-3 rounded font-medium hover:bg-black/90 transition text-sm uppercase tracking-widest disabled:opacity-50"
+              >
+                {emailStatus === 'sending' ? 'Dispatching Mail...' : 'Send Secure Access Email'}
+              </button>
 
               {emailStatus === 'error' && (
                 <div className="text-red-600 text-xs text-center mt-2">
@@ -253,6 +262,7 @@ export default function ShareLinkPage() {
                   setStep(1);
                   setEmailStatus('');
                 }}
+                disabled={loading}
                 className="w-full bg-transparent text-black/60 border border-black/20 py-2 rounded text-xs uppercase tracking-wider hover:bg-black/5 transition"
               >
                 ← Back / Modify Setup
@@ -260,6 +270,38 @@ export default function ShareLinkPage() {
             </form>
           </>
         )}
+
+        {/* Requirements 2: Success Notice Confirmation & Refresh Actions */}
+        {step === 3 && (
+          <div className="text-center py-4 space-y-6 animate-fade-in">
+            <div className="w-16 h-16 bg-emerald-100 border border-emerald-300 rounded-full flex items-center justify-center mx-auto text-emerald-700 text-2xl font-bold shadow-sm">
+              ✓
+            </div>
+            
+            <div>
+              <h2 className="text-xl font-serif font-bold text-[#123d2b] mb-2">Email Dispatched!</h2>
+              <p className="text-sm text-black/70 max-w-xs mx-auto">
+                Secure link successfully transmitted to <span className="font-mono font-bold text-black">{email}</span>.
+              </p>
+            </div>
+
+            <div className="bg-black/5 p-3 rounded border border-black/5 text-left text-xs space-y-1">
+              <span className="font-bold text-black/40 uppercase tracking-wider block">Generated Target URL:</span>
+              <p className="font-mono text-black break-all select-all p-1 bg-white border border-black/5 rounded">{generatedLink}</p>
+            </div>
+
+            <hr className="border-black/10 my-4" />
+
+            <button
+              type="button"
+              onClick={handleRefreshAndReset}
+              className="w-full bg-black text-[#FFFDD0] py-3 rounded font-medium hover:bg-black/90 transition text-sm uppercase tracking-widest"
+            >
+              ↻ Create Another Link
+            </button>
+          </div>
+        )}
+
       </div>
     </div>
   );
