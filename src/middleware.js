@@ -67,9 +67,22 @@ export async function middleware(request) {
 
   // Added/Corrected paths from your list
   const protectedPaths = [
-    "/dashboard", "/users", "/properties", "/service-users", 
-    "/hrList", "/repository", "/pre-migration", "/core-documents", "/portal", "/inbox", "/permissions"
+    "/dashboard", "/users", "/properties/*", "/service-users/*", "/personal-independence/*", 
+    "/support-logs/*",
+    "/hrList/*", "/repository", "/pre-migration", "/core-documents", "/portal", "/inbox", "/permissions",
+    "/links", 
   ];
+
+  // Helper function to check the path
+function isProtected(currentPath) {
+  return protectedPaths.some(path => {
+    if (path.endsWith('*')) {
+      const baseRoute = path.slice(0, -1); // Get path without the '*'
+      return currentPath.startsWith(baseRoute);
+    }
+    return currentPath === path;
+  });
+}
 
   const isProtectedRoute = protectedPaths.some(p => path.startsWith(p));
 
