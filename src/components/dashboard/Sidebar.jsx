@@ -44,7 +44,7 @@ import {
   Moon,
   Sun,
   FileArchiveIcon, BellIcon,
-  File,
+  File, 
   HardDriveUpload,
   DownloadCloud
 } from "lucide-react";
@@ -84,6 +84,7 @@ const navSections = [
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
       { title: "Inbox", url: "/inbox", icon: BellIcon },
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
+      { title: "Shared Links", url: "/links", icon: Link2 },
     ],
   },
   // {

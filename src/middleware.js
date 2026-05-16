@@ -68,7 +68,7 @@ export async function middleware(request) {
   // Added/Corrected paths from your list
   const protectedPaths = [
     "/dashboard", "/users", "/properties", "/service-users", 
-    "/hrList", "/repository", "/pre-migration", "/core-documents", "/portal"
+    "/hrList", "/repository", "/pre-migration", "/core-documents", "/portal", "/inbox", "/permissions"
   ];
 
   const isProtectedRoute = protectedPaths.some(p => path.startsWith(p));
