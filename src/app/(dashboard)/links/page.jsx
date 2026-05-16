@@ -55,57 +55,53 @@ export default function ShareLinkPage() {
     setLoading(false);
   }
 
-  const handleCreateRecord = async (e) => {
+    const handleCreateRecord = async (e) => {
     e.preventDefault();
     if (!selectedUser) return alert('Please select a service user');
+    
+    // We move to Step 2 first so they can write their message
+    setStep(2); 
+  };
+
+  const handleSendEmail = async (e) => {
+    e.preventDefault();
     setLoading(true);
+    setEmailStatus('sending');
 
     const constructedTargetUrl = `${selectedPage}/${selectedUser}`;
     const expiresAt = new Date(Date.now() + parseInt(duration) * 60 * 60 * 1000).toISOString();
 
     try {
+      // 1. Save to Supabase NOW, capturing the final message text
       const { data, error } = await supabase
         .from('expiring_links')
         .insert([{ 
           original_url: constructedTargetUrl, 
           allowed_email: email.toLowerCase().trim(), 
           expires_at: expiresAt,
-          custom_message: customMessage
+          custom_message: customMessage // Now capturing the actual typed message
         }])
         .select().single();
 
       if (error) throw error;
 
       const baseUrl = window.location.origin;
-      setGeneratedLink(`${baseUrl}/view/${data.id}`);
-      setStep(2); 
-    } catch (error) {
-      alert('Database error: ' + error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const finalGeneratedLink = `${baseUrl}/view/${data.id}`;
 
-  // 2. Updated Email handler using EmailJS
-  const handleSendEmail = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setEmailStatus('sending');
+      // 2. Prepare the dynamic parameters matching your EmailJS fields
+      const templateParams = {
+        to_email: email.toLowerCase().trim(),
+        secure_link: finalGeneratedLink,
+        message: customMessage,
+        expiry_hours: duration,
+      };
 
-    // Define the template parameters expected by your EmailJS dashboard
-    const templateParams = {
-      to_email: email.toLowerCase().trim(),
-      secure_link: generatedLink,
-      message: customMessage,
-      expiry_hours: duration,
-    };
-
-    try {
+      // 3. Dispatch via EmailJS
       const result = await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,   // Add to your .env.local
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,  // Add to your .env.local
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,   
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,  
         templateParams,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY    // Add to your .env.local
+        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY    
       );
 
       if (result.status === 200) {
@@ -114,7 +110,7 @@ export default function ShareLinkPage() {
         throw new Error('EmailJS rejection');
       }
     } catch (err) {
-      console.error('EmailJS Error:', err);
+      console.error('Error executing secure dispatch:', err);
       setEmailStatus('error');
     } finally {
       setLoading(false);
