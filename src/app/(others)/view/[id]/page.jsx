@@ -680,21 +680,68 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
     await fetchRoadmapContent(linkRecord.original_url);
   };
 
-  async function fetchRoadmapContent(targetUrl) {
+//   async function fetchRoadmapContent(targetUrl) {
+//     try {
+//       setLoadingData(true);
+      
+//       // Filter out empty spaces and splits target url safely (e.g., "/support-logs/uuid")
+//       const segments = targetUrl.split("/").filter(Boolean);
+//       if (segments.length < 2) {
+//         setSecurityException("The historical internal tracking reference format is invalid.");
+//         return;
+//       }
+
+//       // The last segment will always represent the Service User's UUID
+//       const serviceUserId = segments[segments.length - 1];
+
+//       // 1. Fetch Service User Metadata Profile Card details
+//       const { data: userProfile, error: profileError } = await supabase
+//         .from("service_user_intake")
+//         .select("*")
+//         .eq("id", serviceUserId)
+//         .maybeSingle();
+
+//       if (profileError) console.error("Error fetching context profile metadata:", profileError);
+//       if (userProfile) setServiceUserMeta(userProfile);
+
+//       // 2. Fetch the actual logs or milestone collection rows
+//       const { data: milestones, error: milestonesError } = await supabase
+//         .from("Independence Journey")
+//         .select("*")
+//         .eq("service_user_id", serviceUserId)
+//         .order("created_at", { ascending: false });
+
+//       if (milestonesError) {
+//         console.error("Error query payload execution:", milestonesError);
+//         setAuthError("Failed to fetch roadmap details. Please verify database RLS privileges.");
+//       } else {
+//         setIndependenceMilestones(milestones || []);
+//         setIsVerified(true);
+//       }
+//     } catch (err) {
+//       console.error("Data ingestion failure:", err);
+//       setAuthError("An unexpected error occurred while parsing profile logs.");
+//     } finally {
+//       setLoadingData(false);
+//     }
+//   }
+
+    async function fetchRoadmapContent(targetUrl) {
     try {
       setLoadingData(true);
+      setAuthError("");
       
-      // Filter out empty spaces and splits target url safely (e.g., "/support-logs/uuid")
+      // Filter out empty spaces and split target url safely (e.g., "/personal-independence/uuid")
       const segments = targetUrl.split("/").filter(Boolean);
       if (segments.length < 2) {
         setSecurityException("The historical internal tracking reference format is invalid.");
         return;
       }
 
-      // The last segment will always represent the Service User's UUID
+      const routePath = segments[0]; // e.g., "support-logs" or "personal-independence"
       const serviceUserId = segments[segments.length - 1];
 
-      // 1. Fetch Service User Metadata Profile Card details
+      // 1. Fetch Service User Metadata Profile details
       const { data: userProfile, error: profileError } = await supabase
         .from("service_user_intake")
         .select("*")
@@ -704,23 +751,85 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
       if (profileError) console.error("Error fetching context profile metadata:", profileError);
       if (userProfile) setServiceUserMeta(userProfile);
 
-      // 2. Fetch the actual logs or milestone collection rows
-      const { data: milestones, error: milestonesError } = await supabase
-        .from("Independence Journey")
-        .select("*")
-        .eq("service_user_id", serviceUserId)
-        .order("created_at", { ascending: false });
+      // 2. Conditional data loading depending on target view pathway
+      if (routePath === "support-logs") {
+        // Fetch standard support logs
+        const { data: logs, error: logsError } = await supabase
+          .from("support_logs")
+          .select("*")
+          .eq("service_user_id", serviceUserId)
+          .order("created_at", { ascending: false });
 
-      if (milestonesError) {
-        console.error("Error query payload execution:", milestonesError);
-        setAuthError("Failed to fetch roadmap details. Please verify database RLS privileges.");
+        if (logsError) throw logsError;
+        
+        // Map them cleanly to match your card keys
+        const formattedLogs = (logs || []).map(item => ({
+          ...item,
+          displayTitle: item.session_title || "Support Log Entry",
+          displayNotes: item.notes || item.support_worker_notes,
+          displayBadge: "Support Log",
+          dateKey: item.created_at || item.session_date
+        }));
+
+        setIndependenceMilestones(formattedLogs);
+        setIsVerified(true);
+
       } else {
-        setIndependenceMilestones(milestones || []);
+        // Route path matches personal-independence -> Fetch BOTH tables concurrently
+        const [journeyResponse, kwsResponse] = await Promise.all([
+          supabase
+            .from("Independence Journey")
+            .select("*")
+            .eq("service_user_id", serviceUserId),
+          supabase
+            .from("kws_finalized_records")
+            .select("*")
+            .eq("service_user_id", serviceUserId)
+        ]);
+
+        if (journeyResponse.error) console.error("Journey table read error:", journeyResponse.error);
+        if (kwsResponse.error) console.error("KWS table read error:", kwsResponse.error);
+
+        const journeyData = journeyResponse.data || [];
+        const kwsData = kwsResponse.data || [];
+
+        // Combine both structures cleanly using a Map to avoid item duplication issues
+        const itemMap = new Map();
+
+        // Feed KWS logs into collection mapper
+        kwsData.forEach(item => {
+          itemMap.set(item.id, {
+            ...item,
+            displayTitle: item.kws_name || item.session_title || "KWS Finalized Record",
+            displayNotes: item.support_worker_notes || item.notes,
+            displayBadge: "Key Work Session",
+            dateKey: item.session_date || item.created_at
+          });
+        });
+
+        // Feed Independence logs into collection mapper (Cleanly overwrites matching IDs)
+        journeyData.forEach(item => {
+          itemMap.set(item.id, {
+            ...item,
+            displayTitle: item.session_title || item.kws_name || "Independence Milestone",
+            displayNotes: item.notes || item.support_worker_notes,
+            displayBadge: "Independence Journey",
+            dateKey: item.created_at || item.session_date
+          });
+        });
+
+        // Convert Map values back to an array and sort descending by date
+        const combinedTimeline = Array.from(itemMap.values()).sort((a, b) => {
+          return new Date(b.dateKey) - new Date(a.dateKey);
+        });
+
+        setIndependenceMilestones(combinedTimeline);
         setIsVerified(true);
       }
+
     } catch (err) {
       console.error("Data ingestion failure:", err);
-      setAuthError("An unexpected error occurred while parsing profile logs.");
+      setAuthError("An unexpected error occurred while parsing profile roadmap updates.");
     } finally {
       setLoadingData(false);
     }
