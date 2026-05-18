@@ -706,7 +706,7 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
 
       // 2. Fetch the actual logs or milestone collection rows
       const { data: milestones, error: milestonesError } = await supabase
-        .from("independence_milestones")
+        .from("Independence Journey")
         .select("*")
         .eq("service_user_id", serviceUserId)
         .order("created_at", { ascending: false });
