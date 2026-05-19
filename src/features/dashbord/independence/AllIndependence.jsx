@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { Folder, ChevronLeft, UserCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageBanner from '@/components/dashboard/PageBanner';
+import Navbar from '@/components/Navbar';
 
 export default function AllIndependence() {
   const [properties, setProperties] = useState([]);
@@ -42,8 +43,11 @@ export default function AllIndependence() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFDD0] p-8 text-black font-sans">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-[#FFFDD0] text-black font-sans">
+
+    <Navbar />
+
+      <div className="max-w-6xl p-8 mx-auto">
         
         <PageBanner title="Personal Independence" subtitle="Manage resident Personal" category="people" />
 
