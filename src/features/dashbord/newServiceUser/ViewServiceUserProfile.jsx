@@ -168,6 +168,9 @@
 //   setTimeout(() => setCopiedId(null), 2000);
 // };
 
+//   // To Call it from database and storage
+//   const [independenceMilestones, setIndependenceMilestones] = useState([]);
+
 //   // Export State
 //   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 //   const [exportStartDate, setExportStartDate] = useState("");
@@ -184,7 +187,7 @@
 
 //   // Calculate progress: let's assume 10 sessions represents 100% independence for the visual
 //   const kwsCount = kwsDocs.length;
-//   const maxSessions = 30; 
+//   const maxSessions = 50; 
 //   const progressPercentage = Math.min((kwsCount / maxSessions) * 100, 100);
 
 //   // Helper to clear canvas
@@ -307,9 +310,41 @@
 //         .eq("service_user_id", id)
 //         .order("session_date", { ascending: false });
 
+//       // 1. Fetch from Independence Journey
+//     const { data: journeyData } = await supabase
+//       .from("Independence Journey")
+//       .select("*")
+//       .eq("service_user_id", id);
+
+//     // 2. Fetch from KWS Finalized Records
+//     const { data: kwsData } = await supabase
+//       .from("kws_finalized_records")
+//       .select("*")
+//       .eq("service_user_id", id);
+      
+
+//     const itemMap = new Map();
+
+// // First, add all KWS records to the map
+// (kwsData || []).forEach(item => {
+//   itemMap.set(item.id, { ...item, source: 'kws' });
+// });
+
+// // Second, add Journey records. 
+// // If an ID matches one from KWS, this will OVERWRITE it.
+// (journeyData || []).forEach(item => {
+//   itemMap.set(item.id, { ...item, source: 'journey' });
+// });
+
+// // Convert the Map back to an array and sort
+// const combinedIndependence = Array.from(itemMap.values())
+//   .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+
+
 //       setUserData(user);
 //       setLogs(supportLogs || []);
 //       setExistingKWSList(dropdownData || []);
+//       setIndependenceMilestones(combinedIndependence);
 //       setKwsDocs(tableData || []);
 //     } catch (err) {
 //       console.error(err);
@@ -1327,66 +1362,83 @@
 //     );
 //   };
 
-//   const IndependenceTimeline = ({ sessions, progress }) => (
-//   <div className="p-8 rounded-3xl shadow-2xl space-y-8">
-//     {/* Header Section */}
-//     <div className="flex justify-between items-end border-b border-black/10 pb-6">
+//   // --- NEW COMPONENT: Independence Timeline ---
+// const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
+//   <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
+//     <div className="flex justify-between items-center border-b border-black/5 pb-6">
 //       <div>
-//         <h3 className="text-3xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
-//         <p className="text-black/60 text-[10px] font-black uppercase tracking-[0.2em] mt-1">
-//           {sessions.length} / 30 Milestones Achieved
+//         <h3 className="text-2xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
+//         <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
+//           {sessions.length} / 50 Milestones Achieved
 //         </p>
 //       </div>
-//       <div className="text-right text-black">
-//         <span className="text-5xl font-black">{Math.round(progress)}%</span>
+//       <Button 
+//         onClick={onAddClick}
+//         className="bg-black hover:bg-black/80 text-white rounded-full px-6"
+//       >
+//         <Plus className="mr-2 h-4 w-4" /> Add Independence
+//       </Button>
+//     </div>
+
+//     {/* Progress Bar */}
+//     <div className="space-y-2">
+//       <div className="flex justify-between text-[10px] font-black uppercase">
+//         <span>Current Progress</span>
+//         <span>{Math.round(progress)}%</span>
+//       </div>
+//       <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+//         <div 
+//           className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out" 
+//           style={{ width: `${progress}%` }} 
+//         />
 //       </div>
 //     </div>
 
-//     {/* Progress Bar - Cream and Black Theme */}
-//     <div className="relative h-3 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
-//       <div 
-//         className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
-//         style={{ width: `${progress}%` }}
-//       />
-//     </div>
-
-//     {/* Scrollable Timeline Section */}
-//     <div className="h-112.5 overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-black">
-//       <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
-//         {sessions.length > 0 ? (
-//           sessions.map((doc, i) => (
-//             <div 
-//               key={doc.id} 
-//               className="relative pl-10 group animate-in fade-in slide-in-from-left-4" 
-//               style={{ animationDelay: `${i * 50}ms` }}
-//             >
-//               {/* Timeline Node - Black on Cream */}
-//               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-[#FFFDF5] border-2 border-black flex items-center justify-center transition-transform group-hover:scale-110">
-//                  <div className="w-2 h-2 rounded-full bg-black" />
-//               </div>
-              
-//               <div 
-//   className="flex-1 cursor-pointer group"
-//   onClick={() => router.push(`/service-users/${id}/sessions/${doc.id}`)}
+//     {/* Vertical Timeline */}
+//     <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+//       {sessions.length > 0 ? (
+//         sessions.map((doc) => (
+//          <div 
+//   key={doc.id} 
+//   onClick={() => router.push(`/service-users/${id}/independence/${doc.id}`)}
+//   className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
 // >
-//   <h4 className="text-lg font-bold text-black leading-tight group-hover:underline">
-//     {doc.kws_name}
-//   </h4>
-//   <p className="text-xs text-black/60 italic">
-//     Key Working Session Completed
-//   </p>
-// </div>
-              
+//             <div className="flex gap-4">
+//               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
+//                 <div className="w-2 h-2 rounded-full bg-black" />
+//               </div>
+//               <div className="flex flex-col">
+//                 {/* Badge to show if it came from a KWS session */}
+//                 {/* <span className="text-[10px] font-black text-black/40 uppercase">
+//                   {new Date(doc.session_date).toLocaleDateString()}
+//                   {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
+//                 </span> */}
+//                 <h4 className="text-lg font-bold text-black leading-tight">
+//                   {doc.kws_name}
+//                 </h4>
+//                 {/* This handles notes from both tables: */}
+//                 {/* <p className="text-xs text-black/60 italic line-clamp-1">
+//                   {doc.service_user_notes || doc.notes || "Milestone achieved"}
+//                 </p> */}
+//               </div>
 //             </div>
-//           ))
-//         ) : (
-//           <div className="h-40 flex items-center justify-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/50">
-//             <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
-//               Waiting for first milestone
-//             </p>
+
+//             {/* Only show Edit button if it's from the "Independence Journey" table */}
+//               <Link href={`/service-users/${id}/independence/${doc.id}/edit`} onClick={(e) => e.stopPropagation()}>
+//                 <Button variant="ghost" size="sm" className="border border-black/10 rounded-full 
+//                 h-8 px-4 text-[10px] font-black uppercase">
+//                   <Edit className="h-3 w-3 mr-2" /> Edit Milestone
+//                 </Button>
+//               </Link>
 //           </div>
-//         )}
-//       </div>
+//         ))
+//       ) : (
+//         <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
+//           <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
+//             Waiting for first milestone
+//           </p>
+//         </div>
+//       )}
 //     </div>
 //   </div>
 // );
@@ -1918,12 +1970,21 @@
 //             </Card>
 //           </TabsContent>
 
-//           <TabsContent value="personal_independence">
+//           {/* <TabsContent value="personal_independence">
 //             <IndependenceTimeline 
 //               sessions={kwsDocs} 
 //               progress={progressPercentage} 
 //             />
-//           </TabsContent>
+//           </TabsContent> */}
+
+//           <TabsContent value="personal_independence">
+//   <IndependenceTimeline 
+//     id={id} 
+//     sessions={independenceMilestones} 
+//     progress={progressPercentage} 
+//     onAddClick={() => router.push(`/service-users/${id}/independence/new`)}
+//   />
+// </TabsContent>
 
 //           {/* KWS TAB (Integrated logic) */}
 //           <TabsContent value="kws">
@@ -2836,8 +2897,11 @@
 //   </DialogContent>
 // </Dialog>
 
+
+
 //       </div>
 //     </div>
+    
 //   );
 // }
 
@@ -2906,29 +2970,21 @@ const DataRow = ({ label, value }) => (
   </div>
 );
 
-const openDocument = (url) => {
-  if (!url) return;
+// const getViewerUrl = (url) => {
+//   if (!url) return null;
 
-  // Get the file extension (e.g., 'docx')
-  const extension = url.split(".").pop().toLowerCase();
+//   const extension = url.split(".").pop().toLowerCase();
+//   const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
 
-  // Define files browsers CAN open (PDFs and Images)
-  const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
-
-  if (nativeBrowsers.includes(extension)) {
-    // Open directly in a new tab
-    window.open(url, "_blank");
-  } else if (
-    ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
-  ) {
-    // Route through Microsoft's Office Online Viewer
-    const viewerUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
-    window.open(viewerUrl, "_blank");
-  } else {
-    // Fallback for everything else
-    window.open(url, "_blank");
-  }
-};
+//   if (nativeBrowsers.includes(extension)) {
+//     return url; // Open directly in iframe
+//   } else if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)) {
+//     // Route through Microsoft's Office Online Viewer
+//     return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+//   }
+  
+//   return url; // Fallback
+// };
 
 // --- Helper: Document Link Card ---
 const DocCard = ({ title, url }) => {
@@ -2943,7 +2999,7 @@ const DocCard = ({ title, url }) => {
         <div className="p-2 bg-[#e6f2ec] rounded-lg text-black">
           <FileText size={18} />
         </div>
-        <span className="text-sm font-bold text-[#123d2b] truncate max-w-50">
+        <span className="text-sm font-bold text-black truncate max-w-50">
           {title}
         </span>
       </div>
@@ -3001,6 +3057,10 @@ export default function ViewServiceUserProfile() {
   const [deleteAllTarget, setDeleteAllTarget] = useState(""); // "logs" or "kws"
 
   const [copiedId, setCopiedId] = useState(null);
+
+  // State for controlling the document preview modal
+  const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
+  const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
 
 const handleCopy = (log) => {
   const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
@@ -3615,7 +3675,8 @@ const combinedIndependence = Array.from(itemMap.values())
 
     // Add Document Title
     doc.setFontSize(16);
-    doc.setTextColor(18, 61, 43); // #123d2b
+    // doc.setTextColor(18, 61, 43); // #123d2b
+    doc.setTextColor(0, 0, 0);
     doc.text(
       `${userData?.service_user_name || "Resident"} - Support Logs`,
       14,
@@ -3676,7 +3737,7 @@ const combinedIndependence = Array.from(itemMap.values())
       },
       headStyles: {
         fillColor: [255, 253, 208], // Cream background (#FFFDD0)
-        textColor: [18, 61, 43], // Forest Green text (#123d2b)
+        textColor: [0, 0, 0], // Black text
         fontStyle: "bold",
         fontSize: 8,
         halign: "left",
@@ -4173,6 +4234,22 @@ const combinedIndependence = Array.from(itemMap.values())
     }
   };
 
+  const openDocument = (url) => {
+    if (!url) return;
+    
+    setIsIframeLoading(true); // 1. Trigger loading spinner state
+    
+    const extension = url.split(".").pop().toLowerCase();
+    const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+    let processedUrl = url;
+
+    if (!nativeBrowsers.includes(extension) && ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)) {
+      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+    }
+
+    setPreviewCtx({ isOpen: true, url: processedUrl });
+  };
+
   // --- Helper: Document Link Card ---
   const DocCard = ({ title, url, onDelete }) => {
     if (!url) return null;
@@ -4183,7 +4260,7 @@ const combinedIndependence = Array.from(itemMap.values())
           <div className="p-2 bg-[#e6f2ec] rounded-lg text-black">
             <FileText size={18} />
           </div>
-          <span className="text-sm font-bold text-[#123d2b] truncate max-w-40">
+          <span className="text-sm font-bold text-black truncate max-w-40">
             {title}
           </span>
         </div>
@@ -4288,6 +4365,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
   </div>
 );
 
+
   if (loading)
     return (
       <div className="h-screen flex items-center justify-center ">
@@ -4331,17 +4409,11 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                 </div>
 
                 {/* NEW: Export Button under Name and Address */}
-                {/* <Button
-                  onClick={handleExportProfile}
-                  className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
-                >
-                  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
-                  (PDF)
-                </Button> */}
+
 
                 <Button 
   onClick={() => setIsFullExportModalOpen(true)}
-  className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
+  className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-fit px-6"
 >
   <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
 </Button>
@@ -4449,7 +4521,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                     </p>
                     <div className="flex gap-2 w-full">
                       <Button
-                        className="flex-1 bg-black hover:bg-[#1f6b4a] font-bold text-xs py-5"
+                        className="flex-1 bg-black hover:bg-[#FFFDF6] hover:text-black font-bold text-xs py-5"
                         onClick={() => openDocument(userData.about_file_url)}
                       >
                         <ExternalLink className="mr-2 h-4 w-4" /> VIEW ABOUT
@@ -4475,7 +4547,8 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                         className="hidden"
                         onChange={(e) => handleFileUpload(e, "about_file")}
                       />
-                      <div className="bg-black text-white text-[10px] font-black py-3 rounded-lg text-center cursor-pointer hover:bg-[#123d2b] transition-colors">
+                      <div className="bg-black text-white text-[10px] font-black py-3 rounded-lg 
+                      text-center cursor-pointer hover:bg-white hover:text-black  transition-colors">
                         UPLOAD NOW
                       </div>
                     </label>
@@ -4508,7 +4581,6 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                         <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
                       </Button>
                     )}
-                    {/* Existing Add Support Log Button... */}
                   </div>
 
                   {/* DEDICATED SORTING SELECT */}
@@ -4517,7 +4589,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       Sort By
                     </Label>
                     <select
-                      className="bg-transparent text-xs font-bold text-[#123d2b] outline-none cursor-pointer py-1"
+                      className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
                       value={`${sortConfig.key}-${sortConfig.direction}`}
                       onChange={(e) => {
                         const [key, direction] = e.target.value.split("-");
@@ -4552,7 +4624,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                   <Link href={`/service-users/${id}/add`}>
                     <Button
                       variant="outline"
-                      className="border-[#1f6b4a] text-black hover:bg-[#1f6b4a] hover:text-white h-9"
+                      className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9"
                     >
                       <Plus className="mr-2 h-4 w-4" /> Add Support Log
                     </Button>
@@ -4568,21 +4640,25 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         {/* Added border-r to all headers for vertical lines */}
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Edit</th>
         <th
-          className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
-          onClick={toggleSortOrder}
-        >
-          <div className="flex items-center gap-1">
-            Support Date {sortOrder === "asc" ? "↑" : "↓"}
-            <span className="text-[8px] opacity-50 ml-1">
-              ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-            </span>
-          </div>
-        </th>
+  className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
+  onClick={toggleSortOrder}
+>
+  {/* Changed flex items-center to flex-col items-start */}
+  <div className="flex flex-col items-start leading-tight">
+    <span className="flex items-center gap-1 font-semibold">
+      Support Date {sortOrder === "asc" ? "↑" : "↓"}
+    </span>
+    {/* Removed ml-1 since it's now on a new line underneath */}
+    <span className="text-[8px] opacity-50">
+      ({sortOrder === "asc" ? "Oldest" : "Youngest"})
+    </span>
+  </div>
+</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Details</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Support Type</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th>
+        {/* <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th> */}
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
         <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
@@ -4612,9 +4688,12 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
             {new Date(log.session_date).toLocaleDateString()}
           </td>
 
-          <td className="py-4 px-4 text-xs text-gray-600 max-w-40 truncate border-r border-[#e1dbd2]" title={log.notes}>
-            {log.notes}
-          </td>
+          <td 
+  className="py-4 px-4 text-xs text-gray-600 max-w-lg whitespace-normal line-clamp-6 border-r border-[#e1dbd2]" 
+  title={log.notes}
+>
+  {log.notes}
+</td>
 
           <td className="py-4 px-4 border-r border-[#e1dbd2]">
             <Badge variant="outline" className="text-[10px] uppercase border-black text-black">
@@ -4626,7 +4705,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
           
           <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">{log.duration}</td>
           
-          <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td>
+          {/* <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td> */}
 
           <td className="py-4 px-4 border-r border-[#e1dbd2]">
             {log.file_url ? (
@@ -4644,7 +4723,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
     variant="ghost"
     size="sm"
     className={`h-8 px-2 transition-all ${
-      copiedId === log.id ? "text-green-600 bg-green-50" : "text-black hover:bg-[#ece6de]"
+      copiedId === log.id ? "text-black bg-green-50" : "text-black hover:bg-[#ece6de]"
     }`}
     onClick={() => handleCopy(log)}
   >
@@ -4706,7 +4785,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                     }}
                     variant="outline"
                     size="sm"
-                    className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
                   >
                     <Plus size={16} className="mr-1" /> Add Document
                   </Button>
@@ -4748,7 +4827,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                     }}
                     variant="outline"
                     size="sm"
-                    className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
                   >
                     <Plus size={16} className="mr-1" /> Add Document
                   </Button>
@@ -4790,7 +4869,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                     }}
                     variant="outline"
                     size="sm"
-                    className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
                   >
                     <Plus size={16} className="mr-1" /> Add Document
                   </Button>
@@ -5159,7 +5238,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                 >
                   Cancel
                 </Button>
-                <Button className="flex-2 bg-[#123d2b]" onClick={finalizeKWS}>
+                <Button className="flex-2 bg-black" onClick={finalizeKWS}>
                   Save Final Record
                 </Button>
               </div>
@@ -5243,13 +5322,13 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         <Dialog open={isUploadModalsOpen} onOpenChange={setIsUploadModalsOpen}>
           <DialogContent className="fixed left-[50%] top-[50%] z-100 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] border-[#e1dbd2] bg-[#fdfbf7] p-6 shadow-2xl duration-200">
             <DialogHeader>
-              <DialogTitle className="text-[#123d2b]">
+              <DialogTitle className="text-black">
                 Upload New Document
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <label className="text-sm font-bold text-[#123d2b]">
+                <label className="text-sm font-bold text-black/20">
                   Document Name
                 </label>
                 <Input
@@ -5259,7 +5338,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-bold text-[#123d2b]">
+                <label className="text-sm font-bold text-black/20">
                   Select File
                 </label>
                 <Input
@@ -5271,7 +5350,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
               <Button
                 onClick={handleNewDocUpload}
                 disabled={isUploading}
-                className="w-full bg-[#123d2b] hover:bg-[#1f6b4a]"
+                className="w-full bg-black hover:bg-[#fffdfg] text-white hover:text-black"
               >
                 {isUploading ? (
                   <Loader2 className="animate-spin mr-2" />
@@ -5287,7 +5366,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         <Dialog open={!!logToDelete} onOpenChange={() => setLogToDelete(null)}>
           <DialogContent className="bg-[#fdfbf7] border-[#e1dbd2]">
             <DialogHeader>
-              <DialogTitle className="text-[#123d2b] flex items-center gap-2">
+              <DialogTitle className="text-black flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-red-600" /> Confirm
                 Deletion
               </DialogTitle>
@@ -5329,7 +5408,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
           <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
             <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
-              <DialogTitle className="text-[#123d2b] flex items-center gap-2">
+              <DialogTitle className="text-black flex items-center gap-2">
                 <ClipboardList className="h-5 w-5" /> Support Log Details
               </DialogTitle>
             </DialogHeader>
@@ -5343,7 +5422,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Date & Time
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {new Date(
                           selectedLog.session_date,
                         ).toLocaleDateString()}
@@ -5353,7 +5432,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Duration
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {selectedLog.duration}
                       </p>
                     </div>
@@ -5361,7 +5440,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Support Worker
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {selectedLog.support_worker_name}
                       </p>
                     </div>
@@ -5370,7 +5449,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                         Session Type
                       </Label>
                       <div>
-                        <Badge className="bg-[#1f6b4a] text-white text-[10px] uppercase">
+                        <Badge className="bg-black text-white text-[10px] uppercase">
                           {selectedLog.session_type}
                         </Badge>
                       </div>
@@ -5379,7 +5458,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Follow Up Date
                       </Label>
-                      <p className="text-sm font-bold text-[#123d2b]">
+                      <p className="text-sm font-bold text-black">
                         {selectedLog.follow_up_date}
                       </p>
                   </div>
@@ -5387,7 +5466,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Session Mode
                       </Label>
-                      <p className="text-sm font-bold capitalize text-[#123d2b]">
+                      <p className="text-sm font-bold capitalize text-black">
                         {selectedLog.session_mode}
                       </p>
                   </div>
@@ -5406,7 +5485,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                             toast.success("Notes copied to clipboard");
                           }
                         }}
-                        className="flex items-center gap-1 text-[10px] font-black text-black hover:text-[#123d2b] transition-colors uppercase"
+                        className="flex items-center gap-1 text-[10px] font-black text-black transition-colors uppercase"
                       >
                         <Copy className="h-3 w-3" /> Copy
                       </button>
@@ -5442,16 +5521,16 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
           </div> */}
 
                   {selectedLog.file_url && (
-                    <div className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] rounded-lg">
+                    <div className="flex items-center justify-between p-3 border border-black/20 bg-[#f1f8f5] rounded-lg">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-5 w-5 text-[#1f6b4a]" />
-                        <span className="text-xs font-bold text-[#123d2b]">
+                        <FileText className="h-5 w-5 text-black" />
+                        <span className="text-xs font-bold text-black">
                           Attached Record
                         </span>
                       </div>
                       <Button
                         size="sm"
-                        className="bg-[#1f6b4a] hover:bg-[#123d2b] h-8 text-[10px] font-black"
+                        className="bg-black hover:bg-[#fffdf6] text-white hover:text-black h-8 text-[10px] font-black"
                         onClick={() => openDocument(selectedLog.file_url)}
                       >
                         VIEW ATTACHMENT
@@ -5521,7 +5600,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                   Cancel
                 </Button>
                 <Button
-                  className="bg-[#123d2b] hover:bg-[#1f6b4a]"
+                  className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black"
                   onClick={saveSignature}
                 >
                   Confirm & Save
@@ -5622,7 +5701,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                   </div>
                 </div>
                 <Button
-                  className="w-full bg-[#123d2b] hover:bg-[#1f6b4a] text-white"
+                  className="w-full bg-black hover:bg-[#FFFDF6] text-white hover:text-black"
                   onClick={() => handleExportLogs("custom")}
                 >
                   Export Selected Range
@@ -5654,7 +5733,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         <Dialog open={isFullExportModalOpen} onOpenChange={setIsFullExportModalOpen}>
   <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
     <DialogHeader>
-      <DialogTitle className="text-xl font-bold text-[#123d2b] flex items-center gap-2">
+      <DialogTitle className="text-xl font-bold text-black flex items-center gap-2">
         <FileText /> Export Options
       </DialogTitle>
       <DialogDescription>
@@ -5733,7 +5812,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
         Cancel
       </Button>
       <Button 
-        className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white px-8"
+        className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black px-8"
         onClick={handleFullProfileExport}
       >
         Generate {exportConfig.format.toUpperCase()}
@@ -5741,6 +5820,46 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
     </DialogFooter>
   </DialogContent>
 </Dialog>
+
+      {/* Document View Modal */}
+      <Dialog 
+        open={previewCtx.isOpen} 
+        onOpenChange={(open) => {
+          if (!open) {
+            setPreviewCtx({ isOpen: false, url: "" });
+            setIsIframeLoading(false);
+          }
+        }}
+      >
+        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col bg-white overflow-hidden border border-black/20">
+          <DialogHeader className="p-4 border-b border-black/10 bg-[#f7f2e9]">
+            <DialogTitle className="text-sm font-bold tracking-wider uppercase">Document Preview</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 w-full h-full bg-zinc-100 relative">
+            
+            {/* Loading Indicator Overlay */}
+            {isIframeLoading && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
+                <Loader2 className="h-8 w-8 animate-spin text-black" />
+                <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">Fetching Document Context...</p>
+              </div>
+            )}
+
+            {previewCtx.url ? (
+              <iframe
+                src={previewCtx.url}
+                title="Document Viewer"
+                className="w-full h-full border-none"
+                onLoad={() => setIsIframeLoading(false)} // Turn off loading indicator when browser finishes rendering
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-xs text-gray-400 italic">
+                No active document resource selected.
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
 
 
