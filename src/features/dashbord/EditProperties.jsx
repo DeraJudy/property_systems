@@ -3,79 +3,31 @@
 // import { useState, useEffect } from "react";
 // import { useRouter, useParams } from "next/navigation";
 // import { supabase } from "@/lib/superbase/client";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import { toast } from "sonner";
+// import { 
+//   Loader2, ArrowLeft, Home, Building2, MapPin, 
+//   ShieldCheck, FileText, Plus, Trash2, ImageIcon, 
+//   ExternalLink, Banknote, Upload, Eye
+// } from "lucide-react";
+
+// import { Button } from "@/components/ui/button";
 // import { Input } from "@/components/ui/input";
 // import { Label } from "@/components/ui/label";
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
-// import { Button } from "@/components/ui/button";
-// import { Separator } from "@/components/ui/separator";
 // import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table";
-// import {
-//   Upload,
-//   Home,
-//   ShieldCheck,
-//   Plus,
-//   Trash2,
-//   Loader2,
-//   ImageIcon,
-//   ArrowLeft,
-//   RefreshCw,
-//   Wrench,
-//   FileText,
-//   Building2,
-//   AlertCircle,
-//   Calendar,
-//   Clock,
-//   Paperclip,
-//   Banknote,
-//   DoorOpen,
-//   User,
-//   History as HistoryIcon,
-// } from "lucide-react";
-// import { toast } from "sonner";
+//   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+// } from "@/components/ui/select";
+// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // import PageBanner from "@/components/dashboard/PageBanner";
-
-// const sanitizeFileName = (file) => {
-//   const extension = file.name.split(".").pop();
-//   const name = file.name
-//     .split(".")
-//     .shift()
-//     .replace(/[^a-z0-9]/gi, "_")
-//     .toLowerCase();
-//   return `${Date.now()}_${name}.${extension}`;
-// };
 
 // export default function EditPropertyPage() {
 //   const router = useRouter();
 //   const { id } = useParams();
-
-//   const [loading, setLoading] = useState(false);
-//   const [fetching, setFetching] = useState(true);
+//   const [loading, setLoading] = useState(true);
+//   const [saving, setSaving] = useState(false);
 //   const [organisations, setOrganisations] = useState([]);
-//   const [initialData, setInitialData] = useState(null);
-
-//   // State for Tabs
-//   const [existingCertificates, setExistingCertificates] = useState([]);
-//   const [newCertificates, setNewCertificates] = useState([]);
-//   const [certsToDelete, setCertsToDelete] = useState([]);
-//   const [maintenanceLogs, setMaintenanceLogs] = useState([]);
-//   const [expenditures, setExpenditures] = useState([]);
-//   const [rooms, setRooms] = useState([]);
-//   const [historyLogs, setHistoryLogs] = useState([]);
+//   const [certificates, setCertificates] = useState([]);
+//   const [imagePreview, setImagePreview] = useState(null);
 
 //   const [formData, setFormData] = useState({
 //     propertyName: "",
@@ -83,1162 +35,323 @@
 //     city: "",
 //     postcode: "",
 //     organisationId: "",
-//     status: "",
+//     status: "Active",
 //     rooms: "",
 //     rent: "",
-//     propertyImage: null,
-//     leaseFile: null,
-//     floorPlanFile: null,
-//     insuranceFile: null,
+//     propertyImage: null, // New file
+//     leaseFile: null,     // New file
+//     insuranceFile: null, // New file
+//     existingImage: null,
+//     existingLease: null,
+//     existingInsurance: null,
 //   });
-
-//   const [imagePreview, setImagePreview] = useState(null);
 
 //   useEffect(() => {
 //     async function loadData() {
 //       try {
-//         const [orgsRes, propRes, certsRes] = await Promise.all([
-//           supabase
-//             .from("organisations")
-//             .select("id, name")
-//             .eq("status", "Active"),
-//           supabase.from("properties").select("*").eq("id", id).single(),
-//           supabase
-//             .from("property_certificates")
-//             .select("*")
-//             .eq("property_id", id),
-//         ]);
+//         const { data: orgs } = await supabase.from("organisations").select("id, name");
+//         setOrganisations(orgs || []);
 
-//         if (propRes.error) throw propRes.error;
+//         const { data: property, error: propError } = await supabase
+//           .from("properties")
+//           .select("*")
+//           .eq("id", id)
+//           .single();
 
-//         setOrganisations(orgsRes.data || []);
-//         const currentOrg = orgsRes.data?.find(
-//           (o) => o.name === propRes.data.organisation,
-//         );
+//         if (propError) throw propError;
 
-//         setInitialData(propRes.data);
 //         setFormData({
-//           propertyName: propRes.data.property_name || "",
-//           address: propRes.data.address || "",
-//           city: propRes.data.city || "",
-//           postcode: propRes.data.postcode || "",
-//           organisationId: currentOrg?.id || "",
-//           status: propRes.data.status || "Active",
-//           rooms: propRes.data.rooms?.toString() || "",
-//           rent: propRes.data.rent?.toString() || "",
+//           propertyName: property.property_name || "",
+//           address: property.address || "",
+//           city: property.city || "",
+//           postcode: property.postcode || "",
+//           organisationId: orgs.find(o => o.name === property.organisation)?.id || "",
+//           status: property.status || "Active",
+//           rooms: property.rooms?.toString() || "",
+//           rent: property.rent?.toString() || "",
+//           existingImage: property.image_url,
+//           existingLease: property.lease_url,
+//           existingInsurance: property.insurance_url,
 //         });
 
-//         if (propRes.data.image_url) {
-//           const {
-//             data: { publicUrl },
-//           } = supabase.storage
-//             .from("property-documents")
-//             .getPublicUrl(propRes.data.image_url);
-//           setImagePreview(`${publicUrl}?t=${Date.now()}`);
+//         if (property.image_url) {
+//           const { data } = supabase.storage.from("property-documents").getPublicUrl(property.image_url);
+//           setImagePreview(data.publicUrl);
 //         }
 
-//         setExistingCertificates(certsRes.data || []);
-//         // Initialize empty arrays if needed or fetch from DB
-//         setExpenditures([]);
-//         setRooms([]);
-//         setHistoryLogs([]);
+//         const { data: certs } = await supabase
+//           .from("property_certificates")
+//           .select("*")
+//           .eq("property_id", id);
+        
+//         setCertificates(certs.map(c => ({
+//           id: c.id,
+//           type: c.certificate_type,
+//           expiry: c.expiry_date,
+//           file: null, // No new file initially
+//           existingUrl: c.document_url
+//         })));
+
 //       } catch (err) {
 //         toast.error("Failed to load property data");
 //         router.push("/properties");
 //       } finally {
-//         setFetching(false);
+//         setLoading(false);
 //       }
 //     }
 //     loadData();
 //   }, [id, router]);
 
-//   const addExpenditure = () => {
-//     setExpenditures([
-//       ...expenditures,
-//       {
-//         id: crypto.randomUUID(),
-//         title: "",
-//         invoice: "",
-//         dateOfBill: "",
-//         meterNumber: "",
-//         amount: "",
-//         attachment: null,
-//         comment: "",
-//       },
-//     ]);
+//   const viewFile = (path) => {
+//     if (!path) return;
+//     const { data } = supabase.storage.from("property-documents").getPublicUrl(path);
+//     window.open(data.publicUrl, "_blank");
 //   };
 
-//   const addMaintenanceLog = () => {
-//     setMaintenanceLogs([
-//       ...maintenanceLogs,
-//       {
-//         id: crypto.randomUUID(),
-//         workType: "",
-//         area: "",
-//         jobNumber: "",
-//         description: "",
-//         priority: "Normal",
-//         startDate: "",
-//         dueDate: "",
-//         completedDate: "",
-//         assignedToOrgId: "",
-//         status: "New",
-//         estimate: "",
-//         actual: "",
-//         comments: "",
-//         attachment: null,
-//       },
-//     ]);
-//   };
-
-//   const handleExistingCertChange = (index, field, value) => {
-//     const updated = [...existingCertificates];
-//     updated[index][field] = value;
-//     setExistingCertificates(updated);
+//   const getFileName = (path) => {
+//     if (!path) return "No file uploaded";
+//     return path.split('/').pop().split('_').slice(1).join('_');
 //   };
 
 //   const handleSubmit = async (e) => {
 //     e.preventDefault();
-//     setLoading(true);
-//     // ... implementation logic ...
-//     setLoading(false);
+//     setSaving(true);
+//     const toastId = toast.loading("Updating property records...");
+
+//     try {
+//       const { data: { user } } = await supabase.auth.getUser();
+//       if (!user) throw new Error("Authentication required");
+
+//       // Logic: Only upload if a new file exists
+//       const uploadIfNew = async (file, folder) => {
+//         if (!file) return null; // Skip if no new file selected
+//         const cleanName = `${Date.now()}_${file.name.replace(/\s/g, "_")}`;
+//         const path = `${user.id}/${folder}/${cleanName}`;
+//         const { data, error } = await supabase.storage.from("property-documents").upload(path, file);
+//         if (error) throw error;
+//         return data.path;
+//       };
+
+//       const selectedOrg = organisations.find(o => o.id === formData.organisationId);
+
+//       // Perform uploads only for fields containing a new File object
+//       const [newImg, newLease, newIns] = await Promise.all([
+//         uploadIfNew(formData.propertyImage, "property-images"),
+//         uploadIfNew(formData.leaseFile, "lease"),
+//         uploadIfNew(formData.insuranceFile, "insurance")
+//       ]);
+
+//       const updatePayload = {
+//         property_name: formData.propertyName,
+//         address: formData.address,
+//         city: formData.city,
+//         postcode: formData.postcode,
+//         organisation: selectedOrg?.name || null,
+//         status: formData.status,
+//         rooms: parseInt(formData.rooms) || 0,
+//         rent: parseFloat(formData.rent) || 0,
+//         // Only update the database path if a new file was actually uploaded
+//         image_url: newImg || formData.existingImage,
+//         lease_url: newLease || formData.existingLease,
+//         insurance_url: newIns || formData.existingInsurance
+//       };
+
+//       const { error: updateError } = await supabase.from("properties").update(updatePayload).eq("id", id);
+//       if (updateError) throw updateError;
+
+//       // Update/Add Certificates
+//       for (const cert of certificates) {
+//         let certPath = cert.existingUrl;
+        
+//         // Only upload if this specific certificate has a new file attached
+//         if (cert.file) {
+//           certPath = await uploadIfNew(cert.file, "certificates");
+//         }
+
+//         if (typeof cert.id === "string" && cert.id.length > 15) {
+//           // New Entry
+//           await supabase.from("property_certificates").insert({
+//             property_id: id, 
+//             certificate_type: cert.type, 
+//             expiry_date: cert.expiry, 
+//             document_url: certPath
+//           });
+//         } else {
+//           // Update existing
+//           await supabase.from("property_certificates").update({ 
+//             certificate_type: cert.type, 
+//             expiry_date: cert.expiry, 
+//             document_url: certPath 
+//           }).eq("id", cert.id);
+//         }
+//       }
+
+//       toast.success("Property updated successfully!", { id: toastId });
+//       router.push(`/properties/${id}`);
+//       router.refresh();
+
+//     } catch (err) {
+//       toast.error(err.message || "Update failed", { id: toastId });
+//     } finally {
+//       setSaving(false);
+//     }
 //   };
 
-//   if (fetching)
-//     return (
-//       <div className="flex h-screen items-center justify-center ">
-//         <Loader2 className="w-8 h-8 animate-spin text-black" />
-//       </div>
-//     );
+//   if (loading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin w-10 h-10" /></div>;
 
 //   return (
-//     <div className="min-h-screen p-4 md:p-8">
-//       <div className="max-w-5xl mx-auto mb-6">
-//         <Button
-//           variant="ghost"
-//           onClick={() => router.back()}
-//           className="text-black hover:bg-[#e1dbd2]"
-//         >
-//           <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+//     <div className="min-h-screen p-4 md:p-8 bg-transparent">
+//       <div className="mx-auto mb-6 flex items-center justify-between">
+//         <Button variant="ghost" onClick={() => router.back()} className="text-foreground font-semibold gap-2">
+//           <ArrowLeft className="h-4 w-4" /> Back
 //         </Button>
 //       </div>
 
-//       <PageBanner
-//         title={`Edit Property: ${initialData?.property_name}`}
-//         subtitle="Manage housing properties and performance"
-//         category="editProperty"
-//       />
+//       <PageBanner title="Edit Property" subtitle="Update property profile and legal documents" category="properties" />
 
-//       <Card className="max-w-5xl mx-auto border-[#e1dbd2] shadow-sm bg-[#FFFDD0] overflow-hidden">
-//         {/* <CardHeader className="border-b border-[#e1dbd2]">
-//                     <CardTitle className="text-black text-xl font-bold flex items-center gap-2">
-//                         <Home className="w-6 h-6" /> Edit Property: {initialData?.property_name}
-//                     </CardTitle>
-//                 </CardHeader> */}
+//       <Card className="mx-auto border-border bg-background shadow-2xl overflow-hidden mt-8">
+//         <CardHeader className="bg-muted/40 p-8 border-b border-border">
+//           <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
+//             <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
+//             Update: {formData.propertyName}
+//           </CardTitle>
+//         </CardHeader>
 
-//         <Tabs defaultValue="basic" className="w-full">
-//           <TabsList className="bg-[#e8e1d6] p-1 border border-[#e1dbd2] overflow-x-auto justify-start h-auto">
-//             <TabsTrigger
-//               value="basic"
-//               className="data-[state=active]:bg-[#FFFDD0] 
-//                         data-[state=active]:text=black"
-//             >
-//               <Building2 className="w-4 h-4 mr-2" /> Basic Details
-//             </TabsTrigger>
-//             <TabsTrigger
-//               value="compliance"
-//               className="data-[state=active]:bg-[#FFFDD0] 
-//                         data-[state=active]:text=black"
-//             >
-//               <ShieldCheck className="w-4 h-4 mr-2" /> Compliance
-//             </TabsTrigger>
-//             <TabsTrigger
-//               value="maintenance"
-//               className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
-//             >
-//               <Wrench className="w-4 h-4 mr-2" /> Maintenance
-//             </TabsTrigger>
-//             <TabsTrigger
-//               value="expenditure"
-//               className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
-//             >
-//               <Banknote className="w-4 h-4 mr-2" /> Expenditure
-//             </TabsTrigger>
-//             <TabsTrigger
-//               value="history"
-//               className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
-//             >
-//               <HistoryIcon className="w-4 h-4 mr-2" /> History
-//             </TabsTrigger>
-//             <TabsTrigger
-//               value="rooms"
-//               className="data-[state=active]:bg-[#FFFDD0] data-[state=active]:text=black"
-//             >
-//               <DoorOpen className="w-4 h-4 mr-2" /> Rooms
-//             </TabsTrigger>
-//           </TabsList>
+//         <CardContent className="p-8">
+//           <form onSubmit={handleSubmit} className="space-y-10 text-foreground">
+//             <Tabs defaultValue="basic" className="w-full">
+//               <TabsList className="bg-muted p-1 rounded-xl mb-8">
+//                 <TabsTrigger value="basic" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Identity & Yield</TabsTrigger>
+//                 <TabsTrigger value="compliance" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Legal & Compliance</TabsTrigger>
+//               </TabsList>
 
-//           <CardContent className="p-0">
-//             <form onSubmit={handleSubmit}>
-//               <div className="p-8">
-//                 {/* BASIC DETAILS TAB */}
-//                 <TabsContent
-//                   value="basic"
-//                   className="space-y-8 mt-0 outline-none"
-//                 >
-//                   <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-//                     <div>
-//                       <Label className="mb-2 block text-xs font-bold uppercase tracking-tight text-black">
-//                         Main Photo
-//                       </Label>
-//                       <div
-//                         className="relative border-2 border-dashed rounded-2xl h-64 flex items-center justify-center cursor-pointer overflow-hidden border-[#e1dbd2] bg-[#fbf8f2] group transition-all hover:border-[#1f6b4a]"
-//                         onClick={() =>
-//                           document.getElementById("propertyImage").click()
-//                         }
-//                       >
-//                         {imagePreview ? (
-//                           <img
-//                             src={imagePreview}
-//                             alt="Property"
-//                             className="w-full h-full object-cover"
-//                           />
-//                         ) : (
-//                           <ImageIcon className="w-12 h-12 opacity-20" />
-//                         )}
-//                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-//                           <RefreshCw className="text-white w-8 h-8" />
-//                         </div>
-//                       </div>
-//                       <Input
-//                         id="propertyImage"
-//                         type="file"
-//                         className="hidden"
-//                         accept="image/*"
-//                         onChange={(e) => {
-//                           const file = e.target.files?.[0];
-//                           if (file) {
-//                             setFormData({ ...formData, propertyImage: file });
-//                             setImagePreview(URL.createObjectURL(file));
-//                           }
-//                         }}
-//                       />
-//                     </div>
-//                     <div className="md:col-span-2 space-y-6">
-//                       <div className="space-y-2">
-//                         <Label className="text-black font-bold">
-//                           Property Name
-//                         </Label>
-//                         <Input
-//                           className="bg-[#f7f3eb] border-none h-12"
-//                           value={formData.propertyName}
-//                           onChange={(e) =>
-//                             setFormData({
-//                               ...formData,
-//                               propertyName: e.target.value,
-//                             })
-//                           }
-//                         />
-//                       </div>
-//                       <div className="space-y-2">
-//                         <Label className="text-black font-bold">Address</Label>
-//                         <Input
-//                           className="bg-[#f7f3eb] border-none h-12"
-//                           value={formData.address}
-//                           onChange={(e) =>
-//                             setFormData({
-//                               ...formData,
-//                               address: e.target.value,
-//                             })
-//                           }
-//                         />
-//                       </div>
-//                       <div className="grid grid-cols-2 gap-4">
-//                         <Input
-//                           className="bg-[#f7f3eb] border-none h-12"
-//                           placeholder="City"
-//                           value={formData.city}
-//                           onChange={(e) =>
-//                             setFormData({ ...formData, city: e.target.value })
-//                           }
-//                         />
-//                         <Input
-//                           className="bg-[#f7f3eb] border-none h-12"
-//                           placeholder="Postcode"
-//                           value={formData.postcode}
-//                           onChange={(e) =>
-//                             setFormData({
-//                               ...formData,
-//                               postcode: e.target.value,
-//                             })
-//                           }
-//                         />
-//                       </div>
-//                     </div>
-//                   </div>
-//                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-//                     <div className="space-y-2">
-//                       <Label className="text-black font-bold">
-//                         Organisation
-//                       </Label>
-//                       <Select
-//                         value={formData.organisationId}
-//                         onValueChange={(v) =>
-//                           setFormData({ ...formData, organisationId: v })
-//                         }
-//                       >
-//                         <SelectTrigger className="bg-[#f7f3eb] border-none h-12">
-//                           <SelectValue />
-//                         </SelectTrigger>
-//                         <SelectContent className="bg-[#fbf8f2]">
-//                           {organisations.map((o) => (
-//                             <SelectItem key={o.id} value={o.id}>
-//                               {o.name}
-//                             </SelectItem>
-//                           ))}
-//                         </SelectContent>
-//                       </Select>
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label className="text-black font-bold">Status</Label>
-//                       <Select
-//                         value={formData.status}
-//                         onValueChange={(v) =>
-//                           setFormData({ ...formData, status: v })
-//                         }
-//                       >
-//                         <SelectTrigger className="bg-[#f7f3eb] border-none h-12">
-//                           <SelectValue />
-//                         </SelectTrigger>
-//                         <SelectContent className="bg-[#fbf8f2]">
-//                           <SelectItem value="Active">Active</SelectItem>
-//                           <SelectItem value="Onboarding">Onboarding</SelectItem>
-//                           <SelectItem value="Inactive">Inactive</SelectItem>
-//                         </SelectContent>
-//                       </Select>
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label className="text-black font-bold">Rooms</Label>
-//                       <Input
-//                         type="number"
-//                         className="bg-[#f7f3eb] border-none h-12"
-//                         value={formData.rooms}
-//                         onChange={(e) =>
-//                           setFormData({ ...formData, rooms: e.target.value })
-//                         }
-//                       />
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label className="text-black font-bold">Rent (£)</Label>
-//                       <Input
-//                         type="number"
-//                         className="bg-[#f7f3eb] border-none h-12"
-//                         value={formData.rent}
-//                         onChange={(e) =>
-//                           setFormData({ ...formData, rent: e.target.value })
-//                         }
-//                       />
-//                     </div>
-//                   </div>
-//                 </TabsContent>
-
-//                 {/* COMPLIANCE TAB */}
-//                 <TabsContent
-//                   value="compliance"
-//                   className="space-y-8 mt-0 outline-none"
-//                 >
-//                   <div className="space-y-4">
-//                     <div className="flex items-center justify-between">
-//                       <h3 className="text-black font-bold flex items-center gap-2">
-//                         <ShieldCheck className="w-5 h-5" />
-//                         Compliance Certificates
-//                       </h3>
-//                       <Button
-//                         type="button"
-//                         onClick={() =>
-//                           setNewCertificates([
-//                             ...newCertificates,
-//                             {
-//                               id: crypto.randomUUID(),
-//                               type: "",
-//                               expiry: "",
-//                               file: null,
-//                             },
-//                           ])
-//                         }
-//                         className="bg-black hover:bg-yellow-300 text-white hover:text-black"
-//                       >
-//                         <Plus className="w-4 h-4 mr-2" />
-//                         Add Certificate
-//                       </Button>
-//                     </div>
-//                     <div className="grid gap-4">
-//                       {existingCertificates.map((cert, idx) => (
-//                         <div
-//                           key={cert.id}
-//                           className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-white border 
-//                                                 border-[#e1dbd2] rounded-2xl items-end shadow-sm"
-//                         >
-//                           <div className="space-y-1">
-//                             <Label className="text-[10px] uppercase font-bold text-black">
-//                               Type
-//                             </Label>
-//                             <Select
-//                               value={cert.certificate_type}
-//                               onValueChange={(v) =>
-//                                 handleExistingCertChange(
-//                                   idx,
-//                                   "certificate_type",
-//                                   v,
-//                                 )
-//                               }
-//                             >
-//                               <SelectTrigger className="h-11 bg-[#f7f3eb] border-none">
-//                                 <SelectValue />
-//                               </SelectTrigger>
-//                               <SelectContent>
-//                                 <SelectItem value="gas">Gas Safety</SelectItem>
-//                                 <SelectItem value="fire">Fire Risk</SelectItem>
-//                                 <SelectItem value="epc">EPC</SelectItem>
-//                                 <SelectItem value="elec">Electrical</SelectItem>
-//                               </SelectContent>
-//                             </Select>
-//                           </div>
-//                           <div className="space-y-1">
-//                             <Label className="text-[10px] uppercase font-bold text-black">
-//                               Expiry
-//                             </Label>
-//                             <Input
-//                               type="date"
-//                               className="h-11 bg-[#f7f3eb] border-none"
-//                               value={cert.expiry_date}
-//                               onChange={(e) =>
-//                                 handleExistingCertChange(
-//                                   idx,
-//                                   "expiry_date",
-//                                   e.target.value,
-//                                 )
-//                               }
-//                             />
-//                           </div>
-//                           <div className="space-y-1">
-//                             <Label className="text-[10px] uppercase font-bold text-black">
-//                               Document
-//                             </Label>
-//                             <Input
-//                               type="file"
-//                               className="hidden"
-//                               id={`up-cert-${cert.id}`}
-//                               onChange={(e) =>
-//                                 handleExistingCertChange(
-//                                   idx,
-//                                   "newFile",
-//                                   e.target.files[0],
-//                                 )
-//                               }
-//                             />
-//                             <Label
-//                               htmlFor={`up-cert-${cert.id}`}
-//                               className={`flex items-center justify-center h-11 rounded-xl cursor-pointer text-xs 
-//                                                         font-bold border-2 border-dashed transition-all ${cert.newFile ? "bg-orange-50 border-orange-400 text-orange-600" : "bg-[#e8e1d6]/80  border-transparent text-black"}`}
-//                             >
-//                               {cert.newFile ? "FILE CHANGED" : "REPLACE FILE"}
-//                             </Label>
-//                           </div>
-//                           <Button
-//                             type="button"
-//                             variant="ghost"
-//                             className="text-red-500 h-11 hover:bg-red-50"
-//                             onClick={() => {
-//                               setCertsToDelete([...certsToDelete, cert]);
-//                               setExistingCertificates(
-//                                 existingCertificates.filter(
-//                                   (c) => c.id !== cert.id,
-//                                 ),
-//                               );
-//                             }}
-//                           >
-//                             <Trash2 className="w-5 h-5" />
-//                           </Button>
-//                         </div>
-//                       ))}
-//                     </div>
-//                     <div className="bg-white p-6 rounded-2xl border border-[#1f6b4a]/20">
-//                       <p
-//                         className="text-[10px] font-bold text-black mb-6 uppercase tracking-widest 
-//                                             text-center opacity-70"
-//                       >
-//                         Main Property Documents
-//                       </p>
-//                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-//                         {["leaseFile", "floorPlanFile", "insuranceFile"].map(
-//                           (f) => (
-//                             <div key={f} className="space-y-2">
-//                               <Label className="text-[10px] font-bold uppercase text-black">
-//                                 {f.replace("File", "")}
-//                               </Label>
-//                               <Input
-//                                 type="file"
-//                                 className="hidden"
-//                                 id={f}
-//                                 onChange={(e) =>
-//                                   setFormData({
-//                                     ...formData,
-//                                     [f]: e.target.files?.[0],
-//                                   })
-//                                 }
-//                               />
-//                               <Label
-//                                 htmlFor={f}
-//                                 className={`flex flex-col items-center gap-3 bg-[#FFFDD0] 
-//                                                             px-4 py-6 rounded-2xl cursor-pointer border-2 transition-all text-center shadow-sm ${formData[f] ? "border-orange-400 bg-orange-50" : "border-transparent hover:border-[#1f6b4a]"}`}
-//                               >
-//                                 <Upload
-//                                   className={`w-6 h-6 ${formData[f] ? "text-orange-500" : "text-black"}`}
-//                                 />
-//                                 <span className="font-bold text-black text-xs uppercase">
-//                                   {formData[f] ? "REPLACING" : "UPDATE"}
-//                                 </span>
-//                               </Label>
-//                             </div>
-//                           ),
-//                         )}
-//                       </div>
-//                     </div>
-//                   </div>
-//                 </TabsContent>
-
-//                 {/* MAINTENANCE TAB - INTEGRATED NEW UI */}
-//                 <TabsContent
-//                   value="maintenance"
-//                   className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500 mt-0 outline-none"
-//                 >
-//                   <div className="flex items-center justify-between border-b border-[#e1dbd2] pb-4">
-//                     <div className="flex items-center gap-3">
-//                       <div className="h-8 w-1.5 bg-black rounded-full" />
-//                       <h3 className="text-black text-lg font-bold">
-//                         Maintenance Logs
-//                       </h3>
-//                     </div>
-//                     <Button
-//                       type="button"
-//                       onClick={addMaintenanceLog}
-//                       className="bg-black  h-10 px-6 rounded-full flex items-center gap-2 font-bold shadow-md transition-all active:scale-95"
-//                     >
-//                       <Plus className="w-4 h-4" /> Add Maintenance Log
-//                     </Button>
-//                   </div>
-
-//                   <div className="space-y-6">
-//                     {maintenanceLogs.length === 0 ? (
-//                       <div className="text-center py-12 bg-[#fbf8f2] rounded-3xl border-2 border-dashed border-[#e1dbd2]">
-//                         <Wrench className="w-12 h-12 text-black mx-auto opacity-20 mb-4" />
-//                         <p className="text-black font-semibold">
-//                           No maintenance logs added yet.
-//                         </p>
-//                         <p className="text-gray-400 text-sm">
-//                           Click the button above to log a new repair or task.
-//                         </p>
-//                       </div>
-//                     ) : (
-//                       maintenanceLogs.map((log, index) => (
-//                         <div
-//                           key={log.id}
-//                           className="p-6 md:p-8 rounded-3xl border border-[#e1dbd2] bg-white shadow-sm relative space-y-6 animate-in zoom-in-95 duration-300"
-//                         >
-//                           <Button
-//                             type="button"
-//                             variant="ghost"
-//                             onClick={() => removeMaintenanceLog(log.id)}
-//                             className="absolute top-4 right-4 h-10 w-10 p-0 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm"
-//                           >
-//                             <Trash2 className="w-5 h-5" />
-//                           </Button>
-
-//                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Work Type
-//                               </Label>
-//                               <Select
-//                                 value={log.workType}
-//                                 onValueChange={(v) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].workType = v;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               >
-//                                 <SelectTrigger className="bg-[#f7f3eb] h-11 border-none">
-//                                   <SelectValue placeholder="Select Type" />
-//                                 </SelectTrigger>
-//                                 <SelectContent>
-//                                   <SelectItem value="Building">
-//                                     Building
-//                                   </SelectItem>
-//                                   <SelectItem value="Electrical">
-//                                     Electrical
-//                                   </SelectItem>
-//                                   <SelectItem value="Plumbing">
-//                                     Plumbing
-//                                   </SelectItem>
-//                                   <SelectItem value="Other">Other</SelectItem>
-//                                 </SelectContent>
-//                               </Select>
-//                             </div>
-
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Area
-//                               </Label>
-//                               <Select
-//                                 value={log.area}
-//                                 onValueChange={(v) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].area = v;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               >
-//                                 <SelectTrigger className="bg-[#f7f3eb] h-11 border-none">
-//                                   <SelectValue placeholder="Select Area" />
-//                                 </SelectTrigger>
-//                                 <SelectContent>
-//                                   <SelectItem value="Kitchen">
-//                                     Kitchen
-//                                   </SelectItem>
-//                                   <SelectItem value="Bedroom">
-//                                     Bedroom
-//                                   </SelectItem>
-//                                   <SelectItem value="Garden">Garden</SelectItem>
-//                                   <SelectItem value="Bathroom">
-//                                     Bathroom
-//                                   </SelectItem>
-//                                   <SelectItem value="Common">Common</SelectItem>
-//                                 </SelectContent>
-//                               </Select>
-//                             </div>
-
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Job Number
-//                               </Label>
-//                               <Input
-//                                 placeholder="#0000"
-//                                 className="bg-[#f7f3eb] h-11 border-none"
-//                                 value={log.jobNumber}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].jobNumber = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                           </div>
-
-//                           <div className="space-y-2">
-//                             <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                               Description
-//                             </Label>
-//                             <Input
-//                               placeholder="Describe the issue or required work..."
-//                               className="bg-[#f7f3eb] h-11 border-none"
-//                               value={log.description}
-//                               onChange={(e) => {
-//                                 const n = [...maintenanceLogs];
-//                                 n[index].description = e.target.value;
-//                                 setMaintenanceLogs(n);
-//                               }}
-//                             />
-//                           </div>
-
-//                           <div className="space-y-3">
-//                             <Label className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-//                               <AlertCircle className="w-3 h-3" /> Priority Level
-//                             </Label>
-//                             <div className="flex flex-wrap gap-2">
-//                               {[
-//                                 "Normal",
-//                                 "Low",
-//                                 "Medium",
-//                                 "High",
-//                                 "Urgent",
-//                               ].map((p) => (
-//                                 <button
-//                                   key={p}
-//                                   type="button"
-//                                   onClick={() => {
-//                                     const n = [...maintenanceLogs];
-//                                     n[index].priority = p;
-//                                     setMaintenanceLogs(n);
-//                                   }}
-//                                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${log.priority === p ? "bg-[#1f6b4a] text-white border-[#1f6b4a] shadow-md" : "bg-[#f7f3eb] text-black border-[#e1dbd2] hover:bg-[#e1dbd2]"}`}
-//                                 >
-//                                   {p}
-//                                 </button>
-//                               ))}
-//                             </div>
-//                           </div>
-
-//                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//                             <div className="space-y-2">
-//                               <Label
-//                                 className="text-xs font-bold text-black 
-//                                                             uppercase tracking-wider flex items-center gap-2"
-//                               >
-//                                 <Calendar className="w-3 h-3" />
-//                                 Start Date
-//                               </Label>
-//                               <Input
-//                                 type="date"
-//                                 className="bg-[#f7f3eb] border-none h-11"
-//                                 value={log.startDate}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].startDate = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-//                                 <Clock className="w-3 h-3" /> Due Date
-//                               </Label>
-//                               <Input
-//                                 type="date"
-//                                 className="bg-[#f7f3eb] border-none h-11"
-//                                 value={log.dueDate}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].dueDate = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-//                                 <ShieldCheck className="w-3 h-3" /> Completed
-//                                 Date
-//                               </Label>
-//                               <Input
-//                                 type="date"
-//                                 className="bg-[#f7f3eb] border-none h-11"
-//                                 value={log.completedDate}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].completedDate = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                           </div>
-
-//                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Assigned To (Organisation)
-//                               </Label>
-//                               <Select
-//                                 value={log.assignedToOrgId}
-//                                 onValueChange={(v) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].assignedToOrgId = v;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               >
-//                                 <SelectTrigger className="bg-[#f7f3eb] h-11 border-none">
-//                                   <SelectValue placeholder="Select Organisation" />
-//                                 </SelectTrigger>
-//                                 <SelectContent>
-//                                   {organisations.map((org) => (
-//                                     <SelectItem key={org.id} value={org.id}>
-//                                       {org.name}
-//                                     </SelectItem>
-//                                   ))}
-//                                 </SelectContent>
-//                               </Select>
-//                             </div>
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Current Status
-//                               </Label>
-//                               <Select
-//                                 value={log.status}
-//                                 onValueChange={(v) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].status = v;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               >
-//                                 <SelectTrigger className="bg-[#f7f3eb] h-11 border-none">
-//                                   <SelectValue />
-//                                 </SelectTrigger>
-//                                 <SelectContent>
-//                                   {[
-//                                     "New",
-//                                     "Approved",
-//                                     "Archived",
-//                                     "Cancelled",
-//                                     "Complete",
-//                                     "In Progress",
-//                                     "Quote",
-//                                     "Reported",
-//                                     "Requires Attention",
-//                                   ].map((s) => (
-//                                     <SelectItem key={s} value={s}>
-//                                       {s}
-//                                     </SelectItem>
-//                                   ))}
-//                                 </SelectContent>
-//                               </Select>
-//                             </div>
-//                           </div>
-
-//                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-[#fbf8f2] rounded-2xl border border-[#e1dbd2]">
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black">
-//                                 ESTIMATE (£)
-//                               </Label>
-//                               <Input
-//                                 type="number"
-//                                 placeholder="0.00"
-//                                 className="bg-white border-[#e1dbd2]"
-//                                 value={log.estimate}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].estimate = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black">
-//                                 ACTUAL COST (£)
-//                               </Label>
-//                               <Input
-//                                 type="number"
-//                                 placeholder="0.00"
-//                                 className="bg-white border-[#e1dbd2]"
-//                                 value={log.actual}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].actual = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                           </div>
-
-//                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Comments
-//                               </Label>
-//                               <Input
-//                                 placeholder="Add any extra notes..."
-//                                 className="bg-[#f7f3eb] h-11 border-none"
-//                                 value={log.comments}
-//                                 onChange={(e) => {
-//                                   const n = [...maintenanceLogs];
-//                                   n[index].comments = e.target.value;
-//                                   setMaintenanceLogs(n);
-//                                 }}
-//                               />
-//                             </div>
-//                             <div className="space-y-2">
-//                               <Label className="text-xs font-bold text-black uppercase tracking-wider">
-//                                 Attachments
-//                               </Label>
-//                               <div className="flex items-center gap-2">
-//                                 <Input
-//                                   type="file"
-//                                   id={`attach-${log.id}`}
-//                                   className="hidden"
-//                                   onChange={(e) => {
-//                                     const n = [...maintenanceLogs];
-//                                     n[index].attachment = e.target.files[0];
-//                                     setMaintenanceLogs(n);
-//                                   }}
-//                                 />
-//                                 <Label
-//                                   htmlFor={`attach-${log.id}`}
-//                                   className="flex-1 flex items-center justify-center gap-2 bg-[#e8e1d6] h-11 rounded-xl cursor-pointer text-xs font-bold text-black hover:bg-[#d1c9bd] transition-all border border-[#c5beaf]"
-//                                 >
-//                                   <Paperclip className="w-4 h-4" />
-//                                   {log.attachment
-//                                     ? log.attachment.name
-//                                     : "Attach Invoice/Photo"}
-//                                 </Label>
-//                               </div>
-//                             </div>
-//                           </div>
-//                         </div>
-//                       ))
-//                     )}
-//                   </div>
-//                 </TabsContent>
-
-//                 {/* EXPENDITURE TAB */}
-//                 <TabsContent
-//                   value="expenditure"
-//                   className="space-y-6 outline-none"
-//                 >
-//                   <div className="flex items-center justify-between border-b border-[#e1dbd2] pb-4">
-//                     <h3 className="text-black text-lg font-bold flex items-center gap-2">
-//                       <Banknote className="text-[#1f6b4a]" /> Property
-//                       Expenditure
-//                     </h3>
-//                     <Button
-//                       type="button"
-//                       onClick={addExpenditure}
-//                       className="bg-black text-white rounded-full"
-//                     >
-//                       <Plus className="w-4 h-4 mr-2" />
-//                       Add Expenditure
-//                     </Button>
-//                   </div>
-//                   {expenditures.map((exp, idx) => (
+//               <TabsContent value="basic" className="space-y-8">
+//                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+//                   <div className="md:col-span-1 space-y-4">
+//                     <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Property Image</Label>
 //                     <div
-//                       key={exp.id}
-//                       className="p-6 rounded-3xl border border-[#e1dbd2] bg-[#fbf8f2]/50 space-y-4 relative animate-in fade-in"
+//                       className="aspect-square bg-card rounded-3xl border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-foreground/30 transition-all overflow-hidden relative group"
+//                       onClick={() => document.getElementById('image-upload').click()}
 //                     >
-//                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Maintain Expenditure (Title)
-//                           </Label>
-//                           <Input
-//                             className="bg-white"
-//                             value={exp.title}
-//                             onChange={(e) => {
-//                               const n = [...expenditures];
-//                               n[idx].title = e.target.value;
-//                               setExpenditures(n);
-//                             }}
-//                           />
-//                         </div>
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Invoice #
-//                           </Label>
-//                           <Input
-//                             className="bg-white"
-//                             value={exp.invoice}
-//                             onChange={(e) => {
-//                               const n = [...expenditures];
-//                               n[idx].invoice = e.target.value;
-//                               setExpenditures(n);
-//                             }}
-//                           />
-//                         </div>
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Date of Bill
-//                           </Label>
-//                           <Input
-//                             type="date"
-//                             className="bg-white"
-//                             value={exp.dateOfBill}
-//                             onChange={(e) => {
-//                               const n = [...expenditures];
-//                               n[idx].dateOfBill = e.target.value;
-//                               setExpenditures(n);
-//                             }}
-//                           />
-//                         </div>
-//                       </div>
-//                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Meter Number
-//                           </Label>
-//                           <Input
-//                             className="bg-white"
-//                             value={exp.meterNumber}
-//                             onChange={(e) => {
-//                               const n = [...expenditures];
-//                               n[idx].meterNumber = e.target.value;
-//                               setExpenditures(n);
-//                             }}
-//                           />
-//                         </div>
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Amount (£)
-//                           </Label>
-//                           <Input
-//                             type="number"
-//                             className="bg-white"
-//                             value={exp.amount}
-//                             onChange={(e) => {
-//                               const n = [...expenditures];
-//                               n[idx].amount = e.target.value;
-//                               setExpenditures(n);
-//                             }}
-//                           />
-//                         </div>
-//                         <div className="space-y-2">
-//                           <Label className="text-xs font-bold uppercase text-black">
-//                             Attachment
-//                           </Label>
-//                           <div className="flex items-center gap-2">
-//                             <Input
-//                               type="file"
-//                               id={`exp-file-${exp.id}`}
-//                               className="hidden"
-//                               onChange={(e) => {
-//                                 const n = [...expenditures];
-//                                 n[idx].attachment = e.target.files[0];
-//                                 setExpenditures(n);
-//                               }}
-//                             />
-//                             <Label
-//                               htmlFor={`exp-file-${exp.id}`}
-//                               className="flex-1 flex items-center justify-center gap-2 bg-white h-10 rounded-lg border border-[#e1dbd2] cursor-pointer text-xs font-bold hover:bg-[#f1ede4]"
-//                             >
-//                               <Upload className="w-4 h-4" />{" "}
-//                               {exp.attachment
-//                                 ? exp.attachment.name
-//                                 : "Upload Bill"}
-//                             </Label>
-//                           </div>
-//                         </div>
+//                       {imagePreview ? (
+//                         <>
+//                           <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+//                           <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Upload className="text-primary-foreground w-8 h-8" /></div>
+//                         </>
+//                       ) : (
+//                         <ImageIcon className="w-10 h-10 text-muted-foreground" />
+//                       )}
+//                     </div>
+//                     <input id="image-upload" type="file" className="hidden" onChange={(e) => {
+//                       const file = e.target.files[0];
+//                       if (file) { 
+//                         setFormData({...formData, propertyImage: file}); 
+//                         setImagePreview(URL.createObjectURL(file)); 
+//                       }
+//                     }} />
+//                   </div>
+
+//                   <div className="md:col-span-2 grid grid-cols-2 gap-6">
+//                     <div className="col-span-2 space-y-2">
+//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><Building2 className="w-3 h-3" /> Property Name</Label>
+//                       <Input className="bg-card py-6 text-lg font-bold" value={formData.propertyName} onChange={(e) => setFormData({...formData, propertyName: e.target.value})} />
+//                     </div>
+//                     <div className="col-span-2 space-y-2">
+//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><MapPin className="w-3 h-3" /> Full Address</Label>
+//                       <Input className="bg-card" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} />
+//                     </div>
+//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">City</Label><Input className="bg-card" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} /></div>
+//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Postcode</Label><Input className="bg-card" value={formData.postcode} onChange={(e) => setFormData({...formData, postcode: e.target.value})} /></div>
+//                     <div className="space-y-2">
+//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Organisation</Label>
+//                       <Select value={formData.organisationId} onValueChange={(v) => setFormData({...formData, organisationId: v})}>
+//                         <SelectTrigger className="bg-card"><SelectValue placeholder="Select" /></SelectTrigger>
+//                         <SelectContent className="bg-card">{organisations.map(org => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent>
+//                       </Select>
+//                     </div>
+//                     <div className="space-y-2">
+//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Status</Label>
+//                       <Select value={formData.status} onValueChange={(v) => setFormData({...formData, status: v})}>
+//                         <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
+//                         <SelectContent className="bg-card">
+//                           <SelectItem value="Active">Active</SelectItem>
+//                           <SelectItem value="Inactive">Inactive</SelectItem>
+//                           <SelectItem value="Onboarding">Onboarding</SelectItem>
+//                         </SelectContent>
+//                       </Select>
+//                     </div>
+//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Rooms</Label><Input type="number" className="bg-card" value={formData.rooms} onChange={(e) => setFormData({...formData, rooms: e.target.value})} /></div>
+//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Monthly Yield (£)</Label><Input type="number" step="0.01" className="bg-card" value={formData.rent} onChange={(e) => setFormData({...formData, rent: e.target.value})} /></div>
+//                   </div>
+//                 </div>
+//               </TabsContent>
+
+//               <TabsContent value="compliance" className="space-y-8">
+//                 <div className="flex justify-between items-center mb-4">
+//                   <h3 className="text-lg font-black uppercase tracking-tighter italic">Certificates</h3>
+//                   <Button type="button" variant="outline" className="border-border border-2 font-black" onClick={() => setCertificates([...certificates, { id: crypto.randomUUID(), type: "", expiry: "", file: null }])}>
+//                     <Plus className="w-4 h-4 mr-2" /> Add New
+//                   </Button>
+//                 </div>
+
+//                 <div className="space-y-4">
+//                   {certificates.map((cert, idx) => (
+//                     <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-card/50 rounded-2xl border border-border items-end">
+//                       <div className="space-y-2">
+//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Type</Label>
+//                         <Select value={cert.type} onValueChange={(v) => { const c = [...certificates]; c[idx].type = v; setCertificates(c); }}>
+//                           <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
+//                           <SelectContent className="bg-card">
+//                             {["EPC", "EICR", "Emergency Lights", "Fire Alarms", "Gas Safety", "PAT", "FRA", "Asbestos Survey", "Legionella"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+//                           </SelectContent>
+//                         </Select>
 //                       </div>
 //                       <div className="space-y-2">
-//                         <Label className="text-xs font-bold uppercase text-black">
-//                           Comment
-//                         </Label>
-//                         <Input
-//                           className="bg-white"
-//                           value={exp.comment}
-//                           onChange={(e) => {
-//                             const n = [...expenditures];
-//                             n[idx].comment = e.target.value;
-//                             setExpenditures(n);
-//                           }}
-//                         />
+//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Expiry</Label>
+//                         <Input type="date" className="bg-card" value={cert.expiry} onChange={(e) => { const c = [...certificates]; c[idx].expiry = e.target.value; setCertificates(c); }} />
 //                       </div>
-//                       <Button
-//                         variant="ghost"
-//                         type="button"
-//                         className="absolute top-2 right-2 text-red-500"
-//                         onClick={() =>
-//                           setExpenditures(
-//                             expenditures.filter((e) => e.id !== exp.id),
-//                           )
-//                         }
-//                       >
-//                         <Trash2 className="w-4 h-4" />
-//                       </Button>
+//                       <div className="space-y-2">
+//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Replace File</Label>
+//                         <Input type="file" className="bg-card" onChange={(e) => { const c = [...certificates]; c[idx].file = e.target.files[0]; setCertificates(c); }} />
+//                       </div>
+//                       <div className="flex gap-2">
+//                         {cert.existingUrl && <Button type="button" variant="outline" className="flex-1 bg-card border-border" onClick={() => viewFile(cert.existingUrl)}><Eye className="w-4 h-4 mr-2" />View Old</Button>}
+//                         <Button variant="ghost" className="text-foreground" onClick={() => setCertificates(certificates.filter((_, i) => i !== idx))}><Trash2 className="w-4 h-4" /></Button>
+//                       </div>
 //                     </div>
 //                   ))}
-//                 </TabsContent>
+//                 </div>
 
-//                 {/* HISTORY TAB */}
-//                 <TabsContent value="history" className="outline-none">
-//                   <div className="rounded-2xl border border-[#e1dbd2] overflow-hidden">
-//                     <Table>
-//                       <TableHeader className="bg-[#fbf8f2]">
-//                         <TableRow>
-//                           <TableHead className="font-bold text-black">
-//                             Awaiting Approval
-//                           </TableHead>
-//                           <TableHead className="font-bold text-black">
-//                             Valid From
-//                           </TableHead>
-//                           <TableHead className="font-bold text-black">
-//                             Valid To
-//                           </TableHead>
-//                           <TableHead className="font-bold text-black">
-//                             Updated By
-//                           </TableHead>
-//                           <TableHead className="font-bold text-black">
-//                             Updated Time
-//                           </TableHead>
-//                         </TableRow>
-//                       </TableHeader>
-//                       <TableBody>
-//                         {historyLogs.map((log) => (
-//                           <TableRow key={log.id}>
-//                             <TableCell>
-//                               <span
-//                                 className={`px-2 py-1 rounded-full text-[10px] font-bold ${log.awaitingApproval === "Yes" ? "bg-orange-100 text-orange-600" : "bg-green-100 text-green-600"}`}
-//                               >
-//                                 {log.awaitingApproval}
-//                               </span>
-//                             </TableCell>
-//                             <TableCell className="text-sm">
-//                               {log.validFrom}
-//                             </TableCell>
-//                             <TableCell className="text-sm">
-//                               {log.validTo}
-//                             </TableCell>
-//                             <TableCell className="text-sm font-medium">
-//                               {log.updatedBy}
-//                             </TableCell>
-//                             <TableCell className="text-sm text-gray-500">
-//                               {log.updatedTime}
-//                             </TableCell>
-//                           </TableRow>
-//                         ))}
-//                       </TableBody>
-//                     </Table>
+//                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-muted/40 rounded-3xl border border-border mt-10">
+//                   <div className="space-y-3">
+//                     <Label className="text-[10px] font-black uppercase tracking-widest">Lease Agreement</Label>
+//                     <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
+//                        <span className="text-xs font-bold truncate pr-4">{formData.existingLease ? getFileName(formData.existingLease) : "No File"}</span>
+//                        {formData.existingLease && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingLease)}><Eye className="w-4 h-4" /></Button>}
+//                     </div>
+//                     <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, leaseFile: e.target.files[0]})} />
 //                   </div>
-//                 </TabsContent>
 
-//                 {/* ROOMS TAB */}
-//                 <TabsContent value="rooms" className="space-y-6 outline-none">
-//                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-//                     {rooms.map((room) => (
-//                       <div
-//                         key={room.id}
-//                         className="p-6 rounded-2xl border border-[#e1dbd2] bg-white flex items-center gap-4 shadow-sm hover:border-[#1f6b4a] transition-colors"
-//                       >
-//                         <div
-//                           className="h-12 w-12 rounded-full bg-[#e1dbd2]/50 
-//                                                 flex items-center justify-center text-black/70"
-//                         >
-//                           <DoorOpen className="w-6 h-6" />
-//                         </div>
-//                         <div>
-//                           <p className="text-sm font-bold text-black">
-//                             {room.roomNumber}
-//                           </p>
-//                           <div className="flex items-center gap-1 text-xs text-gray-500">
-//                             <User className="w-3 h-3" /> {room.tenant}
-//                           </div>
-//                         </div>
-//                       </div>
-//                     ))}
+//                   <div className="space-y-3">
+//                     <Label className="text-[10px] font-black uppercase tracking-widest">Insurance Policy</Label>
+//                     <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
+//                        <span className="text-xs font-bold truncate pr-4">{formData.existingInsurance ? getFileName(formData.existingInsurance) : "No File"}</span>
+//                        {formData.existingInsurance && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingInsurance)}><Eye className="w-4 h-4" /></Button>}
+//                     </div>
+//                     <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, insuranceFile: e.target.files[0]})} />
 //                   </div>
-//                 </TabsContent>
-//               </div>
+//                 </div>
+//               </TabsContent>
+//             </Tabs>
 
-//               {/* SUBMIT FOOTER */}
-//               <div className="p-8 bg-[#f1ede4] border-t border-[#e1dbd2] flex flex-col md:flex-row gap-4">
-//                 <Button
-//                   type="submit"
-//                   disabled={loading}
-//                   className="flex-1 bg-black text-white py-8 text-lg font-bold shadow-xl 
-//                                 hover:bg-yellow-300 hover:text-black transition-all rounded-2xl"
-//                 >
-//                   {loading ? (
-//                     <Loader2 className="h-6 w-6 animate-spin mr-2" />
-//                   ) : (
-//                     <ShieldCheck className="w-6 h-6 mr-2" />
-//                   )}
-//                   Sync Changes to Database
-//                 </Button>
-//                 <Button
-//                   variant="ghost"
-//                   type="button"
-//                   onClick={() => router.back()}
-//                   className="px-10 py-8 text-gray-500 font-bold hover:bg-[#e1dbd2] rounded-2xl"
-//                 >
-//                   Cancel
-//                 </Button>
-//               </div>
-//             </form>
-//           </CardContent>
-//         </Tabs>
+//             <div className="pt-6 border-t border-border flex flex-col md:flex-row gap-4">
+//                <Button type="submit" disabled={saving} className="flex-1 bg-primary py-8 rounded-2xl text-xl font-black uppercase tracking-widest text-primary-foreground hover:scale-[1.01] transition-all">
+//                 {saving ? <Loader2 className="animate-spin mr-2" /> : "Save Changes"}
+//               </Button>
+//               <Button type="button" variant="outline" className="md:w-1/3 py-8 rounded-2xl border-2 border-border font-black uppercase tracking-widest" onClick={() => router.push(`/properties/${id}`)}>Cancel</Button>
+//             </div>
+//           </form>
+//         </CardContent>
 //       </Card>
 //     </div>
 //   );
@@ -1250,356 +363,1084 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/superbase/client";
-import { toast } from "sonner";
-import { 
-  Loader2, ArrowLeft, Home, Building2, MapPin, 
-  ShieldCheck, FileText, Plus, Trash2, ImageIcon, 
-  ExternalLink, Banknote, Upload, Eye
-} from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Upload,
+  Home,
+  ShieldCheck,
+  FileText,
+  Plus,
+  Trash2,
+  Loader2,
+  ImageIcon,
+  ArrowLeft,
+  Building2,
+  MapPin,
+  ClipboardCheck,
+  Wrench,
+  Calendar,
+  AlertCircle,
+  Clock,
+  Paperclip,
+  Tag,
+} from "lucide-react";
+import { toast } from "sonner";
 import PageBanner from "@/components/dashboard/PageBanner";
 
-export default function EditPropertyPage() {
+// 1. Helper: Sanitize file names
+const sanitizeFileName = (file) => {
+  const extension = file.name.split(".").pop();
+  const name = file.name
+    .split(".")
+    .shift()
+    .replace(/[^a-z0-9]/gi, "_")
+    .toLowerCase();
+  return `${Date.now()}_${name}.${extension}`;
+};
+
+// 2. Helper: Fast Image Compression
+const compressImage = (file) => {
+  return new Promise((resolve) => {
+    if (file.size < 500000) return resolve(file);
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 1000;
+        let width = img.width;
+        let height = img.height;
+        if (width > MAX_WIDTH) {
+          height *= MAX_WIDTH / width;
+          width = MAX_WIDTH;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            resolve(new File([blob], file.name, { type: "image/jpeg" }));
+          },
+          "image/jpeg",
+          0.7,
+        );
+      };
+    };
+  });
+};
+
+export default function EditPropertyForm() {
   const router = useRouter();
-  const { id } = useParams();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const params = useParams();
+  const propertyId = params?.id; // Assumes folder router path syntax is e.g., /properties/[id]/edit
+
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
   const [organisations, setOrganisations] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [imagePreview, setImagePreview] = useState(null);
+  const [maintenanceLogs, setMaintenanceLogs] = useState([]);
 
   const [formData, setFormData] = useState({
     propertyName: "",
+    category: "",
     address: "",
     city: "",
     postcode: "",
     organisationId: "",
+    manager: "",
     status: "Active",
     rooms: "",
     rent: "",
-    propertyImage: null, // New file
-    leaseFile: null,     // New file
-    insuranceFile: null, // New file
-    existingImage: null,
-    existingLease: null,
-    existingInsurance: null,
+    propertyImage: "", 
+    leaseFile: "",     
+    insuranceFile: "", 
   });
 
+  // Fetch initial data on mount (Property info + Organisations options)
   useEffect(() => {
-    async function loadData() {
-      try {
-        const { data: orgs } = await supabase.from("organisations").select("id, name");
-        setOrganisations(orgs || []);
+    if (!propertyId) return;
 
+    async function initializePageData() {
+      try {
+        setFetching(true);
+
+        // 1. Fetch Organisations
+        const { data: orgsData } = await supabase
+          .from("organisations")
+          .select("id, name")
+          .eq("status", "Active");
+        setOrganisations(orgsData || []);
+
+        // 2. Fetch Core Property Record
         const { data: property, error: propError } = await supabase
           .from("properties")
           .select("*")
-          .eq("id", id)
+          .eq("id", propertyId)
           .single();
 
         if (propError) throw propError;
 
+        // Map database back to state variables
+        const activeOrg = orgsData?.find((o) => o.name === property.organisation);
+        
         setFormData({
           propertyName: property.property_name || "",
+          category: property.category || "",
           address: property.address || "",
           city: property.city || "",
           postcode: property.postcode || "",
-          organisationId: orgs.find(o => o.name === property.organisation)?.id || "",
+          organisationId: activeOrg ? activeOrg.id : "",
+          manager: property.manager || "",
           status: property.status || "Active",
           rooms: property.rooms?.toString() || "",
           rent: property.rent?.toString() || "",
-          existingImage: property.image_url,
-          existingLease: property.lease_url,
-          existingInsurance: property.insurance_url,
+          propertyImage: property.image_url || "",
+          leaseFile: property.lease_url || "",
+          insuranceFile: property.insurance_url || "",
         });
 
+        // Resolve Image Preview if storage URL path exists
         if (property.image_url) {
-          const { data } = supabase.storage.from("property-documents").getPublicUrl(property.image_url);
-          setImagePreview(data.publicUrl);
+          const { data: publicUrlData } = supabase.storage
+            .from("property-documents")
+            .getPublicUrl(property.image_url);
+          if (publicUrlData?.publicUrl) {
+            setImagePreview(publicUrlData.publicUrl);
+          }
         }
 
+        // 3. Fetch Existing Certificates
         const { data: certs } = await supabase
           .from("property_certificates")
           .select("*")
-          .eq("property_id", id);
-        
-        setCertificates(certs.map(c => ({
-          id: c.id,
-          type: c.certificate_type,
-          expiry: c.expiry_date,
-          file: null, // No new file initially
-          existingUrl: c.document_url
-        })));
+          .eq("property_id", propertyId);
 
+        if (certs && certs.length > 0) {
+          setCertificates(
+            certs.map((c) => ({
+              id: c.id, // Database primary key integer or string UUID
+              isExisting: true, // explicit flag to safely prevent duplicates on submit
+              type: c.certificate_type || "",
+              expiry: c.expiry_date || "",
+              fileUrl: c.document_url || "",
+            }))
+          );
+        } else {
+          setCertificates([{ id: crypto.randomUUID(), isExisting: false, type: "", expiry: "", fileUrl: "" }]);
+        }
+
+        // 4. Fetch Existing Maintenance Logs
+        const { data: logs } = await supabase
+          .from("maintenance_logs")
+          .select("*")
+          .eq("property_id", propertyId);
+
+        if (logs && logs.length > 0) {
+          setMaintenanceLogs(
+            logs.map((l) => ({
+              id: l.id,
+              isExisting: true, // explicit flag
+              workType: l.work_type || "",
+              area: l.area || "",
+              jobNumber: l.job_number || "",
+              description: l.description || "",
+              priority: l.priority || "Normal",
+              startDate: l.start_date || "",
+              dueDate: l.due_date || "",
+              completedDate: l.completed_date || "",
+              assignedToOrgId: l.assigned_to || "",
+              status: l.status || "New",
+              estimate: l.estimate_pounds?.toString() || "",
+              actual: l.actual_pounds?.toString() || "",
+              comments: l.comments || "",
+              attachmentUrl: l.attachment_url || "",
+            }))
+          );
+        }
       } catch (err) {
-        toast.error("Failed to load property data");
-        router.push("/properties");
+        console.error("Error initializing page context: ", err);
+        toast.error("Failed to recover target asset details.");
       } finally {
-        setLoading(false);
+        setFetching(false);
       }
     }
-    loadData();
-  }, [id, router]);
 
-  const viewFile = (path) => {
-    if (!path) return;
-    const { data } = supabase.storage.from("property-documents").getPublicUrl(path);
-    window.open(data.publicUrl, "_blank");
+    initializePageData();
+  }, [propertyId]);
+
+  // Core background immediate uploader
+  const handleImmediateUpload = async (file, folder) => {
+    if (!file) return null;
+    const toastId = toast.loading(`Uploading ${file.name} instantly...`);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Authentication missing. Please log in.");
+
+      const cleanPath = `${user.id}/${folder}/${sanitizeFileName(file)}`;
+      const { data, error } = await supabase.storage
+        .from("property-documents")
+        .upload(cleanPath, file);
+
+      if (error) throw error;
+      
+      toast.success("File uploaded successfully!", { id: toastId });
+      return data.path;
+    } catch (err) {
+      console.error(err);
+      toast.error(`Upload failed: ${err.message}`, { id: toastId });
+      return null;
+    }
   };
 
-  const getFileName = (path) => {
-    if (!path) return "No file uploaded";
-    return path.split('/').pop().split('_').slice(1).join('_');
+  const addCertificate = () => {
+    setCertificates([
+      ...certificates,
+      { id: crypto.randomUUID(), isExisting: false, type: "", expiry: "", fileUrl: "" },
+    ]);
+  };
+
+  const removeCertificate = async (id, isExisting) => {
+    if (isExisting) {
+      const confirmDelete = confirm("Are you sure you want to delete this certificate from database permanent records?");
+      if (!confirmDelete) return;
+      const { error } = await supabase.from("property_certificates").delete().eq("id", id);
+      if (error) return toast.error("Could not remove DB certificate entry.");
+    }
+    setCertificates(certificates.filter((cert) => cert.id !== id));
+  };
+
+  // Maintenance Log Handlers
+  const addMaintenanceLog = () => {
+    setMaintenanceLogs([
+      ...maintenanceLogs,
+      {
+        id: crypto.randomUUID(),
+        isExisting: false,
+        workType: "",
+        area: "",
+        jobNumber: "",
+        description: "",
+        priority: "Normal",
+        startDate: "",
+        dueDate: "",
+        completedDate: "",
+        assignedToOrgId: "",
+        status: "New",
+        estimate: "",
+        actual: "",
+        comments: "",
+        attachmentUrl: "",
+      },
+    ]);
+  };
+
+  const removeMaintenanceLog = async (id, isExisting) => {
+    if (isExisting) {
+      const confirmDelete = confirm("Are you sure you want to delete this maintenance entry completely?");
+      if (!confirmDelete) return;
+      const { error } = await supabase.from("maintenance_logs").delete().eq("id", id);
+      if (error) return toast.error("Could not drop maintenance reference profile.");
+    }
+    setMaintenanceLogs(maintenanceLogs.filter((log) => log.id !== id));
+  };
+
+  // Immediate Static File Handler
+  const handleStaticFileChange = async (e, field, folder) => {
+    let file = e.target.files?.[0];
+    if (!file) return;
+
+    if (field === "propertyImage") {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+      setImagePreview(URL.createObjectURL(file));
+      if (file.type.startsWith("image/")) {
+        file = await compressImage(file);
+      }
+    }
+
+    const uploadedPath = await handleImmediateUpload(file, folder);
+    if (uploadedPath) {
+      setFormData((prev) => ({ ...prev, [field]: uploadedPath }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
-    const toastId = toast.loading("Updating property records...");
+    if (loading) return;
+    if (!formData.organisationId) return toast.error("Please select an organisation");
+    if (!formData.category) return toast.error("Please select a property category");
+
+    setLoading(true);
+    const toastId = toast.loading("Updating property asset configuration...");
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Authentication required");
+      if (!user) throw new Error("Please log in.");
 
-      // Logic: Only upload if a new file exists
-      const uploadIfNew = async (file, folder) => {
-        if (!file) return null; // Skip if no new file selected
-        const cleanName = `${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-        const path = `${user.id}/${folder}/${cleanName}`;
-        const { data, error } = await supabase.storage.from("property-documents").upload(path, file);
-        if (error) throw error;
-        return data.path;
-      };
+      const selectedOrg = organisations.find((o) => o.id === formData.organisationId);
 
-      const selectedOrg = organisations.find(o => o.id === formData.organisationId);
+      // 1. Update Core Property Profile
+      const { error: propertyError } = await supabase
+        .from("properties")
+        .update({
+          property_name: formData.propertyName,
+          category: formData.category, 
+          address: formData.address,
+          city: formData.city,
+          postcode: formData.postcode,
+          organisation: selectedOrg ? selectedOrg.name : null,
+          status: formData.status,
+          rooms: parseInt(formData.rooms) || 0,
+          rent: parseFloat(formData.rent) || 0,
+          image_url: formData.propertyImage,
+          lease_url: formData.leaseFile,
+          insurance_url: formData.insuranceFile,
+        })
+        .eq("id", propertyId);
 
-      // Perform uploads only for fields containing a new File object
-      const [newImg, newLease, newIns] = await Promise.all([
-        uploadIfNew(formData.propertyImage, "property-images"),
-        uploadIfNew(formData.leaseFile, "lease"),
-        uploadIfNew(formData.insuranceFile, "insurance")
-      ]);
+      if (propertyError) throw propertyError;
 
-      const updatePayload = {
-        property_name: formData.propertyName,
-        address: formData.address,
-        city: formData.city,
-        postcode: formData.postcode,
-        organisation: selectedOrg?.name || null,
-        status: formData.status,
-        rooms: parseInt(formData.rooms) || 0,
-        rent: parseFloat(formData.rent) || 0,
-        // Only update the database path if a new file was actually uploaded
-        image_url: newImg || formData.existingImage,
-        lease_url: newLease || formData.existingLease,
-        insurance_url: newIns || formData.existingInsurance
-      };
-
-      const { error: updateError } = await supabase.from("properties").update(updatePayload).eq("id", id);
-      if (updateError) throw updateError;
-
-      // Update/Add Certificates
-      for (const cert of certificates) {
-        let certPath = cert.existingUrl;
-        
-        // Only upload if this specific certificate has a new file attached
-        if (cert.file) {
-          certPath = await uploadIfNew(cert.file, "certificates");
-        }
-
-        if (typeof cert.id === "string" && cert.id.length > 15) {
-          // New Entry
-          await supabase.from("property_certificates").insert({
-            property_id: id, 
-            certificate_type: cert.type, 
-            expiry_date: cert.expiry, 
-            document_url: certPath
+      // 2. Upsert Certificates (Corrected logic checks the explicit isExisting flag)
+      if (certificates.length > 0) {
+        const certTasks = certificates
+          .filter(cert => cert.fileUrl && cert.type) // Ensure row is not empty
+          .map((cert) => {
+            const payload = {
+              property_id: propertyId,
+              certificate_type: cert.type,
+              expiry_date: cert.expiry || null,
+              document_url: cert.fileUrl,
+            };
+            
+            if (cert.isExisting) {
+              return supabase.from("property_certificates").update(payload).eq("id", cert.id);
+            } else {
+              return supabase.from("property_certificates").insert(payload);
+            }
           });
-        } else {
-          // Update existing
-          await supabase.from("property_certificates").update({ 
-            certificate_type: cert.type, 
-            expiry_date: cert.expiry, 
-            document_url: certPath 
-          }).eq("id", cert.id);
-        }
+        await Promise.all(certTasks);
       }
 
-      toast.success("Property updated successfully!", { id: toastId });
-      router.push(`/properties/${id}`);
-      router.refresh();
+      // 3. Upsert Maintenance Logs
+      if (maintenanceLogs.length > 0) {
+        const logTasks = maintenanceLogs
+          .filter(log => log.workType || log.description) // Ensure row is populated
+          .map((log) => {
+            const payload = {
+              property_id: propertyId,
+              work_type: log.workType,
+              area: log.area,
+              job_number: log.jobNumber,
+              description: log.description,
+              priority: log.priority,
+              start_date: log.startDate || null,
+              due_date: log.dueDate || null,
+              completed_date: log.completedDate || null,
+              assigned_to: log.assignedToOrgId || null,
+              status: log.status,
+              estimate_pounds: parseFloat(log.estimate) || 0,
+              actual_pounds: parseFloat(log.actual) || 0,
+              comments: log.comments,
+              attachment_url: log.attachmentUrl,
+            };
 
+            if (log.isExisting) {
+              return supabase.from("maintenance_logs").update(payload).eq("id", log.id);
+            } else {
+              return supabase.from("maintenance_logs").insert(payload);
+            }
+          });
+        await Promise.all(logTasks);
+      }
+
+      toast.success("Property updates committed successfully!", { id: toastId });
+      router.push("/properties");
+      router.refresh();
     } catch (err) {
-      toast.error(err.message || "Update failed", { id: toastId });
+      console.error(err);
+      toast.error(err.message || "Failed to commit record updates", { id: toastId });
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
-  if (loading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin w-10 h-10" /></div>;
+  if (fetching) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-transparent flex-col gap-3">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        <span className="text-sm font-semibold text-foreground/80">Syncing Asset File Profile...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen p-4 md:p-8 bg-transparent">
-      <div className="mx-auto mb-6 flex items-center justify-between">
-        <Button variant="ghost" onClick={() => router.back()} className="text-foreground font-semibold gap-2">
-          <ArrowLeft className="h-4 w-4" /> Back
+
+      {/* Navigation Header */}
+      <div className=" mx-auto mb-6 flex items-center justify-between">
+        <Button
+          variant="ghost"
+          onClick={() => router.back()}
+          className="text-foreground hover:bg-muted transition-all flex items-center gap-2 px-4 group"
+        >
+          <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
+          <span className="font-semibold">Back to Dashboard</span>
         </Button>
+        <div className="hidden md:flex items-center gap-2 text-xs font-bold text-foreground uppercase tracking-widest bg-card/50 px-4 py-2 rounded-full border border-border">
+          <ShieldCheck className="w-3.5 h-3.5" /> Data Revision Mode
+        </div>
       </div>
 
-      <PageBanner title="Edit Property" subtitle="Update property profile and legal documents" category="properties" />
+      <PageBanner
+        title="Edit Asset Profile"
+        subtitle="Update property profile and legal documents"
+        category="addProperty"
+      />
 
-      <Card className="mx-auto border-border bg-background shadow-2xl overflow-hidden mt-8">
+      <Card className="mx-auto border-border shadow-2xl bg-card backdrop-blur-sm overflow-hidden">
         <CardHeader className="bg-muted/40 p-8 border-b border-border">
-          <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
-            <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
-            Update: {formData.propertyName}
-          </CardTitle>
-        </CardHeader>
+           <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
+             <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
+             Update: {formData.propertyName}
+           </CardTitle>
+         </CardHeader>
 
-        <CardContent className="p-8">
-          <form onSubmit={handleSubmit} className="space-y-10 text-foreground">
+        <CardContent className="p-6 md:p-10">
+          <form onSubmit={handleSubmit} className="space-y-10">
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="bg-muted p-1 rounded-xl mb-8">
-                <TabsTrigger value="basic" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Identity & Yield</TabsTrigger>
-                <TabsTrigger value="compliance" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Legal & Compliance</TabsTrigger>
+              <TabsList className="bg-muted p-1 border border-border overflow-x-auto justify-start h-auto mb-8">
+                {[
+                  { value: "basic", label: "Identity", icon: FileText },
+                  { value: "details", label: "Financials", icon: Building2 },
+                  { value: "compliance", label: "Compliance", icon: ClipboardCheck },
+                  // { value: "maintenance", label: "Maintenance", icon: Wrench },
+                ].map((tab) => (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="data-[state=active]:bg-background data-[state=active]:text-foreground py-3 rounded-lg flex items-center gap-2 transition-all font-semibold text-sm"
+                  >
+                    <tab.icon className="w-4 h-4" />
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
               </TabsList>
 
-              <TabsContent value="basic" className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                  <div className="md:col-span-1 space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Property Image</Label>
-                    <div
-                      className="aspect-square bg-card rounded-3xl border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-foreground/30 transition-all overflow-hidden relative group"
-                      onClick={() => document.getElementById('image-upload').click()}
-                    >
-                      {imagePreview ? (
-                        <>
-                          <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Upload className="text-primary-foreground w-8 h-8" /></div>
-                        </>
-                      ) : (
-                        <ImageIcon className="w-10 h-10 text-muted-foreground" />
-                      )}
-                    </div>
-                    <input id="image-upload" type="file" className="hidden" onChange={(e) => {
-                      const file = e.target.files[0];
-                      if (file) { 
-                        setFormData({...formData, propertyImage: file}); 
-                        setImagePreview(URL.createObjectURL(file)); 
-                      }
-                    }} />
+              {/* IDENTITY TAB */}
+              <TabsContent value="basic" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <div className="h-8 w-1.5 bg-primary rounded-full" />
+                    <h3 className="text-foreground text-lg font-bold">Property Location & Image</h3>
                   </div>
 
-                  <div className="md:col-span-2 grid grid-cols-2 gap-6">
-                    <div className="col-span-2 space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><Building2 className="w-3 h-3" /> Property Name</Label>
-                      <Input className="bg-card py-6 text-lg font-bold" value={formData.propertyName} onChange={(e) => setFormData({...formData, propertyName: e.target.value})} />
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="md:col-span-1">
+                      <Label className="mb-3 block text-sm font-bold text-foreground uppercase tracking-wider">
+                        Primary Photo
+                      </Label>
+                      <div
+                        className={`relative group border-2 border-dashed rounded-2xl h-64 flex flex-col items-center justify-center transition-all cursor-pointer overflow-hidden shadow-inner
+                      ${imagePreview ? "border-transparent" : "border-border bg-card hover:border-foreground hover:bg-muted"}`}
+                        onClick={() => document.getElementById("propertyImage").click()}
+                      >
+                        {imagePreview ? (
+                          <>
+                            <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <span className="text-primary-foreground text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                                <Upload className="w-4 h-4" /> Replace Image
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-center p-6">
+                            <div className="bg-muted p-4 rounded-full inline-block mb-3">
+                              <ImageIcon className="w-10 h-10 text-foreground" />
+                            </div>
+                            <p className="text-foreground font-bold text-sm">Drop property photo</p>
+                            <p className="text-muted-foreground text-[10px] mt-1">PNG, JPG up to 10MB</p>
+                          </div>
+                        )}
+                      </div>
+                      <Input
+                        id="propertyImage"
+                        type="file"
+                        accept=".png,.jpg,.jpeg"
+                        className="hidden"
+                        onChange={(e) => handleStaticFileChange(e, "propertyImage", "property-images")}
+                      />
                     </div>
-                    <div className="col-span-2 space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><MapPin className="w-3 h-3" /> Full Address</Label>
-                      <Input className="bg-card" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} />
-                    </div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">City</Label><Input className="bg-card" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Postcode</Label><Input className="bg-card" value={formData.postcode} onChange={(e) => setFormData({...formData, postcode: e.target.value})} /></div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Organisation</Label>
-                      <Select value={formData.organisationId} onValueChange={(v) => setFormData({...formData, organisationId: v})}>
-                        <SelectTrigger className="bg-card"><SelectValue placeholder="Select" /></SelectTrigger>
-                        <SelectContent className="bg-card">{organisations.map(org => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Status</Label>
-                      <Select value={formData.status} onValueChange={(v) => setFormData({...formData, status: v})}>
-                        <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-card">
-                          <SelectItem value="Active">Active</SelectItem>
-                          <SelectItem value="Inactive">Inactive</SelectItem>
-                          <SelectItem value="Onboarding">Onboarding</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Rooms</Label><Input type="number" className="bg-card" value={formData.rooms} onChange={(e) => setFormData({...formData, rooms: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Monthly Yield (£)</Label><Input type="number" step="0.01" className="bg-card" value={formData.rent} onChange={(e) => setFormData({...formData, rent: e.target.value})} /></div>
-                  </div>
-                </div>
-              </TabsContent>
 
-              <TabsContent value="compliance" className="space-y-8">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-black uppercase tracking-tighter italic">Certificates</h3>
-                  <Button type="button" variant="outline" className="border-border border-2 font-black" onClick={() => setCertificates([...certificates, { id: crypto.randomUUID(), type: "", expiry: "", file: null }])}>
-                    <Plus className="w-4 h-4 mr-2" /> Add New
-                  </Button>
-                </div>
+                    <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2 col-span-2 sm:col-span-1">
+                        <Label className="text-foreground font-semibold flex items-center gap-2">
+                           <Home className="w-3.5 h-3.5" /> Property Name
+                        </Label>
+                        <Input
+                          required
+                          placeholder="e.g. Oakwood Manor"
+                          className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
+                          value={formData.propertyName}
+                          onChange={(e) => setFormData({ ...formData, propertyName: e.target.value })}
+                        />
+                      </div>
 
-                <div className="space-y-4">
-                  {certificates.map((cert, idx) => (
-                    <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-card/50 rounded-2xl border border-border items-end">
-                      <div className="space-y-2">
-                        <Label className="text-[9px] font-bold opacity-50 uppercase">Type</Label>
-                        <Select value={cert.type} onValueChange={(v) => { const c = [...certificates]; c[idx].type = v; setCertificates(c); }}>
-                          <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-card">
-                            {["EPC", "EICR", "Emergency Lights", "Fire Alarms", "Gas Safety", "PAT", "FRA", "Asbestos Survey", "Legionella"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                      {/* CATEGORY SELECTOR */}
+                      <div className="space-y-2 col-span-2 sm:col-span-1">
+                        <Label className="text-foreground font-semibold flex items-center gap-2">
+                           <Tag className="w-3.5 h-3.5" /> Category
+                        </Label>
+                        <Select
+                          value={formData.category}
+                          onValueChange={(val) => setFormData({ ...formData, category: val })}
+                        >
+                          <SelectTrigger className="bg-card border-border h-12 focus:ring-2">
+                            <SelectValue placeholder="Select Category" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-border">
+                            <SelectItem value="Ofstead">Ofstead</SelectItem>
+                            <SelectItem value="Homelessness">Homelessness</SelectItem>
+                            {/* <SelectItem value="HMO">HMO (House in Multiple Occupation)</SelectItem>
+                            <SelectItem value="Social Housing">Social Housing</SelectItem>
+                            <SelectItem value="Apartment">Apartment</SelectItem> */}
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-[9px] font-bold opacity-50 uppercase">Expiry</Label>
-                        <Input type="date" className="bg-card" value={cert.expiry} onChange={(e) => { const c = [...certificates]; c[idx].expiry = e.target.value; setCertificates(c); }} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-[9px] font-bold opacity-50 uppercase">Replace File</Label>
-                        <Input type="file" className="bg-card" onChange={(e) => { const c = [...certificates]; c[idx].file = e.target.files[0]; setCertificates(c); }} />
-                      </div>
-                      <div className="flex gap-2">
-                        {cert.existingUrl && <Button type="button" variant="outline" className="flex-1 bg-card border-border" onClick={() => viewFile(cert.existingUrl)}><Eye className="w-4 h-4 mr-2" />View Old</Button>}
-                        <Button variant="ghost" className="text-foreground" onClick={() => setCertificates(certificates.filter((_, i) => i !== idx))}><Trash2 className="w-4 h-4" /></Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-muted/40 rounded-3xl border border-border mt-10">
-                  <div className="space-y-3">
-                    <Label className="text-[10px] font-black uppercase tracking-widest">Lease Agreement</Label>
-                    <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
-                       <span className="text-xs font-bold truncate pr-4">{formData.existingLease ? getFileName(formData.existingLease) : "No File"}</span>
-                       {formData.existingLease && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingLease)}><Eye className="w-4 h-4" /></Button>}
+                      <div className="space-y-2 col-span-2">
+                        <Label className="text-foreground font-semibold flex items-center gap-2">
+                           <MapPin className="w-3.5 h-3.5" /> Street Address
+                        </Label>
+                        <Input
+                          placeholder="Enter house number and street"
+                          className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
+                          value={formData.address}
+                          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-foreground font-semibold">City</Label>
+                        <Input
+                          placeholder="City"
+                          className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
+                          value={formData.city}
+                          onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-foreground font-semibold">Postcode</Label>
+                        <Input
+                          placeholder="Postcode"
+                          className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all uppercase"
+                          value={formData.postcode}
+                          onChange={(e) => setFormData({ ...formData, postcode: e.target.value })}
+                        />
+                      </div>
                     </div>
-                    <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, leaseFile: e.target.files[0]})} />
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label className="text-[10px] font-black uppercase tracking-widest">Insurance Policy</Label>
-                    <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
-                       <span className="text-xs font-bold truncate pr-4">{formData.existingInsurance ? getFileName(formData.existingInsurance) : "No File"}</span>
-                       {formData.existingInsurance && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingInsurance)}><Eye className="w-4 h-4" /></Button>}
-                    </div>
-                    <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, insuranceFile: e.target.files[0]})} />
                   </div>
                 </div>
               </TabsContent>
+
+              {/* FINANCIALS TAB */}
+              <TabsContent value="details" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="space-y-2 col-span-1 sm:col-span-2">
+                    <Label className="text-foreground font-semibold">Parent Organisation</Label>
+                    <Select
+                      value={formData.organisationId}
+                      onValueChange={(val) => setFormData({ ...formData, organisationId: val })}
+                    >
+                      <SelectTrigger className="bg-card border-border h-12">
+                        <SelectValue placeholder="Select Organisation" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        {organisations.map((org) => (
+                          <SelectItem key={org.id} value={org.id}>
+                            {org.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground font-semibold">Operational Status</Label>
+                    <Select
+                      value={formData.status}
+                      onValueChange={(val) => setFormData({ ...formData, status: val })}
+                    >
+                      <SelectTrigger className="bg-card border-border h-12">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="Active">Active</SelectItem>
+                        <SelectItem value="Onboarding">Onboarding</SelectItem>
+                        <SelectItem value="Inactive">Inactive</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground font-semibold">Total Capacity (Rooms)</Label>
+                    <Input
+                      type="number"
+                      placeholder="0"
+                      className="bg-card border-border h-12"
+                      value={formData.rooms}
+                      onChange={(e) => setFormData({ ...formData, rooms: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground font-semibold">Monthly Yield (£)</Label>
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      className="bg-card border-border h-12"
+                      value={formData.rent}
+                      onChange={(e) => setFormData({ ...formData, rent: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* COMPLIANCE TAB */}
+              <TabsContent value="compliance" className="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between border-b border-border pb-4">
+                    <div className="flex items-center gap-3">
+                       <div className="h-8 w-1.5 bg-primary rounded-full" />
+                       <h3 className="text-foreground text-lg font-bold">Safety Certificates</h3>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={addCertificate}
+                      className="bg-primary hover:bg-primary/90 h-10 px-4 rounded-full flex items-center gap-2 text-xs font-bold transition-all shadow-md"
+                    >
+                      <Plus className="w-4 h-4" /> Add Certificate
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {certificates.map((cert, index) => (
+                      <div
+                        key={cert.id}
+                        className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl border border-border bg-card hover:border-foreground/40 transition-colors relative shadow-sm"
+                      >
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => removeCertificate(cert.id, cert.isExisting)}
+                          className="absolute top-2 right-2 h-8 w-8 p-0 rounded-full bg-muted text-foreground hover:bg-accent hover:text-foreground transition-all border border-border"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                            Document Type
+                          </Label>
+                          <Select
+                            value={cert.type}
+                            onValueChange={(val) => {
+                              const n = [...certificates];
+                              n[index].type = val;
+                              setCertificates(n);
+                            }}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select Type" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-card">
+                              <SelectItem value="EPC">EPC</SelectItem>
+                              <SelectItem value="EICR">EICR</SelectItem>
+                              <SelectItem value="Emergency Lights">Emergency lights certificate</SelectItem>
+                              <SelectItem value="Fire Alarms">Fire alarms certificate</SelectItem>
+                              <SelectItem value="Gas Safety">Gas safety certificate</SelectItem>
+                              <SelectItem value="PAT">PAT</SelectItem>
+                              <SelectItem value="FRA">FRA</SelectItem>
+                              <SelectItem value="Asbestos Survey">Asbestos Survey</SelectItem>
+                              <SelectItem value="Legionella">Legionella Risk Assessment</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Expiry Date</Label>
+                          <Input
+                            type="date"
+                            className="bg-card border-none h-11"
+                            value={cert.expiry}
+                            onChange={(e) => {
+                              const n = [...certificates];
+                              n[index].expiry = e.target.value;
+                              setCertificates(n);
+                            }}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                            Upload Scan
+                          </Label>
+                          <Input
+                            type="file"
+                            className="hidden"
+                            accept=".pdf,.doc,.docx"
+                            id={`f-${cert.id}`}
+                            onChange={async (e) => {
+                              const targetFile = e.target.files[0];
+                              if (targetFile) {
+                                const path = await handleImmediateUpload(targetFile, "certificates");
+                                const n = [...certificates];
+                                n[index].fileUrl = path || "";
+                                setCertificates(n);
+                              }
+                            }}
+                          />
+                          <Label
+                            htmlFor={`f-${cert.id}`}
+                            className="flex items-center gap-3 bg-muted/50 hover:bg-muted px-4 py-2.5 rounded-xl cursor-pointer text-xs font-semibold text-foreground border border-border transition-all h-11"
+                          >
+                            <Upload className="w-4 h-4 shrink-0 opacity-60" />
+                            <span className="truncate">
+                              {cert.fileUrl ? "File Cached in Storage" : "Select PDF/Word"}
+                            </span>
+                          </Label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-muted/60 p-8 rounded-3xl border border-border backdrop-blur-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                    {[
+                      { key: "leaseFile", label: "Lease Document", folder: "lease" },
+                      { key: "insuranceFile", label: "Insurance Document", folder: "insurance" }
+                    ].map((f) => (
+                      <div key={f.key} className="space-y-3">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground">
+                          {f.label}
+                        </Label>
+                        <Input
+                          type="file"
+                          className="hidden"
+                          accept=".pdf,.doc,.docx"
+                          id={f.key}
+                          onChange={(e) => handleStaticFileChange(e, f.key, f.folder)}
+                        />
+                        <Label
+                          htmlFor={f.key}
+                          className="flex flex-col items-center justify-center gap-3 bg-card px-6 py-8 rounded-2xl cursor-pointer border-2 border-dashed border-border hover:border-foreground hover:bg-card transition-all shadow-sm group"
+                        >
+                          <div className="p-3 bg-muted rounded-full group-hover:scale-110 transition-transform">
+                            <Upload className="w-5 h-5 text-foreground" />
+                          </div>
+                          <div className="text-center">
+                             <p className="text-xs font-bold text-foreground">
+                               {formData[f.key] ? "Change File Asset" : "Upload Document"}
+                             </p>
+                             {formData[f.key] && (
+                               <p className="text-[10px] truncate w-32 text-green-500 font-medium mt-1">
+                                 Ready in cloud
+                               </p>
+                             )}
+                          </div>
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* MAINTENANCE TAB */}
+              <TabsContent value="maintenance" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-8 w-1.5 bg-primary rounded-full" />
+                    <h3 className="text-foreground text-lg font-bold">Maintenance Logs</h3>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={addMaintenanceLog}
+                    className="bg-primary hover:bg-primary/90 h-10 px-6 rounded-full flex items-center gap-2 font-bold shadow-md transition-all active:scale-[0.95]"
+                  >
+                    <Plus className="w-4 h-4" /> Add Maintenance Log
+                  </Button>
+                </div>
+
+                <div className="space-y-6">
+                  {maintenanceLogs.length === 0 ? (
+                    <div className="text-center py-12 bg-card rounded-3xl border-2 border-dashed border-border">
+                      <Wrench className="w-12 h-12 text-foreground mx-auto opacity-20 mb-4" />
+                      <p className="text-foreground font-semibold">No maintenance logs added yet.</p>
+                      <p className="text-muted-foreground text-sm">Click the button above to log a new repair or task.</p>
+                    </div>
+                  ) : (
+                    maintenanceLogs.map((log, index) => (
+                      <div
+                        key={log.id}
+                        className="p-6 md:p-8 rounded-3xl border border-border bg-card shadow-sm relative space-y-6 animate-in zoom-in-95 duration-300"
+                      >
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => removeMaintenanceLog(log.id, log.isExisting)}
+                          className="absolute top-4 right-4 h-10 w-10 p-0 rounded-full bg-muted text-foreground hover:bg-accent hover:text-foreground transition-all shadow-sm"
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </Button>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Work Type</Label>
+                            <Select
+                              value={log.workType}
+                              onValueChange={(v) => {
+                                const n = [...maintenanceLogs]; n[index].workType = v; setMaintenanceLogs(n);
+                              }}
+                            >
+                              <SelectTrigger className="bg-card h-11 border-none">
+                                <SelectValue placeholder="Select Type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Building">Building</SelectItem>
+                                <SelectItem value="Electrical">Electrical</SelectItem>
+                                <SelectItem value="Plumbing">Plumbing</SelectItem>
+                                <SelectItem value="Other">Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Area</Label>
+                            <Select
+                              value={log.area}
+                              onValueChange={(v) => {
+                                const n = [...maintenanceLogs]; n[index].area = v; setMaintenanceLogs(n);
+                              }}
+                            >
+                              <SelectTrigger className="bg-card h-11 border-none">
+                                <SelectValue placeholder="Select Area" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Kitchen">Kitchen</SelectItem>
+                                <SelectItem value="Bedroom">Bedroom</SelectItem>
+                                <SelectItem value="Garden">Garden</SelectItem>
+                                <SelectItem value="Bathroom">Bathroom</SelectItem>
+                                <SelectItem value="Common">Common</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Job Number</Label>
+                            <Input
+                              placeholder="#0000"
+                              className="bg-card h-11 border-none"
+                              value={log.jobNumber}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs]; n[index].jobNumber = e.target.value; setMaintenanceLogs(n);
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Description</Label>
+                          <Input
+                            placeholder="Describe the issue or required work..."
+                            className="bg-card h-11 border-none"
+                            value={log.description}
+                            onChange={(e) => {
+                              const n = [...maintenanceLogs]; n[index].description = e.target.value; setMaintenanceLogs(n);
+                            }}
+                          />
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                            <AlertCircle className="w-3 h-3" /> Priority Level
+                          </Label>
+                          <div className="flex flex-wrap gap-2">
+                            {["Normal", "Low", "Medium", "High", "Urgent"].map((p) => (
+                              <button
+                                key={p}
+                                type="button"
+                                onClick={() => {
+                                  const n = [...maintenanceLogs]; n[index].priority = p; setMaintenanceLogs(n);
+                                }}
+                                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
+                                  log.priority === p
+                                  ? "bg-primary text-primary-foreground border-primary shadow-md"
+                                  : "bg-card text-foreground border-border hover:bg-muted"
+                                }`}
+                              >
+                                {p}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><Calendar className="w-3 h-3"/> Start Date</Label>
+                            <Input type="date" className="bg-card border-none h-11" value={log.startDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].startDate=e.target.value; setMaintenanceLogs(n);}}/>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><Clock className="w-3 h-3"/> Due Date</Label>
+                            <Input type="date" className="bg-card border-none h-11" value={log.dueDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].dueDate=e.target.value; setMaintenanceLogs(n);}}/>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><ShieldCheck className="w-3 h-3"/> Completed Date</Label>
+                            <Input type="date" className="bg-card border-none h-11" value={log.completedDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].completedDate=e.target.value; setMaintenanceLogs(n);}}/>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Assigned To (Organisation)</Label>
+                            <Select
+                              value={log.assignedToOrgId}
+                              onValueChange={(v) => {
+                                const n = [...maintenanceLogs]; n[index].assignedToOrgId = v; setMaintenanceLogs(n);
+                              }}
+                            >
+                              <SelectTrigger className="bg-card h-11 border-none">
+                                <SelectValue placeholder="Select Organisation" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {organisations.map((org) => (
+                                  <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Current Status</Label>
+                            <Select
+                              value={log.status}
+                              onValueChange={(v) => {
+                                const n = [...maintenanceLogs]; n[index].status = v; setMaintenanceLogs(n);
+                              }}
+                            >
+                              <SelectTrigger className="bg-card h-11 border-none">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {[ "New", "Approved", "Archived", "Cancelled", "Complete", "In Progress", "Quote", "Reported", "Requires Attention" ].map(s => (
+                                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-card rounded-2xl border border-border">
+                           <div className="space-y-2">
+                              <Label className="text-xs font-bold text-foreground ">ESTIMATE (£)</Label>
+                              <Input type="number" placeholder="0.00" className="bg-card border-border" value={log.estimate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].estimate=e.target.value; setMaintenanceLogs(n);}} />
+                           </div>
+                           <div className="space-y-2">
+                              <Label className="text-xs font-bold text-foreground ">ACTUAL COST (£)</Label>
+                              <Input type="number" placeholder="0.00" className="bg-card border-border" value={log.actual} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].actual=e.target.value; setMaintenanceLogs(n);}} />
+                           </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                           <div className="space-y-2">
+                              <Label className="text-xs font-bold text-foreground ">Comments</Label>
+                              <Input
+                                placeholder="Add any extra notes..."
+                                className="bg-card h-11 border-none"
+                                value={log.comments}
+                                onChange={(e)=>{const n=[...maintenanceLogs]; n[index].comments=e.target.value; setMaintenanceLogs(n);}}
+                              />
+                           </div>
+                           <div className="space-y-2">
+                              <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Attachments</Label>
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="file"
+                                  id={`attach-${log.id}`}
+                                  className="hidden"
+                                  onChange={async (e)=>{
+                                    const targetFile = e.target.files[0];
+                                    if(targetFile) {
+                                      const path = await handleImmediateUpload(targetFile, "maintenance");
+                                      const n=[...maintenanceLogs]; 
+                                      n[index].attachmentUrl=path || ""; 
+                                      setMaintenanceLogs(n);
+                                    }
+                                  }}
+                                />
+                                <Label
+                                  htmlFor={`attach-${log.id}`}
+                                  className="flex-1 flex items-center justify-center gap-2 bg-muted h-11 rounded-xl cursor-pointer text-xs font-bold text-foreground hover:bg-muted/80 transition-all border border-border"
+                                >
+                                  <Paperclip className="w-4 h-4" />
+                                  {log.attachmentUrl ? "Attached to Cloud" : "Attach Invoice/Photo"}
+                                </Label>
+                              </div>
+                           </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </TabsContent>
+
             </Tabs>
 
-            <div className="pt-6 border-t border-border flex flex-col md:flex-row gap-4">
-               <Button type="submit" disabled={saving} className="flex-1 bg-primary py-8 rounded-2xl text-xl font-black uppercase tracking-widest text-primary-foreground hover:scale-[1.01] transition-all">
-                {saving ? <Loader2 className="animate-spin mr-2" /> : "Save Changes"}
+            <Separator className="bg-border" />
+
+            <div className="flex flex-col md:flex-row items-center gap-4 pt-4">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full md:flex-1 bg-primary py-8 text-lg font-bold shadow-xl hover:bg-primary/90 transition-all hover:scale-[1.01] active:scale-[0.99] rounded-2xl"
+              >
+                {loading ? (
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                    <span>Saving Updates...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <Home className="w-6 h-6" />
+                    <span>Commit Property Changes</span>
+                  </div>
+                )}
               </Button>
-              <Button type="button" variant="outline" className="md:w-1/3 py-8 rounded-2xl border-2 border-border font-black uppercase tracking-widest" onClick={() => router.push(`/properties/${id}`)}>Cancel</Button>
+              <Button
+                variant="ghost"
+                type="button"
+                className="w-full md:w-auto px-10 py-8 text-muted-foreground font-bold hover:text-foreground"
+                onClick={() => router.back()}
+              >
+                Cancel
+              </Button>
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <div className="max-w-5xl mx-auto mt-8 text-center">
+        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-[0.3em]">
+          Internal Asset Management System
+        </p>
+      </div>
     </div>
   );
 }

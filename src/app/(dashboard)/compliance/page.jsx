@@ -200,13 +200,13 @@ import { toast } from "sonner";
 const CERT_CONFIG = {
   "EPC": { starred: false },
   "EICR": { starred: true },
-  "Emergency lights certificate": { starred: false },
-  "Fire alarms certificate": { starred: false },
+  "Emergency Lights": { starred: false },
+  "Fire Alarms": { starred: false },
   "Gas Safety": { starred: true },
   "PAT": { starred: false },
   "FRA": { starred: true },
   "Asbestos Survey": { starred: false },
-  "Legionella Risk Assessment": { starred: false }
+  "Legionella": { starred: false }
 };
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };

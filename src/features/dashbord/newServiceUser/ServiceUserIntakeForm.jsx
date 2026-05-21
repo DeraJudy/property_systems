@@ -484,7 +484,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react"
 import {
   Plus,
   Trash2,
@@ -597,6 +597,8 @@ export default function ServiceUserIntakeForm() {
   const router = useRouter(); // 2. Initialize router
   const [loading, setLoading] = useState(false);
   const [uploadingFields, setUploadingFields] = useState({});
+  const [properties, setProperties] = useState([]); // State to hold fetched properties
+  const [loadingProperties, setLoadingProperties] = useState(true);
 
   const [tempId] = useState(crypto.randomUUID());
 
@@ -612,6 +614,28 @@ export default function ServiceUserIntakeForm() {
     onboarding_documents: [],
     additional_documents: [],
   });
+
+  // Fetch properties from Supabase on mount
+  useEffect(() => {
+    async function fetchProperties() {
+      try {
+        const { data, error } = await supabase
+          .from("properties")
+          .select("id, property_name") // Updated to match your schema
+          .order("property_name", { ascending: true });
+
+        if (error) throw error;
+        setProperties(data || []);
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        toast.error("Failed to load properties from database");
+      } finally {
+        setLoadingProperties(false);
+      }
+    }
+
+    fetchProperties();
+  }, []);
 
   const socialLinks = [
     {
@@ -876,7 +900,7 @@ export default function ServiceUserIntakeForm() {
               </div>
 
               {/* Add Property name */}
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label className="font-bold">Assigned Property</Label>
                 <Select
                   onValueChange={(val) =>
@@ -897,7 +921,37 @@ export default function ServiceUserIntakeForm() {
                     </SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
+
+              {/* Dynamic Property Name Select */}
+<div className="space-y-2">
+  <Label className="font-bold">Assigned Property</Label>
+  <Select
+    onValueChange={(val) =>
+      setFormData({ ...formData, property_name: val })
+    }
+    value={formData.property_name}
+    disabled={loadingProperties}
+  >
+    <SelectTrigger className="border-2 focus:ring-black bg-white min-w-[180px]">
+      <SelectValue
+        placeholder={
+          loadingProperties
+            ? "Loading properties..."
+            : "Select Property"
+        }
+      />
+    </SelectTrigger>
+    <SelectContent>
+      {properties.map((property) => (
+        <SelectItem key={property.id} value={property.property_name}>
+          {property.property_name}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+
 
               <div className="space-y-2">
                       <Label className="font-black uppercase tracking-widest text-[10px]">Status</Label>
