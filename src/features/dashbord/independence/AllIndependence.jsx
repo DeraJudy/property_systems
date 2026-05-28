@@ -72,7 +72,8 @@ export default function AllIndependence() {
                     className="text-black fill-black filter drop-shadow-md transition-all group-hover:opacity-80" 
                     strokeWidth={1.5}
                   />
-                  <span className="text-center font-bold text-sm tracking-tight uppercase wrap-break-word max-w-[120px]">
+                  <span className="text-center font-bold text-sm tracking-tight uppercase 
+                  wrap-break-word max-w-30">
                     {prop.property_name}
                   </span>
                 </button>

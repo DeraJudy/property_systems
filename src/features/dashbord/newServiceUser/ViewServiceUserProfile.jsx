@@ -5,7 +5,7 @@
 // import { saveAs } from "file-saver";
 // import jsPDF from "jspdf";
 // // Use this specific import for compatibility with Next.js/Turbopack
-// import autoTable from "jspdf-autotable"
+// import autoTable from "jspdf-autotable";
 // import { useRouter, useParams } from "next/navigation";
 // import {
 //   ArrowLeft,
@@ -13,6 +13,9 @@
 //   FileText,
 //   ExternalLink,
 //   Loader2,
+//   Phone,
+//   Mail,
+//   Users,
 //   Calendar,
 //   Plus,
 //   Trash2,
@@ -27,7 +30,8 @@
 //   Video,
 //   Fingerprint,
 //   ImageIcon,
-//   Download, Check
+//   Download,
+//   Check,
 // } from "lucide-react";
 // import { createClient } from "@/lib/superbase/clientUtils";
 // import { toast } from "sonner";
@@ -61,44 +65,20 @@
 //   </div>
 // );
 
-// const openDocument = (url) => {
-//   if (!url) return;
-
-//   // Get the file extension (e.g., 'docx')
-//   const extension = url.split(".").pop().toLowerCase();
-
-//   // Define files browsers CAN open (PDFs and Images)
-//   const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
-
-//   if (nativeBrowsers.includes(extension)) {
-//     // Open directly in a new tab
-//     window.open(url, "_blank");
-//   } else if (
-//     ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
-//   ) {
-//     // Route through Microsoft's Office Online Viewer
-//     const viewerUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
-//     window.open(viewerUrl, "_blank");
-//   } else {
-//     // Fallback for everything else
-//     window.open(url, "_blank");
-//   }
-// };
-
 // // --- Helper: Document Link Card ---
 // const DocCard = ({ title, url }) => {
 //   if (!url) return null;
 
 //   return (
 //     <div
-//       className="flex items-center justify-between p-4 bg-white border 
+//       className="flex items-center justify-between p-4 bg-white border
 //     border-black rounded-xl shadow-sm hover:shadow-md transition-all"
 //     >
 //       <div className="flex items-center gap-3">
 //         <div className="p-2 bg-[#e6f2ec] rounded-lg text-black">
 //           <FileText size={18} />
 //         </div>
-//         <span className="text-sm font-bold text-[#123d2b] truncate max-w-50">
+//         <span className="text-sm font-bold text-black truncate max-w-50">
 //           {title}
 //         </span>
 //       </div>
@@ -157,16 +137,20 @@
 
 //   const [copiedId, setCopiedId] = useState(null);
 
-// const handleCopy = (log) => {
-//   const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
-//   navigator.clipboard.writeText(textToCopy);
-  
-//   // Set the ID of the copied log to show the feedback
-//   setCopiedId(log.id);
-  
-//   // Hide it after 2 seconds
-//   setTimeout(() => setCopiedId(null), 2000);
-// };
+//   // State for controlling the document preview modal
+//   const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
+//   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
+
+//   const handleCopy = (log) => {
+//     const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
+//     navigator.clipboard.writeText(textToCopy);
+
+//     // Set the ID of the copied log to show the feedback
+//     setCopiedId(log.id);
+
+//     // Hide it after 2 seconds
+//     setTimeout(() => setCopiedId(null), 2000);
+//   };
 
 //   // To Call it from database and storage
 //   const [independenceMilestones, setIndependenceMilestones] = useState([]);
@@ -187,7 +171,7 @@
 
 //   // Calculate progress: let's assume 10 sessions represents 100% independence for the visual
 //   const kwsCount = kwsDocs.length;
-//   const maxSessions = 50; 
+//   const maxSessions = 50;
 //   const progressPercentage = Math.min((kwsCount / maxSessions) * 100, 100);
 
 //   // Helper to clear canvas
@@ -311,35 +295,34 @@
 //         .order("session_date", { ascending: false });
 
 //       // 1. Fetch from Independence Journey
-//     const { data: journeyData } = await supabase
-//       .from("Independence Journey")
-//       .select("*")
-//       .eq("service_user_id", id);
+//       const { data: journeyData } = await supabase
+//         .from("Independence Journey")
+//         .select("*")
+//         .eq("service_user_id", id);
 
-//     // 2. Fetch from KWS Finalized Records
-//     const { data: kwsData } = await supabase
-//       .from("kws_finalized_records")
-//       .select("*")
-//       .eq("service_user_id", id);
-      
+//       // 2. Fetch from KWS Finalized Records
+//       const { data: kwsData } = await supabase
+//         .from("kws_finalized_records")
+//         .select("*")
+//         .eq("service_user_id", id);
 
-//     const itemMap = new Map();
+//       const itemMap = new Map();
 
-// // First, add all KWS records to the map
-// (kwsData || []).forEach(item => {
-//   itemMap.set(item.id, { ...item, source: 'kws' });
-// });
+//       // First, add all KWS records to the map
+//       (kwsData || []).forEach((item) => {
+//         itemMap.set(item.id, { ...item, source: "kws" });
+//       });
 
-// // Second, add Journey records. 
-// // If an ID matches one from KWS, this will OVERWRITE it.
-// (journeyData || []).forEach(item => {
-//   itemMap.set(item.id, { ...item, source: 'journey' });
-// });
+//       // Second, add Journey records.
+//       // If an ID matches one from KWS, this will OVERWRITE it.
+//       (journeyData || []).forEach((item) => {
+//         itemMap.set(item.id, { ...item, source: "journey" });
+//       });
 
-// // Convert the Map back to an array and sort
-// const combinedIndependence = Array.from(itemMap.values())
-//   .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
-
+//       // Convert the Map back to an array and sort
+//       const combinedIndependence = Array.from(itemMap.values()).sort(
+//         (a, b) => new Date(b.session_date) - new Date(a.session_date),
+//       );
 
 //       setUserData(user);
 //       setLogs(supportLogs || []);
@@ -770,7 +753,8 @@
 
 //     // Add Document Title
 //     doc.setFontSize(16);
-//     doc.setTextColor(18, 61, 43); // #123d2b
+//     // doc.setTextColor(18, 61, 43); // #123d2b
+//     doc.setTextColor(0, 0, 0);
 //     doc.text(
 //       `${userData?.service_user_name || "Resident"} - Support Logs`,
 //       14,
@@ -831,7 +815,7 @@
 //       },
 //       headStyles: {
 //         fillColor: [255, 253, 208], // Cream background (#FFFDD0)
-//         textColor: [18, 61, 43], // Forest Green text (#123d2b)
+//         textColor: [0, 0, 0], // Black text
 //         fontStyle: "bold",
 //         fontSize: 8,
 //         halign: "left",
@@ -1026,201 +1010,168 @@
 //   };
 
 //   const handleFullProfileExport = async () => {
-//   const { format, timeframe, startDate, endDate } = exportConfig;
+//     const { format, timeframe, startDate, endDate } = exportConfig;
 
-//   if (timeframe === "custom" && (!startDate || !endDate)) {
-//     return toast.error("Please select a valid date range");
-//   }
-
-//   toast.info(`Preparing your ${format.toUpperCase()} export...`);
-
-//   try {
-//     if (format === "zip") {
-//       await generateZipExport(timeframe, startDate, endDate);
-//     } else {
-//       // PDF Only logic
-//       handleExportProfile();
+//     if (timeframe === "custom" && (!startDate || !endDate)) {
+//       return toast.error("Please select a valid date range");
 //     }
-//     setIsFullExportModalOpen(false);
-//   } catch (error) {
-//     console.error("Export error:", error);
-//     toast.error("Export failed. Please try again.");
-//   }
-// };
 
-//   const generateZipExport = async (timeframe, start, end) => {
-//   const zip = new JSZip();
-//   const residentName = userData?.service_user_name || "TESTING USER";
-//   const folderName = `${residentName}_Export`.replace(/\s+/g, "_");
-//   const mainFolder = zip.folder(folderName);
-//   const attachmentsFolder = mainFolder.folder("attachments");
+//     toast.info(`Preparing your ${format.toUpperCase()} export...`);
 
-//   const doc = new jsPDF("p", "mm", "a4");
-  
-//   // Colors based on your preferences
-//   const creamBackground = [255, 253, 208]; // #FFFDD0
-//   const blackText = [0, 0, 0];
-
-//   // Apply Cream Background to the entire page
-//   doc.setFillColor(...creamBackground);
-//   doc.rect(0, 0, doc.internal.pageSize.width, doc.internal.pageSize.height, 'F');
-
-//   // --- HEADER SECTION ---
-//   doc.setTextColor(...blackText);
-//   doc.setFont("helvetica", "bold");
-//   doc.setFontSize(22);
-//   doc.text("Kenley Group", 105, 20, { align: "center" });
-  
-//   doc.setFont("helvetica", "normal");
-//   doc.setFontSize(10);
-//   doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
-  
-//   doc.setFontSize(14);
-//   doc.setFont("helvetica", "bold");
-//   doc.text(residentName.toUpperCase(), 14, 40);
-  
-//   doc.setFontSize(10);
-//   doc.setFont("helvetica", "normal");
-//   doc.text(`PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`, 14, 46);
-//   doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
-
-//   // --- SUPPORT LOGS & ATTACHMENTS ---
-//   doc.setFont("helvetica", "bold");
-//   doc.text("SUPPORT LOGS & ATTACHMENTS", 14, 62);
-
-//   autoTable(doc, {
-//     startY: 65,
-//     head: [['DATE', 'STAFF', 'TYPE', 'DUR', 'NOTES', 'FILE']],
-//     body: logs.map(log => [
-//       new Date(log.session_date).toLocaleDateString(),
-//       log.staff_name || "N/A",
-//       log.type || "GENERAL",
-//       log.duration || "01:00",
-//       log.notes || "N/A",
-//       log.file_url ? "View Document" : "N/A"
-//     ]),
-//     headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
-//     bodyStyles: { fillColor: creamBackground, textColor: blackText },
-//     alternateRowStyles: { fillColor: [245, 245, 220] }, // Slightly darker cream for stripes
-//     theme: 'striped',
-//   });
-
-//   // --- KEY WORKING SESSIONS ---
-//   const currentY = doc.lastAutoTable.finalY + 10;
-//   doc.setFont("helvetica", "bold");
-//   doc.text("KEY WORKING SESSIONS", 14, currentY);
-
-//   autoTable(doc, {
-//     startY: currentY + 3,
-//     head: [['SESSION TITLE', 'DOC LINK', 'VIDEO LINK']],
-//     body: kwsDocs.map(kws => [
-//       kws.title || "N/A",
-//       kws.doc_url ? "VIEW DOCUMENT" : "N/A",
-//       kws.video_url ? "VIEW VIDEO" : "N/A" // Links shown in table
-//     ]),
-//     headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
-//     bodyStyles: { fillColor: creamBackground, textColor: blackText },
-//     theme: 'grid',
-//   });
-
-//   // --- FOOTER SECTION ---
-//   const finalY = doc.internal.pageSize.height - 15;
-//   doc.setFontSize(8);
-//   doc.setTextColor(50);
-//   doc.text("01733 567888 - 07429690208 | kenleygroup.co.uk", 105, finalY - 4, { align: "center" });
-//   doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, { align: "center" });
-
-//   const pdfBlob = doc.output("blob");
-//   mainFolder.file("Summary_Report.pdf", pdfBlob);
-
-//   // --- FILE ATTACHMENTS (In the ZIP) ---
-//   const fetchPromises = [];
-//   const addFileToZip = async (url, fileName) => {
 //     try {
-//       const response = await fetch(url);
-//       if (!response.ok) return;
-//       const blob = await response.blob();
-//       attachmentsFolder.file(fileName, blob);
-//     } catch (err) {
-//       console.error(`Failed to fetch ${fileName}`);
+//       if (format === "zip") {
+//         await generateZipExport(timeframe, startDate, endDate);
+//       } else {
+//         // PDF Only logic
+//         handleExportProfile();
+//       }
+//       setIsFullExportModalOpen(false);
+//     } catch (error) {
+//       console.error("Export error:", error);
+//       toast.error("Export failed. Please try again.");
 //     }
 //   };
 
-//   // Naming Support Logs based on your reference[cite: 4, 5]
-//   logs.forEach((log, i) => {
-//     if (log.file_url) {
-//       const date = new Date(log.session_date).toISOString().split('T')[0];
-//       const ext = log.file_url.split('.').pop().split('?')[0];
-//       const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
-//       fetchPromises.push(addFileToZip(log.file_url, name));
-//     }
-//   });
+//   const generateZipExport = async (timeframe, start, end) => {
+//     const zip = new JSZip();
+//     const residentName = userData?.service_user_name || "TESTING USER";
+//     const folderName = `${residentName}_Export`.replace(/\s+/g, "_");
+//     const mainFolder = zip.folder(folderName);
+//     const attachmentsFolder = mainFolder.folder("attachments");
 
-//   // Naming KWS docs[cite: 4, 5]
-//   kwsDocs.forEach((kws, i) => {
-//     if (kws.doc_url) {
-//       const ext = kws.doc_url.split('.').pop().split('?')[0];
-//       const name = `KWS_Doc_${kws.title?.replace(/\s+/g, '_') || i}.${ext}`;
-//       fetchPromises.push(addFileToZip(kws.doc_url, name));
-//     }
-//     // We do NOT add video files to the ZIP to prevent timeout, but the link remains in the PDF
-//   });
+//     const doc = new jsPDF("p", "mm", "a4");
 
-//   await Promise.allSettled(fetchPromises);
-//   const content = await zip.generateAsync({ type: "blob" });
-//   saveAs(content, `${folderName}.zip`);
-//   toast.success("Export successful!");
-// };
+//     // Colors based on your preferences
+//     const creamBackground = [255, 253, 208]; // #FFFDD0
+//     const blackText = [0, 0, 0];
 
-//   // This function now handles both single URL fields (like about_file_url) and array fields
-//   // (like additional_documents)
-//   // const handleDeleteItem = async (field, itemToDelete = null) => {
-//   //   // itemToDelete is only needed for arrays (additional_documents, etc.)
-//   //   const isArray = Array.isArray(userData[field]);
+//     // Apply Cream Background to the entire page
+//     doc.setFillColor(...creamBackground);
+//     doc.rect(
+//       0,
+//       0,
+//       doc.internal.pageSize.width,
+//       doc.internal.pageSize.height,
+//       "F",
+//     );
 
-//   //   try {
-//   //     // 1. Determine the storage path
-//   //     let storagePath = "";
-//   //     if (isArray && itemToDelete) {
-//   //       storagePath = itemToDelete.file_path;
-//   //     } else {
-//   //       // For single fields like about_file_url, we need to extract path from URL
-//   //       // or ensure you're storing about_file_path in your DB
-//   //       const url = userData[field];
-//   //       storagePath = url.split("/service-user-intake-docs/")[1];
-//   //     }
+//     // --- HEADER SECTION ---
+//     doc.setTextColor(...blackText);
+//     doc.setFont("helvetica", "bold");
+//     doc.setFontSize(22);
+//     doc.text("Kenley Group", 105, 20, { align: "center" });
 
-//   //     // 2. Remove from Supabase Storage
-//   //     if (storagePath) {
-//   //       await supabase.storage
-//   //         .from("service-user-intake-docs")
-//   //         .remove([storagePath]);
-//   //     }
+//     doc.setFont("helvetica", "normal");
+//     doc.setFontSize(10);
+//     doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
 
-//   //     // 3. Update Database
-//   //     let newValue;
-//   //     if (isArray) {
-//   //       newValue = userData[field].filter(
-//   //         (doc) => doc.url !== itemToDelete.url,
-//   //       );
-//   //     } else {
-//   //       newValue = null; // Clear the single field
-//   //     }
+//     doc.setFontSize(14);
+//     doc.setFont("helvetica", "bold");
+//     doc.text(residentName.toUpperCase(), 14, 40);
 
-//   //     const { error } = await supabase
-//   //       .from("service_user_intake")
-//   //       .update({ [field]: newValue })
-//   //       .eq("id", id);
+//     doc.setFontSize(10);
+//     doc.setFont("helvetica", "normal");
+//     doc.text(
+//       `PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`,
+//       14,
+//       46,
+//     );
+//     doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
 
-//   //     if (error) throw error;
+//     // --- SUPPORT LOGS & ATTACHMENTS ---
+//     doc.setFont("helvetica", "bold");
+//     doc.text("SUPPORT LOGS & ATTACHMENTS", 14, 62);
 
-//   //     setUserData({ ...userData, [field]: newValue });
-//   //     toast.success("Item deleted successfully");
-//   //   } catch (error) {
-//   //     console.error(error);
-//   //     toast.error("Failed to delete item");
-//   //   }
-//   // };
+//     autoTable(doc, {
+//       startY: 65,
+//       head: [["DATE", "STAFF", "TYPE", "DUR", "NOTES", "FILE"]],
+//       body: logs.map((log) => [
+//         new Date(log.session_date).toLocaleDateString(),
+//         log.staff_name || "N/A",
+//         log.type || "GENERAL",
+//         log.duration || "01:00",
+//         log.notes || "N/A",
+//         log.file_url ? "View Document" : "N/A",
+//       ]),
+//       headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+//       bodyStyles: { fillColor: creamBackground, textColor: blackText },
+//       alternateRowStyles: { fillColor: [245, 245, 220] }, // Slightly darker cream for stripes
+//       theme: "striped",
+//     });
+
+//     // --- KEY WORKING SESSIONS ---
+//     const currentY = doc.lastAutoTable.finalY + 10;
+//     doc.setFont("helvetica", "bold");
+//     doc.text("KEY WORKING SESSIONS", 14, currentY);
+
+//     autoTable(doc, {
+//       startY: currentY + 3,
+//       head: [["SESSION TITLE", "DOC LINK", "VIDEO LINK"]],
+//       body: kwsDocs.map((kws) => [
+//         kws.title || "N/A",
+//         kws.doc_url ? "VIEW DOCUMENT" : "N/A",
+//         kws.video_url ? "VIEW VIDEO" : "N/A", // Links shown in table
+//       ]),
+//       headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+//       bodyStyles: { fillColor: creamBackground, textColor: blackText },
+//       theme: "grid",
+//     });
+
+//     // --- FOOTER SECTION ---
+//     const finalY = doc.internal.pageSize.height - 15;
+//     doc.setFontSize(8);
+//     doc.setTextColor(50);
+//     doc.text(
+//       "01733 567888 - 07429690208 | kenleygroup.co.uk",
+//       105,
+//       finalY - 4,
+//       { align: "center" },
+//     );
+//     doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, {
+//       align: "center",
+//     });
+
+//     const pdfBlob = doc.output("blob");
+//     mainFolder.file("Summary_Report.pdf", pdfBlob);
+
+//     // --- FILE ATTACHMENTS (In the ZIP) ---
+//     const fetchPromises = [];
+//     const addFileToZip = async (url, fileName) => {
+//       try {
+//         const response = await fetch(url);
+//         if (!response.ok) return;
+//         const blob = await response.blob();
+//         attachmentsFolder.file(fileName, blob);
+//       } catch (err) {
+//         console.error(`Failed to fetch ${fileName}`);
+//       }
+//     };
+
+//     // Naming Support Logs based on your reference[cite: 4, 5]
+//     logs.forEach((log, i) => {
+//       if (log.file_url) {
+//         const date = new Date(log.session_date).toISOString().split("T")[0];
+//         const ext = log.file_url.split(".").pop().split("?")[0];
+//         const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
+//         fetchPromises.push(addFileToZip(log.file_url, name));
+//       }
+//     });
+
+//     // Naming KWS docs[cite: 4, 5]
+//     kwsDocs.forEach((kws, i) => {
+//       if (kws.doc_url) {
+//         const ext = kws.doc_url.split(".").pop().split("?")[0];
+//         const name = `KWS_Doc_${kws.title?.replace(/\s+/g, "_") || i}.${ext}`;
+//         fetchPromises.push(addFileToZip(kws.doc_url, name));
+//       }
+//       // We do NOT add video files to the ZIP to prevent timeout, but the link remains in the PDF
+//     });
+
+//     await Promise.allSettled(fetchPromises);
+//     const content = await zip.generateAsync({ type: "blob" });
+//     saveAs(content, `${folderName}.zip`);
+//     toast.success("Export successful!");
+//   };
 
 //   const handleDeleteItem = async (field, docToDelete) => {
 //     // 1. Physical Confirmation
@@ -1328,6 +1279,25 @@
 //     }
 //   };
 
+//   const openDocument = (url) => {
+//     if (!url) return;
+
+//     setIsIframeLoading(true); // 1. Trigger loading spinner state
+
+//     const extension = url.split(".").pop().toLowerCase();
+//     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+//     let processedUrl = url;
+
+//     if (
+//       !nativeBrowsers.includes(extension) &&
+//       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+//     ) {
+//       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+//     }
+
+//     setPreviewCtx({ isOpen: true, url: processedUrl });
+//   };
+
 //   // --- Helper: Document Link Card ---
 //   const DocCard = ({ title, url, onDelete }) => {
 //     if (!url) return null;
@@ -1338,7 +1308,7 @@
 //           <div className="p-2 bg-[#e6f2ec] rounded-lg text-black">
 //             <FileText size={18} />
 //           </div>
-//           <span className="text-sm font-bold text-[#123d2b] truncate max-w-40">
+//           <span className="text-sm font-bold text-black truncate max-w-40">
 //             {title}
 //           </span>
 //         </div>
@@ -1363,85 +1333,96 @@
 //   };
 
 //   // --- NEW COMPONENT: Independence Timeline ---
-// const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
-//   <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
-//     <div className="flex justify-between items-center border-b border-black/5 pb-6">
-//       <div>
-//         <h3 className="text-2xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
-//         <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
-//           {sessions.length} / 50 Milestones Achieved
-//         </p>
+//   const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
+//     <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
+//       <div className="flex justify-between items-center border-b border-black/5 pb-6">
+//         <div>
+//           <h3 className="text-2xl font-black uppercase tracking-tighter text-black">
+//             Independence Journey
+//           </h3>
+//           <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
+//             {sessions.length} / 50 Milestones Achieved
+//           </p>
+//         </div>
+//         <Button
+//           onClick={onAddClick}
+//           className="bg-black hover:bg-black/80 text-white rounded-full px-6"
+//         >
+//           <Plus className="mr-2 h-4 w-4" /> Add Independence
+//         </Button>
 //       </div>
-//       <Button 
-//         onClick={onAddClick}
-//         className="bg-black hover:bg-black/80 text-white rounded-full px-6"
-//       >
-//         <Plus className="mr-2 h-4 w-4" /> Add Independence
-//       </Button>
-//     </div>
 
-//     {/* Progress Bar */}
-//     <div className="space-y-2">
-//       <div className="flex justify-between text-[10px] font-black uppercase">
-//         <span>Current Progress</span>
-//         <span>{Math.round(progress)}%</span>
+//       {/* Progress Bar */}
+//       <div className="space-y-2">
+//         <div className="flex justify-between text-[10px] font-black uppercase">
+//           <span>Current Progress</span>
+//           <span>{Math.round(progress)}%</span>
+//         </div>
+//         <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+//           <div
+//             className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
+//             style={{ width: `${progress}%` }}
+//           />
+//         </div>
 //       </div>
-//       <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
-//         <div 
-//           className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out" 
-//           style={{ width: `${progress}%` }} 
-//         />
-//       </div>
-//     </div>
 
-//     {/* Vertical Timeline */}
-//     <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
-//       {sessions.length > 0 ? (
-//         sessions.map((doc) => (
-//          <div 
-//   key={doc.id} 
-//   onClick={() => router.push(`/service-users/${id}/independence/${doc.id}`)}
-//   className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
-// >
-//             <div className="flex gap-4">
-//               <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
-//                 <div className="w-2 h-2 rounded-full bg-black" />
-//               </div>
-//               <div className="flex flex-col">
-//                 {/* Badge to show if it came from a KWS session */}
-//                 {/* <span className="text-[10px] font-black text-black/40 uppercase">
+//       {/* Vertical Timeline */}
+//       <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+//         {sessions.length > 0 ? (
+//           sessions.map((doc) => (
+//             <div
+//               key={doc.id}
+//               onClick={() =>
+//                 router.push(`/service-users/${id}/independence/${doc.id}`)
+//               }
+//               className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
+//             >
+//               <div className="flex gap-4">
+//                 <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
+//                   <div className="w-2 h-2 rounded-full bg-black" />
+//                 </div>
+//                 <div className="flex flex-col">
+//                   {/* Badge to show if it came from a KWS session */}
+//                   {/* <span className="text-[10px] font-black text-black/40 uppercase">
 //                   {new Date(doc.session_date).toLocaleDateString()}
 //                   {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
 //                 </span> */}
-//                 <h4 className="text-lg font-bold text-black leading-tight">
-//                   {doc.kws_name}
-//                 </h4>
-//                 {/* This handles notes from both tables: */}
-//                 {/* <p className="text-xs text-black/60 italic line-clamp-1">
+//                   <h4 className="text-lg font-bold text-black leading-tight">
+//                     {doc.kws_name}
+//                   </h4>
+//                   {/* This handles notes from both tables: */}
+//                   {/* <p className="text-xs text-black/60 italic line-clamp-1">
 //                   {doc.service_user_notes || doc.notes || "Milestone achieved"}
 //                 </p> */}
+//                 </div>
 //               </div>
-//             </div>
 
-//             {/* Only show Edit button if it's from the "Independence Journey" table */}
-//               <Link href={`/service-users/${id}/independence/${doc.id}/edit`} onClick={(e) => e.stopPropagation()}>
-//                 <Button variant="ghost" size="sm" className="border border-black/10 rounded-full 
-//                 h-8 px-4 text-[10px] font-black uppercase">
+//               {/* Only show Edit button if it's from the "Independence Journey" table */}
+//               <Link
+//                 href={`/service-users/${id}/independence/${doc.id}/edit`}
+//                 onClick={(e) => e.stopPropagation()}
+//               >
+//                 <Button
+//                   variant="ghost"
+//                   size="sm"
+//                   className="border border-black/10 rounded-full
+//                 h-8 px-4 text-[10px] font-black uppercase"
+//                 >
 //                   <Edit className="h-3 w-3 mr-2" /> Edit Milestone
 //                 </Button>
 //               </Link>
+//             </div>
+//           ))
+//         ) : (
+//           <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
+//             <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
+//               Waiting for first milestone
+//             </p>
 //           </div>
-//         ))
-//       ) : (
-//         <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
-//           <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
-//             Waiting for first milestone
-//           </p>
-//         </div>
-//       )}
+//         )}
+//       </div>
 //     </div>
-//   </div>
-// );
+//   );
 
 //   if (loading)
 //     return (
@@ -1486,21 +1467,13 @@
 //                 </div>
 
 //                 {/* NEW: Export Button under Name and Address */}
-//                 {/* <Button
-//                   onClick={handleExportProfile}
-//                   className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
+
+//                 <Button
+//                   onClick={() => setIsFullExportModalOpen(true)}
+//                   className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-fit px-6"
 //                 >
 //                   <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
-//                   (PDF)
-//                 </Button> */}
-
-//                 <Button 
-//   onClick={() => setIsFullExportModalOpen(true)}
-//   className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white font-bold text-xs h-9 w-fit px-6"
-// >
-//   <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
-// </Button>
-
+//                 </Button>
 //               </div>
 //             </div>
 //           </div>
@@ -1590,21 +1563,153 @@
 
 //           {/* ABOUT TAB */}
 //           <TabsContent value="about">
-//             <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-//               <CardHeader className="pb-2">
-//                 <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-//                   <FileText className="h-4 w-4 text-black" /> About Me
-//                 </CardTitle>
-//               </CardHeader>
-//               <CardContent>
-//                 {userData?.about_file_url ? (
+//             {/* Check if manual profile information is present in DB */}
+//             {userData?.dob ||
+//             userData?.ni_number ||
+//             userData?.contact_number ||
+//             userData?.email ? (
+//               <div className="space-y-6">
+//                 {/* Profile & Demographic Information Grid */}
+//                 <Card className="border border-black shadow-sm bg-[#FFFDD0]">
+//                   <CardHeader className="pb-2 border-b border-black/5">
+//                     <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+//                       <User className="h-4 w-4 text-black" /> Personal Details
+//                     </CardTitle>
+//                   </CardHeader>
+//                   <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium text-slate-800">
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Date of Birth
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5">
+//                         {userData.dob || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Gender
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">
+//                         {userData.gender || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         National Insurance Number
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 uppercase font-mono tracking-wide">
+//                         {userData.ni_number || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Contact Number
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2">
+//                         <Phone size={12} className="text-slate-400" />{" "}
+//                         {userData.contact_number || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1 md:col-span-2">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Email Address
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2 lowercase">
+//                         <Mail size={12} className="text-slate-400" />{" "}
+//                         {userData.email || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Ethnic Origin Group
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">
+//                         {userData.ethnic_group || "—"}
+//                       </p>
+//                     </div>
+//                     <div className="space-y-1">
+//                       <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                         Ethnic Origin Country
+//                       </span>
+//                       <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">
+//                         {userData.ethnic_origin || "—"}
+//                       </p>
+//                     </div>
+//                   </CardContent>
+//                 </Card>
+
+//                 {/* Next of Kin Profile Information */}
+//                 {userData?.nok_name && (
+//                   <Card className="border border-black shadow-sm bg-[#FFFDD0]">
+//                     <CardHeader className="pb-2 border-b border-black/5">
+//                       <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+//                         <Users className="h-4 w-4 text-black" /> Next of Kin
+//                         Details
+//                       </CardTitle>
+//                     </CardHeader>
+//                     <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium text-slate-800">
+//                       <div className="space-y-1">
+//                         <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                           Full Name
+//                         </span>
+//                         <p className="bg-white p-2.5 rounded-lg border border-black/5">
+//                           {userData.nok_name}
+//                         </p>
+//                       </div>
+//                       <div className="space-y-1">
+//                         <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                           Relationship
+//                         </span>
+//                         <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">
+//                           {userData.nok_relationship || "—"}
+//                         </p>
+//                       </div>
+//                       <div className="space-y-1">
+//                         <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                           Emergency Phone
+//                         </span>
+//                         <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2">
+//                           <Phone size={12} className="text-slate-400" />{" "}
+//                           {userData.nok_phone || "—"}
+//                         </p>
+//                       </div>
+//                       <div className="space-y-1">
+//                         <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                           Email Address
+//                         </span>
+//                         <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2 lowecase">
+//                           <Mail size={12} className="text-slate-400" />{" "}
+//                           {userData.nok_email || "—"}
+//                         </p>
+//                       </div>
+//                       <div className="space-y-1 md:col-span-2">
+//                         <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+//                           Postal Address
+//                         </span>
+//                         <p className="bg-white p-2.5 rounded-lg border border-black/5">
+//                           {userData.nok_address || "—"}
+//                         </p>
+//                       </div>
+//                     </CardContent>
+//                   </Card>
+//                 )}
+//               </div>
+//             ) : userData?.about_file_url ? (
+//               /* Fallback display option: If info is absent, render the active primary document module */
+//               <Card className="border border-black shadow-sm bg-[#FFFDD0]">
+//                 <CardHeader className="pb-2">
+//                   <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+//                     <FileText className="h-4 w-4 text-black" /> About Me
+//                   </CardTitle>
+//                 </CardHeader>
+//                 <CardContent>
 //                   <div className="flex flex-col gap-3">
 //                     <p className="text-[11px] text-slate-500 font-medium italic">
 //                       "Primary record for service user intake and background."
 //                     </p>
 //                     <div className="flex gap-2 w-full">
 //                       <Button
-//                         className="flex-1 bg-black hover:bg-[#1f6b4a] font-bold text-xs py-5"
+//                         className="flex-1 bg-black hover:bg-[#FFFDF6] hover:text-black font-bold text-xs py-5"
 //                         onClick={() => openDocument(userData.about_file_url)}
 //                       >
 //                         <ExternalLink className="mr-2 h-4 w-4" /> VIEW ABOUT
@@ -1618,26 +1723,34 @@
 //                       </Button>
 //                     </div>
 //                   </div>
-//                 ) : (
-//                   <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center bg-white">
-//                     <Upload className="h-8 w-8 text-slate-300 mb-2" />
-//                     <p className="text-[10px] font-bold text-slate-400 uppercase mb-3 text-center">
-//                       No About Document Found
-//                     </p>
-//                     <label className="w-full">
-//                       <Input
-//                         type="file"
-//                         className="hidden"
-//                         onChange={(e) => handleFileUpload(e, "about_file")}
-//                       />
-//                       <div className="bg-black text-white text-[10px] font-black py-3 rounded-lg text-center cursor-pointer hover:bg-[#123d2b] transition-colors">
-//                         UPLOAD NOW
-//                       </div>
-//                     </label>
+//                 </CardContent>
+//               </Card>
+//             ) : (
+//               /* Notification Module: Shown when both metadata inputs and files are completely missing */
+//               <div className="border border-dashed border-red-300 rounded-xl p-8 flex flex-col items-center bg-red-50/40 text-center">
+//                 <ShieldAlert className="h-10 w-10 text-red-500 mb-3" />
+//                 <h3 className="text-xs font-black uppercase tracking-wider text-red-900 mb-1">
+//                   Missing Profile Records
+//                 </h3>
+//                 <p className="text-[11px] font-medium text-slate-500 max-w-sm mb-5">
+//                   No formal identity info fields or uploaded background
+//                   documentation file has been added for this service user.
+//                 </p>
+//                 <label className="w-full max-w-xs">
+//                   <Input
+//                     type="file"
+//                     className="hidden"
+//                     onChange={(e) => handleFileUpload(e, "about_file")}
+//                   />
+//                   <div
+//                     className="bg-black text-white text-[10px] font-black py-3 rounded-lg
+//         text-center cursor-pointer hover:bg-white hover:text-black transition-colors shadow-sm"
+//                   >
+//                     UPLOAD ABOUT FILE NOW
 //                   </div>
-//                 )}
-//               </CardContent>
-//             </Card>
+//                 </label>
+//               </div>
+//             )}
 //           </TabsContent>
 
 //           {/* TAB: SUPPORT LOGS */}
@@ -1663,7 +1776,6 @@
 //                         <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
 //                       </Button>
 //                     )}
-//                     {/* Existing Add Support Log Button... */}
 //                   </div>
 
 //                   {/* DEDICATED SORTING SELECT */}
@@ -1672,7 +1784,7 @@
 //                       Sort By
 //                     </Label>
 //                     <select
-//                       className="bg-transparent text-xs font-bold text-[#123d2b] outline-none cursor-pointer py-1"
+//                       className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
 //                       value={`${sortConfig.key}-${sortConfig.direction}`}
 //                       onChange={(e) => {
 //                         const [key, direction] = e.target.value.split("-");
@@ -1707,7 +1819,7 @@
 //                   <Link href={`/service-users/${id}/add`}>
 //                     <Button
 //                       variant="outline"
-//                       className="border-[#1f6b4a] text-black hover:bg-[#1f6b4a] hover:text-white h-9"
+//                       className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9"
 //                     >
 //                       <Plus className="mr-2 h-4 w-4" /> Add Support Log
 //                     </Button>
@@ -1717,125 +1829,172 @@
 //               <CardContent className="pt-6">
 //                 {logs.length > 0 ? (
 //                   <div className="overflow-hidden border border-[#e1dbd2] rounded-xl bg-white shadow-sm">
-//   <table className="w-full text-left text-sm border-collapse border border-[#e1dbd2]">
-//     <thead>
-//       <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-//         {/* Added border-r to all headers for vertical lines */}
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Edit</th>
-//         <th
-//           className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
-//           onClick={toggleSortOrder}
-//         >
-//           <div className="flex items-center gap-1">
-//             Support Date {sortOrder === "asc" ? "↑" : "↓"}
-//             <span className="text-[8px] opacity-50 ml-1">
-//               ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-//             </span>
-//           </div>
-//         </th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Details</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Support Type</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
-//         <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
-//         <th className="py-4 px-4 text-right">Delete</th>
-//       </tr>
-//     </thead>
-//     <tbody className="divide-y divide-[#e1dbd2]">
-//       {sortedLogs.map((log) => (
-//         <tr
-//           key={log.id}
-//           className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
-//           onClick={() => setSelectedLog(log)}
-//         >
-//           {/* Added border-r to all cells for vertical lines */}
-//           <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
-//             <Button
-//               variant="ghost"
-//               size="icon"
-//               className="h-8 w-8 text-black hover:bg-[#ece6de]"
-//               onClick={() => router.push(`/service-users/${log.id}/editSupport`)}
-//             >
-//               <Edit className="h-4 w-4" />
-//             </Button>
-//           </td>
+//                     <table className="w-full text-left text-sm border-collapse border border-[#e1dbd2]">
+//                       <thead>
+//                         <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
+//                           {/* Added border-r to all headers for vertical lines */}
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Edit
+//                           </th>
+//                           <th
+//                             className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
+//                             onClick={toggleSortOrder}
+//                           >
+//                             {/* Changed flex items-center to flex-col items-start */}
+//                             <div className="flex flex-col items-start leading-tight">
+//                               <span className="flex items-center gap-1 font-semibold">
+//                                 Support Date {sortOrder === "asc" ? "↑" : "↓"}
+//                               </span>
+//                               {/* Removed ml-1 since it's now on a new line underneath */}
+//                               <span className="text-[8px] opacity-50">
+//                                 ({sortOrder === "asc" ? "Oldest" : "Youngest"})
+//                               </span>
+//                             </div>
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Details
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Support Type
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Mode
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Duration
+//                           </th>
+//                           {/* <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th> */}
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Attachments
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Copy
+//                           </th>
+//                           <th className="py-4 px-4 border-r border-[#e1dbd2]">
+//                             Created By
+//                           </th>
+//                           <th className="py-4 px-4 text-right">Delete</th>
+//                         </tr>
+//                       </thead>
+//                       <tbody className="divide-y divide-[#e1dbd2]">
+//                         {sortedLogs.map((log) => (
+//                           <tr
+//                             key={log.id}
+//                             className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
+//                             onClick={() => setSelectedLog(log)}
+//                           >
+//                             {/* Added border-r to all cells for vertical lines */}
+//                             <td
+//                               className="py-4 px-4 border-r border-[#e1dbd2]"
+//                               onClick={(e) => e.stopPropagation()}
+//                             >
+//                               <Button
+//                                 variant="ghost"
+//                                 size="icon"
+//                                 className="h-8 w-8 text-black hover:bg-[#ece6de]"
+//                                 onClick={() =>
+//                                   router.push(
+//                                     `/service-users/${log.id}/editSupport`,
+//                                   )
+//                                 }
+//                               >
+//                                 <Edit className="h-4 w-4" />
+//                               </Button>
+//                             </td>
 
-//           <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
-//             {new Date(log.session_date).toLocaleDateString()}
-//           </td>
+//                             <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
+//                               {new Date(log.session_date).toLocaleDateString()}
+//                             </td>
 
-//           <td className="py-4 px-4 text-xs text-gray-600 max-w-40 truncate border-r border-[#e1dbd2]" title={log.notes}>
-//             {log.notes}
-//           </td>
+//                             <td
+//                               className="py-4 px-4 text-xs text-gray-600 max-w-lg whitespace-normal line-clamp-6 border-r border-[#e1dbd2]"
+//                               title={log.notes}
+//                             >
+//                               {log.notes}
+//                             </td>
 
-//           <td className="py-4 px-4 border-r border-[#e1dbd2]">
-//             <Badge variant="outline" className="text-[10px] uppercase border-black text-black">
-//               {log.session_type}
-//             </Badge>
-//           </td>
+//                             <td className="py-4 px-4 border-r border-[#e1dbd2]">
+//                               <Badge
+//                                 variant="outline"
+//                                 className="text-[10px] uppercase border-black text-black"
+//                               >
+//                                 {log.session_type}
+//                               </Badge>
+//                             </td>
 
-//           <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2]">{log.session_mode}</td>
-          
-//           <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">{log.duration}</td>
-          
-//           <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td>
+//                             <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2]">
+//                               {log.session_mode}
+//                             </td>
 
-//           <td className="py-4 px-4 border-r border-[#e1dbd2]">
-//             {log.file_url ? (
-//               <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit">
-//                 <FileText className="w-3 h-3" /> View
-//               </div>
-//             ) : (
-//               <span className="text-[10px] text-gray-400 italic">None</span>
-//             )}
-//           </td>
+//                             <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">
+//                               {log.duration}
+//                             </td>
 
-//           {/* THE COPY BUTTON */}
-//           <td className="py-4 px-4 border-r border-[#e1dbd2] relative" onClick={(e) => e.stopPropagation()}>
-//   <Button
-//     variant="ghost"
-//     size="sm"
-//     className={`h-8 px-2 transition-all ${
-//       copiedId === log.id ? "text-green-600 bg-green-50" : "text-black hover:bg-[#ece6de]"
-//     }`}
-//     onClick={() => handleCopy(log)}
-//   >
-//     {copiedId === log.id ? (
-//       <>
-//         <Check className="h-3 w-3 mr-1" />
-//         <span className="text-[10px]">Copied</span>
-//       </>
-//     ) : (
-//       <>
-//         <Copy className="h-3 w-3 mr-1" />
-//         <span className="text-[10px]">Copy</span>
-//       </>
-//     )}
-//   </Button>
-// </td>
+//                             {/* <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td> */}
 
-//           <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">
-//             {log.support_worker_name}
-//           </td>
+//                             <td className="py-4 px-4 border-r border-[#e1dbd2]">
+//                               {log.file_url ? (
+//                                 <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit">
+//                                   <FileText className="w-3 h-3" /> View
+//                                 </div>
+//                               ) : (
+//                                 <span className="text-[10px] text-gray-400 italic">
+//                                   None
+//                                 </span>
+//                               )}
+//                             </td>
 
-//           <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-//             <Button
-//               variant="ghost"
-//               size="icon"
-//               className="h-8 w-8 text-red-600 hover:bg-red-50"
-//               onClick={() => handleDeleteLog(log)}
-//             >
-//               <Trash2 className="h-4 w-4" />
-//             </Button>
-//           </td>
-//         </tr>
-//       ))}
-//     </tbody>
-//   </table>
-// </div>
+//                             {/* THE COPY BUTTON */}
+//                             <td
+//                               className="py-4 px-4 border-r border-[#e1dbd2] relative"
+//                               onClick={(e) => e.stopPropagation()}
+//                             >
+//                               <Button
+//                                 variant="ghost"
+//                                 size="sm"
+//                                 className={`h-8 px-2 transition-all ${
+//                                   copiedId === log.id
+//                                     ? "text-black bg-green-50"
+//                                     : "text-black hover:bg-[#ece6de]"
+//                                 }`}
+//                                 onClick={() => handleCopy(log)}
+//                               >
+//                                 {copiedId === log.id ? (
+//                                   <>
+//                                     <Check className="h-3 w-3 mr-1" />
+//                                     <span className="text-[10px]">Copied</span>
+//                                   </>
+//                                 ) : (
+//                                   <>
+//                                     <Copy className="h-3 w-3 mr-1" />
+//                                     <span className="text-[10px]">Copy</span>
+//                                   </>
+//                                 )}
+//                               </Button>
+//                             </td>
+
+//                             <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">
+//                               {log.support_worker_name}
+//                             </td>
+
+//                             <td
+//                               className="py-4 px-4 text-right"
+//                               onClick={(e) => e.stopPropagation()}
+//                             >
+//                               <Button
+//                                 variant="ghost"
+//                                 size="icon"
+//                                 className="h-8 w-8 text-red-600 hover:bg-red-50"
+//                                 onClick={() => handleDeleteLog(log)}
+//                               >
+//                                 <Trash2 className="h-4 w-4" />
+//                               </Button>
+//                             </td>
+//                           </tr>
+//                         ))}
+//                       </tbody>
+//                     </table>
+//                   </div>
 //                 ) : (
 //                   <div className="text-center py-12 text-muted-foreground italic text-sm">
 //                     No support logs found for this resident.
@@ -1861,7 +2020,7 @@
 //                     }}
 //                     variant="outline"
 //                     size="sm"
-//                     className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+//                     className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
 //                   >
 //                     <Plus size={16} className="mr-1" /> Add Document
 //                   </Button>
@@ -1903,7 +2062,7 @@
 //                     }}
 //                     variant="outline"
 //                     size="sm"
-//                     className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+//                     className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
 //                   >
 //                     <Plus size={16} className="mr-1" /> Add Document
 //                   </Button>
@@ -1945,7 +2104,7 @@
 //                     }}
 //                     variant="outline"
 //                     size="sm"
-//                     className="border-[#1f6b4a] text-black hover:bg-[#e6f2ec]"
+//                     className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
 //                   >
 //                     <Plus size={16} className="mr-1" /> Add Document
 //                   </Button>
@@ -1970,21 +2129,16 @@
 //             </Card>
 //           </TabsContent>
 
-//           {/* <TabsContent value="personal_independence">
-//             <IndependenceTimeline 
-//               sessions={kwsDocs} 
-//               progress={progressPercentage} 
-//             />
-//           </TabsContent> */}
-
 //           <TabsContent value="personal_independence">
-//   <IndependenceTimeline 
-//     id={id} 
-//     sessions={independenceMilestones} 
-//     progress={progressPercentage} 
-//     onAddClick={() => router.push(`/service-users/${id}/independence/new`)}
-//   />
-// </TabsContent>
+//             <IndependenceTimeline
+//               id={id}
+//               sessions={independenceMilestones}
+//               progress={progressPercentage}
+//               onAddClick={() =>
+//                 router.push(`/service-users/${id}/independence/new`)
+//               }
+//             />
+//           </TabsContent>
 
 //           {/* KWS TAB (Integrated logic) */}
 //           <TabsContent value="kws">
@@ -2314,7 +2468,7 @@
 //                 >
 //                   Cancel
 //                 </Button>
-//                 <Button className="flex-2 bg-[#123d2b]" onClick={finalizeKWS}>
+//                 <Button className="flex-2 bg-black" onClick={finalizeKWS}>
 //                   Save Final Record
 //                 </Button>
 //               </div>
@@ -2398,13 +2552,13 @@
 //         <Dialog open={isUploadModalsOpen} onOpenChange={setIsUploadModalsOpen}>
 //           <DialogContent className="fixed left-[50%] top-[50%] z-100 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] border-[#e1dbd2] bg-[#fdfbf7] p-6 shadow-2xl duration-200">
 //             <DialogHeader>
-//               <DialogTitle className="text-[#123d2b]">
+//               <DialogTitle className="text-black">
 //                 Upload New Document
 //               </DialogTitle>
 //             </DialogHeader>
 //             <div className="space-y-4 py-4">
 //               <div className="space-y-2">
-//                 <label className="text-sm font-bold text-[#123d2b]">
+//                 <label className="text-sm font-bold text-black/20">
 //                   Document Name
 //                 </label>
 //                 <Input
@@ -2414,7 +2568,7 @@
 //                 />
 //               </div>
 //               <div className="space-y-2">
-//                 <label className="text-sm font-bold text-[#123d2b]">
+//                 <label className="text-sm font-bold text-black/20">
 //                   Select File
 //                 </label>
 //                 <Input
@@ -2426,7 +2580,7 @@
 //               <Button
 //                 onClick={handleNewDocUpload}
 //                 disabled={isUploading}
-//                 className="w-full bg-[#123d2b] hover:bg-[#1f6b4a]"
+//                 className="w-full bg-black hover:bg-[#fffdfg] text-white hover:text-black"
 //               >
 //                 {isUploading ? (
 //                   <Loader2 className="animate-spin mr-2" />
@@ -2442,7 +2596,7 @@
 //         <Dialog open={!!logToDelete} onOpenChange={() => setLogToDelete(null)}>
 //           <DialogContent className="bg-[#fdfbf7] border-[#e1dbd2]">
 //             <DialogHeader>
-//               <DialogTitle className="text-[#123d2b] flex items-center gap-2">
+//               <DialogTitle className="text-black flex items-center gap-2">
 //                 <ShieldAlert className="w-5 h-5 text-red-600" /> Confirm
 //                 Deletion
 //               </DialogTitle>
@@ -2484,7 +2638,7 @@
 //         <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
 //           <DialogContent className="sm:max-w-125 border-[#e1dbd2] rounded-xl flex flex-col max-h-[90vh]">
 //             <DialogHeader className="border-b border-[#f7f2e9] pb-4 shrink-0">
-//               <DialogTitle className="text-[#123d2b] flex items-center gap-2">
+//               <DialogTitle className="text-black flex items-center gap-2">
 //                 <ClipboardList className="h-5 w-5" /> Support Log Details
 //               </DialogTitle>
 //             </DialogHeader>
@@ -2498,7 +2652,7 @@
 //                       <Label className="text-[10px] font-black uppercase text-gray-400">
 //                         Date & Time
 //                       </Label>
-//                       <p className="text-sm font-bold text-[#123d2b]">
+//                       <p className="text-sm font-bold text-black">
 //                         {new Date(
 //                           selectedLog.session_date,
 //                         ).toLocaleDateString()}
@@ -2508,7 +2662,7 @@
 //                       <Label className="text-[10px] font-black uppercase text-gray-400">
 //                         Duration
 //                       </Label>
-//                       <p className="text-sm font-bold text-[#123d2b]">
+//                       <p className="text-sm font-bold text-black">
 //                         {selectedLog.duration}
 //                       </p>
 //                     </div>
@@ -2516,7 +2670,7 @@
 //                       <Label className="text-[10px] font-black uppercase text-gray-400">
 //                         Support Worker
 //                       </Label>
-//                       <p className="text-sm font-bold text-[#123d2b]">
+//                       <p className="text-sm font-bold text-black">
 //                         {selectedLog.support_worker_name}
 //                       </p>
 //                     </div>
@@ -2525,7 +2679,7 @@
 //                         Session Type
 //                       </Label>
 //                       <div>
-//                         <Badge className="bg-[#1f6b4a] text-white text-[10px] uppercase">
+//                         <Badge className="bg-black text-white text-[10px] uppercase">
 //                           {selectedLog.session_type}
 //                         </Badge>
 //                       </div>
@@ -2534,20 +2688,19 @@
 //                       <Label className="text-[10px] font-black uppercase text-gray-400">
 //                         Follow Up Date
 //                       </Label>
-//                       <p className="text-sm font-bold text-[#123d2b]">
+//                       <p className="text-sm font-bold text-black">
 //                         {selectedLog.follow_up_date}
 //                       </p>
-//                   </div>
+//                     </div>
 //                     <div>
 //                       <Label className="text-[10px] font-black uppercase text-gray-400">
 //                         Session Mode
 //                       </Label>
-//                       <p className="text-sm font-bold capitalize text-[#123d2b]">
+//                       <p className="text-sm font-bold capitalize text-black">
 //                         {selectedLog.session_mode}
 //                       </p>
+//                     </div>
 //                   </div>
-//                   </div>
-
 
 //                   <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
 //                     <div className="flex justify-between items-center mb-2">
@@ -2561,7 +2714,7 @@
 //                             toast.success("Notes copied to clipboard");
 //                           }
 //                         }}
-//                         className="flex items-center gap-1 text-[10px] font-black text-black hover:text-[#123d2b] transition-colors uppercase"
+//                         className="flex items-center gap-1 text-[10px] font-black text-black transition-colors uppercase"
 //                       >
 //                         <Copy className="h-3 w-3" /> Copy
 //                       </button>
@@ -2597,16 +2750,16 @@
 //           </div> */}
 
 //                   {selectedLog.file_url && (
-//                     <div className="flex items-center justify-between p-3 border border-[#1f6b4a]/20 bg-[#f1f8f5] rounded-lg">
+//                     <div className="flex items-center justify-between p-3 border border-black/20 bg-[#f1f8f5] rounded-lg">
 //                       <div className="flex items-center gap-2">
-//                         <FileText className="h-5 w-5 text-[#1f6b4a]" />
-//                         <span className="text-xs font-bold text-[#123d2b]">
+//                         <FileText className="h-5 w-5 text-black" />
+//                         <span className="text-xs font-bold text-black">
 //                           Attached Record
 //                         </span>
 //                       </div>
 //                       <Button
 //                         size="sm"
-//                         className="bg-[#1f6b4a] hover:bg-[#123d2b] h-8 text-[10px] font-black"
+//                         className="bg-black hover:bg-[#fffdf6] text-white hover:text-black h-8 text-[10px] font-black"
 //                         onClick={() => openDocument(selectedLog.file_url)}
 //                       >
 //                         VIEW ATTACHMENT
@@ -2676,7 +2829,7 @@
 //                   Cancel
 //                 </Button>
 //                 <Button
-//                   className="bg-[#123d2b] hover:bg-[#1f6b4a]"
+//                   className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black"
 //                   onClick={saveSignature}
 //                 >
 //                   Confirm & Save
@@ -2777,7 +2930,7 @@
 //                   </div>
 //                 </div>
 //                 <Button
-//                   className="w-full bg-[#123d2b] hover:bg-[#1f6b4a] text-white"
+//                   className="w-full bg-black hover:bg-[#FFFDF6] text-white hover:text-black"
 //                   onClick={() => handleExportLogs("custom")}
 //                 >
 //                   Export Selected Range
@@ -2806,106 +2959,189 @@
 //           </DialogContent>
 //         </Dialog>
 
-//         <Dialog open={isFullExportModalOpen} onOpenChange={setIsFullExportModalOpen}>
-//   <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
-//     <DialogHeader>
-//       <DialogTitle className="text-xl font-bold text-[#123d2b] flex items-center gap-2">
-//         <FileText /> Export Options
-//       </DialogTitle>
-//       <DialogDescription>
-//         Select the format and date range for the resident's full record.
-//       </DialogDescription>
-//     </DialogHeader>
+//         <Dialog
+//           open={isFullExportModalOpen}
+//           onOpenChange={setIsFullExportModalOpen}
+//         >
+//           <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
+//             <DialogHeader>
+//               <DialogTitle className="text-xl font-bold text-black flex items-center gap-2">
+//                 <FileText /> Export Options
+//               </DialogTitle>
+//               <DialogDescription>
+//                 Select the format and date range for the resident's full record.
+//               </DialogDescription>
+//             </DialogHeader>
 
-//     <div className="space-y-6 py-4">
-//       {/* 1. Format Selection */}
-//       <div className="space-y-3">
-//         <Label className="text-[10px] font-black uppercase text-gray-400">File Format</Label>
-//         <div className="flex gap-3">
-//           <Button
-//             variant={exportConfig.format === "pdf" ? "default" : "outline"}
-//             className={exportConfig.format === "pdf" ? "bg-black flex-1" : "flex-1 border-black"}
-//             onClick={() => setExportConfig({ ...exportConfig, format: "pdf" })}
-//           >
-//             PDF Only
-//           </Button>
-//           <Button
-//             variant={exportConfig.format === "zip" ? "default" : "outline"}
-//             className={exportConfig.format === "zip" ? "bg-black flex-1" : "flex-1 border-black"}
-//             onClick={() => setExportConfig({ ...exportConfig, format: "zip" })}
-//           >
-//             ZIP Bundle (Inc. Media)
-//           </Button>
-//         </div>
+//             <div className="space-y-6 py-4">
+//               {/* 1. Format Selection */}
+//               <div className="space-y-3">
+//                 <Label className="text-[10px] font-black uppercase text-gray-400">
+//                   File Format
+//                 </Label>
+//                 <div className="flex gap-3">
+//                   <Button
+//                     variant={
+//                       exportConfig.format === "pdf" ? "default" : "outline"
+//                     }
+//                     className={
+//                       exportConfig.format === "pdf"
+//                         ? "bg-black flex-1"
+//                         : "flex-1 border-black"
+//                     }
+//                     onClick={() =>
+//                       setExportConfig({ ...exportConfig, format: "pdf" })
+//                     }
+//                   >
+//                     PDF Only
+//                   </Button>
+//                   <Button
+//                     variant={
+//                       exportConfig.format === "zip" ? "default" : "outline"
+//                     }
+//                     className={
+//                       exportConfig.format === "zip"
+//                         ? "bg-black flex-1"
+//                         : "flex-1 border-black"
+//                     }
+//                     onClick={() =>
+//                       setExportConfig({ ...exportConfig, format: "zip" })
+//                     }
+//                   >
+//                     ZIP Bundle (Inc. Media)
+//                   </Button>
+//                 </div>
+//               </div>
+
+//               {/* 2. Timeframe Selection */}
+//               <div className="space-y-3">
+//                 <Label className="text-[10px] font-black uppercase text-gray-400">
+//                   Timeframe
+//                 </Label>
+//                 <div className="flex gap-3">
+//                   <Button
+//                     variant={
+//                       exportConfig.timeframe === "all" ? "secondary" : "outline"
+//                     }
+//                     className={`flex-1 ${exportConfig.timeframe === "all" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+//                     onClick={() =>
+//                       setExportConfig({ ...exportConfig, timeframe: "all" })
+//                     }
+//                   >
+//                     Export All
+//                   </Button>
+//                   <Button
+//                     variant={
+//                       exportConfig.timeframe === "custom"
+//                         ? "secondary"
+//                         : "outline"
+//                     }
+//                     className={`flex-1 ${exportConfig.timeframe === "custom" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+//                     onClick={() =>
+//                       setExportConfig({ ...exportConfig, timeframe: "custom" })
+//                     }
+//                   >
+//                     Custom Range
+//                   </Button>
+//                 </div>
+//               </div>
+
+//               {/* 3. Date Inputs (Conditional) */}
+//               {exportConfig.timeframe === "custom" && (
+//                 <div className="grid grid-cols-2 gap-4 p-4 bg-white border border-black/10 rounded-xl animate-in fade-in slide-in-from-top-2">
+//                   <div className="space-y-2">
+//                     <Label className="text-[10px] font-bold">Start Date</Label>
+//                     <Input
+//                       type="date"
+//                       value={exportConfig.startDate}
+//                       onChange={(e) =>
+//                         setExportConfig({
+//                           ...exportConfig,
+//                           startDate: e.target.value,
+//                         })
+//                       }
+//                     />
+//                   </div>
+//                   <div className="space-y-2">
+//                     <Label className="text-[10px] font-bold">End Date</Label>
+//                     <Input
+//                       type="date"
+//                       value={exportConfig.endDate}
+//                       onChange={(e) =>
+//                         setExportConfig({
+//                           ...exportConfig,
+//                           endDate: e.target.value,
+//                         })
+//                       }
+//                     />
+//                   </div>
+//                 </div>
+//               )}
+//             </div>
+
+//             <DialogFooter className="bg-[#f7f2e9] -m-6 p-6 mt-2">
+//               <Button
+//                 variant="ghost"
+//                 onClick={() => setIsFullExportModalOpen(false)}
+//               >
+//                 Cancel
+//               </Button>
+//               <Button
+//                 className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black px-8"
+//                 onClick={handleFullProfileExport}
+//               >
+//                 Generate {exportConfig.format.toUpperCase()}
+//               </Button>
+//             </DialogFooter>
+//           </DialogContent>
+//         </Dialog>
+
+//         {/* Document View Modal */}
+//         <Dialog
+//           open={previewCtx.isOpen}
+//           onOpenChange={(open) => {
+//             if (!open) {
+//               setPreviewCtx({ isOpen: false, url: "" });
+//               setIsIframeLoading(false);
+//             }
+//           }}
+//         >
+//           <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col bg-white overflow-hidden border border-black/20">
+//             <DialogHeader className="p-4 border-b border-black/10 bg-[#f7f2e9]">
+//               <DialogTitle className="text-sm font-bold tracking-wider uppercase">
+//                 Document Preview
+//               </DialogTitle>
+//             </DialogHeader>
+//             <div className="flex-1 w-full h-full bg-zinc-100 relative">
+//               {/* Loading Indicator Overlay */}
+//               {isIframeLoading && (
+//                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
+//                   <Loader2 className="h-8 w-8 animate-spin text-black" />
+//                   <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
+//                     Fetching Document Context...
+//                   </p>
+//                 </div>
+//               )}
+
+//               {previewCtx.url ? (
+//                 <iframe
+//                   src={previewCtx.url}
+//                   title="Document Viewer"
+//                   className="w-full h-full border-none"
+//                   onLoad={() => setIsIframeLoading(false)} // Turn off loading indicator when browser finishes rendering
+//                 />
+//               ) : (
+//                 <div className="flex items-center justify-center h-full text-xs text-gray-400 italic">
+//                   No active document resource selected.
+//                 </div>
+//               )}
+//             </div>
+//           </DialogContent>
+//         </Dialog>
 //       </div>
-
-//       {/* 2. Timeframe Selection */}
-//       <div className="space-y-3">
-//         <Label className="text-[10px] font-black uppercase text-gray-400">Timeframe</Label>
-//         <div className="flex gap-3">
-//           <Button
-//             variant={exportConfig.timeframe === "all" ? "secondary" : "outline"}
-//             className={`flex-1 ${exportConfig.timeframe === "all" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
-//             onClick={() => setExportConfig({ ...exportConfig, timeframe: "all" })}
-//           >
-//             Export All
-//           </Button>
-//           <Button
-//             variant={exportConfig.timeframe === "custom" ? "secondary" : "outline"}
-//             className={`flex-1 ${exportConfig.timeframe === "custom" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
-//             onClick={() => setExportConfig({ ...exportConfig, timeframe: "custom" })}
-//           >
-//             Custom Range
-//           </Button>
-//         </div>
-//       </div>
-
-//       {/* 3. Date Inputs (Conditional) */}
-//       {exportConfig.timeframe === "custom" && (
-//         <div className="grid grid-cols-2 gap-4 p-4 bg-white border border-black/10 rounded-xl animate-in fade-in slide-in-from-top-2">
-//           <div className="space-y-2">
-//             <Label className="text-[10px] font-bold">Start Date</Label>
-//             <Input 
-//               type="date" 
-//               value={exportConfig.startDate}
-//               onChange={(e) => setExportConfig({ ...exportConfig, startDate: e.target.value })}
-//             />
-//           </div>
-//           <div className="space-y-2">
-//             <Label className="text-[10px] font-bold">End Date</Label>
-//             <Input 
-//               type="date" 
-//               value={exportConfig.endDate}
-//               onChange={(e) => setExportConfig({ ...exportConfig, endDate: e.target.value })}
-//             />
-//           </div>
-//         </div>
-//       )}
 //     </div>
-
-//     <DialogFooter className="bg-[#f7f2e9] -m-6 p-6 mt-2">
-//       <Button variant="ghost" onClick={() => setIsFullExportModalOpen(false)}>
-//         Cancel
-//       </Button>
-//       <Button 
-//         className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white px-8"
-//         onClick={handleFullProfileExport}
-//       >
-//         Generate {exportConfig.format.toUpperCase()}
-//       </Button>
-//     </DialogFooter>
-//   </DialogContent>
-// </Dialog>
-
-
-
-//       </div>
-//     </div>
-    
 //   );
 // }
-
-
 
 "use client";
 
@@ -2914,14 +3150,17 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
 // Use this specific import for compatibility with Next.js/Turbopack
-import autoTable from "jspdf-autotable"
+import autoTable from "jspdf-autotable";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft,
   User,
   FileText,
   ExternalLink,
-  Loader2, Phone, Mail, Users,
+  Loader2,
+  Phone,
+  Mail,
+  Users,
   Calendar,
   Plus,
   Trash2,
@@ -2936,7 +3175,8 @@ import {
   Video,
   Fingerprint,
   ImageIcon,
-  Download, Check
+  Download,
+  Check,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
 import { toast } from "sonner";
@@ -2958,6 +3198,14 @@ import { Separator } from "@/components/ui/separator";
 import SignatureCanvas from "react-signature-canvas";
 import Link from "next/link";
 
+import AboutMeTab from "@/components/profile-tabs/AboutMeTab";
+import SupportLogsTab from "@/components/profile-tabs/SupportLogsTab";
+import DocumentsTab from "@/components/profile-tabs/DocumentsTab";
+import IndependencePassportTab from "@/components/profile-tabs/IndependencePassportTab";
+import OnboardingDocumentsTab from "@/components/profile-tabs/OnboardingDocumentsTab";
+import IndependenceJourneyTab from "@/components/profile-tabs/IndependenceJourneyTab";
+import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
+
 const supabase = createClient();
 
 // --- Helper: Data Display Row ---
@@ -2969,22 +3217,6 @@ const DataRow = ({ label, value }) => (
     <span className="text-black font-semibold">{value || "N/A"}</span>
   </div>
 );
-
-// const getViewerUrl = (url) => {
-//   if (!url) return null;
-
-//   const extension = url.split(".").pop().toLowerCase();
-//   const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
-
-//   if (nativeBrowsers.includes(extension)) {
-//     return url; // Open directly in iframe
-//   } else if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)) {
-//     // Route through Microsoft's Office Online Viewer
-//     return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
-//   }
-  
-//   return url; // Fallback
-// };
 
 // --- Helper: Document Link Card ---
 const DocCard = ({ title, url }) => {
@@ -3016,7 +3248,8 @@ const DocCard = ({ title, url }) => {
 
 export default function ViewServiceUserProfile() {
   const router = useRouter();
-  const { id } = useParams();
+  const params = useParams();
+  const id = params?.id;
 
   // Basic Data State
   const [userData, setUserData] = useState(null);
@@ -3062,16 +3295,16 @@ export default function ViewServiceUserProfile() {
   const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
 
-const handleCopy = (log) => {
-  const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
-  navigator.clipboard.writeText(textToCopy);
-  
-  // Set the ID of the copied log to show the feedback
-  setCopiedId(log.id);
-  
-  // Hide it after 2 seconds
-  setTimeout(() => setCopiedId(null), 2000);
-};
+  const handleCopy = (log) => {
+    const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
+    navigator.clipboard.writeText(textToCopy);
+
+    // Set the ID of the copied log to show the feedback
+    setCopiedId(log.id);
+
+    // Hide it after 2 seconds
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
@@ -3092,7 +3325,7 @@ const handleCopy = (log) => {
 
   // Calculate progress: let's assume 10 sessions represents 100% independence for the visual
   const kwsCount = kwsDocs.length;
-  const maxSessions = 50; 
+  const maxSessions = 50;
   const progressPercentage = Math.min((kwsCount / maxSessions) * 100, 100);
 
   // Helper to clear canvas
@@ -3185,6 +3418,25 @@ const handleCopy = (log) => {
     }
   });
 
+  const [activeTab, setActiveTab] = useState("about");
+
+  // 2. Read the initial tab parameter from URL on load
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const searchParams = new URLSearchParams(window.location.search);
+      const tabParam = searchParams.get("tab");
+      if (tabParam) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
+
+  // 3. Helper handler to change the tab and update the URL cleanly without reloading
+  const handleTabChange = (value) => {
+    setActiveTab(value);
+    router.push(`/service-users/${id}?tab=${value}`, { scroll: false });
+  };
+
   const fetchAllData = async () => {
     try {
       setLoading(true);
@@ -3216,35 +3468,34 @@ const handleCopy = (log) => {
         .order("session_date", { ascending: false });
 
       // 1. Fetch from Independence Journey
-    const { data: journeyData } = await supabase
-      .from("Independence Journey")
-      .select("*")
-      .eq("service_user_id", id);
+      const { data: journeyData } = await supabase
+        .from("Independence Journey")
+        .select("*")
+        .eq("service_user_id", id);
 
-    // 2. Fetch from KWS Finalized Records
-    const { data: kwsData } = await supabase
-      .from("kws_finalized_records")
-      .select("*")
-      .eq("service_user_id", id);
-      
+      // 2. Fetch from KWS Finalized Records
+      const { data: kwsData } = await supabase
+        .from("kws_finalized_records")
+        .select("*")
+        .eq("service_user_id", id);
 
-    const itemMap = new Map();
+      const itemMap = new Map();
 
-// First, add all KWS records to the map
-(kwsData || []).forEach(item => {
-  itemMap.set(item.id, { ...item, source: 'kws' });
-});
+      // First, add all KWS records to the map
+      (kwsData || []).forEach((item) => {
+        itemMap.set(item.id, { ...item, source: "kws" });
+      });
 
-// Second, add Journey records. 
-// If an ID matches one from KWS, this will OVERWRITE it.
-(journeyData || []).forEach(item => {
-  itemMap.set(item.id, { ...item, source: 'journey' });
-});
+      // Second, add Journey records.
+      // If an ID matches one from KWS, this will OVERWRITE it.
+      (journeyData || []).forEach((item) => {
+        itemMap.set(item.id, { ...item, source: "journey" });
+      });
 
-// Convert the Map back to an array and sort
-const combinedIndependence = Array.from(itemMap.values())
-  .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
-
+      // Convert the Map back to an array and sort
+      const combinedIndependence = Array.from(itemMap.values()).sort(
+        (a, b) => new Date(b.session_date) - new Date(a.session_date),
+      );
 
       setUserData(user);
       setLogs(supportLogs || []);
@@ -3932,201 +4183,168 @@ const combinedIndependence = Array.from(itemMap.values())
   };
 
   const handleFullProfileExport = async () => {
-  const { format, timeframe, startDate, endDate } = exportConfig;
+    const { format, timeframe, startDate, endDate } = exportConfig;
 
-  if (timeframe === "custom" && (!startDate || !endDate)) {
-    return toast.error("Please select a valid date range");
-  }
-
-  toast.info(`Preparing your ${format.toUpperCase()} export...`);
-
-  try {
-    if (format === "zip") {
-      await generateZipExport(timeframe, startDate, endDate);
-    } else {
-      // PDF Only logic
-      handleExportProfile();
+    if (timeframe === "custom" && (!startDate || !endDate)) {
+      return toast.error("Please select a valid date range");
     }
-    setIsFullExportModalOpen(false);
-  } catch (error) {
-    console.error("Export error:", error);
-    toast.error("Export failed. Please try again.");
-  }
-};
 
-  const generateZipExport = async (timeframe, start, end) => {
-  const zip = new JSZip();
-  const residentName = userData?.service_user_name || "TESTING USER";
-  const folderName = `${residentName}_Export`.replace(/\s+/g, "_");
-  const mainFolder = zip.folder(folderName);
-  const attachmentsFolder = mainFolder.folder("attachments");
+    toast.info(`Preparing your ${format.toUpperCase()} export...`);
 
-  const doc = new jsPDF("p", "mm", "a4");
-  
-  // Colors based on your preferences
-  const creamBackground = [255, 253, 208]; // #FFFDD0
-  const blackText = [0, 0, 0];
-
-  // Apply Cream Background to the entire page
-  doc.setFillColor(...creamBackground);
-  doc.rect(0, 0, doc.internal.pageSize.width, doc.internal.pageSize.height, 'F');
-
-  // --- HEADER SECTION ---
-  doc.setTextColor(...blackText);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.text("Kenley Group", 105, 20, { align: "center" });
-  
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
-  
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.text(residentName.toUpperCase(), 14, 40);
-  
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(`PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`, 14, 46);
-  doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
-
-  // --- SUPPORT LOGS & ATTACHMENTS ---
-  doc.setFont("helvetica", "bold");
-  doc.text("SUPPORT LOGS & ATTACHMENTS", 14, 62);
-
-  autoTable(doc, {
-    startY: 65,
-    head: [['DATE', 'STAFF', 'TYPE', 'DUR', 'NOTES', 'FILE']],
-    body: logs.map(log => [
-      new Date(log.session_date).toLocaleDateString(),
-      log.staff_name || "N/A",
-      log.type || "GENERAL",
-      log.duration || "01:00",
-      log.notes || "N/A",
-      log.file_url ? "View Document" : "N/A"
-    ]),
-    headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
-    bodyStyles: { fillColor: creamBackground, textColor: blackText },
-    alternateRowStyles: { fillColor: [245, 245, 220] }, // Slightly darker cream for stripes
-    theme: 'striped',
-  });
-
-  // --- KEY WORKING SESSIONS ---
-  const currentY = doc.lastAutoTable.finalY + 10;
-  doc.setFont("helvetica", "bold");
-  doc.text("KEY WORKING SESSIONS", 14, currentY);
-
-  autoTable(doc, {
-    startY: currentY + 3,
-    head: [['SESSION TITLE', 'DOC LINK', 'VIDEO LINK']],
-    body: kwsDocs.map(kws => [
-      kws.title || "N/A",
-      kws.doc_url ? "VIEW DOCUMENT" : "N/A",
-      kws.video_url ? "VIEW VIDEO" : "N/A" // Links shown in table
-    ]),
-    headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
-    bodyStyles: { fillColor: creamBackground, textColor: blackText },
-    theme: 'grid',
-  });
-
-  // --- FOOTER SECTION ---
-  const finalY = doc.internal.pageSize.height - 15;
-  doc.setFontSize(8);
-  doc.setTextColor(50);
-  doc.text("01733 567888 - 07429690208 | kenleygroup.co.uk", 105, finalY - 4, { align: "center" });
-  doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, { align: "center" });
-
-  const pdfBlob = doc.output("blob");
-  mainFolder.file("Summary_Report.pdf", pdfBlob);
-
-  // --- FILE ATTACHMENTS (In the ZIP) ---
-  const fetchPromises = [];
-  const addFileToZip = async (url, fileName) => {
     try {
-      const response = await fetch(url);
-      if (!response.ok) return;
-      const blob = await response.blob();
-      attachmentsFolder.file(fileName, blob);
-    } catch (err) {
-      console.error(`Failed to fetch ${fileName}`);
+      if (format === "zip") {
+        await generateZipExport(timeframe, startDate, endDate);
+      } else {
+        // PDF Only logic
+        handleExportProfile();
+      }
+      setIsFullExportModalOpen(false);
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Export failed. Please try again.");
     }
   };
 
-  // Naming Support Logs based on your reference[cite: 4, 5]
-  logs.forEach((log, i) => {
-    if (log.file_url) {
-      const date = new Date(log.session_date).toISOString().split('T')[0];
-      const ext = log.file_url.split('.').pop().split('?')[0];
-      const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
-      fetchPromises.push(addFileToZip(log.file_url, name));
-    }
-  });
+  const generateZipExport = async (timeframe, start, end) => {
+    const zip = new JSZip();
+    const residentName = userData?.service_user_name || "TESTING USER";
+    const folderName = `${residentName}_Export`.replace(/\s+/g, "_");
+    const mainFolder = zip.folder(folderName);
+    const attachmentsFolder = mainFolder.folder("attachments");
 
-  // Naming KWS docs[cite: 4, 5]
-  kwsDocs.forEach((kws, i) => {
-    if (kws.doc_url) {
-      const ext = kws.doc_url.split('.').pop().split('?')[0];
-      const name = `KWS_Doc_${kws.title?.replace(/\s+/g, '_') || i}.${ext}`;
-      fetchPromises.push(addFileToZip(kws.doc_url, name));
-    }
-    // We do NOT add video files to the ZIP to prevent timeout, but the link remains in the PDF
-  });
+    const doc = new jsPDF("p", "mm", "a4");
 
-  await Promise.allSettled(fetchPromises);
-  const content = await zip.generateAsync({ type: "blob" });
-  saveAs(content, `${folderName}.zip`);
-  toast.success("Export successful!");
-};
+    // Colors based on your preferences
+    const creamBackground = [255, 253, 208]; // #FFFDD0
+    const blackText = [0, 0, 0];
 
-  // This function now handles both single URL fields (like about_file_url) and array fields
-  // (like additional_documents)
-  // const handleDeleteItem = async (field, itemToDelete = null) => {
-  //   // itemToDelete is only needed for arrays (additional_documents, etc.)
-  //   const isArray = Array.isArray(userData[field]);
+    // Apply Cream Background to the entire page
+    doc.setFillColor(...creamBackground);
+    doc.rect(
+      0,
+      0,
+      doc.internal.pageSize.width,
+      doc.internal.pageSize.height,
+      "F",
+    );
 
-  //   try {
-  //     // 1. Determine the storage path
-  //     let storagePath = "";
-  //     if (isArray && itemToDelete) {
-  //       storagePath = itemToDelete.file_path;
-  //     } else {
-  //       // For single fields like about_file_url, we need to extract path from URL
-  //       // or ensure you're storing about_file_path in your DB
-  //       const url = userData[field];
-  //       storagePath = url.split("/service-user-intake-docs/")[1];
-  //     }
+    // --- HEADER SECTION ---
+    doc.setTextColor(...blackText);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.text("Kenley Group", 105, 20, { align: "center" });
 
-  //     // 2. Remove from Supabase Storage
-  //     if (storagePath) {
-  //       await supabase.storage
-  //         .from("service-user-intake-docs")
-  //         .remove([storagePath]);
-  //     }
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text("HOMES WITH A HEARTBEAT", 105, 26, { align: "center" });
 
-  //     // 3. Update Database
-  //     let newValue;
-  //     if (isArray) {
-  //       newValue = userData[field].filter(
-  //         (doc) => doc.url !== itemToDelete.url,
-  //       );
-  //     } else {
-  //       newValue = null; // Clear the single field
-  //     }
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(residentName.toUpperCase(), 14, 40);
 
-  //     const { error } = await supabase
-  //       .from("service_user_intake")
-  //       .update({ [field]: newValue })
-  //       .eq("id", id);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(
+      `PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`,
+      14,
+      46,
+    );
+    doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 14, 52);
 
-  //     if (error) throw error;
+    // --- SUPPORT LOGS & ATTACHMENTS ---
+    doc.setFont("helvetica", "bold");
+    doc.text("SUPPORT LOGS & ATTACHMENTS", 14, 62);
 
-  //     setUserData({ ...userData, [field]: newValue });
-  //     toast.success("Item deleted successfully");
-  //   } catch (error) {
-  //     console.error(error);
-  //     toast.error("Failed to delete item");
-  //   }
-  // };
+    autoTable(doc, {
+      startY: 65,
+      head: [["DATE", "STAFF", "TYPE", "DUR", "NOTES", "FILE"]],
+      body: logs.map((log) => [
+        new Date(log.session_date).toLocaleDateString(),
+        log.staff_name || "N/A",
+        log.type || "GENERAL",
+        log.duration || "01:00",
+        log.notes || "N/A",
+        log.file_url ? "View Document" : "N/A",
+      ]),
+      headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+      bodyStyles: { fillColor: creamBackground, textColor: blackText },
+      alternateRowStyles: { fillColor: [245, 245, 220] }, // Slightly darker cream for stripes
+      theme: "striped",
+    });
+
+    // --- KEY WORKING SESSIONS ---
+    const currentY = doc.lastAutoTable.finalY + 10;
+    doc.setFont("helvetica", "bold");
+    doc.text("KEY WORKING SESSIONS", 14, currentY);
+
+    autoTable(doc, {
+      startY: currentY + 3,
+      head: [["SESSION TITLE", "DOC LINK", "VIDEO LINK"]],
+      body: kwsDocs.map((kws) => [
+        kws.title || "N/A",
+        kws.doc_url ? "VIEW DOCUMENT" : "N/A",
+        kws.video_url ? "VIEW VIDEO" : "N/A", // Links shown in table
+      ]),
+      headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+      bodyStyles: { fillColor: creamBackground, textColor: blackText },
+      theme: "grid",
+    });
+
+    // --- FOOTER SECTION ---
+    const finalY = doc.internal.pageSize.height - 15;
+    doc.setFontSize(8);
+    doc.setTextColor(50);
+    doc.text(
+      "01733 567888 - 07429690208 | kenleygroup.co.uk",
+      105,
+      finalY - 4,
+      { align: "center" },
+    );
+    doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 105, finalY, {
+      align: "center",
+    });
+
+    const pdfBlob = doc.output("blob");
+    mainFolder.file("Summary_Report.pdf", pdfBlob);
+
+    // --- FILE ATTACHMENTS (In the ZIP) ---
+    const fetchPromises = [];
+    const addFileToZip = async (url, fileName) => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const blob = await response.blob();
+        attachmentsFolder.file(fileName, blob);
+      } catch (err) {
+        console.error(`Failed to fetch ${fileName}`);
+      }
+    };
+
+    // Naming Support Logs based on your reference[cite: 4, 5]
+    logs.forEach((log, i) => {
+      if (log.file_url) {
+        const date = new Date(log.session_date).toISOString().split("T")[0];
+        const ext = log.file_url.split(".").pop().split("?")[0];
+        const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
+        fetchPromises.push(addFileToZip(log.file_url, name));
+      }
+    });
+
+    // Naming KWS docs[cite: 4, 5]
+    kwsDocs.forEach((kws, i) => {
+      if (kws.doc_url) {
+        const ext = kws.doc_url.split(".").pop().split("?")[0];
+        const name = `KWS_Doc_${kws.title?.replace(/\s+/g, "_") || i}.${ext}`;
+        fetchPromises.push(addFileToZip(kws.doc_url, name));
+      }
+      // We do NOT add video files to the ZIP to prevent timeout, but the link remains in the PDF
+    });
+
+    await Promise.allSettled(fetchPromises);
+    const content = await zip.generateAsync({ type: "blob" });
+    saveAs(content, `${folderName}.zip`);
+    toast.success("Export successful!");
+  };
 
   const handleDeleteItem = async (field, docToDelete) => {
     // 1. Physical Confirmation
@@ -4236,14 +4454,17 @@ const combinedIndependence = Array.from(itemMap.values())
 
   const openDocument = (url) => {
     if (!url) return;
-    
+
     setIsIframeLoading(true); // 1. Trigger loading spinner state
-    
+
     const extension = url.split(".").pop().toLowerCase();
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
     let processedUrl = url;
 
-    if (!nativeBrowsers.includes(extension) && ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)) {
+    if (
+      !nativeBrowsers.includes(extension) &&
+      ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+    ) {
       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
     }
 
@@ -4285,86 +4506,96 @@ const combinedIndependence = Array.from(itemMap.values())
   };
 
   // --- NEW COMPONENT: Independence Timeline ---
-const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
-  <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
-    <div className="flex justify-between items-center border-b border-black/5 pb-6">
-      <div>
-        <h3 className="text-2xl font-black uppercase tracking-tighter text-black">Independence Journey</h3>
-        <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
-          {sessions.length} / 50 Milestones Achieved
-        </p>
+  const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
+    <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
+      <div className="flex justify-between items-center border-b border-black/5 pb-6">
+        <div>
+          <h3 className="text-2xl font-black uppercase tracking-tighter text-black">
+            Independence Journey
+          </h3>
+          <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
+            {sessions.length} / 50 Milestones Achieved
+          </p>
+        </div>
+        <Button
+          onClick={onAddClick}
+          className="bg-black hover:bg-black/80 text-white rounded-full px-6"
+        >
+          <Plus className="mr-2 h-4 w-4" /> Add Independence
+        </Button>
       </div>
-      <Button 
-        onClick={onAddClick}
-        className="bg-black hover:bg-black/80 text-white rounded-full px-6"
-      >
-        <Plus className="mr-2 h-4 w-4" /> Add Independence
-      </Button>
-    </div>
 
-    {/* Progress Bar */}
-    <div className="space-y-2">
-      <div className="flex justify-between text-[10px] font-black uppercase">
-        <span>Current Progress</span>
-        <span>{Math.round(progress)}%</span>
+      {/* Progress Bar */}
+      <div className="space-y-2">
+        <div className="flex justify-between text-[10px] font-black uppercase">
+          <span>Current Progress</span>
+          <span>{Math.round(progress)}%</span>
+        </div>
+        <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+          <div
+            className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
-      <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
-        <div 
-          className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out" 
-          style={{ width: `${progress}%` }} 
-        />
-      </div>
-    </div>
 
-    {/* Vertical Timeline */}
-    <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
-      {sessions.length > 0 ? (
-        sessions.map((doc) => (
-         <div 
-  key={doc.id} 
-  onClick={() => router.push(`/service-users/${id}/independence/${doc.id}`)}
-  className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
->
-            <div className="flex gap-4">
-              <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
-                <div className="w-2 h-2 rounded-full bg-black" />
-              </div>
-              <div className="flex flex-col">
-                {/* Badge to show if it came from a KWS session */}
-                {/* <span className="text-[10px] font-black text-black/40 uppercase">
+      {/* Vertical Timeline */}
+      <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+        {sessions.length > 0 ? (
+          sessions.map((doc) => (
+            <div
+              key={doc.id}
+              onClick={() =>
+                router.push(`/service-users/${id}/independence/${doc.id}`)
+              }
+              className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
+            >
+              <div className="flex gap-4">
+                <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-2 h-2 rounded-full bg-black" />
+                </div>
+                <div className="flex flex-col">
+                  {/* Badge to show if it came from a KWS session */}
+                  {/* <span className="text-[10px] font-black text-black/40 uppercase">
                   {new Date(doc.session_date).toLocaleDateString()}
                   {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
                 </span> */}
-                <h4 className="text-lg font-bold text-black leading-tight">
-                  {doc.kws_name}
-                </h4>
-                {/* This handles notes from both tables: */}
-                {/* <p className="text-xs text-black/60 italic line-clamp-1">
+                  <h4 className="text-lg font-bold text-black leading-tight">
+                    {doc.kws_name}
+                  </h4>
+                  {/* This handles notes from both tables: */}
+                  {/* <p className="text-xs text-black/60 italic line-clamp-1">
                   {doc.service_user_notes || doc.notes || "Milestone achieved"}
                 </p> */}
+                </div>
               </div>
-            </div>
 
-            {/* Only show Edit button if it's from the "Independence Journey" table */}
-              <Link href={`/service-users/${id}/independence/${doc.id}/edit`} onClick={(e) => e.stopPropagation()}>
-                <Button variant="ghost" size="sm" className="border border-black/10 rounded-full 
-                h-8 px-4 text-[10px] font-black uppercase">
+              {/* Only show Edit button if it's from the "Independence Journey" table */}
+              <Link
+                href={`/service-users/${id}/independence/${doc.id}/edit`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="border border-black/10 rounded-full 
+                h-8 px-4 text-[10px] font-black uppercase"
+                >
                   <Edit className="h-3 w-3 mr-2" /> Edit Milestone
                 </Button>
               </Link>
+            </div>
+          ))
+        ) : (
+          <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
+            <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
+              Waiting for first milestone
+            </p>
           </div>
-        ))
-      ) : (
-        <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
-          <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
-            Waiting for first milestone
-          </p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
-  </div>
-);
-
+  );
 
   if (loading)
     return (
@@ -4410,14 +4641,12 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
 
                 {/* NEW: Export Button under Name and Address */}
 
-
-                <Button 
-  onClick={() => setIsFullExportModalOpen(true)}
-  className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-fit px-6"
->
-  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
-</Button>
-
+                <Button
+                  onClick={() => setIsFullExportModalOpen(true)}
+                  className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-fit px-6"
+                >
+                  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
+                </Button>
               </div>
             </div>
           </div>
@@ -4459,7 +4688,11 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
           </div>
         </div>
 
-        <Tabs defaultValue="about" className="space-y-6">
+        <Tabs
+          value={activeTab}
+          onValueChange={handleTabChange}
+          className="space-y-6"
+        >
           <TabsList className="bg-[#e8e1d6] p-1 border border-[#e1dbd2] overflow-x-auto justify-start h-auto">
             <TabsTrigger
               value="about"
@@ -4495,7 +4728,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
               value="personal_independence"
               className="data-[state=active]:bg-black data-[state=active]:text-white"
             >
-              Personal Independence
+              Independence Journey
             </TabsTrigger>
             <TabsTrigger
               value="kws"
@@ -4505,769 +4738,91 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
             </TabsTrigger>
           </TabsList>
 
-          {/* ABOUT TAB */}
-          {/* <TabsContent value="about">
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-black" /> About Me
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {userData?.about_file_url ? (
-                  <div className="flex flex-col gap-3">
-                    <p className="text-[11px] text-slate-500 font-medium italic">
-                      "Primary record for service user intake and background."
-                    </p>
-                    <div className="flex gap-2 w-full">
-                      <Button
-                        className="flex-1 bg-black hover:bg-[#FFFDF6] hover:text-black font-bold text-xs py-5"
-                        onClick={() => openDocument(userData.about_file_url)}
-                      >
-                        <ExternalLink className="mr-2 h-4 w-4" /> VIEW ABOUT
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        className="px-4"
-                        onClick={() => handleDeleteItem("about_file_url")}
-                      >
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center bg-white">
-                    <Upload className="h-8 w-8 text-slate-300 mb-2" />
-                    <p className="text-[10px] font-bold text-slate-400 uppercase mb-3 text-center">
-                      No About Document Found
-                    </p>
-                    <label className="w-full">
-                      <Input
-                        type="file"
-                        className="hidden"
-                        onChange={(e) => handleFileUpload(e, "about_file")}
-                      />
-                      <div className="bg-black text-white text-[10px] font-black py-3 rounded-lg 
-                      text-center cursor-pointer hover:bg-white hover:text-black  transition-colors">
-                        UPLOAD NOW
-                      </div>
-                    </label>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent> */}
-
+          {/* CLEAN REDIRECTED TABS CONTENT */}
           <TabsContent value="about">
-  {/* Check if manual profile information is present in DB */}
-  {userData?.dob || userData?.ni_number || userData?.contact_number || userData?.email ? (
-    <div className="space-y-6">
-      {/* Profile & Demographic Information Grid */}
-      <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-        <CardHeader className="pb-2 border-b border-black/5">
-          <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-            <User className="h-4 w-4 text-black" /> Personal Details
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium text-slate-800">
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Date of Birth</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5">{userData.dob || "—"}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Gender</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">{userData.gender || "—"}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">National Insurance Number</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 uppercase font-mono tracking-wide">{userData.ni_number || "—"}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Contact Number</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2">
-              <Phone size={12} className="text-slate-400" /> {userData.contact_number || "—"}
-            </p>
-          </div>
-          <div className="space-y-1 md:col-span-2">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Email Address</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2 lowercase">
-              <Mail size={12} className="text-slate-400" /> {userData.email || "—"}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Ethnic Origin Group</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">{userData.ethnic_group || "—"}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Ethnic Origin Country</span>
-            <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">{userData.ethnic_origin || "—"}</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Next of Kin Profile Information */}
-      {userData?.nok_name && (
-        <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-          <CardHeader className="pb-2 border-b border-black/5">
-            <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-              <Users className="h-4 w-4 text-black" /> Next of Kin Details
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium text-slate-800">
-            <div className="space-y-1">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Full Name</span>
-              <p className="bg-white p-2.5 rounded-lg border border-black/5">{userData.nok_name}</p>
-            </div>
-            <div className="space-y-1">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Relationship</span>
-              <p className="bg-white p-2.5 rounded-lg border border-black/5 capitalize">{userData.nok_relationship || "—"}</p>
-            </div>
-            <div className="space-y-1">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Emergency Phone</span>
-              <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2">
-                <Phone size={12} className="text-slate-400" /> {userData.nok_phone || "—"}
-              </p>
-            </div>
-            <div className="space-y-1">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Email Address</span>
-              <p className="bg-white p-2.5 rounded-lg border border-black/5 flex items-center gap-2 lowecase">
-                <Mail size={12} className="text-slate-400" /> {userData.nok_email || "—"}
-              </p>
-            </div>
-            <div className="space-y-1 md:col-span-2">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Postal Address</span>
-              <p className="bg-white p-2.5 rounded-lg border border-black/5">{userData.nok_address || "—"}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  ) : userData?.about_file_url ? (
-    /* Fallback display option: If info is absent, render the active primary document module */
-    <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-          <FileText className="h-4 w-4 text-black" /> About Me
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col gap-3">
-          <p className="text-[11px] text-slate-500 font-medium italic">
-            "Primary record for service user intake and background."
-          </p>
-          <div className="flex gap-2 w-full">
-            <Button
-              className="flex-1 bg-black hover:bg-[#FFFDF6] hover:text-black font-bold text-xs py-5"
-              onClick={() => openDocument(userData.about_file_url)}
-            >
-              <ExternalLink className="mr-2 h-4 w-4" /> VIEW ABOUT
-            </Button>
-            <Button
-              variant="destructive"
-              className="px-4"
-              onClick={() => handleDeleteItem("about_file_url")}
-            >
-              <Trash2 size={16} />
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  ) : (
-    /* Notification Module: Shown when both metadata inputs and files are completely missing */
-    <div className="border border-dashed border-red-300 rounded-xl p-8 flex flex-col items-center bg-red-50/40 text-center">
-      <ShieldAlert className="h-10 w-10 text-red-500 mb-3" />
-      <h3 className="text-xs font-black uppercase tracking-wider text-red-900 mb-1">
-        Missing Profile Records
-      </h3>
-      <p className="text-[11px] font-medium text-slate-500 max-w-sm mb-5">
-        No formal identity info fields or uploaded background documentation file has been added for this service user.
-      </p>
-      <label className="w-full max-w-xs">
-        <Input
-          type="file"
-          className="hidden"
-          onChange={(e) => handleFileUpload(e, "about_file")}
-        />
-        <div className="bg-black text-white text-[10px] font-black py-3 rounded-lg 
-        text-center cursor-pointer hover:bg-white hover:text-black transition-colors shadow-sm">
-          UPLOAD ABOUT FILE NOW
-        </div>
-      </label>
-    </div>
-  )}
-</TabsContent>
-
-          {/* TAB: SUPPORT LOGS */}
-          <TabsContent value="logs">
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-              <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
-                  <ClipboardList className="w-4 h-4" /> Session History
-                </CardTitle>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    {logs.length > 0 && (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        className="h-9"
-                        onClick={() => {
-                          setDeleteAllTarget("logs");
-                          setIsDeleteAllModalOpen(true);
-                        }}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
-                      </Button>
-                    )}
-                  </div>
-
-                  {/* DEDICATED SORTING SELECT */}
-                  <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
-                    <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">
-                      Sort By
-                    </Label>
-                    <select
-                      className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
-                      value={`${sortConfig.key}-${sortConfig.direction}`}
-                      onChange={(e) => {
-                        const [key, direction] = e.target.value.split("-");
-                        setSortConfig({ key, direction });
-                      }}
-                    >
-                      <option value="session_date-desc">
-                        Date: Newest to Oldest
-                      </option>
-                      <option value="session_date-asc">
-                        Date: Oldest to Newest
-                      </option>
-                      <option value="support_worker_name-asc">
-                        Staff: A to Z
-                      </option>
-                      <option value="support_worker_name-desc">
-                        Staff: Z to A
-                      </option>
-                      <option value="session_type-asc">Type: A to Z</option>
-                      <option value="session_type-desc">Type: Z to A</option>
-                    </select>
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsExportModalOpen(true)}
-                    className="border-black text-black hover:bg-[#FFFDD0] h-9"
-                  >
-                    <Download className="mr-2 h-4 w-4" /> Export
-                  </Button>
-
-                  <Link href={`/service-users/${id}/add`}>
-                    <Button
-                      variant="outline"
-                      className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9"
-                    >
-                      <Plus className="mr-2 h-4 w-4" /> Add Support Log
-                    </Button>
-                  </Link>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-6">
-                {logs.length > 0 ? (
-                  <div className="overflow-hidden border border-[#e1dbd2] rounded-xl bg-white shadow-sm">
-  <table className="w-full text-left text-sm border-collapse border border-[#e1dbd2]">
-    <thead>
-      <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-        {/* Added border-r to all headers for vertical lines */}
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Edit</th>
-        <th
-  className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
-  onClick={toggleSortOrder}
->
-  {/* Changed flex items-center to flex-col items-start */}
-  <div className="flex flex-col items-start leading-tight">
-    <span className="flex items-center gap-1 font-semibold">
-      Support Date {sortOrder === "asc" ? "↑" : "↓"}
-    </span>
-    {/* Removed ml-1 since it's now on a new line underneath */}
-    <span className="text-[8px] opacity-50">
-      ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-    </span>
-  </div>
-</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Details</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Support Type</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
-        {/* <th className="py-4 px-4 border-r border-[#e1dbd2]">Follow-Up Date</th> */}
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
-        <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
-        <th className="py-4 px-4 text-right">Delete</th>
-      </tr>
-    </thead>
-    <tbody className="divide-y divide-[#e1dbd2]">
-      {sortedLogs.map((log) => (
-        <tr
-          key={log.id}
-          className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
-          onClick={() => setSelectedLog(log)}
-        >
-          {/* Added border-r to all cells for vertical lines */}
-          <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-black hover:bg-[#ece6de]"
-              onClick={() => router.push(`/service-users/${log.id}/editSupport`)}
-            >
-              <Edit className="h-4 w-4" />
-            </Button>
-          </td>
-
-          <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
-            {new Date(log.session_date).toLocaleDateString()}
-          </td>
-
-          <td 
-  className="py-4 px-4 text-xs text-gray-600 max-w-lg whitespace-normal line-clamp-6 border-r border-[#e1dbd2]" 
-  title={log.notes}
->
-  {log.notes}
-</td>
-
-          <td className="py-4 px-4 border-r border-[#e1dbd2]">
-            <Badge variant="outline" className="text-[10px] uppercase border-black text-black">
-              {log.session_type}
-            </Badge>
-          </td>
-
-          <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2]">{log.session_mode}</td>
-          
-          <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">{log.duration}</td>
-          
-          {/* <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">{log.follow_up_date}</td> */}
-
-          <td className="py-4 px-4 border-r border-[#e1dbd2]">
-            {log.file_url ? (
-              <div className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit">
-                <FileText className="w-3 h-3" /> View
-              </div>
-            ) : (
-              <span className="text-[10px] text-gray-400 italic">None</span>
-            )}
-          </td>
-
-          {/* THE COPY BUTTON */}
-          <td className="py-4 px-4 border-r border-[#e1dbd2] relative" onClick={(e) => e.stopPropagation()}>
-  <Button
-    variant="ghost"
-    size="sm"
-    className={`h-8 px-2 transition-all ${
-      copiedId === log.id ? "text-black bg-green-50" : "text-black hover:bg-[#ece6de]"
-    }`}
-    onClick={() => handleCopy(log)}
-  >
-    {copiedId === log.id ? (
-      <>
-        <Check className="h-3 w-3 mr-1" />
-        <span className="text-[10px]">Copied</span>
-      </>
-    ) : (
-      <>
-        <Copy className="h-3 w-3 mr-1" />
-        <span className="text-[10px]">Copy</span>
-      </>
-    )}
-  </Button>
-</td>
-
-          <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">
-            {log.support_worker_name}
-          </td>
-
-          <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-red-600 hover:bg-red-50"
-              onClick={() => handleDeleteLog(log)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
-                ) : (
-                  <div className="text-center py-12 text-muted-foreground italic text-sm">
-                    No support logs found for this resident.
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* DOCUMENTS TAB */}
-          <TabsContent value="documents">
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-              <CardHeader>
-                {/* Example for Document Section */}
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-bold text-black flex items-center gap-2">
-                    <FileText size={20} /> Additional Documents
-                  </h3>
-                  <Button
-                    onClick={() => {
-                      setUploadTargetField("additional_documents");
-                      setIsUploadModalsOpen(true);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
-                  >
-                    <Plus size={16} className="mr-1" /> Add Document
-                  </Button>
-                </div>
-              </CardHeader>
-
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {userData.additional_documents?.map((doc, i) => (
-                  <DocCard
-                    key={i}
-                    title={doc.name || `Document ${i + 1}`}
-                    url={doc.url}
-                    onDelete={() =>
-                      handleDeleteItem("additional_documents", doc)
-                    }
-                  />
-                )) || (
-                  <p className="col-span-2 text-center py-6 italic text-gray-400">
-                    No documents found.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Independence_passport TAB */}
-          <TabsContent value="Independence_passport">
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-              <CardHeader>
-                {/* Example for Independence Passport Section */}
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-bold text-black flex items-center gap-2">
-                    <FileText size={20} /> Independence Passport
-                  </h3>
-                  <Button
-                    onClick={() => {
-                      setUploadTargetField("Independence_passport");
-                      setIsUploadModalsOpen(true);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
-                  >
-                    <Plus size={16} className="mr-1" /> Add Document
-                  </Button>
-                </div>
-              </CardHeader>
-
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {userData.Independence_passport?.map((doc, i) => (
-                  <DocCard
-                    key={i}
-                    title={doc.name || `Independence Passport Doc ${i + 1}`}
-                    url={doc.url}
-                    onDelete={() =>
-                      handleDeleteItem("Independence_passport", doc)
-                    }
-                  />
-                )) || (
-                  <p className="col-span-2 text-center py-6 italic text-gray-400">
-                    Independence Passport documents.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* ONBOARDING TAB */}
-          <TabsContent value="onboarding">
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-              <CardHeader>
-                {/* Example for Onboarding Section */}
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-bold text-black flex items-center gap-2">
-                    <FileText size={20} /> Onboarding Documents
-                  </h3>
-                  <Button
-                    onClick={() => {
-                      setUploadTargetField("onboarding_documents");
-                      setIsUploadModalsOpen(true);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
-                  >
-                    <Plus size={16} className="mr-1" /> Add Document
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {userData.onboarding_documents?.map((doc, i) => (
-                  <DocCard
-                    key={i}
-                    title={doc.name || `Onboarding Doc ${i + 1}`}
-                    url={doc.url}
-                    onDelete={() =>
-                      handleDeleteItem("onboarding_documents", doc)
-                    }
-                  />
-                )) || (
-                  <p className="col-span-2 text-center py-6 italic text-gray-400">
-                    No onboarding documents.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* <TabsContent value="personal_independence">
-            <IndependenceTimeline 
-              sessions={kwsDocs} 
-              progress={progressPercentage} 
+            <AboutMeTab
+              userData={userData}
+              handleFileUpload={handleFileUpload}
+              isUploadingDoc={isUploadingDoc}
+              handleDeleteItem={handleDeleteItem}
+              openDocument={openDocument} // <-- Added this line to pass down the viewer logic
             />
-          </TabsContent> */}
+          </TabsContent>
+
+          <TabsContent value="logs">
+            <SupportLogsTab
+              logs={logs} // <-- Added
+              id={id} // <-- Added
+              sortOrder={sortOrder} // <-- Added
+              router={router} // <-- Added
+              sortedLogs={sortedLogs}
+              setSelectedLog={setSelectedLog}
+              handleDeleteLog={handleDeleteLog}
+              handleCopy={handleCopy}
+              copiedId={copiedId}
+              setIsExportModalOpen={setIsExportModalOpen}
+              setDeleteAllTarget={setDeleteAllTarget}
+              setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
+              toggleSortOrder={toggleSortOrder}
+              sortConfig={sortConfig}
+              setSortConfig={setSortConfig} // <-- Added
+            />
+          </TabsContent>
+
+          <TabsContent value="documents">
+            <DocumentsTab
+              userData={userData}
+              setUploadTargetField={setUploadTargetField}
+              setIsUploadModalsOpen={setIsUploadModalsOpen}
+              handleDeleteItem={handleDeleteItem}
+              openDocument={openDocument} // <-- Added this line to route the viewer handler
+            />
+          </TabsContent>
+
+          <TabsContent value="Independence_passport">
+            <IndependencePassportTab
+              userData={userData}
+              setUploadTargetField={setUploadTargetField}
+              setIsUploadModalsOpen={setIsUploadModalsOpen}
+              handleDeleteItem={handleDeleteItem}
+              openDocument={openDocument} // <-- Added this line to pass down the viewer logic
+            />
+          </TabsContent>
+
+          <TabsContent value="onboarding">
+            <OnboardingDocumentsTab
+              userData={userData}
+              setUploadTargetField={setUploadTargetField}
+              setIsUploadModalsOpen={setIsUploadModalsOpen}
+              handleDeleteItem={handleDeleteItem}
+            />
+          </TabsContent>
 
           <TabsContent value="personal_independence">
-  <IndependenceTimeline 
-    id={id} 
-    sessions={independenceMilestones} 
-    progress={progressPercentage} 
-    onAddClick={() => router.push(`/service-users/${id}/independence/new`)}
-  />
-</TabsContent>
+            <IndependenceJourneyTab
+              id={id}
+              independenceMilestones={independenceMilestones}
+              progressPercentage={progressPercentage}
+              router={router}
+              IndependenceTimeline={IndependenceTimeline} // <-- Pass the component function directly here
+            />
+          </TabsContent>
 
-          {/* KWS TAB (Integrated logic) */}
           <TabsContent value="kws">
-            <div className="border border-black shadow-sm bg-[#FFFDD0] p-8 rounded-2xl">
-              <div className="flex justify-between items-center mb-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-black">
-                    Key Working Sessions
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    Audit trail of session evidence and documents
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {kwsDocs.length > 0 && (
-                    <Button
-                      variant="destructive"
-                      onClick={() => {
-                        setDeleteAllTarget("kws");
-                        setIsDeleteAllModalOpen(true);
-                      }}
-                    >
-                      <Trash2 size={20} className="mr-2" /> Delete All Sessions
-                    </Button>
-                  )}
-                  {/* Existing New Session Record Button... */}
-
-                  <Button
-                    onClick={() => setIsUploadModalOpen(true)}
-                    className=" text-white"
-                  >
-                    <Plus size={20} className="mr-2" /> New Session Record
-                  </Button>
-                </div>
-              </div>
-
-              <div className="border rounded-xl bg-white overflow-hidden shadow-sm">
-                {/* --- KWS Table Layout (Around Line 750) --- */}
-                <div className="border rounded-xl bg-white overflow-hidden shadow-sm">
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-[#fcfcfc] border-b border-[#e1dbd2]">
-                      <tr>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black">
-                          Title
-                        </th>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black">
-                          Attachment
-                        </th>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
-                          Media
-                        </th>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
-                          Service User Sign
-                        </th>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
-                          Support Worker Sign
-                        </th>
-                        <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-right">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#f7f2e9]">
-                      {kwsDocs.map((doc) => (
-                        <tr
-                          key={doc.id}
-                          className="hover:bg-[#f1f8f5]/50 transition-colors group"
-                        >
-                          <td className="p-4 text-sm font-bold text-black">
-                            {doc.kws_name}
-                          </td>
-
-                          <td className="p-4">
-                            {doc.doc_url && (
-                              <Button
-                                variant="ghost"
-                                className="h-7 text-[10px] font-black bg-[#f1f8f5] text-black"
-                                onClick={() => openDocument(doc.doc_url)}
-                              >
-                                <FileText className="w-3.5 h-3.5 mr-1" /> VIEW
-                                DOC
-                              </Button>
-                            )}
-                          </td>
-
-                          <td className="p-4 text-center">
-                            {doc.media_url && (
-                              <div
-                                className="relative h-10 w-16 mx-auto bg-black rounded cursor-pointer overflow-hidden group/media"
-                                onClick={() => setViewingMedia(doc.media_url)}
-                              >
-                                <Play className="absolute inset-0 m-auto text-white w-3 h-3 fill-white z-10" />
-                                <video
-                                  src={doc.media_url}
-                                  className="object-cover w-full h-full opacity-60"
-                                />
-                              </div>
-                            )}
-                          </td>
-
-                          {/* Service User Signature Column */}
-                          <td className="p-4 text-center">
-                            {doc.service_user_signature ? (
-                              <div className="relative inline-block group/sig">
-                                <img
-                                  src={doc.service_user_signature}
-                                  alt="Sign"
-                                  className="h-8 border bg-white rounded mx-auto cursor-pointer hover:border-blue-400 transition-all"
-                                />
-                                <button
-                                  onClick={() => {
-                                    setSigningContext({
-                                      logId: doc.id,
-                                      type: "user",
-                                      table: "kws",
-                                    });
-                                    setIsSignatureModalOpen(true);
-                                  }}
-                                  className="absolute -top-2 -right-2 bg-blue-600 text-white p-1 rounded-full opacity-0 group-hover/sig:opacity-100 transition-opacity shadow-lg"
-                                  title="Edit Signature"
-                                >
-                                  <Edit size={10} />
-                                </button>
-                              </div>
-                            ) : (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-[10px] h-7 border-dashed border-black/30"
-                                onClick={() => {
-                                  setSigningContext({
-                                    logId: doc.id,
-                                    type: "user",
-                                    table: "kws",
-                                  });
-                                  setIsSignatureModalOpen(true);
-                                }}
-                              >
-                                Sign
-                              </Button>
-                            )}
-                          </td>
-
-                          {/* Support Worker Signature Column */}
-                          <td className="p-4 text-center">
-                            {doc.support_worker_signature ? (
-                              <div className="relative inline-block group/sig">
-                                <img
-                                  src={doc.support_worker_signature}
-                                  alt="Sign"
-                                  className="h-8 border bg-white rounded mx-auto cursor-pointer hover:border-blue-400 transition-all"
-                                />
-                                <button
-                                  onClick={() => {
-                                    setSigningContext({
-                                      logId: doc.id,
-                                      type: "worker",
-                                      table: "kws",
-                                    });
-                                    setIsSignatureModalOpen(true);
-                                  }}
-                                  className="absolute -top-2 -right-2 bg-blue-600 text-white p-1 rounded-full opacity-0 group-hover/sig:opacity-100 transition-opacity shadow-lg"
-                                  title="Edit Signature"
-                                >
-                                  <Edit size={10} />
-                                </button>
-                              </div>
-                            ) : (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-[10px] h-7 border-dashed border-black/30"
-                                onClick={() => {
-                                  setSigningContext({
-                                    logId: doc.id,
-                                    type: "worker",
-                                    table: "kws",
-                                  });
-                                  setIsSignatureModalOpen(true);
-                                }}
-                              >
-                                Sign
-                              </Button>
-                            )}
-                          </td>
-
-                          <td className="p-4 text-right">
-                            <div className="flex justify-end gap-1">
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="h-8 w-8 text-black"
-                                onClick={() => {
-                                  setEditingId(doc.id);
-                                  setKwsName(doc.kws_name);
-                                  setDocUrl(doc.doc_url);
-                                  setMediaUrl(doc.media_url);
-                                  setIsUploadModalOpen(true);
-                                }}
-                              >
-                                <Edit size={15} />
-                              </Button>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="h-8 w-8 text-red-500"
-                                onClick={() => setDocToDelete(doc)}
-                              >
-                                <Trash2 size={15} />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            <KeyWorkingSessionsTab
+              kwsDocs={kwsDocs}
+              setIsUploadModalOpen={setIsUploadModalOpen}
+              setSelectedKWSId={setSelectedKWSId}
+              setEditingId={setEditingId}
+              setKwsName={setKwsName}
+              setDocUrl={setDocUrl}
+              setMediaUrl={setMediaUrl}
+              setSessionDate={setSessionDate}
+              setViewingMedia={setViewingMedia}
+              setDocToDelete={setDocToDelete}
+              setDeleteAllTarget={setDeleteAllTarget}
+              setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
+            />
           </TabsContent>
         </Tabs>
 
@@ -5601,7 +5156,7 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <p className="text-sm font-bold text-black">
                         {selectedLog.follow_up_date}
                       </p>
-                  </div>
+                    </div>
                     <div>
                       <Label className="text-[10px] font-black uppercase text-gray-400">
                         Session Mode
@@ -5609,9 +5164,8 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
                       <p className="text-sm font-bold capitalize text-black">
                         {selectedLog.session_mode}
                       </p>
+                    </div>
                   </div>
-                  </div>
-
 
                   <div className="bg-[#fcfcfc] border border-[#e1dbd2] p-4 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
@@ -5870,141 +5424,186 @@ const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
           </DialogContent>
         </Dialog>
 
-        <Dialog open={isFullExportModalOpen} onOpenChange={setIsFullExportModalOpen}>
-  <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
-    <DialogHeader>
-      <DialogTitle className="text-xl font-bold text-black flex items-center gap-2">
-        <FileText /> Export Options
-      </DialogTitle>
-      <DialogDescription>
-        Select the format and date range for the resident's full record.
-      </DialogDescription>
-    </DialogHeader>
+        <Dialog
+          open={isFullExportModalOpen}
+          onOpenChange={setIsFullExportModalOpen}
+        >
+          <DialogContent className="sm:max-w-md bg-[#fdfbf7] border-black">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold text-black flex items-center gap-2">
+                <FileText /> Export Options
+              </DialogTitle>
+              <DialogDescription>
+                Select the format and date range for the resident's full record.
+              </DialogDescription>
+            </DialogHeader>
 
-    <div className="space-y-6 py-4">
-      {/* 1. Format Selection */}
-      <div className="space-y-3">
-        <Label className="text-[10px] font-black uppercase text-gray-400">File Format</Label>
-        <div className="flex gap-3">
-          <Button
-            variant={exportConfig.format === "pdf" ? "default" : "outline"}
-            className={exportConfig.format === "pdf" ? "bg-black flex-1" : "flex-1 border-black"}
-            onClick={() => setExportConfig({ ...exportConfig, format: "pdf" })}
-          >
-            PDF Only
-          </Button>
-          <Button
-            variant={exportConfig.format === "zip" ? "default" : "outline"}
-            className={exportConfig.format === "zip" ? "bg-black flex-1" : "flex-1 border-black"}
-            onClick={() => setExportConfig({ ...exportConfig, format: "zip" })}
-          >
-            ZIP Bundle (Inc. Media)
-          </Button>
-        </div>
-      </div>
-
-      {/* 2. Timeframe Selection */}
-      <div className="space-y-3">
-        <Label className="text-[10px] font-black uppercase text-gray-400">Timeframe</Label>
-        <div className="flex gap-3">
-          <Button
-            variant={exportConfig.timeframe === "all" ? "secondary" : "outline"}
-            className={`flex-1 ${exportConfig.timeframe === "all" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
-            onClick={() => setExportConfig({ ...exportConfig, timeframe: "all" })}
-          >
-            Export All
-          </Button>
-          <Button
-            variant={exportConfig.timeframe === "custom" ? "secondary" : "outline"}
-            className={`flex-1 ${exportConfig.timeframe === "custom" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
-            onClick={() => setExportConfig({ ...exportConfig, timeframe: "custom" })}
-          >
-            Custom Range
-          </Button>
-        </div>
-      </div>
-
-      {/* 3. Date Inputs (Conditional) */}
-      {exportConfig.timeframe === "custom" && (
-        <div className="grid grid-cols-2 gap-4 p-4 bg-white border border-black/10 rounded-xl animate-in fade-in slide-in-from-top-2">
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold">Start Date</Label>
-            <Input 
-              type="date" 
-              value={exportConfig.startDate}
-              onChange={(e) => setExportConfig({ ...exportConfig, startDate: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold">End Date</Label>
-            <Input 
-              type="date" 
-              value={exportConfig.endDate}
-              onChange={(e) => setExportConfig({ ...exportConfig, endDate: e.target.value })}
-            />
-          </div>
-        </div>
-      )}
-    </div>
-
-    <DialogFooter className="bg-[#f7f2e9] -m-6 p-6 mt-2">
-      <Button variant="ghost" onClick={() => setIsFullExportModalOpen(false)}>
-        Cancel
-      </Button>
-      <Button 
-        className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black px-8"
-        onClick={handleFullProfileExport}
-      >
-        Generate {exportConfig.format.toUpperCase()}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
-
-      {/* Document View Modal */}
-      <Dialog 
-        open={previewCtx.isOpen} 
-        onOpenChange={(open) => {
-          if (!open) {
-            setPreviewCtx({ isOpen: false, url: "" });
-            setIsIframeLoading(false);
-          }
-        }}
-      >
-        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col bg-white overflow-hidden border border-black/20">
-          <DialogHeader className="p-4 border-b border-black/10 bg-[#f7f2e9]">
-            <DialogTitle className="text-sm font-bold tracking-wider uppercase">Document Preview</DialogTitle>
-          </DialogHeader>
-          <div className="flex-1 w-full h-full bg-zinc-100 relative">
-            
-            {/* Loading Indicator Overlay */}
-            {isIframeLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-black" />
-                <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">Fetching Document Context...</p>
+            <div className="space-y-6 py-4">
+              {/* 1. Format Selection */}
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black uppercase text-gray-400">
+                  File Format
+                </Label>
+                <div className="flex gap-3">
+                  <Button
+                    variant={
+                      exportConfig.format === "pdf" ? "default" : "outline"
+                    }
+                    className={
+                      exportConfig.format === "pdf"
+                        ? "bg-black flex-1"
+                        : "flex-1 border-black"
+                    }
+                    onClick={() =>
+                      setExportConfig({ ...exportConfig, format: "pdf" })
+                    }
+                  >
+                    PDF Only
+                  </Button>
+                  <Button
+                    variant={
+                      exportConfig.format === "zip" ? "default" : "outline"
+                    }
+                    className={
+                      exportConfig.format === "zip"
+                        ? "bg-black flex-1"
+                        : "flex-1 border-black"
+                    }
+                    onClick={() =>
+                      setExportConfig({ ...exportConfig, format: "zip" })
+                    }
+                  >
+                    ZIP Bundle (Inc. Media)
+                  </Button>
+                </div>
               </div>
-            )}
 
-            {previewCtx.url ? (
-              <iframe
-                src={previewCtx.url}
-                title="Document Viewer"
-                className="w-full h-full border-none"
-                onLoad={() => setIsIframeLoading(false)} // Turn off loading indicator when browser finishes rendering
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full text-xs text-gray-400 italic">
-                No active document resource selected.
+              {/* 2. Timeframe Selection */}
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black uppercase text-gray-400">
+                  Timeframe
+                </Label>
+                <div className="flex gap-3">
+                  <Button
+                    variant={
+                      exportConfig.timeframe === "all" ? "secondary" : "outline"
+                    }
+                    className={`flex-1 ${exportConfig.timeframe === "all" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+                    onClick={() =>
+                      setExportConfig({ ...exportConfig, timeframe: "all" })
+                    }
+                  >
+                    Export All
+                  </Button>
+                  <Button
+                    variant={
+                      exportConfig.timeframe === "custom"
+                        ? "secondary"
+                        : "outline"
+                    }
+                    className={`flex-1 ${exportConfig.timeframe === "custom" ? "bg-[#FFFDD0] border-black" : "border-gray-200"}`}
+                    onClick={() =>
+                      setExportConfig({ ...exportConfig, timeframe: "custom" })
+                    }
+                  >
+                    Custom Range
+                  </Button>
+                </div>
               </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
 
+              {/* 3. Date Inputs (Conditional) */}
+              {exportConfig.timeframe === "custom" && (
+                <div className="grid grid-cols-2 gap-4 p-4 bg-white border border-black/10 rounded-xl animate-in fade-in slide-in-from-top-2">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold">Start Date</Label>
+                    <Input
+                      type="date"
+                      value={exportConfig.startDate}
+                      onChange={(e) =>
+                        setExportConfig({
+                          ...exportConfig,
+                          startDate: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold">End Date</Label>
+                    <Input
+                      type="date"
+                      value={exportConfig.endDate}
+                      onChange={(e) =>
+                        setExportConfig({
+                          ...exportConfig,
+                          endDate: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
 
+            <DialogFooter className="bg-[#f7f2e9] -m-6 p-6 mt-2">
+              <Button
+                variant="ghost"
+                onClick={() => setIsFullExportModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black px-8"
+                onClick={handleFullProfileExport}
+              >
+                Generate {exportConfig.format.toUpperCase()}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
+        {/* Document View Modal */}
+        <Dialog
+          open={previewCtx.isOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPreviewCtx({ isOpen: false, url: "" });
+              setIsIframeLoading(false);
+            }
+          }}
+        >
+          <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col bg-white overflow-hidden border border-black/20">
+            <DialogHeader className="p-4 border-b border-black/10 bg-[#f7f2e9]">
+              <DialogTitle className="text-sm font-bold tracking-wider uppercase">
+                Document Preview
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 w-full h-full bg-zinc-100 relative">
+              {/* Loading Indicator Overlay */}
+              {isIframeLoading && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
+                  <Loader2 className="h-8 w-8 animate-spin text-black" />
+                  <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
+                    Fetching Document Context...
+                  </p>
+                </div>
+              )}
+
+              {previewCtx.url ? (
+                <iframe
+                  src={previewCtx.url}
+                  title="Document Viewer"
+                  className="w-full h-full border-none"
+                  onLoad={() => setIsIframeLoading(false)} // Turn off loading indicator when browser finishes rendering
+                />
+              ) : (
+                <div className="flex items-center justify-center h-full text-xs text-gray-400 italic">
+                  No active document resource selected.
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
-    
   );
 }
