@@ -310,6 +310,7 @@ const navSections = [
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
+      { title: "Ceo Tab", url: "/ceoTab", icon: Shield }
     ],
   },
 ];

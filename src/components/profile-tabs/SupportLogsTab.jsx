@@ -367,55 +367,55 @@ export default function SupportLogsTab({
   const [isImporting, setIsImporting] = useState(false);
 
   // Read PDF, send to backend parser, and save to Supabase
-  // const handleFileImport = async (e) => {
-  //   const file = e.target.files?.[0];
-  //   if (!file) return;
+  const handleFileImport = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  //   setIsImporting(true);
+    setIsImporting(true);
 
-  //   try {
-  //     // 1. Read file straight into an ArrayBuffer
-  //     const arrayBuffer = await file.arrayBuffer();
+    try {
+      // 1. Read file straight into an ArrayBuffer
+      const arrayBuffer = await file.arrayBuffer();
 
-  //     // 2. Send raw binary data in body, use headers for metadata
-  //     const response = await fetch("/api/import-pdf-logs", {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/pdf",
-  //         "x-service-user-id": id, // Pass the resident ID here safely
-  //       },
-  //       body: arrayBuffer,
-  //     });
+      // 2. Send raw binary data in body, use headers for metadata
+      const response = await fetch("/api/import-pdf-logs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/pdf",
+          "x-service-user-id": id, // Pass the resident ID here safely
+        },
+        body: arrayBuffer,
+      });
 
-  //     // Check if response is JSON before parsing to prevent the "Unexpected token" crash
-  //     const contentType = response.headers.get("content-type");
-  //     if (!contentType || !contentType.includes("application/json")) {
-  //       const textError = await response.text();
-  //       console.error("Server raw response:", textError);
-  //       throw new Error("Server returned a non-JSON error. Check server logs.");
-  //     }
+      // Check if response is JSON before parsing to prevent the "Unexpected token" crash
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        const textError = await response.text();
+        console.error("Server raw response:", textError);
+        throw new Error("Server returned a non-JSON error. Check server logs.");
+      }
 
-  //     const result = await response.json();
+      const result = await response.json();
 
-  //     if (!response.ok) {
-  //       throw new Error(result.error || "Failed to process PDF matching entries.");
-  //     }
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to process PDF matching entries.");
+      }
 
-  //     alert(`Successfully imported ${result.count} support log entries directly to Supabase!`);
+      alert(`Successfully imported ${result.count} support log entries directly to Supabase!`);
       
-  //     if (router) {
-  //       router.refresh();
-  //     } else {
-  //       window.location.reload();
-  //     }
-  //   } catch (error) {
-  //     console.error("Import Error:", error);
-  //     alert(`Import failed: ${error.message}`);
-  //   } finally {
-  //     setIsImporting(false);
-  //     if (fileInputRef.current) fileInputRef.current.value = "";
-  //   }
-  // };
+      if (router) {
+        router.refresh();
+      } else {
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error("Import Error:", error);
+      alert(`Import failed: ${error.message}`);
+    } finally {
+      setIsImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -477,7 +477,7 @@ export default function SupportLogsTab({
               disabled={isImporting}
             />
             
-            <Button
+            {/* <Button
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
               className="border-black text-black hover:bg-[#FFFDD0] h-9"
@@ -492,7 +492,7 @@ export default function SupportLogsTab({
                   <Upload className="mr-2 h-4 w-4" /> Import PDF
                 </>
               )}
-            </Button>
+            </Button> */}
 
             <Button
               variant="outline"
