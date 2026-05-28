@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { LayoutDashboard, ClipboardCheck, MapPin, ArrowRight, Building2 } from "lucide-react";
+import {
+  LayoutDashboard,
+  ClipboardCheck,
+  MapPin,
+  ArrowRight,
+  Building2,
+  Ticket,
+} from "lucide-react";
 import { NEXT_SCHEDULED } from "@/features/audit/auditData";
 
 const TiltCard = ({ href, badge, title, description, icon, accent, meta }) => {
@@ -18,7 +25,7 @@ const TiltCard = ({ href, badge, title, description, icon, accent, meta }) => {
   const handleMouse = (e) => {
     const rect = ref.current?.getBoundingClientRect();
     if (!rect) return;
-    
+
     // Calculate position relative to the center of the card
     x.set(e.clientX - rect.left - rect.width / 2);
     y.set(e.clientY - rect.top - rect.height / 2);
@@ -47,7 +54,7 @@ const TiltCard = ({ href, badge, title, description, icon, accent, meta }) => {
             className={`pointer-events-none absolute -inset-1 rounded-3xl opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-60 ${accent}`}
             aria-hidden
           />
-          
+
           <div className="relative flex h-full flex-col gap-6">
             <div className="flex items-start justify-between">
               <div className="rounded-2xl border border-black/10 bg-background/60 p-3 backdrop-blur">
@@ -59,8 +66,12 @@ const TiltCard = ({ href, badge, title, description, icon, accent, meta }) => {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                {title}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {description}
+              </p>
             </div>
 
             {meta && <div className="mt-auto">{meta}</div>}
@@ -88,8 +99,11 @@ const page = () => {
           <Link href="/" className="text-lg font-extrabold tracking-tight">
             Kenley Group
           </Link>
-          <Link href="/dashboard" className="text-xs font-medium text-muted-foreground hover:text-foreground">
-            Skip to Dashboard →
+          <Link
+            href="/dashboard"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            Go to Dashboard →
           </Link>
         </header>
 
@@ -113,7 +127,11 @@ const page = () => {
 
         <div className="grid flex-1 gap-6 sm:grid-cols-2">
           {/* ERP Dashboard Card */}
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.6 }}
+          >
             <TiltCard
               href="/dashboard"
               badge="Operations"
@@ -123,18 +141,27 @@ const page = () => {
               accent="bg-gradient-to-br from-primary/30 to-warning/30"
               meta={
                 <div className="flex flex-wrap gap-2">
-                  {["Properties", "Service users", "Compliance", "Reports"].map((t) => (
-                    <span key={t} className="rounded-full border border-black/10 bg-background/60 px-2.5 py-1 text-[11px] font-medium">
-                      {t}
-                    </span>
-                  ))}
+                  {["Properties", "Service users", "Compliance", "Reports"].map(
+                    (t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border border-black/10 bg-background/60 px-2.5 py-1 text-[11px] font-medium"
+                      >
+                        {t}
+                      </span>
+                    ),
+                  )}
                 </div>
               }
             />
           </motion.div>
 
           {/* Audit Card */}
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
             <TiltCard
               href="/audit"
               badge="On-site"
@@ -161,7 +188,11 @@ const page = () => {
             />
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
             <TiltCard
               href="/support-logs"
               badge="On-site"
@@ -188,17 +219,35 @@ const page = () => {
             />
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
             <TiltCard
               href="/personal-independence"
               badge="On-site"
               title="Personal Independence Journey"
               description="Mobile-first inspection flow for Support logs"
               icon={<ClipboardCheck className="h-7 w-7" />}
-              accent="bg-gradient-to-br from-success/30 to-info/30" 
+              accent="bg-gradient-to-br from-success/30 to-info/30"
             />
           </motion.div>
 
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
+            <TiltCard
+              href="/tickets"
+              badge="Kenley Desk"
+              title="Ticketing & Scan System"
+              description="Log new issues manually or parse documents via the OCR cleanup pipeline."
+              icon={<Ticket className="h-7 w-7" />}
+              accent="bg-gradient-to-br from-indigo-500/20 via-slate-800/40 to-emerald-500/20"
+            />
+          </motion.div>
         </div>
 
         <footer className="mt-12 text-center text-xs text-muted-foreground">
