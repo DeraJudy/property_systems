@@ -1,22 +1,26 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import Navbar from "@/components/Navbar";
 
-// Initialize Supabase Client (Replace with your actual env variables)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export default function Ticket() {
-  // Navigation States: 'selection' | 'scanning' | 'form'
+  // Navigation Routing States: 'selection' | 'camera_stream' | 'camera_preview' | 'form'
   const [view, setView] = useState("selection");
-
-  // Loading & Session States
   const [loading, setLoading] = useState(false);
-  const [currentUser, setCurrentUser] = useState("loading_user@kenley.com"); // Mocking active auth user
+  const [currentUser, setCurrentUser] = useState("");
+  
+  // Camera & Image Stream Capturing References
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const [capturedImage, setCapturedImage] = useState(null);
 
-  // Form Field States
   const [formData, setFormData] = useState({
     fromUser: "",
     writtenBy: "",
@@ -24,53 +28,101 @@ export default function Ticket() {
     type: "Bug",
     status: "Open",
     priority: "Medium",
-    description: "",
   });
 
-  // Mock fetching active logged-in user on mount
+  // Initialize Tiptap WYSIWYG Engine (Empty by default)
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content: "",
+    editorProps: {
+      attributes: {
+        class: "prose prose-sm prose-stone max-w-none focus:outline-none min-h-[180px] p-4 text-zinc-100 bg-zinc-950 outline-none rounded-md border border-zinc-800 focus:border-amber-500/50 transition",
+      },
+    },
+  });
+
   useEffect(() => {
     async function getAuthUser() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
       if (user?.email) {
         setCurrentUser(user.email);
         setFormData((prev) => ({ ...prev, writtenBy: user.email }));
       } else {
-        // Fallback fallback text for demo if no active session
-        setFormData((prev) => ({
-          ...prev,
-          writtenBy: "active_staff@kenley.com",
-        }));
+        setFormData((prev) => ({ ...prev, writtenBy: "active_staff@kenley.com" }));
       }
     }
     getAuthUser();
   }, []);
 
-  // Simulating the Document Scan & Automated Cleanup
-  const handleMockScan = () => {
-    setView("scanning");
-    setLoading(true);
-
-    // Simulating background OCR, image de-skewing, and text extraction
-    setTimeout(() => {
-      const extractedText = `[CRITICAL SYSTEM SCAN ERROR LOG]\nTimestamp: 2026-05-28\nError: Database timeout exception during batch payroll update.\nResolution Steps Attempted: Cold server reboot failed to clear deadlock. Data sanitization routine performed successfully.`;
-
-      setFormData((prev) => ({
-        ...prev,
-        subject: "Automated System Scan - Error Logs",
-        description: `<div><strong>Scanned Document Output (Cleaned & Sanitized):</strong><br/><pre>${extractedText}</pre></div>`,
-      }));
-      setLoading(false);
-    }, 2000);
+  // Activating Device Camera Hardware Layer
+  const startCamera = async () => {
+    setView("camera_stream");
+    setCapturedImage(null);
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" }, 
+        audio: false,
+      });
+      streamRef.current = mediaStream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+      }
+    } catch (err) {
+      alert("Hardware Interface Failure: Unable to access camera system.");
+      setView("selection");
+    }
   };
 
-  // Submit Data to Supabase
+  // Stop active hardware video frame capture loops
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+  };
+
+  // Capturing the Video Frame into a Canvas Asset Matrix
+  const captureSnapshot = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas.getContext("2d");
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg");
+      setCapturedImage(dataUrl);
+      stopCamera();
+      setView("camera_preview");
+    }
+  };
+
+  // Inject content payloads directly into active text area structures
+  const handleAcceptScanPayload = () => {
+    setView("form");
+    setFormData((prev) => ({
+      ...prev,
+      subject: `Automated Document Scan - ${new Date().toLocaleDateString()}`,
+    }));
+    
+    if (editor) {
+      editor.commands.setContent(`
+        <h3></h3>
+        <p></p>
+      `);
+    }
+  };
+
   const handleSubmitTicket = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    if (!editor) return;
 
-    const { data, error } = await supabase.from("tickets").insert([
+    setLoading(true);
+    const rawHtmlDescription = editor.getHTML();
+
+    const { error } = await supabase.from("tickets").insert([
       {
         from_user: formData.fromUser,
         written_by: formData.writtenBy,
@@ -78,18 +130,21 @@ export default function Ticket() {
         type: formData.type,
         status: formData.status,
         priority: formData.priority,
-        description: formData.description,
+        description: rawHtmlDescription,
+        scan_attachment_url: capturedImage || null,
       },
     ]);
 
-    setLoading(false);
+    setLoading(true);
 
     if (error) {
       alert(`Error creating ticket: ${error.message}`);
+      setLoading(false);
     } else {
       alert("Ticket successfully created inside Kenley Core!");
-      // Reset view
       setView("selection");
+      setCapturedImage(null);
+      editor.commands.setContent("");
       setFormData({
         fromUser: "",
         writtenBy: currentUser,
@@ -97,179 +152,166 @@ export default function Ticket() {
         type: "Bug",
         status: "Open",
         priority: "Medium",
-        description: "",
       });
+      setLoading(false);
     }
   };
 
   return (
-    <main>
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-amber-200 selection:text-zinc-900">
       <Navbar />
 
-      <div className="max-w-4xl mx-auto p-6 bg-slate-900 text-slate-100 rounded-lg shadow-xl border border-slate-800 my-10">
-        {/* PHASE 1: INITIAL CHOOSE NAVIGATION */}
+      <canvas ref={canvasRef} className="hidden" />
+
+      <div className="max-w-4xl mx-auto p-8 bg-zinc-900 text-zinc-100 rounded-xl shadow-2xl border border-zinc-800/80 my-10">
+        
+        {/* PHASE 1: ROUTE ENTRY SELECTION BLOCK */}
         {view === "selection" && (
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-bold mb-2 text-white">
-              Kenley Ticket Management
-            </h2>
-            <p className="text-slate-400 mb-8">
-              Choose an action method to populate your ticket pipeline.
+          <div className="text-center py-16">
+            <h2 className="text-3xl font-bold mb-3 text-amber-100 tracking-tight">Kenley Ticket Management</h2>
+            <p className="text-zinc-400 mb-10 max-w-md mx-auto text-sm tracking-wide">
+              Deploy structural issue logs or ingest physical documentation assets directly into the core engine pipeline.
             </p>
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setView("form")}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 transition text-white rounded font-medium shadow"
+            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-sm mx-auto">
+              <button 
+                type="button" 
+                onClick={() => setView("form")} 
+                className="w-full px-6 py-3.5 bg-zinc-800 hover:bg-zinc-700 hover:text-amber-100 border border-zinc-700 transition rounded-md font-medium text-sm shadow-md"
               >
-                Standard Ticket Form
+                Create Ticket
               </button>
-              <button
-                onClick={handleMockScan}
-                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 transition text-white rounded font-medium shadow flex items-center gap-2"
+              <button 
+                type="button" 
+                onClick={startCamera} 
+                className="w-full px-6 py-3.5 bg-amber-50 hover:bg-amber-100 text-zinc-900 transition rounded-md font-semibold text-sm shadow-md flex items-center justify-center gap-2"
               >
-                ⚡ Scan Document / File
+                Scan Document
               </button>
             </div>
           </div>
         )}
 
-        {/* PHASE 2: SCANNING INTERMEDIATE CONFIRMATION STEP */}
-        {view === "scanning" && (
-          <div className="py-6">
-            <h3 className="text-xl font-semibold mb-4 text-emerald-400">
-              Document Scan Engine Processing...
-            </h3>
-            {loading ? (
-              <div className="flex items-center justify-center p-12 bg-slate-950 rounded border border-dashed border-slate-700">
-                <span className="animate-pulse text-slate-400">
-                  OCR running: Enhancing contrast & cleaning background noise...
-                </span>
+        {/* PHASE 2: CAMERA CAPTURE HUB */}
+        {view === "camera_stream" && (
+          <div className="py-4 text-center">
+            <h3 className="text-lg font-medium mb-4 text-amber-200/90 tracking-wide">Target Scanning Window</h3>
+            <div className="relative max-w-xl mx-auto rounded-lg overflow-hidden border border-zinc-800 bg-black shadow-inner">
+              <video ref={videoRef} autoPlay playsInline className="w-full h-auto object-cover" />
+              <div className="absolute inset-0 border-[24px] border-zinc-950/60 pointer-events-none flex items-center justify-center">
+                <div className="w-full h-full border border-amber-400/30 rounded-sm" />
               </div>
-            ) : (
-              <div className="bg-slate-950 p-6 rounded border border-slate-800">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">
-                  Cleaned Data Preview:
-                </h4>
-                <div
-                  className="p-4 bg-slate-900 rounded border border-slate-700 font-mono text-sm mb-6"
-                  dangerouslySetInnerHTML={{ __html: formData.description }}
-                />
+            </div>
+            <div className="flex justify-center gap-3 mt-8">
+              <button 
+                type="button" 
+                onClick={captureSnapshot} 
+                className="px-6 py-3 bg-amber-50 hover:bg-amber-100 text-zinc-900 font-semibold text-sm rounded-md shadow transition"
+              >
+                📸 Capture Snapshot Frame
+              </button>
+              <button 
+                type="button" 
+                onClick={() => { stopCamera(); setView("selection"); }} 
+                className="px-5 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-sm rounded-md transition"
+              >
+                Cancel Ingestion
+              </button>
+            </div>
+          </div>
+        )}
 
-                <p className="text-sm text-slate-300 mb-4 font-medium">
-                  Do you want to proceed with this scanned document/file?
-                </p>
+        {/* PHASE 3: INTERMEDIATE SNAPSHOT PREVIEW STRUCT */}
+        {view === "camera_preview" && (
+          <div className="py-4 text-center">
+            <h3 className="text-xl font-medium mb-2 text-amber-100">Review Image Asset Data</h3>
+            <p className="text-xs text-zinc-400 mb-8">Verify text legibility before parsing asset to processing fields.</p>
+            
+            <div className="max-w-md mx-auto bg-zinc-950 p-3 rounded-lg border border-zinc-800 shadow-xl">
+              {capturedImage && (
+                <img src={capturedImage} alt="Captured Document Preview Log" className="w-full h-auto rounded border border-zinc-800 object-contain max-h-72" />
+              )}
+            </div>
 
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setView("form")}
-                    className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 transition text-white rounded font-medium text-sm"
-                  >
-                    Yes, Proceed to Ticket Form
-                  </button>
-                  <button
-                    onClick={() => setView("selection")}
-                    className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 transition text-slate-300 rounded font-medium text-sm"
-                  >
-                    Cancel / Reject Scan
-                  </button>
+            <div className="flex justify-center gap-3 mt-8">
+              <button 
+                type="button" 
+                onClick={handleAcceptScanPayload} 
+                className="px-6 py-3 bg-amber-50 hover:bg-amber-100 text-zinc-900 font-semibold text-sm rounded-md shadow transition"
+              >
+                Yes, Proceed with Document
+              </button>
+              <button 
+                type="button" 
+                onClick={startCamera} 
+                className="px-5 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm rounded-md transition border border-zinc-700"
+              >
+                🔄 Redo Snapshot Frame
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* PHASE 4: TICKETING VIEW FORM */}
+        {view === "form" && (
+          <form onSubmit={handleSubmitTicket} className="space-y-6 py-9">
+            <div className="flex justify-between items-center border-b border-zinc-800 pb-5">
+              <h2 className="text-xl font-semibold text-amber-100 tracking-wide">Create New Kenley Ticket</h2>
+              <button 
+                type="button" 
+                onClick={() => { stopCamera(); setView("selection"); }} 
+                className="text-xs text-zinc-400 hover:text-amber-100 border border-zinc-800 bg-zinc-950 px-3 py-2 rounded-md transition"
+              >
+                ← Back to Core Menu
+              </button>
+            </div>
+
+            {/* Injected Hardware Asset Thumbnail Preview Layer */}
+            {capturedImage && (
+              <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800/80 flex flex-col md:flex-row items-center gap-4">
+                <div className="w-20 h-20 rounded border border-zinc-800 bg-zinc-900 overflow-hidden flex-shrink-0">
+                  <img src={capturedImage} alt="Ingested Preview attachment" className="w-full h-full object-cover" />
                 </div>
+                <div className="text-center md:text-left">
+                  <h4 className="text-sm font-medium text-amber-200/90">Hardware Scan Connected</h4>
+                  <p className="text-xs text-zinc-400 mt-1 max-w-md leading-relaxed">
+                    Captured frame data is locked to the ticket pipeline and will upload seamlessly upon log creation.
+                  </p>
+                </div>
+                <button 
+                  type="button" 
+                  onClick={() => setCapturedImage(null)} 
+                  className="ml-auto text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 px-3 py-2 rounded transition"
+                >
+                  Detach Scan
+                </button>
               </div>
             )}
-          </div>
-        )}
 
-        {/* PHASE 3: MAIN TICKETING FORM */}
-        {view === "form" && (
-          <form onSubmit={handleSubmitTicket} className="space-y-6">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-              <h2 className="text-xl font-bold text-white">
-                Create New Kenley Ticket
-              </h2>
-              <button
-                type="button"
-                onClick={() => setView("selection")}
-                className="text-sm text-slate-400 hover:text-white transition"
-              >
-                ← Back to Main Options
-              </button>
-            </div>
-
-            {/* Form Meta Fields Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  From (Requester)
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Name or email of individual requesting assistance"
-                  value={formData.fromUser}
-                  onChange={(e) =>
-                    setFormData({ ...formData, fromUser: e.target.value })
-                  }
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded px-3 py-2 text-sm text-slate-100 outline-none transition"
-                />
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">From (Requester)</label>
+                <input type="text" required placeholder="" value={formData.fromUser} onChange={(e) => setFormData({ ...formData, fromUser: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  Written-By (Logged In Active Agent)
-                </label>
-                <input
-                  type="text"
-                  disabled
-                  value={formData.writtenBy}
-                  className="w-full bg-slate-800/50 border border-slate-800 rounded px-3 py-2 text-sm text-slate-400 outline-none cursor-not-allowed"
-                />
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Written-By</label>
+                <input type="text" disabled value={formData.writtenBy} className="w-full bg-zinc-800/30 border border-zinc-800/50 rounded px-3 py-2.5 text-sm text-zinc-500 outline-none cursor-not-allowed" />
               </div>
-
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  Subject
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Summarize the core problem..."
-                  value={formData.subject}
-                  onChange={(e) =>
-                    setFormData({ ...formData, subject: e.target.value })
-                  }
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded px-3 py-2 text-sm text-slate-100 outline-none transition"
-                />
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Subject Heading</label>
+                <input type="text" required placeholder="" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  Type
-                </label>
-                <select
-                  value={formData.type}
-                  onChange={(e) =>
-                    setFormData({ ...formData, type: e.target.value })
-                  }
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded px-3 py-2 text-sm text-slate-100 outline-none transition"
-                >
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Issue Logging Type</label>
+                <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition bg-zinc-950">
                   <option>Bug</option>
                   <option>Feature Request</option>
                   <option>IT Support</option>
                   <option>Billing</option>
-                  <option>Finance</option>
                 </select>
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  Priority
-                </label>
-                <select
-                  value={formData.priority}
-                  onChange={(e) =>
-                    setFormData({ ...formData, priority: e.target.value })
-                  }
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded px-3 py-2 text-sm text-slate-100 outline-none transition"
-                >
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Priority Scale</label>
+                <select value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition bg-zinc-950">
                   <option>Low</option>
                   <option>Medium</option>
                   <option>High</option>
@@ -278,170 +320,30 @@ export default function Ticket() {
               </div>
             </div>
 
-            {/* Description Container Matching the Image Toolbar Layout */}
+            {/* TIPTAP RICH EDITOR MODULE */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                Description <span className="text-red-500">*</span>
+              <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">
+                Pipeline Issue Description <span className="text-amber-400/80">*</span>
               </label>
-              <div className="w-full border border-slate-800 rounded bg-slate-950 flex flex-col overflow-hidden focus-within:border-indigo-500 transition">
-                {/* WYSIWYG Editable Area Box */}
-                <textarea
-                  required
-                  value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  placeholder="Enter details here or use the automated document scanner tool..."
-                  rows={6}
-                  className="w-full bg-slate-950 text-slate-100 p-4 text-sm outline-none resize-y border-b border-slate-800"
-                />
-
-                {/* Toolbar Tier 1 (Formatting Options) */}
-                <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded font-bold"
-                  >
-                    B
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded italic"
-                  >
-                    I
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded underline"
-                  >
-                    U
-                  </button>
-                  <div className="h-4 w-px bg-slate-700 mx-1"></div>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    H₁
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    H₂
-                  </button>
-                  <div className="h-4 w-px bg-slate-700 mx-1"></div>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded flex items-center"
-                  >
-                    A<span className="text-[9px] align-bottom ml-0.5">▼</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="p-0.5 px-1 bg-slate-800 hover:bg-slate-700 hover:text-white rounded text-[10px] font-mono"
-                  >
-                    A
-                  </button>
-                  <div className="h-4 w-px bg-slate-700 mx-1"></div>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    ☰
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    ⦗⦘
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    🔗
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    🖼️
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    📅
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    {"{ }"}
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded text-red-400"
-                  >
-                    Tx
-                  </button>
-                  <button
-                    type="button"
-                    className="p-1 hover:bg-slate-800 hover:text-white rounded"
-                  >
-                    ↺
-                  </button>
-                </div>
-
-                {/* Toolbar Tier 2 (System Utilities Pane) */}
-                <div className="flex items-center gap-3 px-3 py-2 bg-slate-900 text-slate-400 text-sm">
-                  <button
-                    type="button"
-                    title="AI Assist"
-                    className="p-1 hover:text-indigo-400 rounded transition font-bold text-xs border border-slate-700 px-2 bg-slate-950"
-                  >
-                    A
-                  </button>
-                  <button
-                    type="button"
-                    title="Add File Attachment"
-                    className="hover:text-white transition"
-                  >
-                    📎
-                  </button>
-                  <button
-                    type="button"
-                    title="Canned Templates"
-                    className="hover:text-white transition"
-                  >
-                    ⭐
-                  </button>
-                  <button
-                    type="button"
-                    title="Knowledge Base Help"
-                    className="hover:text-white transition"
-                  >
-                    📖
-                  </button>
-                </div>
+              <div className="w-full flex flex-col">
+                <EditorContent editor={editor} />
               </div>
             </div>
 
-            {/* Form Processing Submission Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setView("selection")}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 transition text-slate-300 rounded text-sm font-medium"
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/60">
+              <button 
+                type="button" 
+                onClick={() => { stopCamera(); setView("selection"); }} 
+                className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded text-sm font-medium transition"
               >
-                Cancel
+                Cancel Process
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition text-white rounded text-sm font-medium shadow"
+                className="px-5 py-2.5 bg-amber-50 hover:bg-amber-100 disabled:opacity-40 text-zinc-900 rounded text-sm font-semibold shadow-md transition"
               >
-                {loading ? "Saving to Database..." : "Submit Kenley Ticket"}
+                {loading ? "Syncing..." : "Submit Ticket Engine"}
               </button>
             </div>
           </form>

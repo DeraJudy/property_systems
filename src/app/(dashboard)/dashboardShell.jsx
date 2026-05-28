@@ -66,7 +66,12 @@ const navSections = [
       { title: "Repository", url: "/repository", icon: FileArchiveIcon },
       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
-      { title: "Inbox", url: "/inbox", icon: BellIcon },
+      // { title: "Inbox", url: "/inbox", icon: BellIcon },
+      { title: "Permissions", url: "/permissions", icon: ShieldCheck },
+            { title: "Shared Links", url: "/links", icon: Link2 },
+            { title: "Compliance", url: "/compliance", icon: Shield },
+            { title: "Ceo Inbox", url: "/ceoTab", icon: Shield }
+
     ],
   },
   // {
