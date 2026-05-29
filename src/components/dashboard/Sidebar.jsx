@@ -287,11 +287,11 @@ import {
   Sun,
   FileArchiveIcon, 
   BellIcon,
-  File, 
+  File, Inbox,
   HardDriveUpload,
   DownloadCloud,
   ChevronLeft,
-  ChevronRight
+  ChevronRight, Mailbox, ClipboardCheck
 } from "lucide-react";
 
 const navSections = [
@@ -310,7 +310,8 @@ const navSections = [
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
-      { title: "Ceo Inbox", url: "/ceoTab", icon: Shield }
+      { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },
+      { title: "Quality Assurance", url: "/qualityAssurance", icon: ClipboardCheck },
     ],
   },
 ];
