@@ -427,20 +427,20 @@ export default function SupportLogsTab({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-wrap items-center gap-3">
               {logs?.length > 0 && (
-                // <Button
-                //   variant="destructive"
-                //   size="sm"
-                //   className="h-9 opacity-50 cursor-not-allowed pointer-events-none"
-                //   disabled={true}
-                //   onClick={() => {
-                //     setDeleteAllTarget("logs");
-                //     setIsDeleteAllModalOpen(true);
-                //   }}
+                //<Button
+                // variant="destructive"
+                //  size="sm"
+                //  className="h-9 opacity-50 cursor-not-allowed pointer-events-none"
+                //  disabled={true}
+                //  onClick={() => {
+                //    setDeleteAllTarget("logs");
+                //    setIsDeleteAllModalOpen(true);
+                //  }}
                 // >
-                //   <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
+                //  <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
                 // </Button>
 
-                <Button
+      <Button
                    variant="destructive"
                    size="sm"
                    className="h-9"
