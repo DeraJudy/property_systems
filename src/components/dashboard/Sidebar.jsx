@@ -311,7 +311,9 @@ const navSections = [
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },
-      { title: "Quality Assurance", url: "/qualityAssurance", icon: ClipboardCheck },
+      // { title: "Quality Assurance", url: "/qualityAssurance", icon: ClipboardCheck },
+      { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck}
+
     ],
   },
 ];

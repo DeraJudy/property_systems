@@ -1780,7 +1780,6 @@
 //   );
 // }
 
-
 // "use client";
 
 // import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -2101,19 +2100,19 @@
 
 //         {/* Action Buttons: Refresh -> Export -> Add New User */}
 //         <div className="flex flex-wrap gap-3">
-//           <Button variant="outline" className="h-11 bg-white border-b-4 
-//           border-gray-300 active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all 
+//           <Button variant="outline" className="h-11 bg-white border-b-4
+//           border-gray-300 active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all
 //           font-bold" >
 //             <RefreshCw className="mr-2 h-4 w-4 text-[#123d2b]" /> Refresh
 //           </Button>
-//           <Button variant="outline" className="h-11 bg-white border-b-4 border-gray-300 
-//           active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all font-bold" 
+//           <Button variant="outline" className="h-11 bg-white border-b-4 border-gray-300
+//           active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all font-bold"
 //           >
 //             <FileSpreadsheet className="mr-2 h-4 w-4 text-[#123d2b]" /> Export
 //           </Button>
-//           <Button className="h-11 bg-black text-white hover:bg-[#123d2b] 
-//           border-b-4 border-gray-800 hover:border-[#0a2419] active:border-b-0 
-//           active:translate-y-1 transition-all font-bold shadow-lg" 
+//           <Button className="h-11 bg-black text-white hover:bg-[#123d2b]
+//           border-b-4 border-gray-800 hover:border-[#0a2419] active:border-b-0
+//           active:translate-y-1 transition-all font-bold shadow-lg"
 //           onClick={() => router.push("/addServiceUser")}>
 //             <Plus className="mr-2 h-5 w-5" /> Add New User
 //           </Button>
@@ -2121,11 +2120,11 @@
 //       </div>
 
 //       {/* --- COMMAND TOOLBAR (Raycast Style) --- */}
-//       <div className="sticky top-4 z-30 bg-white/80 backdrop-blur-xl border border-black/5 rounded-2xl 
+//       <div className="sticky top-4 z-30 bg-white/80 backdrop-blur-xl border border-black/5 rounded-2xl
 //       p-2 shadow-2xl shadow-black/5 flex flex-col md:flex-row justify-between items-center gap-3">
 //         <div className="flex items-center justify-between gap-3 w-full md:w-auto">
 //           {/* <div className="relative flex-1 md:w-100 group">
-//             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30 
+//             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30
 //             group-focus-within:text-black transition-colors" />
 //             <Input
 //               placeholder="Search by name or property..."
@@ -2526,7 +2525,6 @@
 //   );
 // }
 
-
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -2548,7 +2546,9 @@ import {
   FileText,
   ArrowLeft,
   ChevronRight,
-  User, RefreshCw, FileSpreadsheet,
+  User,
+  RefreshCw,
+  FileSpreadsheet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -2847,28 +2847,37 @@ export default function ServiceUserList() {
 
         {/* Action Buttons: Refresh -> Export -> Add New User */}
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" className="h-11 bg-white border-b-4 
+          <Button
+            variant="outline"
+            className="h-11 bg-white border-b-4 
           border-gray-300 active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all 
-          font-bold" >
+          font-bold"
+          >
             <RefreshCw className="mr-2 h-4 w-4 text-[#123d2b]" /> Refresh
           </Button>
-          <Button variant="outline" className="h-11 bg-white border-b-4 border-gray-300 
-          active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all font-bold" 
+          <Button
+            variant="outline"
+            className="h-11 bg-white border-b-4 border-gray-300 
+          active:border-b-0 active:translate-y-1 hover:bg-[#FFFDD0] transition-all font-bold"
           >
             <FileSpreadsheet className="mr-2 h-4 w-4 text-[#123d2b]" /> Export
           </Button>
-          <Button className="h-11 bg-black text-white hover:bg-[#123d2b] 
+          <Button
+            className="h-11 bg-black text-white hover:bg-[#123d2b] 
           border-b-4 border-gray-800 hover:border-[#0a2419] active:border-b-0 
-          active:translate-y-1 transition-all font-bold shadow-lg" 
-          onClick={() => router.push("/addServiceUser")}>
+          active:translate-y-1 transition-all font-bold shadow-lg"
+            onClick={() => router.push("/addServiceUser")}
+          >
             <Plus className="mr-2 h-5 w-5" /> Add New User
           </Button>
         </div>
       </div>
 
       {/* --- COMMAND TOOLBAR (Raycast Style) --- */}
-      <div className="sticky top-4 z-30 bg-white/80 backdrop-blur-xl border border-black/5 rounded-2xl 
-      p-2 shadow-2xl shadow-black/5 flex flex-col md:flex-row justify-between items-center gap-3">
+      <div
+        className="sticky top-4 z-30 bg-white/80 backdrop-blur-xl border border-black/5 rounded-2xl 
+      p-2 shadow-2xl shadow-black/5 flex flex-col md:flex-row justify-between items-center gap-3"
+      >
         <div className="flex items-center justify-between gap-3 w-full md:w-auto">
           {/* <div className="relative flex-1 md:w-100 group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30 
@@ -2901,7 +2910,6 @@ export default function ServiceUserList() {
             ))}
           </div>
         </div>
-
       </div>
 
       {loading ? (
@@ -3035,170 +3043,190 @@ export default function ServiceUserList() {
             </motion.div>
           )}
 
-          {/* --- LIST VIEW (Vercel Style Table) --- */}
           {/* --- LIST VIEW (Mobile Friendly & Responsive) --- */}
-{viewMode === "list" && (
-  <motion.div
-    key="list-view"
-    initial={{ opacity: 0, x: 20 }}
-    animate={{ opacity: 1, x: 0 }}
-    exit={{ opacity: 0, x: -20 }}
-  >
-    <Card className="border-black/5 bg-white shadow-xl shadow-black/2 overflow-hidden rounded-3xl">
-      <CardContent className="p-0">
-        {/* Scrollable wrapper for mobile accessibility */}
-        <div className="overflow-x-auto scrollbar-hide">
-          <Table className="min-width-[800px] w-full">
-            <TableHeader className="bg-slate-50/50">
-              <TableRow className="border-black/5 hover:bg-transparent">
-                <TableHead className="text-black font-black uppercase text-[10px] tracking-widest py-5 px-4 md:px-8">
-                  Resident Name
-                </TableHead>
-                {/* Hidden on very small screens, visible from 'sm' up */}
-                <TableHead className="hidden sm:table-cell text-black font-black uppercase text-[10px] tracking-widest">
-                  Document Vault
-                </TableHead>
-                <TableHead className="hidden sm:table-cell text-black font-black uppercase text-[10px] tracking-widest">
-                  Property
-                </TableHead>
-                {/* Hidden on mobile, visible from 'md' up */}
-                <TableHead className="hidden md:table-cell text-black font-black uppercase text-[10px] tracking-widest">
-                  Status
-                </TableHead>
-                <TableHead className="text-right text-black font-black uppercase text-[10px] tracking-widest px-4 md:px-8">
-                  Actions
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {serviceUsers.map((user) => (
-                <TableRow
-                  key={user.id}
-                  className="border-black/5 group hover:bg-slate-50/80 transition-colors"
-                >
-                  <TableCell
-                    className="py-5 px-4 md:px-8 cursor-pointer"
-                    onClick={() => router.push(`/service-users/${user.id}`)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 md:h-10 md:w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-slate-950 text-[#FFFDD0] text-[10px] font-black group-hover:scale-110 transition-transform shrink-0">
-                        {user.profile_image_url ? (
-                          <img
-                            src={user.profile_image_url}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          getInitials(user.service_user_name)
-                        )}
-                      </div>
-                      <span className="font-black text-black uppercase tracking-tight text-xs md:text-sm 
-                      truncate max-w-30 md:max-w-none">
-                        {user.service_user_name}
-                      </span>
-                    </div>
-                  </TableCell>
-                  
-                  {/* Document Count - Hidden on mobile */}
-                  <TableCell className="hidden sm:table-cell">
-                    <div className="flex items-center gap-2">
-                      <FileText size={14} className="text-black/20" />
-                      <span className="text-xs font-bold text-gray-600">
-                        {getFileCount(user)}{" "}
-                        <span className="text-[10px] text-gray-400">Files</span>
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge
-                      variant="outline"
-                      className="bg-white border-black/10 font-bold text-[9px] md:text-[10px] uppercase px-2 md:px-3 py-1 text-gray-500 rounded-full shadow-sm whitespace-nowrap"
-                    >
-                      {user.property_name || "Unassigned"}
-                    </Badge>
-                  </TableCell>
-
-                  {/* Status - Hidden on tablet/mobile */}
-                  <TableCell className="hidden md:table-cell">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`h-2 w-2 rounded-full ${user.status === "Active" ? "bg-emerald-500" : "bg-slate-300"}`}
-                      />
-                      <span className="text-[10px] font-black uppercase text-black">
-                        {user.status || "Active"}
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="text-right px-4 md:px-8">
-                    <div className="flex justify-end gap-1 md:gap-2">
-                      {/* View Button - Always visible */}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => router.push(`/service-users/${user.id}`)}
-                        className="h-8 w-8 md:h-9 md:w-9 rounded-xl hover:bg-black hover:text-white"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      
-                      {/* Grouping Edit/Delete in a Popover for cleaner mobile UI */}
-                      <div className="md:flex hidden gap-1 md:gap-2">
-                         <Link href={`/service-users/${user.id}/edit`}>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-9 w-9 rounded-xl hover:bg-black hover:text-white"
+          {viewMode === "list" && (
+            <motion.div
+              key="list-view"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+            >
+              <Card className="border-black/5 bg-white shadow-xl shadow-black/2 overflow-hidden rounded-3xl">
+                <CardContent className="p-0">
+                  {/* Scrollable wrapper for mobile accessibility */}
+                  <div className="overflow-x-auto scrollbar-hide">
+                    <Table className="min-width-[800px] w-full">
+                      <TableHeader className="bg-slate-50/50">
+                        <TableRow className="border-black/5 hover:bg-transparent">
+                          <TableHead className="text-black font-black uppercase text-[10px] tracking-widest py-5 px-4 md:px-8">
+                            Resident Name
+                          </TableHead>
+                          {/* Hidden on very small screens, visible from 'sm' up */}
+                          <TableHead className="hidden sm:table-cell text-black font-black uppercase text-[10px] tracking-widest">
+                            Document Vault
+                          </TableHead>
+                          <TableHead className="hidden sm:table-cell text-black font-black uppercase text-[10px] tracking-widest">
+                            Property
+                          </TableHead>
+                          {/* Hidden on mobile, visible from 'md' up */}
+                          <TableHead className="hidden md:table-cell text-black font-black uppercase text-[10px] tracking-widest">
+                            Status
+                          </TableHead>
+                          <TableHead className="text-right text-black font-black uppercase text-[10px] tracking-widest px-4 md:px-8">
+                            Actions
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {serviceUsers.map((user) => (
+                          <TableRow
+                            key={user.id}
+                            className="border-black/5 group hover:bg-slate-50/80 transition-colors"
                           >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-9 w-9 rounded-xl hover:bg-red-50 hover:text-red-600"
-                          onClick={() => setUserToDelete(user)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                            <TableCell
+                              className="py-5 px-4 md:px-8 cursor-pointer"
+                              onClick={() =>
+                                router.push(`/service-users/${user.id}`)
+                              }
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="h-9 w-9 md:h-10 md:w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-slate-950 text-[#FFFDD0] text-[10px] font-black group-hover:scale-110 transition-transform shrink-0">
+                                  {user.profile_image_url ? (
+                                    <img
+                                      src={user.profile_image_url}
+                                      alt=""
+                                      className="h-full w-full object-cover"
+                                    />
+                                  ) : (
+                                    getInitials(user.service_user_name)
+                                  )}
+                                </div>
+                                <span
+                                  className="font-black text-black uppercase tracking-tight text-xs md:text-sm 
+                      truncate max-w-30 md:max-w-none"
+                                >
+                                  {user.service_user_name}
+                                </span>
+                              </div>
+                            </TableCell>
 
-                      {/* Mobile-only Action Menu */}
-                      <div className="md:hidden">
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent align="end" className="w-32 p-1">
-                             <Link href={`/service-users/${user.id}/edit`}>
-                               <Button variant="ghost" className="w-full justify-start text-[10px] font-black uppercase h-8">
-                                 <Edit className="mr-2 h-3 w-3" /> Edit
-                               </Button>
-                             </Link>
-                             <Button 
-                               variant="ghost" 
-                               className="w-full justify-start text-[10px] font-black uppercase h-8 text-red-600"
-                               onClick={() => setUserToDelete(user)}
-                             >
-                               <Trash2 className="mr-2 h-3 w-3" /> Delete
-                             </Button>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
-  </motion.div>
-)}
+                            {/* Document Count - Hidden on mobile */}
+                            <TableCell className="hidden sm:table-cell">
+                              <div className="flex items-center gap-2">
+                                <FileText size={14} className="text-black/20" />
+                                <span className="text-xs font-bold text-gray-600">
+                                  {getFileCount(user)}{" "}
+                                  <span className="text-[10px] text-gray-400">
+                                    Files
+                                  </span>
+                                </span>
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="hidden sm:table-cell">
+                              <Badge
+                                variant="outline"
+                                className="bg-white border-black/10 font-bold text-[9px] md:text-[10px] uppercase px-2 md:px-3 py-1 text-gray-500 rounded-full shadow-sm whitespace-nowrap"
+                              >
+                                {user.property_name || "Unassigned"}
+                              </Badge>
+                            </TableCell>
+
+                            {/* Status - Hidden on tablet/mobile */}
+                            <TableCell className="hidden md:table-cell">
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className={`h-2 w-2 rounded-full ${user.status === "Active" ? "bg-emerald-500" : "bg-slate-300"}`}
+                                />
+                                <span className="text-[10px] font-black uppercase text-black">
+                                  {user.status || "Active"}
+                                </span>
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="text-right px-4 md:px-8">
+                              <div className="flex justify-end gap-1 md:gap-2">
+                                {/* View Button - Always visible */}
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    router.push(`/service-users/${user.id}`)
+                                  }
+                                  className="h-8 w-8 md:h-9 md:w-9 rounded-xl hover:bg-black hover:text-white"
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+
+                                {/* Grouping Edit/Delete in a Popover for cleaner mobile UI */}
+                                <div className="md:flex hidden gap-1 md:gap-2">
+                                  <Link href={`/service-users/${user.id}/edit`}>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-9 w-9 rounded-xl hover:bg-black hover:text-white"
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                  </Link>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-9 w-9 rounded-xl hover:bg-red-50 hover:text-red-600"
+                                    onClick={() => setUserToDelete(user)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+
+                                {/* Mobile-only Action Menu */}
+                                <div className="md:hidden">
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8"
+                                      >
+                                        <MoreVertical className="h-4 w-4" />
+                                      </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent
+                                      align="end"
+                                      className="w-32 p-1"
+                                    >
+                                      <Link
+                                        href={`/service-users/${user.id}/edit`}
+                                      >
+                                        <Button
+                                          variant="ghost"
+                                          className="w-full justify-start text-[10px] font-black uppercase h-8"
+                                        >
+                                          <Edit className="mr-2 h-3 w-3" /> Edit
+                                        </Button>
+                                      </Link>
+                                      <Button
+                                        variant="ghost"
+                                        className="w-full justify-start text-[10px] font-black uppercase h-8 text-red-600"
+                                        onClick={() => setUserToDelete(user)}
+                                      >
+                                        <Trash2 className="mr-2 h-3 w-3" />{" "}
+                                        Delete
+                                      </Button>
+                                    </PopoverContent>
+                                  </Popover>
+                                </div>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
         </AnimatePresence>
       )}
 

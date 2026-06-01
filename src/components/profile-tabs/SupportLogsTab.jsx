@@ -372,48 +372,47 @@ export default function SupportLogsTab({
     if (!file) return;
 
     setIsImporting(true);
-
     try {
-      // 1. Read file straight into an ArrayBuffer
-      const arrayBuffer = await file.arrayBuffer();
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("residentId", id); // Passes active service user record ID context
 
-      // 2. Send raw binary data in body, use headers for metadata
+      // 1. Fetch the active user's authorization session token from the browser client
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (!accessToken) {
+        alert("Your login session has expired. Please log out and sign back in.");
+        setIsImporting(false);
+        return;
+      }
+
+      // 2. Transmit payload over network passing authorization headers
       const response = await fetch("/api/import-pdf-logs", {
         method: "POST",
         headers: {
-          "Content-Type": "application/pdf",
-          "x-service-user-id": id, // Pass the resident ID here safely
+          "Authorization": `Bearer ${accessToken}`,
         },
-        body: arrayBuffer,
+        body: formData,
       });
-
-      // Check if response is JSON before parsing to prevent the "Unexpected token" crash
-      const contentType = response.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        const textError = await response.text();
-        console.error("Server raw response:", textError);
-        throw new Error("Server returned a non-JSON error. Check server logs.");
-      }
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Failed to process PDF matching entries.");
+        throw new Error(result.error || "Failed to process database import.");
       }
 
-      alert(`Successfully imported ${result.count} support log entries directly to Supabase!`);
+      alert(`Success! Imported ${result.count} logs into table.`);
       
       if (router) {
-        router.refresh();
-      } else {
-        window.location.reload();
+        router.refresh(); // Tells Next.js to pull the newly appended logs rows onto the dashboard view
       }
     } catch (error) {
-      console.error("Import Error:", error);
-      alert(`Import failed: ${error.message}`);
+      console.error("Frontend Import Error:", error);
+      alert(`Import error encountered: ${error.message}`);
     } finally {
       setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input selection
     }
   };
 
@@ -428,18 +427,30 @@ export default function SupportLogsTab({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-wrap items-center gap-3">
               {logs?.length > 0 && (
+                // <Button
+                //   variant="destructive"
+                //   size="sm"
+                //   className="h-9 opacity-50 cursor-not-allowed pointer-events-none"
+                //   disabled={true}
+                //   onClick={() => {
+                //     setDeleteAllTarget("logs");
+                //     setIsDeleteAllModalOpen(true);
+                //   }}
+                // >
+                //   <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
+                // </Button>
+
                 <Button
-                  variant="destructive"
-                  size="sm"
-                  className="h-9 opacity-50 cursor-not-allowed pointer-events-none"
-                  disabled={true}
-                  onClick={() => {
-                    setDeleteAllTarget("logs");
-                    setIsDeleteAllModalOpen(true);
-                  }}
-                >
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
-                </Button>
+                   variant="destructive"
+                   size="sm"
+                   className="h-9"
+                   onClick={() => {
+                     setDeleteAllTarget("logs");
+                     setIsDeleteAllModalOpen(true);
+                   }}
+                 >
+                   <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
+                 </Button>
               )}
             </div>
 
@@ -477,7 +488,7 @@ export default function SupportLogsTab({
               disabled={isImporting}
             />
             
-            {/* <Button
+            <Button
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
               className="border-black text-black hover:bg-[#FFFDD0] h-9"
@@ -492,7 +503,7 @@ export default function SupportLogsTab({
                   <Upload className="mr-2 h-4 w-4" /> Import PDF
                 </>
               )}
-            </Button> */}
+            </Button>
 
             <Button
               variant="outline"

@@ -44,7 +44,7 @@ import {
   ShieldCheck,
   Moon,
   Sun, BellIcon,
-  FileArchiveIcon, File, HardDriveUpload, DownloadCloud
+  FileArchiveIcon, File, HardDriveUpload, DownloadCloud, ClipboardCheck
 } from "lucide-react";
 
 const navSections = [
@@ -68,9 +68,10 @@ const navSections = [
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
       // { title: "Inbox", url: "/inbox", icon: BellIcon },
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
-            { title: "Shared Links", url: "/links", icon: Link2 },
-            { title: "Compliance", url: "/compliance", icon: Shield },
-            { title: "Ceo Inbox", url: "/ceoTab", icon: Shield }
+      { title: "Shared Links", url: "/links", icon: Link2 },
+      { title: "Compliance", url: "/compliance", icon: Shield },
+      { title: "Ceo Inbox", url: "/ceoTab", icon: Shield },
+      { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck}
 
     ],
   },

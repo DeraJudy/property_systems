@@ -1,19 +1,18 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/superbase/clientUtils";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Navbar from "@/components/Navbar";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
 export default function Ticket() {
+  const supabase = createClient();
+
   // Navigation Routing States: 'selection' | 'camera_stream' | 'camera_preview' | 'form'
   const [view, setView] = useState("selection");
   const [loading, setLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState("");
+  const [users, setUsers] = useState([]); // Holds fetched user lists
   
   // Camera & Image Stream Capturing References
   const videoRef = useRef(null);
@@ -23,7 +22,7 @@ export default function Ticket() {
 
   const [formData, setFormData] = useState({
     fromUser: "",
-    writtenBy: "",
+    assignedTo: "", // Track selected assignee
     subject: "",
     type: "Bug",
     status: "Open",
@@ -41,17 +40,54 @@ export default function Ticket() {
     },
   });
 
+  // Fetch logged-in user details with metadata and profile fallback parsing
   useEffect(() => {
-    async function getAuthUser() {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user?.email) {
-        setCurrentUser(user.email);
-        setFormData((prev) => ({ ...prev, writtenBy: user.email }));
+    const getActiveUser = async () => {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        setCurrentUser("Guest User");
+        return;
+      }
+
+      const metadataName =
+        user.user_metadata?.full_name || user.user_metadata?.name;
+
+      if (metadataName) {
+        setCurrentUser(metadataName);
       } else {
-        setFormData((prev) => ({ ...prev, writtenBy: "active_staff@kenley.com" }));
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", user.id)
+          .single();
+
+        if (profile?.full_name) {
+          setCurrentUser(profile.full_name);
+        } else {
+          setCurrentUser(user.email || "Active User");
+        }
+      }
+    };
+
+    getActiveUser();
+  }, []);
+
+  // Fetch everyone in the profiles database layer for the "To" selection list
+  useEffect(() => {
+    async function fetchUsers() {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, email"); 
+
+      if (!error && data) {
+        setUsers(data);
       }
     }
-    getAuthUser();
+    fetchUsers();
   }, []);
 
   // Activating Device Camera Hardware Layer
@@ -109,53 +145,98 @@ export default function Ticket() {
     
     if (editor) {
       editor.commands.setContent(`
-        <h3></h3>
-        <p></p>
+        <h3>Automated Document Scan Content Block</h3>
+        <p>Please type summary details here...</p>
       `);
     }
   };
 
-  const handleSubmitTicket = async (e) => {
-    e.preventDefault();
-    if (!editor) return;
+  const uploadScanToStorage = async (base64Data) => {
+  if (!base64Data) return null;
 
-    setLoading(true);
-    const rawHtmlDescription = editor.getHTML();
+  try {
+    // 1. Convert base64 DataURL into a Blob object
+    const response = await fetch(base64Data);
+    const blob = await response.blob();
 
-    const { error } = await supabase.from("tickets").insert([
-      {
-        from_user: formData.fromUser,
-        written_by: formData.writtenBy,
-        subject: formData.subject,
-        type: formData.type,
-        status: formData.status,
-        priority: formData.priority,
-        description: rawHtmlDescription,
-        scan_attachment_url: capturedImage || null,
-      },
-    ]);
+    // 2. Generate a unique filename using timestamps
+    const fileName = `scan_${Date.now()}.jpg`;
 
-    setLoading(true);
-
-    if (error) {
-      alert(`Error creating ticket: ${error.message}`);
-      setLoading(false);
-    } else {
-      alert("Ticket successfully created inside Kenley Core!");
-      setView("selection");
-      setCapturedImage(null);
-      editor.commands.setContent("");
-      setFormData({
-        fromUser: "",
-        writtenBy: currentUser,
-        subject: "",
-        type: "Bug",
-        status: "Open",
-        priority: "Medium",
+    // 3. Upload raw file to your Supabase storage bucket
+    const { data, error } = await supabase.storage
+      .from("ticket-scans")
+      .upload(fileName, blob, {
+        contentType: "image/jpeg",
+        cacheControl: "3600",
+        upsert: false
       });
-      setLoading(false);
+
+    if (error) throw error;
+
+    // 4. Retrieve and return the public distribution URL
+    const { data: publicUrlData } = supabase.storage
+      .from("ticket-scans")
+      .getPublicUrl(fileName);
+
+    return publicUrlData.publicUrl;
+  } catch (err) {
+    console.error("Storage upload failure:", err);
+    return null;
+  }
+};
+
+
+  // SUBMIT HANDLER: Saves the payload safely into your tickets database table
+  const handleSubmitTicket = async (e) => {
+  e.preventDefault();
+  if (!editor) return;
+
+  setLoading(true);
+  const rawHtmlDescription = editor.getHTML();
+
+  // 1. Upload snapshot first if one exists, otherwise fallback to null
+  let finalStorageUrl = null;
+  if (capturedImage) {
+    finalStorageUrl = await uploadScanToStorage(capturedImage);
+    if (!finalStorageUrl) {
+      alert("Warning: Image asset failed to save. Progressing with text only.");
     }
-  };
+  }
+
+  // 2. Write the metadata record directly to the collection engine
+  const { error } = await supabase.from("tickets").insert([
+    {
+      from_user: formData.fromUser,
+      written_by: currentUser, 
+      assigned_to: formData.assignedTo,
+      subject: formData.subject,
+      type: formData.type,
+      status: formData.status,
+      priority: formData.priority,
+      description: rawHtmlDescription,
+      scan_attachment_url: finalStorageUrl, // <-- Now perfectly saves a clean URL link like "https://yourproject.supabase.co/storage/v1/object/public/..."
+    },
+  ]);
+
+  if (error) {
+    alert(`Error creating ticket: ${error.message}`);
+    setLoading(false);
+  } else {
+    alert("Ticket successfully created inside Kenley Core!");
+    setView("selection");
+    setCapturedImage(null);
+    editor.commands.setContent("");
+    setFormData({
+      fromUser: "",
+      assignedTo: "",
+      subject: "",
+      type: "Bug",
+      status: "Open",
+      priority: "Medium",
+    });
+    setLoading(false);
+  }
+};
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-amber-200 selection:text-zinc-900">
@@ -290,15 +371,32 @@ export default function Ticket() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">From (Requester)</label>
-                <input type="text" required placeholder="" value={formData.fromUser} onChange={(e) => setFormData({ ...formData, fromUser: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
+                <input type="text" required placeholder="Name or email address" value={formData.fromUser} onChange={(e) => setFormData({ ...formData, fromUser: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
               </div>
+              
               <div>
-                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Written-By</label>
-                <input type="text" disabled value={formData.writtenBy} className="w-full bg-zinc-800/30 border border-zinc-800/50 rounded px-3 py-2.5 text-sm text-zinc-500 outline-none cursor-not-allowed" />
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Written-By (Logged In)</label>
+                <div className="w-full bg-zinc-800/30 border border-zinc-800/50 rounded px-3 py-2.5 min-h-[42px] flex items-center">
+                  <p className="text-sm font-semibold text-[#123d2b]"> {currentUser || "Loading identity..."} </p>
+                </div>
               </div>
+
+              {/* To (Assignee) Dropdown Configuration */}
+              <div className="md:col-span-2">
+                <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">To (Assignee)</label>
+                <select required value={formData.assignedTo} onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition bg-zinc-950">
+                  <option value="" disabled>Select internal staff recipient...</option>
+                  {users.map((profile) => (
+                    <option key={profile.id} value={profile.full_name || profile.email}>
+                      {profile.full_name || profile.email}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="md:col-span-2">
                 <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Subject Heading</label>
-                <input type="text" required placeholder="" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
+                <input type="text" required placeholder="Brief title of the incident" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500/50 rounded px-3 py-2.5 text-sm text-zinc-100 outline-none transition" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Issue Logging Type</label>
