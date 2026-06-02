@@ -164,11 +164,17 @@
 //   const [newFindingOpen, setNewFindingOpen] = useState(false);
 //   const [isSubmitting, setIsSubmitting] = useState(false);
 
+//   // Database Live States
 //   const [dbAudits, setDbAudits] = useState([]);
 //   const [statusFilter, setStatusFilter] = useState("all");
-//   const [isLoading, setIsLoading] = useState(true);
+//   const [isLoadingAudits, setIsLoadingAudits] = useState(true);
+//   const [currentUser, setCurrentUser] = useState("Guest User");
 
-//   // Form State Configuration
+//   // Dropdown States fueled directly from profiles
+//   const [usersList, setUsersList] = useState([]);
+//   const [adminsList, setAdminsList] = useState([]);
+
+//   // Form State Setup
 //   const [formData, setFormData] = useState({
 //     name: "",
 //     type: "internal",
@@ -183,6 +189,111 @@
 //   const handleInputChange = (field, value) => {
 //     setFormData((prev) => ({ ...prev, [field]: value }));
 //   };
+
+//   // 1. Core Profile Identity Resolver
+//   const getActiveUser = async () => {
+//     const {
+//       data: { user },
+//       error: authError,
+//     } = await supabase.auth.getUser();
+//     if (authError || !user) {
+//       setCurrentUser("Guest User");
+//       return;
+//     }
+//     const metadataName =
+//       user.user_metadata?.full_name || user.user_metadata?.name;
+//     if (metadataName) {
+//       setCurrentUser(metadataName);
+//     } else {
+//       const { data: profile } = await supabase
+//         .from("profiles")
+//         .select("full_name")
+//         .eq("id", user.id)
+//         .single();
+//       if (profile) setCurrentUser(profile.full_name);
+//     }
+//   };
+
+//   // 2. Fetch Live Audits
+//   const fetchAudits = async () => {
+//     setIsLoadingAudits(true);
+//     try {
+//       const { data, error } = await supabase
+//         .from("scheduled_audits")
+//         .select("*")
+//         .order("created_at", { ascending: false });
+
+//       if (error) throw error;
+//       setDbAudits(data || []);
+//     } catch (error) {
+//       console.error("Error fetching audits:", error.message);
+//       toast.error("Failed to load audits from database");
+//     } finally {
+//       setIsLoadingAudits(false);
+//     }
+//   };
+
+//   // 3. Dropdown Populator matching actual columns (id, full_name, role)
+//   const fetchFormDropdownData = async () => {
+//     try {
+//       const { data: profiles, error } = await supabase
+//         .from("profiles")
+//         .select("id, full_name, role")
+//         .order("full_name", { ascending: true });
+
+//       if (error) throw error;
+
+//       if (profiles) {
+//         setUsersList(profiles);
+
+//         // Filter out profiles where the role is either 'admin' or 'hr'
+//         const filteredAuditors = profiles.filter(
+//           (p) =>
+//             p.role?.toLowerCase() === "admin" || p.role?.toLowerCase() === "hr",
+//         );
+//         setAdminsList(filteredAuditors); // This state feeds the Auditor dropdown select mapping
+//       }
+//     } catch (err) {
+//       console.error("Error getting form setup records:", err.message);
+//     }
+//   };
+
+//   useEffect(() => {
+//     getActiveUser();
+//     fetchAudits();
+//     fetchFormDropdownData();
+//   }, []);
+
+//   // When Client is chosen, dynamically set both client name and auto-extract their profile role
+//   const handleClientChange = (profileId) => {
+//     const selectedProfile = usersList.find((u) => u.id === profileId);
+//     if (selectedProfile) {
+//       setFormData((prev) => ({
+//         ...prev,
+//         client: selectedProfile.full_name,
+//         department: selectedProfile.role
+//           ? selectedProfile.role.replace("_", " ")
+//           : "No Role Assigned",
+//       }));
+//     }
+//   };
+
+//   // Filter computations for the live list view
+//   const dynamicFilteredAudits = useMemo(() => {
+//     return dbAudits.filter((a) => {
+//       const matchesSearch =
+//         !query ||
+//         a.name?.toLowerCase().includes(query.toLowerCase()) ||
+//         a.id?.toLowerCase().includes(query.toLowerCase());
+
+//       const matchesStatus =
+//         statusFilter === "all" ||
+//         a.status?.toLowerCase() === statusFilter.toLowerCase() ||
+//         (statusFilter === "progress" && a.status === "In Progress");
+
+//       return matchesSearch && matchesStatus;
+//     });
+//   }, [dbAudits, query, statusFilter]);
 
 //   const stats = useMemo(() => {
 //     const active = audits.filter(
@@ -220,50 +331,38 @@
 //     };
 //   }, []);
 
-//   const filteredAudits = audits.filter(
-//     (a) =>
-//       !query ||
-//       a.name.toLowerCase().includes(query.toLowerCase()) ||
-//       a.id.toLowerCase().includes(query.toLowerCase()),
-//   );
-
 //   const handleCreateAudit = async (e) => {
 //     e.preventDefault();
 //     if (!formData.name || !formData.dueDate) {
-//       toast.error("Please fill out all required fields (Name & Due Date)");
+//       toast.error("Please specify a name and scheduled due date");
 //       return;
 //     }
 
 //     setIsSubmitting(true);
 
 //     try {
-//       // Logic for tracking weekly recurring days (Friday configuration)
 //       const triggerDay = formData.frequency === "Weekly" ? 5 : null;
 
-//       const { data, error } = await supabase
-//         .from("scheduled_audits")
-//         .insert([
-//           {
-//             name: formData.name,
-//             type: formData.type,
-//             frequency: formData.frequency,
-//             client: formData.client || null,
-//             department: formData.department || null,
-//             auditor_name: formData.auditor || null,
-//             due_date: formData.dueDate,
-//             template_id: formData.templateId || null,
-//             trigger_day_of_week: triggerDay,
-//             status: "Draft",
-//           },
-//         ])
-//         .select();
+//       const { error } = await supabase.from("scheduled_audits").insert([
+//         {
+//           name: formData.name,
+//           type: formData.type,
+//           frequency: formData.frequency,
+//           client: formData.client || null,
+//           department: formData.department || null,
+//           auditor_name: formData.auditor || null,
+//           due_date: formData.dueDate,
+//           template_id: formData.templateId || null,
+//           trigger_day_of_week: triggerDay,
+//           status: "Draft",
+//         },
+//       ]);
 
 //       if (error) throw error;
 
-//       toast.success("New audit scheduled and saved to database successfully!");
+//       toast.success("Audit entry generated and pushed to database!");
 //       setNewAuditOpen(false);
 
-//       // Clear form state
 //       setFormData({
 //         name: "",
 //         type: "internal",
@@ -274,55 +373,16 @@
 //         dueDate: "",
 //         templateId: "",
 //       });
+
+//       // Refresh list instantly
+//       await fetchAudits();
 //     } catch (error) {
-//       console.error("Database insert error:", error.message);
-//       toast.error(`Database error: ${error.message}`);
+//       console.error("Database Save Execution Error:", error.message);
+//       toast.error(`Insertion Failed: ${error.message}`);
 //     } finally {
 //       setIsSubmitting(false);
 //     }
 //   };
-
-//   // Fetch audits from the database
-//   const fetchAudits = async () => {
-//     setIsLoading(true);
-//     try {
-//       let queryBuilder = supabase
-//         .from("scheduled_audits")
-//         .select("*")
-//         .order("created_at", { ascending: false });
-
-//       const { data, error } = await queryBuilder;
-//       if (error) throw error;
-//       setDbAudits(data || []);
-//     } catch (error) {
-//       console.error("Error fetching audits:", error.message);
-//       toast.error("Failed to load audits from database");
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchAudits();
-//   }, []);
-
-//   // Compute filtered audits dynamically based on search query and status drop-down
-//   const dynamicFilteredAudits = useMemo(() => {
-//     return dbAudits.filter((a) => {
-//       const matchesSearch =
-//         !query ||
-//         a.name?.toLowerCase().includes(query.toLowerCase()) ||
-//         a.id?.toLowerCase().includes(query.toLowerCase());
-
-//       const matchesStatus =
-//         statusFilter === "all" ||
-//         a.status?.toLowerCase() === statusFilter.toLowerCase() ||
-//         // Handle slight string mappings if your DB status is 'In Progress' but value is 'progress'
-//         (statusFilter === "progress" && a.status === "In Progress");
-
-//       return matchesSearch && matchesStatus;
-//     });
-//   }, [dbAudits, query, statusFilter]);
 
 //   const handleNotImplemented = (label) => toast.success(`${label} — saved`);
 
@@ -385,7 +445,7 @@
 //                         onChange={(e) =>
 //                           handleInputChange("name", e.target.value)
 //                         }
-//                         placeholder="e.g. Q3 Governance Audit"
+//                         placeholder="e.g. Weekly Care Compliance Audit"
 //                         required
 //                       />
 //                     </div>
@@ -436,41 +496,68 @@
 //                         </Select>
 //                       </div>
 //                     </div>
+
+//                     {/* Client Selection (All profiles mapped dynamically) */}
 //                     <div className="grid grid-cols-2 gap-3">
 //                       <div>
 //                         <Label htmlFor="audit-client">Client</Label>
-//                         <Input
-//                           id="audit-client"
-//                           value={formData.client}
-//                           onChange={(e) =>
-//                             handleInputChange("client", e.target.value)
-//                           }
-//                           placeholder="Organisation"
-//                         />
+//                         <Select onValueChange={handleClientChange}>
+//                           <SelectTrigger id="audit-client">
+//                             <SelectValue placeholder="Select Profile Account" />
+//                           </SelectTrigger>
+//                           <SelectContent>
+//                             {usersList.map((u) => (
+//                               <SelectItem key={u.id} value={u.id}>
+//                                 {u.full_name || "Unnamed profile"}
+//                               </SelectItem>
+//                             ))}
+//                           </SelectContent>
+//                         </Select>
 //                       </div>
+
+//                       {/* Department Input (Automatically shows the chosen client's role) */}
 //                       <div>
-//                         <Label htmlFor="audit-dept">Department</Label>
+//                         <Label htmlFor="audit-dept">Department / Role</Label>
 //                         <Input
 //                           id="audit-dept"
 //                           value={formData.department}
-//                           onChange={(e) =>
-//                             handleInputChange("department", e.target.value)
-//                           }
-//                           placeholder="Department"
+//                           readOnly
+//                           placeholder="Auto-derived from role"
+//                           className="bg-muted text-muted-foreground font-medium cursor-not-allowed"
 //                         />
 //                       </div>
 //                     </div>
+
+//                     {/* Auditor Selector (Populates using profiles with 'admin' structural roles) */}
 //                     <div className="grid grid-cols-2 gap-3">
 //                       <div>
 //                         <Label htmlFor="audit-auditor">Auditor</Label>
-//                         <Input
-//                           id="audit-auditor"
+//                         <Select
 //                           value={formData.auditor}
-//                           onChange={(e) =>
-//                             handleInputChange("auditor", e.target.value)
+//                           onValueChange={(val) =>
+//                             handleInputChange("auditor", val)
 //                           }
-//                           placeholder="Assigned auditor"
-//                         />
+//                         >
+//                           <SelectTrigger id="audit-auditor">
+//                             <SelectValue placeholder="Assign Admin" />
+//                           </SelectTrigger>
+//                           <SelectContent>
+//                             {adminsList.length === 0 ? (
+//                               <SelectItem value="none" disabled>
+//                                 No designated admins found
+//                               </SelectItem>
+//                             ) : (
+//                               adminsList.map((admin) => (
+//                                 <SelectItem
+//                                   key={admin.id}
+//                                   value={admin.full_name}
+//                                 >
+//                                   {admin.full_name}
+//                                 </SelectItem>
+//                               ))
+//                             )}
+//                           </SelectContent>
+//                         </Select>
 //                       </div>
 //                       <div>
 //                         <Label htmlFor="audit-date">
@@ -496,7 +583,7 @@
 //                         }
 //                       >
 //                         <SelectTrigger id="audit-template">
-//                           <SelectValue placeholder="Select template" />
+//                           <SelectValue placeholder="Select template blueprint" />
 //                         </SelectTrigger>
 //                         <SelectContent>
 //                           {templates.map((t) => (
@@ -641,85 +728,15 @@
 //             </div>
 //           </TabsContent>
 
-//           {/* AUDITS */}
-//           {/* <TabsContent value="audits">
-//             <Card className="shadow-card">
-//               <div className="p-4 border-b border-border flex items-center justify-between">
-//                 <div>
-//                   <h3 className="font-semibold text-foreground">All Audits</h3>
-//                   <p className="text-xs text-muted-foreground">
-//                     {filteredAudits.length} audits
-//                   </p>
-//                 </div>
-//                 <div className="flex gap-2">
-//                   <Select defaultValue="all">
-//                     <SelectTrigger className="w-36 h-9">
-//                       <SelectValue />
-//                     </SelectTrigger>
-//                     <SelectContent>
-//                       <SelectItem value="all">All Statuses</SelectItem>
-//                       <SelectItem value="draft">Draft</SelectItem>
-//                       <SelectItem value="progress">In Progress</SelectItem>
-//                       <SelectItem value="review">Review</SelectItem>
-//                       <SelectItem value="completed">Completed</SelectItem>
-//                     </SelectContent>
-//                   </Select>
-//                 </div>
-//               </div>
-//               <Table>
-//                 <TableHeader>
-//                   <TableRow>
-//                     <TableHead>ID</TableHead>
-//                     <TableHead>Audit</TableHead>
-//                     <TableHead>Client / Dept</TableHead>
-//                     <TableHead>Auditor</TableHead>
-//                     <TableHead>Due</TableHead>
-//                     <TableHead>Frequency</TableHead>
-//                     <TableHead>Status</TableHead>
-//                     <TableHead className="text-right">Score</TableHead>
-//                   </TableRow>
-//                 </TableHeader>
-//                 <TableBody>
-//                   {filteredAudits.map((a) => (
-//                     <TableRow key={a.id} className="cursor-pointer">
-//                       <TableCell className="font-mono text-xs">
-//                         {a.id}
-//                       </TableCell>
-//                       <TableCell className="font-medium">{a.name}</TableCell>
-//                       <TableCell className="text-sm">
-//                         <div>{a.client}</div>
-//                         <div className="text-xs text-muted-foreground">
-//                           {a.department}
-//                         </div>
-//                       </TableCell>
-//                       <TableCell className="text-sm">{a.auditor}</TableCell>
-//                       <TableCell className="text-sm">{a.dueDate}</TableCell>
-//                       <TableCell className="text-xs">{a.frequency}</TableCell>
-//                       <TableCell>
-//                         <span
-//                           className={`px-2 py-0.5 text-xs rounded-full ${auditStatusColor[a.status]}`}
-//                         >
-//                           {a.status}
-//                         </span>
-//                       </TableCell>
-//                       <TableCell className="text-right font-semibold">
-//                         {a.score > 0 ? `${a.score}%` : "—"}
-//                       </TableCell>
-//                     </TableRow>
-//                   ))}
-//                 </TableBody>
-//               </Table>
-//             </Card>
-//           </TabsContent> */}
-
+//           {/* AUDITS TAB - LINKED DIRECTLY TO DATABASE */}
 //           <TabsContent value="audits">
 //             <Card className="shadow-card">
 //               <div className="p-4 border-b border-border flex items-center justify-between">
 //                 <div>
 //                   <h3 className="font-semibold text-foreground">All Audits</h3>
 //                   <p className="text-xs text-muted-foreground">
-//                     {isLoading
-//                       ? "Loading..."
+//                     {isLoadingAudits
+//                       ? "Loading records..."
 //                       : `${dynamicFilteredAudits.length} database audits`}
 //                   </p>
 //                 </div>
@@ -738,7 +755,6 @@
 //                   </Select>
 //                 </div>
 //               </div>
-
 //               <Table>
 //                 <TableHeader>
 //                   <TableRow>
@@ -753,14 +769,14 @@
 //                   </TableRow>
 //                 </TableHeader>
 //                 <TableBody>
-//                   {isLoading ? (
+//                   {isLoadingAudits ? (
 //                     <TableRow>
 //                       <TableCell
 //                         colSpan={8}
 //                         className="text-center py-8 text-muted-foreground"
 //                       >
 //                         <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-//                         Fetching audit records...
+//                         Syncing live data lists...
 //                       </TableCell>
 //                     </TableRow>
 //                   ) : dynamicFilteredAudits.length === 0 ? (
@@ -769,7 +785,8 @@
 //                         colSpan={8}
 //                         className="text-center py-8 text-muted-foreground"
 //                       >
-//                         No audits found matching the criteria.
+//                         No scheduled audits found inside table matching search
+//                         criteria.
 //                       </TableCell>
 //                     </TableRow>
 //                   ) : (
@@ -778,20 +795,15 @@
 //                         key={a.id}
 //                         className="cursor-pointer hover:bg-muted/40 transition-colors"
 //                       >
-//                         <TableCell
-//                           className=" font-medium max-w-[80px] "
-//                           title={a.id}
-//                         >
-//                           {/* {a.id.slice(0, 8)}... */}
+//                         <TableCell className="text-sm">
 //                           {a.created_at
 //                             ? new Date(a.created_at).toLocaleDateString()
-//                             : "—"
-//                           }
+//                             : "—"}
 //                         </TableCell>
 //                         <TableCell className="font-medium">{a.name}</TableCell>
 //                         <TableCell className="text-sm">
 //                           <div>{a.client || "—"}</div>
-//                           <div className="text-xs text-muted-foreground">
+//                           <div className="text-xs text-muted-foreground capitalize">
 //                             {a.department || "—"}
 //                           </div>
 //                         </TableCell>
@@ -1284,41 +1296,26 @@ import {
   Plus,
   Search,
   FileText,
-  Upload,
-  Download,
-  FileSpreadsheet,
-  FileImage,
-  TrendingUp,
-  Activity,
-  Layers,
-  BookOpen,
   Bell,
   CheckCircle2,
   Loader2,
+  Activity,
 } from "lucide-react";
 import {
   audits,
   findings,
   correctiveActions,
-  evidence,
   templates,
   activity,
-  complianceTrend,
-  findingsTrend,
   riskDistribution,
   escalationRules,
 } from "@/components/audit/complianceAuditData";
+import AuditTable from "@/components/dashboard/audit/AuditTable";
+import FindingTable from "@/components/dashboard/audit/FindingTable";
 import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
   PieChart,
   Pie,
   Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Legend,
@@ -1340,14 +1337,6 @@ const riskColor = {
   Medium: "bg-warning/15 text-warning-foreground border border-warning/30",
   High: "bg-destructive/15 text-destructive border border-destructive/30",
   Critical: "bg-destructive text-destructive-foreground",
-};
-
-const auditStatusColor = {
-  Draft: "bg-muted text-muted-foreground",
-  "In Progress": "bg-primary/15 text-primary border border-primary/30",
-  Review: "bg-warning/15 text-warning-foreground border border-warning/30",
-  Completed: "bg-success/15 text-success border border-success/30",
-  Archived: "bg-muted text-muted-foreground",
 };
 
 const findingStatusColor = {
@@ -1403,13 +1392,8 @@ const ComplianceAuditPage = () => {
   const [newFindingOpen, setNewFindingOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Database Live States
-  const [dbAudits, setDbAudits] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [isLoadingAudits, setIsLoadingAudits] = useState(true);
+  // Database State Setup for Identity & Form Dropdowns
   const [currentUser, setCurrentUser] = useState("Guest User");
-
-  // Dropdown States fueled directly from profiles
   const [usersList, setUsersList] = useState([]);
   const [adminsList, setAdminsList] = useState([]);
 
@@ -1429,7 +1413,7 @@ const ComplianceAuditPage = () => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // 1. Core Profile Identity Resolver
+  // Core Profile Identity Resolver
   const getActiveUser = async () => {
     const {
       data: { user },
@@ -1453,26 +1437,7 @@ const ComplianceAuditPage = () => {
     }
   };
 
-  // 2. Fetch Live Audits
-  const fetchAudits = async () => {
-    setIsLoadingAudits(true);
-    try {
-      const { data, error } = await supabase
-        .from("scheduled_audits")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setDbAudits(data || []);
-    } catch (error) {
-      console.error("Error fetching audits:", error.message);
-      toast.error("Failed to load audits from database");
-    } finally {
-      setIsLoadingAudits(false);
-    }
-  };
-
-  // 3. Dropdown Populator matching actual columns (id, full_name, role)
+  // Dropdown Populator fueling client/auditor selections from structural RBAC profiles
   const fetchFormDropdownData = async () => {
     try {
       const { data: profiles, error } = await supabase
@@ -1485,12 +1450,12 @@ const ComplianceAuditPage = () => {
       if (profiles) {
         setUsersList(profiles);
 
-        // Filter out profiles where the role is either 'admin' or 'hr'
+        // Filter for designated administrative and internal managers
         const filteredAuditors = profiles.filter(
           (p) =>
             p.role?.toLowerCase() === "admin" || p.role?.toLowerCase() === "hr",
         );
-        setAdminsList(filteredAuditors); // This state feeds the Auditor dropdown select mapping
+        setAdminsList(filteredAuditors);
       }
     } catch (err) {
       console.error("Error getting form setup records:", err.message);
@@ -1499,11 +1464,10 @@ const ComplianceAuditPage = () => {
 
   useEffect(() => {
     getActiveUser();
-    fetchAudits();
     fetchFormDropdownData();
   }, []);
 
-  // When Client is chosen, dynamically set both client name and auto-extract their profile role
+  // Sync client profile name selection and parse corresponding roles
   const handleClientChange = (profileId) => {
     const selectedProfile = usersList.find((u) => u.id === profileId);
     if (selectedProfile) {
@@ -1517,23 +1481,7 @@ const ComplianceAuditPage = () => {
     }
   };
 
-  // Filter computations for the live list view
-  const dynamicFilteredAudits = useMemo(() => {
-    return dbAudits.filter((a) => {
-      const matchesSearch =
-        !query ||
-        a.name?.toLowerCase().includes(query.toLowerCase()) ||
-        a.id?.toLowerCase().includes(query.toLowerCase());
-
-      const matchesStatus =
-        statusFilter === "all" ||
-        a.status?.toLowerCase() === statusFilter.toLowerCase() ||
-        (statusFilter === "progress" && a.status === "In Progress");
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [dbAudits, query, statusFilter]);
-
+  // Dashboard Summary Metrics Calculator
   const stats = useMemo(() => {
     const active = audits.filter(
       (a) =>
@@ -1613,8 +1561,8 @@ const ComplianceAuditPage = () => {
         templateId: "",
       });
 
-      // Refresh list instantly
-      await fetchAudits();
+      // Fire global dispatch notification so AuditTable refreshes layout smoothly
+      window.dispatchEvent(new Event("refresh-audits-list"));
     } catch (error) {
       console.error("Database Save Execution Error:", error.message);
       toast.error(`Insertion Failed: ${error.message}`);
@@ -1736,7 +1684,6 @@ const ComplianceAuditPage = () => {
                       </div>
                     </div>
 
-                    {/* Client Selection (All profiles mapped dynamically) */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="audit-client">Client</Label>
@@ -1754,7 +1701,6 @@ const ComplianceAuditPage = () => {
                         </Select>
                       </div>
 
-                      {/* Department Input (Automatically shows the chosen client's role) */}
                       <div>
                         <Label htmlFor="audit-dept">Department / Role</Label>
                         <Input
@@ -1767,7 +1713,6 @@ const ComplianceAuditPage = () => {
                       </div>
                     </div>
 
-                    {/* Auditor Selector (Populates using profiles with 'admin' structural roles) */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="audit-auditor">Auditor</Label>
@@ -1778,12 +1723,12 @@ const ComplianceAuditPage = () => {
                           }
                         >
                           <SelectTrigger id="audit-auditor">
-                            <SelectValue placeholder="Assign Admin" />
+                            <SelectValue placeholder="Assign Admin / HR" />
                           </SelectTrigger>
                           <SelectContent>
                             {adminsList.length === 0 ? (
                               <SelectItem value="none" disabled>
-                                No designated admins found
+                                No designated admins or HR found
                               </SelectItem>
                             ) : (
                               adminsList.map((admin) => (
@@ -1791,7 +1736,8 @@ const ComplianceAuditPage = () => {
                                   key={admin.id}
                                   value={admin.full_name}
                                 >
-                                  {admin.full_name}
+                                  {admin.full_name} ({admin.role?.toUpperCase()}
+                                  )
                                 </SelectItem>
                               ))
                             )}
@@ -1967,237 +1913,14 @@ const ComplianceAuditPage = () => {
             </div>
           </TabsContent>
 
-          {/* AUDITS TAB - LINKED DIRECTLY TO DATABASE */}
+          {/* AUDITS TAB - DELEGATED TO SUB-COMPONENT */}
           <TabsContent value="audits">
-            <Card className="shadow-card">
-              <div className="p-4 border-b border-border flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold text-foreground">All Audits</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {isLoadingAudits
-                      ? "Loading records..."
-                      : `${dynamicFilteredAudits.length} database audits`}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-36 h-9">
-                      <SelectValue placeholder="All Statuses" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="progress">In Progress</SelectItem>
-                      <SelectItem value="review">Review</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Audit</TableHead>
-                    <TableHead>Client / Dept</TableHead>
-                    <TableHead>Auditor</TableHead>
-                    <TableHead>Due</TableHead>
-                    <TableHead>Frequency</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Score</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoadingAudits ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="text-center py-8 text-muted-foreground"
-                      >
-                        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-                        Syncing live data lists...
-                      </TableCell>
-                    </TableRow>
-                  ) : dynamicFilteredAudits.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="text-center py-8 text-muted-foreground"
-                      >
-                        No scheduled audits found inside table matching search
-                        criteria.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    dynamicFilteredAudits.map((a) => (
-                      <TableRow
-                        key={a.id}
-                        className="cursor-pointer hover:bg-muted/40 transition-colors"
-                      >
-                        <TableCell className="text-sm">
-                          {a.created_at
-                            ? new Date(a.created_at).toLocaleDateString()
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="font-medium">{a.name}</TableCell>
-                        <TableCell className="text-sm">
-                          <div>{a.client || "—"}</div>
-                          <div className="text-xs text-muted-foreground capitalize">
-                            {a.department || "—"}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {a.auditor_name || "Unassigned"}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {a.due_date
-                            ? new Date(a.due_date).toLocaleDateString()
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge variant="secondary" className="font-normal">
-                            {a.frequency}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <span
-                            className={`px-2 py-0.5 text-xs rounded-full ${auditStatusColor[a.status] || "bg-muted"}`}
-                          >
-                            {a.status}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right font-semibold">
-                          {a.score && a.score > 0 ? `${a.score}%` : "—"}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </Card>
+            <AuditTable query={query} />
           </TabsContent>
 
           {/* FINDINGS */}
-          <TabsContent value="findings" className="space-y-4">
-            <div className="flex justify-end">
-              <Dialog open={newFindingOpen} onOpenChange={setNewFindingOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-2">
-                    <Plus className="h-4 w-4" /> Raise Finding
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Raise New Finding</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-3">
-                    <div>
-                      <Label>Title</Label>
-                      <Input placeholder="Short finding title" />
-                    </div>
-                    <div>
-                      <Label>Description</Label>
-                      <Textarea rows={3} />
-                    </div>
-                    <div>
-                      <Label>Root Cause</Label>
-                      <Textarea rows={2} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label>Risk Rating</Label>
-                        <Select defaultValue="Medium">
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {["Low", "Medium", "High", "Critical"].map((r) => (
-                              <SelectItem key={r} value={r}>
-                                {r}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Due Date</Label>
-                        <Input type="date" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label>Department</Label>
-                        <Input />
-                      </div>
-                      <div>
-                        <Label>Owner</Label>
-                        <Input />
-                      </div>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => setNewFindingOpen(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setNewFindingOpen(false);
-                        handleNotImplemented("Finding raised");
-                      }}
-                    >
-                      Raise
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
-            <Card className="shadow-card">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Number</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Audit</TableHead>
-                    <TableHead>Owner</TableHead>
-                    <TableHead>Risk</TableHead>
-                    <TableHead>Due</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {findings.map((f) => (
-                    <TableRow key={f.id}>
-                      <TableCell className="font-mono text-xs">
-                        {f.number}
-                      </TableCell>
-                      <TableCell className="font-medium">{f.title}</TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {f.audit}
-                      </TableCell>
-                      <TableCell className="text-sm">{f.owner}</TableCell>
-                      <TableCell>
-                        <span
-                          className={`px-2 py-0.5 text-xs rounded-full ${riskColor[f.risk]}`}
-                        >
-                          {f.risk}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-sm">{f.dueDate}</TableCell>
-                      <TableCell>
-                        <span
-                          className={`px-2 py-0.5 text-xs rounded-full ${findingStatusColor[f.status]}`}
-                        >
-                          {f.status}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Card>
+          <TabsContent value="findings">
+            <FindingTable query={query} />
           </TabsContent>
 
           {/* CORRECTIVE ACTIONS */}
