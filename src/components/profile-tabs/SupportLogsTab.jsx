@@ -334,14 +334,30 @@ import {
   Download,
   Upload,
   Check,
-  Loader2,
+  Loader2, Mail, FileCheck, Send,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { autoTable } from "jspdf-autotable";
+import { jsPDF } from "jspdf";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+
+// EmailJS Browser SDK
+import emailjs from "@emailjs/browser";
 
 const supabase = createClient();
 
@@ -365,6 +381,19 @@ export default function SupportLogsTab({
 }) {
   const fileInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
+
+  
+    // Email Flow States
+    const [userData, setUserData] = useState(null);
+    const [logToSend, setLogToSend] = useState(null);
+    const [inputEmail, setInputEmail] = useState("");
+    const [isSendingEmail, setIsSendingEmail] = useState(false);
+    
+    // Pipeline Step Management
+    const [currentEmailPhase, setCurrentEmailPhase] = useState(null); // 'MISSING_EMAIL' | 'PREVIEW_PDF' | 'WRITE_MESSAGE' | null
+    const [customMessage, setCustomMessage] = useState("");
+    const [previewPdfBlob, setPreviewPdfBlob] = useState(null);
+    const [previewPdfUrl, setPreviewPdfUrl] = useState(null);
 
   // Read PDF, send to backend parser, and save to Supabase
   const handleFileImport = async (e) => {
@@ -415,6 +444,230 @@ export default function SupportLogsTab({
       if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input selection
     }
   };
+
+
+  // --- COMPREHENSIVE 3-PHASE EMAIL PIPELINE MANAGEMENT ROUTINES ---
+
+  const getSupabaseClient = () => {
+    if (typeof window !== "undefined" && window.supabase) return window.supabase;
+    try {
+      const { supabase } = require("@/lib/supabase");
+      return supabase;
+    } catch (e) {
+      console.warn("Supabase integration resolving strategy exception.");
+    }
+    return null;
+  }
+
+  const generateLogPDFBlob = (logItem, serviceUserData) => {
+      const doc = new jsPDF("landscape");
+      
+      // Header title
+      doc.setFontSize(14);
+      const residentName = serviceUserData?.service_user_name || logItem.service_user_name || "Resident";
+      doc.text(`Official Support Record Transcripts: ${residentName}`, 14, 20);
+  
+      // Dynamic field translation array matching your exact requirements
+      const tableData = [
+        ["service_user_name", residentName],
+        ["support_worker_id", logItem.support_worker_id || ""],
+        ["support_worker_name", logItem.support_worker_name || ""],
+        ["session_type", logItem.session_type || ""],
+        ["session_mode", logItem.session_mode || ""],
+        ["session_date", logItem.session_date ? new Date(logItem.session_date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0]],
+        ["duration", logItem.duration || ""],
+        ["notes", logItem.notes || ""],
+        ["follow_up_date", logItem.follow_up_date ? new Date(logItem.follow_up_date).toISOString().split("T")[0] : "null"],
+        ["file_path", logItem.file_path || "null"],
+        ["file_url", logItem.file_url || "null"]
+      ];
+  
+      autoTable(doc, {
+        startY: 28,
+        head: [["METRIC DATA PROPERTY KEY", "SYSTEM REGISTERED VALUE"]],
+        body: tableData,
+        theme: "striped",
+        styles: { font: "helvetica", fontSize: 9, cellPadding: 4, valign: "middle" },
+        headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255], fontStyle: "bold" },
+        columnStyles: { 
+          0: { cellWidth: 55, fontStyle: "bold" }, 
+          1: { cellWidth: "auto" } 
+        }
+      });
+  
+      return doc.output("blob");
+    };
+  
+  
+    // PHASE 1: Initial Database Validation Check
+    const handleEmailActionClick = async (logItem) => {
+      setLogToSend(logItem);
+      setCustomMessage("");
+      
+      try {
+        const client = getSupabaseClient();
+        if (!client) {
+          toast.error("Database initialization context is missing.");
+          return;
+        }
+  
+        const { data: userProfile, error } = await client
+          .from("service_user_intake")
+          .select("pa_email, service_user_name")
+          .eq("id", id)
+          .single();
+  
+        if (error) throw error;
+        setUserData(userProfile);
+  
+        if (userProfile?.pa_email?.trim()) {
+          // email exists -> update component state variable AND pass directly to prevent render updates pipeline latency
+          setInputEmail(userProfile.pa_email.trim());
+          initiatePdfPreviewPhase(logItem, userProfile, userProfile.pa_email.trim());
+        } else {
+          // email missing -> dispatch raw configuration layout error
+          setInputEmail("");
+          setCurrentEmailPhase("MISSING_EMAIL");
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error("Failed to query profile account metrics.");
+      }
+    };
+  
+    // Phase 1 Alternative: Manual field entry processor patching db values
+    const handleSaveEmailAndAdvance = async () => {
+      const targetedEmail = inputEmail?.trim();
+  
+      if (!targetedEmail || !targetedEmail.includes("@")) {
+        return toast.error("Please supply a valid email destination layout.");
+      }
+  
+      try {
+        const client = getSupabaseClient();
+        if (!client) throw new Error("Supabase instance resolution crash");
+  
+        const { error: patchError } = await client
+          .from("service_user_intake")
+          .update({ pa_email: targetedEmail })
+          .eq("id", id);
+  
+        if (patchError) throw patchError;
+  
+        const updatedProfile = {
+          ...userData,
+          pa_email: targetedEmail,
+          service_user_name: userData?.service_user_name || "Resident"
+        };
+        setUserData(updatedProfile);
+        
+        // CRITICAL FIX: Pass down explicitEmail down the lifecycle chain to keep phase state variables unified
+        initiatePdfPreviewPhase(logToSend, updatedProfile, targetedEmail);
+      } catch (err) {
+        console.error(err);
+        toast.error("Failed to append profile metadata patch options.");
+      }
+    };
+  
+    // PHASE 2: Generate system blob link pointers explicitly binding explicit target address
+    const initiatePdfPreviewPhase = (targetLog, profileInfo, explicitEmail) => {
+      const pdfBlob = generateLogPDFBlob(targetLog, profileInfo);
+      const objectUrl = URL.createObjectURL(pdfBlob);
+      
+      setPreviewPdfBlob(pdfBlob);
+      setPreviewPdfUrl(objectUrl);
+      
+      // Explicitly bind to prevent async state lag leaks
+      setInputEmail(explicitEmail);
+      setCurrentEmailPhase("PREVIEW_PDF");
+    };
+  
+    // Internal routine resetting modal flow parameters completely
+    const closeEmailPipelineWorkflow = () => {
+      if (previewPdfUrl) {
+        URL.revokeObjectURL(previewPdfUrl);
+      }
+      setPreviewPdfBlob(null);
+      setPreviewPdfUrl(null);
+      setLogToSend(null);
+      setCustomMessage("");
+      setCurrentEmailPhase(null);
+      setIsSendingEmail(false);
+    };
+  
+    // PHASE 3: Dispatch final message parameter array maps to EmailJS
+    // PHASE 3: Complete execution channel with base64 native attachment streams
+  const executeFinalEmailTransmission = async () => {
+    const finalRecipient = inputEmail?.trim() || userData?.pa_email?.trim();
+  
+    if (!finalRecipient) {
+      setIsSendingEmail(false);
+      return toast.error("Transmission blocked: Recipient email address is missing.");
+    }
+  
+    setIsSendingEmail(true);
+    try {
+      // Helper processing closure transforming raw file blobs into standard base64 data strings
+      const convertBlobToBase64 = (blob) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            // Extract the raw base64 portion out of the data URL layout string
+            const base64String = reader.result.split(",")[1];
+            resolve(base64String);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      };
+  
+      // Encode our active PDF state preview blob
+      const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
+  
+      // Assemble parameter keys perfectly aligning with your EmailJS template UI input tokens
+      const emailParams = {
+        pa_email: finalRecipient, 
+        custom_message_body: customMessage || "Please find the attached onsite residential record sheet data log package below.",
+        resident_name: userData?.service_user_name || logToSend.service_user_name || "Resident",
+        support_worker_name: logToSend.support_worker_name || "N/A",
+        session_date: logToSend.session_date ? new Date(logToSend.session_date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
+        
+        // EmailJS handles this field as an immediate physical file attachment
+        pdf_attachment: {
+          name: `Support_Log_${logToSend.id || "Record"}.pdf`,
+          data: base64PdfAttachment
+        }
+      };
+  
+      const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+      const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE;
+      const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+  
+      if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+        throw new Error("One or more Next.js EmailJS environment configuration variables are missing.");
+      }
+  
+      const mailResponse = await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        emailParams,
+        PUBLIC_KEY
+      );
+  
+      if (mailResponse.status !== 200) {
+        throw new Error(`EmailJS API rejected with status code: ${mailResponse.status}`);
+      }
+  
+      toast.success(`Transcript package sent successfully to ${finalRecipient}`);
+      closeEmailPipelineWorkflow();
+    } catch (err) {
+      console.error("EmailJS transmission channel exception error:", JSON.stringify(err, Object.getOwnPropertyNames(err), 2));
+      const detailedError = err?.text || err?.message || "Unknown client execution mismatch context.";
+      toast.error(`Transmission Failed: ${detailedError}`);
+      setIsSendingEmail(false);
+    }
+  };
+  
 
   return (
     <div className="space-y-6">
@@ -548,6 +801,7 @@ export default function SupportLogsTab({
                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
+                    <th className="py-4 px-4 border-r border-[#e1dbd2]">Dispatch</th>
                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
                     <th className="py-4 px-4 text-right">Delete</th>
@@ -620,6 +874,18 @@ export default function SupportLogsTab({
                         )}
                       </td>
 
+                      <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
+                                                <Button
+                                                  variant="outline"
+                                                  size="sm"
+                                                  onClick={() => handleEmailActionClick(log)}
+                                                  className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[10px] font-black uppercase flex items-center gap-1"
+                                                >
+                                                  <Mail className="h-3 w-3" />
+                                                  Send Email
+                                                </Button>
+                                              </td>
+
                       <td
                         className="py-4 px-4 border-r border-[#e1dbd2] relative"
                         onClick={(e) => e.stopPropagation()}
@@ -677,6 +943,156 @@ export default function SupportLogsTab({
           )}
         </CardContent>
       </Card>
+
+      {/* ========================================================= */}
+              {/* MODAL INTERFACE PHASES FOR EMAIL PIPELINE       */}
+              {/* ========================================================= */}
+      
+              {/* PHASE 1: EMAIL CAPTURE DIALOG IF BLANK IN DB */}
+              <Dialog open={currentEmailPhase === "MISSING_EMAIL"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
+                <DialogContent className="sm:max-w-md bg-[#FFFDD0] border border-black">
+                  <DialogHeader>
+                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs">
+                      <Mail className="w-4 h-4" /> Missing Profile Email Field
+                    </DialogTitle>
+                    <DialogDescription className="text-black/70 text-xs">
+                      No active Power of Attorney (PA) email is registered on this user profile card. Please enter one now to update the profile system card index.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-2">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-black">PA Destination Email Address</Label>
+                      <Input
+                        type="email"
+                        placeholder="representative@domain.com"
+                        value={inputEmail}
+                        onChange={(e) => setInputEmail(e.target.value)}
+                        className="bg-white border-black/40 text-black"
+                      />
+                    </div>
+                    <DialogFooter className="pt-2 flex gap-2">
+                      <Button variant="outline" onClick={closeEmailPipelineWorkflow} className="border-black text-black bg-transparent">
+                        Cancel
+                      </Button>
+                      <Button onClick={handleSaveEmailAndAdvance} className="bg-black text-white hover:bg-black/90">
+                        Save Address & View PDF
+                      </Button>
+                    </DialogFooter>
+                  </div>
+                </DialogContent>
+              </Dialog>
+      
+              {/* PHASE 2: VERIFICATION PREVIEW LAYER (SHOW GENERATED TABULAR PDF IN-APP) */}
+              <Dialog open={currentEmailPhase === "PREVIEW_PDF"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
+                <DialogContent className="sm:max-w-3xl bg-white border border-black max-h-[90vh] flex flex-col">
+                  <DialogHeader className="border-b border-gray-100 pb-3">
+                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-wider">
+                      <FileCheck className="w-4 h-4 text-green-600" /> Phase 2: Verify Formatted PDF Transcript
+                    </DialogTitle>
+                    <DialogDescription className="text-xs">
+                      Please review the structural parameters mapped below before proceeding. You can also download a copy immediately if required.
+                    </DialogDescription>
+                  </DialogHeader>
+                  
+                  <div className="flex-1 min-h-[50vh] bg-gray-100 rounded-lg overflow-hidden border my-2 relative">
+                    {previewPdfUrl && (
+                      <iframe 
+                        src={`${previewPdfUrl}#toolbar=0`} 
+                        className="w-full h-full border-0 bg-white" 
+                        title="Pipeline Document Preview Snapshot"
+                      />
+                    )}
+                  </div>
+      
+                  <DialogFooter className="border-t border-gray-100 pt-3 flex justify-between items-center w-full">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => {
+                        if (previewPdfBlob) {
+                          const downloadLink = document.createElement("a");
+                          downloadLink.href = previewPdfUrl;
+                          downloadLink.download = `Draft_Verification_Transcript_${id}.pdf`;
+                          downloadLink.click();
+                        }
+                      }}
+                      className="border-gray-400 text-black font-semibold text-xs h-9"
+                    >
+                      <Download className="w-3.5 h-3.5 mr-1" /> Download Copy
+                    </Button>
+      
+                    <div className="flex gap-2">
+                      <Button variant="ghost" onClick={closeEmailPipelineWorkflow} className="text-gray-500 text-xs">
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => setCurrentEmailPhase("WRITE_MESSAGE")} 
+                        className="bg-black text-white hover:bg-black/90 text-xs font-bold px-4 h-9"
+                      >
+                        Looks Good, Write Message →
+                      </Button>
+                    </div>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+      
+              {/* PHASE 3: CUSTOM EMAIL MESSAGE COMPOSER */}
+              <Dialog open={currentEmailPhase === "WRITE_MESSAGE"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
+                <DialogContent className="sm:max-w-lg bg-[#FFFDD0] border border-black">
+                  <DialogHeader>
+                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-widest">
+                      <Send className="w-4 h-4 text-black" /> Phase 3: Compose Email Text Body
+                    </DialogTitle>
+                    <DialogDescription className="text-black/70 text-xs">
+                      Provide a customized notification message below. This will accompany the embedded cloud download link and metadata matrix values inside EmailJS.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase text-gray-500">Recipient Target (pa_email)</Label>
+                      <p className="text-xs font-bold text-black border border-black/10 bg-white/60 p-2 rounded">
+                        {inputEmail || userData?.pa_email}
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-black">Email Message Body Context</Label>
+                      <Textarea
+                        placeholder="Type an optional personalized message here..."
+                        value={customMessage}
+                        onChange={(e) => setCustomMessage(e.target.value)}
+                        className="bg-white border-black/40 min-h-32 text-black text-xs placeholder:text-gray-400"
+                        disabled={isSendingEmail}
+                      />
+                    </div>
+      
+                    <DialogFooter className="pt-2 flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setCurrentEmailPhase("PREVIEW_PDF")} 
+                        className="border-black text-black bg-transparent text-xs"
+                        disabled={isSendingEmail}
+                      >
+                        ← Back to Preview
+                      </Button>
+                      <Button 
+                        onClick={executeFinalEmailTransmission} 
+                        className="bg-black text-white hover:bg-black/90 font-bold text-xs px-4"
+                        disabled={isSendingEmail}
+                      >
+                        {isSendingEmail ? (
+                          <>
+                            <Loader2 className="w-3 h-3 animate-spin mr-2" />
+                            Executing EmailJS Transmission...
+                          </>
+                        ) : (
+                          "Send Email via EmailJS"
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </div>
+                </DialogContent>
+              </Dialog>
+      
     </div>
   );
 }
