@@ -4606,94 +4606,94 @@ export default function ViewServiceUserProfile() {
 
   return (
     <div className="min-h-screen py-10 px-4">
-      <div className="max-w-6xl mx-auto space-y-8">
-        {/* TOP NAV */}
-        <div className="flex justify-between items-center">
+      <div className="w-full max-w-6xl mx-auto space-y-6 md:space-y-8 px-4 sm:px-6">
+  {/* TOP NAV */}
+  <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+    <Button
+      variant="ghost"
+      onClick={() => router.push("/service-users")}
+      className="text-black w-full sm:w-auto justify-center sm:justify-start"
+    >
+      <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+    </Button>
+    <Link href={`/service-users/${id}/edit`} className="w-full sm:w-auto">
+      <Button variant="outline" className="border-black text-black w-full sm:w-auto justify-center">
+        <Edit className="mr-2 h-4 w-4" /> Edit Profile
+      </Button>
+    </Link>
+  </div>
+
+  {/* HERO HEADER */}
+  <div className="bg-[#FFFDD0] p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl flex flex-col-reverse md:flex-row justify-between items-center gap-6 text-center md:text-left">
+    <div className="flex flex-col items-center md:items-start gap-4 w-full">
+      <div className="space-y-2 w-full">
+        <h1 className="text-2xl sm:text-3xl text-black font-bold uppercase break-words">
+          {userData?.service_user_name}
+        </h1>
+
+        <div className="flex flex-col items-center md:items-start gap-3">
+          <div className="flex items-center gap-2 text-slate-500 justify-center md:justify-start">
+            <Home className="h-4 w-4 flex-shrink-0" />
+            <span className="text-xs font-bold uppercase tracking-tight break-words">
+              {userData?.property_name || "No Property Assigned"}
+            </span>
+          </div>
+
+          {/* Export Button under Name and Address */}
           <Button
-            variant="ghost"
-            onClick={() => router.push("/service-users")}
-            className="text-black"
+            onClick={() => setIsFullExportModalOpen(true)}
+            className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-full sm:w-fit px-6 mt-2 transition-colors duration-200"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+            <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
           </Button>
-          <Link href={`/service-users/${id}/edit`}>
-            <Button variant="outline" className="border-black text-black">
-              <Edit className="mr-2 h-4 w-4" /> Edit Profile
-            </Button>
-          </Link>
         </div>
+      </div>
+    </div>
 
-        {/* HERO HEADER */}
-        <div className="bg-[#FFFDD0] text-white p-8 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-6">
-            <div>
-              <h1 className="text-3xl mt-10 text-black font-bold uppercase">
-                {userData.service_user_name}
-              </h1>
-
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2 text-slate-500">
-                  <Home className="h-4 w-4" />
-                  <span className="text-xs font-bold uppercase tracking-tight">
-                    {userData?.property_name || "No Property Assigned"}
-                  </span>
-                </div>
-
-                {/* NEW: Export Button under Name and Address */}
-
-                <Button
-                  onClick={() => setIsFullExportModalOpen(true)}
-                  className="bg-black hover:bg-[#FFFDF6] text-white hover:text-black font-bold text-xs h-9 w-fit px-6"
-                >
-                  <Download className="mr-2 h-4 w-4" /> EXPORT FULL PROFILE
-                </Button>
-              </div>
-            </div>
+    {/* Profile Image Section */}
+    <div className="flex-shrink-0">
+      <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center group">
+        {userData?.profile_image_url ? (
+          <>
+            <img
+              src={userData.profile_image_url}
+              alt="Profile"
+              className="h-full w-full object-cover"
+            />
+            <button
+              onClick={() => handleDeleteItem("profile_image_url")}
+              className="absolute top-1.5 right-1.5 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-md z-10 transition-colors"
+              aria-label="Delete profile image"
+            >
+              <Trash2 size={12} />
+            </button>
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative p-2 text-center">
+            <ImageIcon className="h-7 w-7 sm:h-8 sm:w-8 mb-1" />
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-tighter line-clamp-1">
+              No Photo
+            </span>
+            {/* Hidden Input for fancy upload triggering */}
+            <input
+              type="file"
+              accept="image/*"
+              className="absolute inset-0 opacity-0 cursor-pointer"
+              onChange={(e) => handleFileUpload(e, "profile_image")}
+            />
           </div>
+        )}
+      </div>
+    </div>
+  </div>
 
-          {/* Profile Image Section */}
-          <div className="relative group">
-            <div className="h-32 w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center">
-              {userData?.profile_image_url ? (
-                <img
-                  src={userData.profile_image_url}
-                  alt="Profile"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative">
-                  <ImageIcon className="h-8 w-8 mb-1" />
-                  <span className="text-[10px] font-bold uppercase tracking-tighter">
-                    No Photo
-                  </span>
-                  {/* Hidden Input for fancy upload triggering */}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                    onChange={(e) => handleFileUpload(e, "profile_image")}
-                  />
-                </div>
-              )}
-
-              {userData?.profile_image_url && (
-                <button
-                  onClick={() => handleDeleteItem("profile_image_url")}
-                  className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10"
-                >
-                  <Trash2 size={12} />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
 
         <Tabs
           value={activeTab}
           onValueChange={handleTabChange}
           className="space-y-6"
         >
-          <TabsList className="bg-[#e8e1d6] p-1 border border-[#e1dbd2] overflow-x-auto justify-start h-auto">
+          {/* <TabsList className="bg-[#e8e1d6] p-1 border border-[#e1dbd2] overflow-x-auto justify-start h-auto">
             <TabsTrigger
               value="about"
               className="data-[state=active]:bg-black data-[state=active]:text-white"
@@ -4736,7 +4736,59 @@ export default function ViewServiceUserProfile() {
             >
               Key Working Session
             </TabsTrigger>
+          </TabsList> */}
+
+            <TabsList className="flex flex-wrap justify-start gap-1 h-auto bg-[#e8e1d6] p-1 
+            border border-[#e1dbd2] w-full">
+            <TabsTrigger
+              value="about"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
+            >
+              About Me
+            </TabsTrigger>
+            <TabsTrigger
+              value="logs"
+              className="data-[state=active]:bg-black data-[state=active]:text-white"
+            >
+              Support Logs
+            </TabsTrigger>
+            <TabsTrigger
+              value="documents"
+              className="data-[state=active]:bg-black data-[state=active]:text-white 
+              whitespace-normal text-center"
+            >
+              Documents
+            </TabsTrigger>
+            <TabsTrigger
+              value="Independence_passport"
+              className="data-[state=active]:bg-black data-[state=active]:text-white 
+              whitespace-normal text-center"
+            >
+              Independence Passport
+            </TabsTrigger>
+            <TabsTrigger
+              value="onboarding"
+              className="data-[state=active]:bg-black data-[state=active]:text-white 
+              whitespace-normal text-center"
+            >
+              Onboarding
+            </TabsTrigger>
+            <TabsTrigger
+              value="personal_independence"
+              className="data-[state=active]:bg-black data-[state=active]:text-white
+              whitespace-normal text-center"
+            >
+              Independence Journey
+            </TabsTrigger>
+            <TabsTrigger
+              value="kws"
+              className="data-[state=active]:bg-black data-[state=active]:text-white
+              whitespace-normal text-center"
+            >
+              Key Working Session
+            </TabsTrigger>
           </TabsList>
+
 
           {/* CLEAN REDIRECTED TABS CONTENT */}
           <TabsContent value="about">
@@ -4789,16 +4841,16 @@ export default function ViewServiceUserProfile() {
             />
           </TabsContent>
 
-          <TabsContent value="onboarding">
+          {/* <TabsContent value="onboarding">
             <OnboardingDocumentsTab
               userData={userData}
               setUploadTargetField={setUploadTargetField}
               setIsUploadModalsOpen={setIsUploadModalsOpen}
               handleDeleteItem={handleDeleteItem}
             />
-          </TabsContent>
+          </TabsContent> */}
 
-          <TabsContent value="personal_independence">
+          {/* <TabsContent value="personal_independence">
             <IndependenceJourneyTab
               id={id}
               independenceMilestones={independenceMilestones}
@@ -4806,9 +4858,9 @@ export default function ViewServiceUserProfile() {
               router={router}
               IndependenceTimeline={IndependenceTimeline} // <-- Pass the component function directly here
             />
-          </TabsContent>
+          </TabsContent> */}
 
-          <TabsContent value="kws">
+          {/* <TabsContent value="kws">
             <KeyWorkingSessionsTab
               kwsDocs={kwsDocs}
               setIsUploadModalOpen={setIsUploadModalOpen}
@@ -4823,7 +4875,7 @@ export default function ViewServiceUserProfile() {
               setDeleteAllTarget={setDeleteAllTarget}
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
             />
-          </TabsContent>
+          </TabsContent> */}
         </Tabs>
 
         {/* MODALS - EXACTLY AS IN COMMENTED PART */}

@@ -39,11 +39,11 @@
 // const supabase = createClient();
 
 // export default function SupportLogsTab({
-//   logs = [], 
+//   logs = [],
 //   id, // Resident / Service User ID
 //   sortOrder,
 //   router,
-//   sortedLogs = [], 
+//   sortedLogs = [],
 //   setSelectedLog,
 //   handleDeleteLog,
 //   handleCopy,
@@ -52,25 +52,39 @@
 //   setDeleteAllTarget,
 //   setIsDeleteAllModalOpen,
 //   toggleSortOrder,
-//   sortConfig = { key: "session_date", direction: "desc" }, 
+//   sortConfig = { key: "session_date", direction: "desc" },
 //   setSortConfig,
-//   openDocument, 
+//   openDocument,
 // }) {
 //   const fileInputRef = useRef(null);
 //   const [isImporting, setIsImporting] = useState(false);
 
-  
 //     // Email Flow States
 //     const [userData, setUserData] = useState(null);
 //     const [logToSend, setLogToSend] = useState(null);
 //     const [inputEmail, setInputEmail] = useState("");
 //     const [isSendingEmail, setIsSendingEmail] = useState(false);
-    
+
 //     // Pipeline Step Management
 //     const [currentEmailPhase, setCurrentEmailPhase] = useState(null); // 'MISSING_EMAIL' | 'PREVIEW_PDF' | 'WRITE_MESSAGE' | null
 //     const [customMessage, setCustomMessage] = useState("");
 //     const [previewPdfBlob, setPreviewPdfBlob] = useState(null);
 //     const [previewPdfUrl, setPreviewPdfUrl] = useState(null);
+
+//   const topScrollRef = useRef(null);
+//   const bottomScrollRef = useRef(null);
+
+//   const handleTopScroll = () => {
+//     if (topScrollRef.current && bottomScrollRef.current) {
+//       bottomScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
+//     }
+//   };
+
+//   const handleBottomScroll = () => {
+//     if (topScrollRef.current && bottomScrollRef.current) {
+//       topScrollRef.current.scrollLeft = bottomScrollRef.current.scrollLeft;
+//     }
+//   };
 
 //   // Read PDF, send to backend parser, and save to Supabase
 //   const handleFileImport = async (e) => {
@@ -109,7 +123,7 @@
 //       }
 
 //       alert(`Success! Imported ${result.count} logs into table.`);
-      
+
 //       if (router) {
 //         router.refresh(); // Tells Next.js to pull the newly appended logs rows onto the dashboard view
 //       }
@@ -121,7 +135,6 @@
 //       if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input selection
 //     }
 //   };
-
 
 //   // --- COMPREHENSIVE 3-PHASE EMAIL PIPELINE MANAGEMENT ROUTINES ---
 
@@ -138,12 +151,12 @@
 
 //   const generateLogPDFBlob = (logItem, serviceUserData) => {
 //       const doc = new jsPDF("landscape");
-      
+
 //       // Header title
 //       doc.setFontSize(14);
 //       const residentName = serviceUserData?.service_user_name || logItem.service_user_name || "Resident";
 //       doc.text(`Official Support Record Transcripts: ${residentName}`, 14, 20);
-  
+
 //       // Dynamic field translation array matching your exact requirements
 //       const tableData = [
 //         ["service_user_name", residentName],
@@ -158,7 +171,7 @@
 //         ["file_path", logItem.file_path || "null"],
 //         ["file_url", logItem.file_url || "null"]
 //       ];
-  
+
 //       autoTable(doc, {
 //         startY: 28,
 //         head: [["METRIC DATA PROPERTY KEY", "SYSTEM REGISTERED VALUE"]],
@@ -166,37 +179,36 @@
 //         theme: "striped",
 //         styles: { font: "helvetica", fontSize: 9, cellPadding: 4, valign: "middle" },
 //         headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255], fontStyle: "bold" },
-//         columnStyles: { 
-//           0: { cellWidth: 55, fontStyle: "bold" }, 
-//           1: { cellWidth: "auto" } 
+//         columnStyles: {
+//           0: { cellWidth: 55, fontStyle: "bold" },
+//           1: { cellWidth: "auto" }
 //         }
 //       });
-  
+
 //       return doc.output("blob");
 //     };
-  
-  
+
 //     // PHASE 1: Initial Database Validation Check
 //     const handleEmailActionClick = async (logItem) => {
 //       setLogToSend(logItem);
 //       setCustomMessage("");
-      
+
 //       try {
 //         const client = getSupabaseClient();
 //         if (!client) {
 //           toast.error("Database initialization context is missing.");
 //           return;
 //         }
-  
+
 //         const { data: userProfile, error } = await client
 //           .from("service_user_intake")
 //           .select("pa_email, service_user_name")
 //           .eq("id", id)
 //           .single();
-  
+
 //         if (error) throw error;
 //         setUserData(userProfile);
-  
+
 //         if (userProfile?.pa_email?.trim()) {
 //           // email exists -> update component state variable AND pass directly to prevent render updates pipeline latency
 //           setInputEmail(userProfile.pa_email.trim());
@@ -211,33 +223,33 @@
 //         toast.error("Failed to query profile account metrics.");
 //       }
 //     };
-  
+
 //     // Phase 1 Alternative: Manual field entry processor patching db values
 //     const handleSaveEmailAndAdvance = async () => {
 //       const targetedEmail = inputEmail?.trim();
-  
+
 //       if (!targetedEmail || !targetedEmail.includes("@")) {
 //         return toast.error("Please supply a valid email destination layout.");
 //       }
-  
+
 //       try {
 //         const client = getSupabaseClient();
 //         if (!client) throw new Error("Supabase instance resolution crash");
-  
+
 //         const { error: patchError } = await client
 //           .from("service_user_intake")
 //           .update({ pa_email: targetedEmail })
 //           .eq("id", id);
-  
+
 //         if (patchError) throw patchError;
-  
+
 //         const updatedProfile = {
 //           ...userData,
 //           pa_email: targetedEmail,
 //           service_user_name: userData?.service_user_name || "Resident"
 //         };
 //         setUserData(updatedProfile);
-        
+
 //         // CRITICAL FIX: Pass down explicitEmail down the lifecycle chain to keep phase state variables unified
 //         initiatePdfPreviewPhase(logToSend, updatedProfile, targetedEmail);
 //       } catch (err) {
@@ -245,20 +257,20 @@
 //         toast.error("Failed to append profile metadata patch options.");
 //       }
 //     };
-  
+
 //     // PHASE 2: Generate system blob link pointers explicitly binding explicit target address
 //     const initiatePdfPreviewPhase = (targetLog, profileInfo, explicitEmail) => {
 //       const pdfBlob = generateLogPDFBlob(targetLog, profileInfo);
 //       const objectUrl = URL.createObjectURL(pdfBlob);
-      
+
 //       setPreviewPdfBlob(pdfBlob);
 //       setPreviewPdfUrl(objectUrl);
-      
+
 //       // Explicitly bind to prevent async state lag leaks
 //       setInputEmail(explicitEmail);
 //       setCurrentEmailPhase("PREVIEW_PDF");
 //     };
-  
+
 //     // Internal routine resetting modal flow parameters completely
 //     const closeEmailPipelineWorkflow = () => {
 //       if (previewPdfUrl) {
@@ -271,17 +283,17 @@
 //       setCurrentEmailPhase(null);
 //       setIsSendingEmail(false);
 //     };
-  
+
 //     // PHASE 3: Dispatch final message parameter array maps to EmailJS
 //     // PHASE 3: Complete execution channel with base64 native attachment streams
 //   const executeFinalEmailTransmission = async () => {
 //     const finalRecipient = inputEmail?.trim() || userData?.pa_email?.trim();
-  
+
 //     if (!finalRecipient) {
 //       setIsSendingEmail(false);
 //       return toast.error("Transmission blocked: Recipient email address is missing.");
 //     }
-  
+
 //     setIsSendingEmail(true);
 //     try {
 //       // Helper processing closure transforming raw file blobs into standard base64 data strings
@@ -297,44 +309,44 @@
 //           reader.readAsDataURL(blob);
 //         });
 //       };
-  
+
 //       // Encode our active PDF state preview blob
 //       const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
-  
+
 //       // Assemble parameter keys perfectly aligning with your EmailJS template UI input tokens
 //       const emailParams = {
-//         pa_email: finalRecipient, 
+//         pa_email: finalRecipient,
 //         custom_message_body: customMessage || "Please find the attached onsite residential record sheet data log package below.",
 //         resident_name: userData?.service_user_name || logToSend.service_user_name || "Resident",
 //         support_worker_name: logToSend.support_worker_name || "N/A",
 //         session_date: logToSend.session_date ? new Date(logToSend.session_date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
-        
+
 //         // EmailJS handles this field as an immediate physical file attachment
 //         pdf_attachment: {
 //           name: `Support_Log_${logToSend.id || "Record"}.pdf`,
 //           data: base64PdfAttachment
 //         }
 //       };
-  
+
 //       const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 //       const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE;
 //       const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-  
+
 //       if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
 //         throw new Error("One or more Next.js EmailJS environment configuration variables are missing.");
 //       }
-  
+
 //       const mailResponse = await emailjs.send(
 //         SERVICE_ID,
 //         TEMPLATE_ID,
 //         emailParams,
 //         PUBLIC_KEY
 //       );
-  
+
 //       if (mailResponse.status !== 200) {
 //         throw new Error(`EmailJS API rejected with status code: ${mailResponse.status}`);
 //       }
-  
+
 //       toast.success(`Transcript package sent successfully to ${finalRecipient}`);
 //       closeEmailPipelineWorkflow();
 //     } catch (err) {
@@ -344,287 +356,296 @@
 //       setIsSendingEmail(false);
 //     }
 //   };
-  
 
 //   return (
 //     <div className="space-y-6">
-//       <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-//         <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-//           <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
-//             <ClipboardList className="w-4 h-4" /> Session History
-//           </CardTitle>
+//       <Card className="w-full border border-black shadow-sm bg-[#FFFDD0] overflow-hidden">
+//   <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 sm:p-6">
+//     <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
+//       <ClipboardList className="w-4 h-4" /> Session History
+//     </CardTitle>
 
-//           <div className="flex flex-wrap items-center gap-3">
-//             <div className="flex flex-wrap items-center gap-3">
-//               {logs?.length > 0 && (
-//                 //<Button
-//                 // variant="destructive"
-//                 //  size="sm"
-//                 //  className="h-9 opacity-50 cursor-not-allowed pointer-events-none"
-//                 //  disabled={true}
-//                 //  onClick={() => {
-//                 //    setDeleteAllTarget("logs");
-//                 //    setIsDeleteAllModalOpen(true);
-//                 //  }}
-//                 // >
-//                 //  <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
-//                 // </Button>
+//     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+//       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+//         {logs?.length > 0 && (
+//           <Button
+//             variant="destructive"
+//             size="sm"
+//             className="h-9 text-xs"
+//             onClick={() => {
+//               setDeleteAllTarget("logs");
+//               setIsDeleteAllModalOpen(true);
+//             }}
+//           >
+//             <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
+//           </Button>
+//         )}
+//       </div>
+
+//       {/* DEDICATED SORTING SELECT */}
+//       <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
+//         <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">
+//           Sort By
+//         </Label>
+//         <select
+//           className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
+//           value={sortConfig ? `${sortConfig.key}-${sortConfig.direction}` : "session_date-desc"}
+//           onChange={(e) => {
+//             if (setSortConfig) {
+//               const [key, direction] = e.target.value.split("-");
+//               setSortConfig({ key, direction });
+//             }
+//           }}
+//         >
+//           <option value="session_date-desc">Date: Newest to Oldest</option>
+//           <option value="session_date-asc">Date: Oldest to Newest</option>
+//           <option value="support_worker_name-asc">Staff: A to Z</option>
+//           <option value="support_worker_name-desc">Staff: Z to A</option>
+//           <option value="session_type-asc">Type: A to Z</option>
+//           <option value="session_type-desc">Type: Z to A</option>
+//         </select>
+//       </div>
+
+//       {/* HIDDEN FILE INPUT */}
+//       <input
+//         type="file"
+//         ref={fileInputRef}
+//         onChange={handleFileImport}
+//         accept=".pdf"
+//         className="hidden"
+//         disabled={isImporting}
+//       />
 
 //       <Button
-//                    variant="destructive"
-//                    size="sm"
-//                    className="h-9"
-//                    onClick={() => {
-//                      setDeleteAllTarget("logs");
-//                      setIsDeleteAllModalOpen(true);
-//                    }}
-//                  >
-//                    <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
-//                  </Button>
-//               )}
-//             </div>
+//         variant="outline"
+//         onClick={() => fileInputRef.current?.click()}
+//         className="border-black text-black hover:bg-[#FFFDD0] h-9 text-xs"
+//         disabled={isImporting}
+//       >
+//         {isImporting ? (
+//           <>
+//             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importing...
+//           </>
+//         ) : (
+//           <>
+//             <Upload className="mr-2 h-4 w-4" /> Import PDF
+//           </>
+//         )}
+//       </Button>
 
-//             {/* DEDICATED SORTING SELECT */}
-//             <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
-//               <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">
-//                 Sort By
-//               </Label>
-//               <select
-//                 className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
-//                 value={sortConfig ? `${sortConfig.key}-${sortConfig.direction}` : "session_date-desc"}
-//                 onChange={(e) => {
-//                   if (setSortConfig) {
-//                     const [key, direction] = e.target.value.split("-");
-//                     setSortConfig({ key, direction });
-//                   }
-//                 }}
-//               >
-//                 <option value="session_date-desc">Date: Newest to Oldest</option>
-//                 <option value="session_date-asc">Date: Oldest to Newest</option>
-//                 <option value="support_worker_name-asc">Staff: A to Z</option>
-//                 <option value="support_worker_name-desc">Staff: Z to A</option>
-//                 <option value="session_type-asc">Type: A to Z</option>
-//                 <option value="session_type-desc">Type: Z to A</option>
-//               </select>
-//             </div>
+//       <Button
+//         variant="outline"
+//         onClick={() => setIsExportModalOpen && setIsExportModalOpen(true)}
+//         className="border-black text-black hover:bg-[#FFFDD0] h-9 text-xs"
+//       >
+//         <Download className="mr-2 h-4 w-4" /> Export
+//       </Button>
 
-//             {/* HIDDEN FILE INPUT */}
-//             <input
-//               type="file"
-//               ref={fileInputRef}
-//               onChange={handleFileImport}
-//               accept=".pdf"
-//               className="hidden"
-//               disabled={isImporting}
-//             />
-            
-//             <Button
-//               variant="outline"
-//               onClick={() => fileInputRef.current?.click()}
-//               className="border-black text-black hover:bg-[#FFFDD0] h-9"
-//               disabled={isImporting}
-//             >
-//               {isImporting ? (
-//                 <>
-//                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importing...
-//                 </>
-//               ) : (
-//                 <>
-//                   <Upload className="mr-2 h-4 w-4" /> Import PDF
-//                 </>
-//               )}
-//             </Button>
+//       <Link href={`/service-users/${id}/add`}>
+//         <Button
+//           variant="outline"
+//           className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9 text-xs"
+//         >
+//           <Plus className="mr-2 h-4 w-4" /> Add Support Log
+//         </Button>
+//       </Link>
+//     </div>
+//   </CardHeader>
 
-//             <Button
-//               variant="outline"
-//               onClick={() => setIsExportModalOpen && setIsExportModalOpen(true)}
-//               className="border-black text-black hover:bg-[#FFFDD0] h-9"
-//             >
-//               <Download className="mr-2 h-4 w-4" /> Export
-//             </Button>
+//   <CardContent className="pt-6 px-2 sm:px-6">
+//     {sortedLogs?.length > 0 ? (
+//       <div className="flex flex-col w-full">
 
-//             <Link href={`/service-users/${id}/add`}>
-//               <Button
-//                 variant="outline"
-//                 className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9"
-//               >
-//                 <Plus className="mr-2 h-4 w-4" /> Add Support Log
-//               </Button>
-//             </Link>
-//           </div>
-//         </CardHeader>
-//         <CardContent className="pt-6">
-//           {sortedLogs?.length > 0 ? (
-//             <div className="overflow-hidden border border-[#e1dbd2] rounded-xl bg-white shadow-sm">
-//               <table className="w-full text-left text-sm border-collapse border border-[#e1dbd2]">
-//                 <thead>
-//                   <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Edit</th>
-//                     <th
-//                       className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2]"
-//                       onClick={toggleSortOrder}
+//         {/* SYNCHRONIZED TOP SCROLLBAR LAYER */}
+//         {/* Hidden entirely on mobile screens (200px - 700px) because columns perfectly lock down without overflow */}
+//         <div
+//           ref={topScrollRef}
+//           onScroll={handleTopScroll}
+//           className="w-full overflow-x-auto hidden min-[701px]:block mb-1 custom-scrollbar"
+//         >
+//           {/* Matches the precise min-w footprint layout of the lower dataset structure */}
+//           <div className="min-[701px]:w-[1200px] h-[1px]" />
+//         </div>
+
+//         {/* LOWER TABLE CONTAINER SCROLLBAR */}
+//         <div
+//           ref={bottomScrollRef}
+//           onScroll={handleBottomScroll}
+//           className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar"
+//         >
+//           <table className="w-full min-w-full text-left text-sm border-collapse table-fixed min-[701px]:min-w-[1200px]">
+//             <thead>
+//               <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
+//                 <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[60px] sm:w-16">Edit</th>
+//                 <th
+//                   className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell"
+//                   onClick={toggleSortOrder}
+//                 >
+//                   <div className="flex flex-col items-start leading-tight">
+//                     <span className="flex items-center gap-1 font-semibold">
+//                       Support Date {sortOrder === "asc" ? "↑" : "↓"}
+//                     </span>
+//                     <span className="text-[8px] opacity-50">
+//                       ({sortOrder === "asc" ? "Oldest" : "Youngest"})
+//                     </span>
+//                   </div>
+//                 </th>
+//                 <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] min-w-[140px] sm:min-w-[250px]">Details</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-32 hidden min-[701px]:table-cell">Support Type</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">Mode</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">Duration</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-28 hidden min-[701px]:table-cell">Attachments</th>
+//                 <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[110px] sm:w-32">Dispatch</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">Copy</th>
+//                 <th className="py-4 px-4 border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell">Created By</th>
+//                 <th className="py-4 px-3 sm:px-4 text-right w-[65px] sm:w-20">Delete</th>
+//               </tr>
+//             </thead>
+//             <tbody className="divide-y divide-[#e1dbd2]">
+//               {sortedLogs.map((log) => (
+//                 <tr
+//                   key={log.id}
+//                   className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
+//                   onClick={() => setSelectedLog && setSelectedLog(log)}
+//                 >
+//                   <td
+//                     className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2]"
+//                     onClick={(e) => e.stopPropagation()}
+//                   >
+//                     <Button
+//                       variant="ghost"
+//                       size="icon"
+//                       className="h-8 w-8 text-black hover:bg-[#ece6de]"
+//                       onClick={() =>
+//                         router?.push(`/service-users/${log.id}/editSupport`)
+//                       }
 //                     >
-//                       <div className="flex flex-col items-start leading-tight">
-//                         <span className="flex items-center gap-1 font-semibold">
-//                           Support Date {sortOrder === "asc" ? "↑" : "↓"}
-//                         </span>
-//                         <span className="text-[8px] opacity-50">
-//                           ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-//                         </span>
+//                       <Edit className="h-4 w-4" />
+//                     </Button>
+//                   </td>
+
+//                   <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2] hidden min-[701px]:table-cell">
+//                     {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
+//                   </td>
+
+//                   <td
+//                     className="py-4 px-3 sm:px-4 text-xs text-gray-600 border-r border-[#e1dbd2] break-words"
+//                     title={log.notes}
+//                   >
+//                     <div className="line-clamp-3 overflow-hidden text-ellipsis">
+//                       {log.notes}
+//                     </div>
+//                   </td>
+
+//                   <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+//                     <Badge
+//                       variant="outline"
+//                       className="text-[10px] uppercase border-black text-black"
+//                     >
+//                       {log.session_type}
+//                     </Badge>
+//                   </td>
+
+//                   <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+//                     {log.session_mode}
+//                   </td>
+
+//                   <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+//                     {log.duration}
+//                   </td>
+
+//                   <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+//                     {log.file_url ? (
+//                       <div
+//                         onClick={(e) => {
+//                           e.stopPropagation();
+//                           openDocument && openDocument(log.file_url);
+//                         }}
+//                         className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit cursor-pointer hover:bg-black hover:text-white transition-colors"
+//                       >
+//                         <FileText className="w-3 h-3" /> View
 //                       </div>
-//                     </th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Details</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Support Type</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Mode</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Duration</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Attachments</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Dispatch</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Copy</th>
-//                     <th className="py-4 px-4 border-r border-[#e1dbd2]">Created By</th>
-//                     <th className="py-4 px-4 text-right">Delete</th>
-//                   </tr>
-//                 </thead>
-//                 <tbody className="divide-y divide-[#e1dbd2]">
-//                   {sortedLogs.map((log) => (
-//                     <tr
-//                       key={log.id}
-//                       className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
-//                       onClick={() => setSelectedLog && setSelectedLog(log)}
+//                     ) : (
+//                       <span className="text-[10px] text-gray-400 italic">None</span>
+//                     )}
+//                   </td>
+
+//                   <td className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+//                     <Button
+//                       variant="outline"
+//                       size="sm"
+//                       onClick={() => handleEmailActionClick(log)}
+//                       className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 w-full sm:w-auto justify-center"
 //                     >
-//                       <td
-//                         className="py-4 px-4 border-r border-[#e1dbd2]"
-//                         onClick={(e) => e.stopPropagation()}
-//                       >
-//                         <Button
-//                           variant="ghost"
-//                           size="icon"
-//                           className="h-8 w-8 text-black hover:bg-[#ece6de]"
-//                           onClick={() =>
-//                             router?.push(`/service-users/${log.id}/editSupport`)
-//                           }
-//                         >
-//                           <Edit className="h-4 w-4" />
-//                         </Button>
-//                       </td>
+//                       <Mail className="h-3 w-3" />
+//                       <span className="hidden xs:inline">Send Email</span>
+//                       <span className="xs:hidden">Send</span>
+//                     </Button>
+//                   </td>
 
-//                       <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
-//                         {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
-//                       </td>
+//                   <td
+//                     className="py-4 px-4 border-r border-[#e1dbd2] relative whitespace-nowrap hidden min-[701px]:table-cell"
+//                     onClick={(e) => e.stopPropagation()}
+//                   >
+//                     <Button
+//                       variant="ghost"
+//                       size="sm"
+//                       className={`h-8 px-2 transition-all ${
+//                         copiedId === log.id
+//                           ? "text-black bg-green-50"
+//                           : "text-black hover:bg-[#ece6de]"
+//                       }`}
+//                       onClick={() => handleCopy && handleCopy(log)}
+//                     >
+//                       {copiedId === log.id ? (
+//                         <>
+//                           <Check className="h-3 w-3 mr-1" />
+//                           <span className="text-[10px]">Copied</span>
+//                         </>
+//                       ) : (
+//                         <>
+//                           <Copy className="h-3 w-3 mr-1" />
+//                           <span className="text-[10px]">Copy</span>
+//                         </>
+//                       )}
+//                     </Button>
+//                   </td>
 
-//                       <td
-//                         className="py-4 px-4 text-xs text-gray-600 max-w-lg whitespace-normal line-clamp-6 border-r border-[#e1dbd2]"
-//                         title={log.notes}
-//                       >
-//                         {log.notes}
-//                       </td>
+//                   <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+//                     {log.support_worker_name}
+//                   </td>
 
-//                       <td className="py-4 px-4 border-r border-[#e1dbd2]">
-//                         <Badge
-//                           variant="outline"
-//                           className="text-[10px] uppercase border-black text-black"
-//                         >
-//                           {log.session_type}
-//                         </Badge>
-//                       </td>
-
-//                       <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2]">
-//                         {log.session_mode}
-//                       </td>
-
-//                       <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2]">
-//                         {log.duration}
-//                       </td>
-
-//                       <td className="py-4 px-4 border-r border-[#e1dbd2]">
-//                         {log.file_url ? (
-//                           <div 
-//                             onClick={(e) => {
-//                               e.stopPropagation();
-//                               openDocument && openDocument(log.file_url);
-//                             }}
-//                             className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit cursor-pointer hover:bg-black hover:text-white transition-colors"
-//                           >
-//                             <FileText className="w-3 h-3" /> View
-//                           </div>
-//                         ) : (
-//                           <span className="text-[10px] text-gray-400 italic">None</span>
-//                         )}
-//                       </td>
-
-//                       <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
-//                                                 <Button
-//                                                   variant="outline"
-//                                                   size="sm"
-//                                                   onClick={() => handleEmailActionClick(log)}
-//                                                   className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[10px] font-black uppercase flex items-center gap-1"
-//                                                 >
-//                                                   <Mail className="h-3 w-3" />
-//                                                   Send Email
-//                                                 </Button>
-//                                               </td>
-
-//                       <td
-//                         className="py-4 px-4 border-r border-[#e1dbd2] relative"
-//                         onClick={(e) => e.stopPropagation()}
-//                       >
-//                         <Button
-//                           variant="ghost"
-//                           size="sm"
-//                           className={`h-8 px-2 transition-all ${
-//                             copiedId === log.id
-//                               ? "text-black bg-green-50"
-//                               : "text-black hover:bg-[#ece6de]"
-//                           }`}
-//                           onClick={() => handleCopy && handleCopy(log)}
-//                         >
-//                           {copiedId === log.id ? (
-//                             <>
-//                               <Check className="h-3 w-3 mr-1" />
-//                               <span className="text-[10px]">Copied</span>
-//                             </>
-//                           ) : (
-//                             <>
-//                               <Copy className="h-3 w-3 mr-1" />
-//                               <span className="text-[10px]">Copy</span>
-//                             </>
-//                           )}
-//                         </Button>
-//                       </td>
-
-//                       <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2]">
-//                         {log.support_worker_name}
-//                       </td>
-
-//                       <td
-//                         className="py-4 px-4 text-right"
-//                         onClick={(e) => e.stopPropagation()}
-//                       >
-//                         <Button
-//                           variant="ghost"
-//                           size="icon"
-//                           className="h-8 w-8 text-red-600 hover:bg-red-50"
-//                           onClick={() => handleDeleteLog && handleDeleteLog(log)}
-//                         >
-//                           <Trash2 className="h-4 w-4" />
-//                         </Button>
-//                       </td>
-//                     </tr>
-//                   ))}
-//                 </tbody>
-//               </table>
-//             </div>
-//           ) : (
-//             <div className="text-center py-12 text-muted-foreground italic text-sm">
-//               No support logs found for this resident.
-//             </div>
-//           )}
-//         </CardContent>
-//       </Card>
+//                   <td
+//                     className="py-4 px-3 sm:px-4 text-right"
+//                     onClick={(e) => e.stopPropagation()}
+//                   >
+//                     <Button
+//                       variant="ghost"
+//                       size="icon"
+//                       className="h-8 w-8 text-red-600 hover:bg-red-50"
+//                       onClick={() => handleDeleteLog && handleDeleteLog(log)}
+//                     >
+//                       <Trash2 className="h-4 w-4" />
+//                     </Button>
+//                   </td>
+//                 </tr>
+//               ))}
+//             </tbody>
+//           </table>
+//         </div>
+//       </div>
+//     ) : (
+//       <div className="text-center py-12 text-muted-foreground italic text-sm">
+//         No support logs found for this resident.
+//       </div>
+//     )}
+//   </CardContent>
+// </Card>
 
 //       {/* ========================================================= */}
 //               {/* MODAL INTERFACE PHASES FOR EMAIL PIPELINE       */}
 //               {/* ========================================================= */}
-      
+
 //               {/* PHASE 1: EMAIL CAPTURE DIALOG IF BLANK IN DB */}
 //               <Dialog open={currentEmailPhase === "MISSING_EMAIL"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
 //                 <DialogContent className="sm:max-w-md bg-[#FFFDD0] border border-black">
@@ -658,7 +679,7 @@
 //                   </div>
 //                 </DialogContent>
 //               </Dialog>
-      
+
 //               {/* PHASE 2: VERIFICATION PREVIEW LAYER (SHOW GENERATED TABULAR PDF IN-APP) */}
 //               <Dialog open={currentEmailPhase === "PREVIEW_PDF"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
 //                 <DialogContent className="sm:max-w-3xl bg-white border border-black max-h-[90vh] flex flex-col">
@@ -670,20 +691,20 @@
 //                       Please review the structural parameters mapped below before proceeding. You can also download a copy immediately if required.
 //                     </DialogDescription>
 //                   </DialogHeader>
-                  
+
 //                   <div className="flex-1 min-h-[50vh] bg-gray-100 rounded-lg overflow-hidden border my-2 relative">
 //                     {previewPdfUrl && (
-//                       <iframe 
-//                         src={`${previewPdfUrl}#toolbar=0`} 
-//                         className="w-full h-full border-0 bg-white" 
+//                       <iframe
+//                         src={`${previewPdfUrl}#toolbar=0`}
+//                         className="w-full h-full border-0 bg-white"
 //                         title="Pipeline Document Preview Snapshot"
 //                       />
 //                     )}
 //                   </div>
-      
+
 //                   <DialogFooter className="border-t border-gray-100 pt-3 flex justify-between items-center w-full">
-//                     <Button 
-//                       variant="outline" 
+//                     <Button
+//                       variant="outline"
 //                       onClick={() => {
 //                         if (previewPdfBlob) {
 //                           const downloadLink = document.createElement("a");
@@ -696,13 +717,13 @@
 //                     >
 //                       <Download className="w-3.5 h-3.5 mr-1" /> Download Copy
 //                     </Button>
-      
+
 //                     <div className="flex gap-2">
 //                       <Button variant="ghost" onClick={closeEmailPipelineWorkflow} className="text-gray-500 text-xs">
 //                         Cancel
 //                       </Button>
-//                       <Button 
-//                         onClick={() => setCurrentEmailPhase("WRITE_MESSAGE")} 
+//                       <Button
+//                         onClick={() => setCurrentEmailPhase("WRITE_MESSAGE")}
 //                         className="bg-black text-white hover:bg-black/90 text-xs font-bold px-4 h-9"
 //                       >
 //                         Looks Good, Write Message →
@@ -711,7 +732,7 @@
 //                   </DialogFooter>
 //                 </DialogContent>
 //               </Dialog>
-      
+
 //               {/* PHASE 3: CUSTOM EMAIL MESSAGE COMPOSER */}
 //               <Dialog open={currentEmailPhase === "WRITE_MESSAGE"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
 //                 <DialogContent className="sm:max-w-lg bg-[#FFFDD0] border border-black">
@@ -730,7 +751,7 @@
 //                         {inputEmail || userData?.pa_email}
 //                       </p>
 //                     </div>
-                    
+
 //                     <div className="space-y-2">
 //                       <Label className="text-[10px] uppercase font-bold text-black">Email Message Body Context</Label>
 //                       <Textarea
@@ -741,18 +762,18 @@
 //                         disabled={isSendingEmail}
 //                       />
 //                     </div>
-      
+
 //                     <DialogFooter className="pt-2 flex gap-2">
-//                       <Button 
-//                         variant="outline" 
-//                         onClick={() => setCurrentEmailPhase("PREVIEW_PDF")} 
+//                       <Button
+//                         variant="outline"
+//                         onClick={() => setCurrentEmailPhase("PREVIEW_PDF")}
 //                         className="border-black text-black bg-transparent text-xs"
 //                         disabled={isSendingEmail}
 //                       >
 //                         ← Back to Preview
 //                       </Button>
-//                       <Button 
-//                         onClick={executeFinalEmailTransmission} 
+//                       <Button
+//                         onClick={executeFinalEmailTransmission}
 //                         className="bg-black text-white hover:bg-black/90 font-bold text-xs px-4"
 //                         disabled={isSendingEmail}
 //                       >
@@ -769,14 +790,10 @@
 //                   </div>
 //                 </DialogContent>
 //               </Dialog>
-      
+
 //     </div>
 //   );
 // }
-
-
-
-
 
 "use client";
 import React, { useRef, useState } from "react";
@@ -791,7 +808,12 @@ import {
   Download,
   Upload,
   Check,
-  Loader2, Mail, FileCheck, Send,
+  Loader2,
+  Mail,
+  FileCheck,
+  Send,
+  MessageSquare,
+  ListTodo,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
 import { toast } from "sonner";
@@ -819,11 +841,11 @@ import emailjs from "@emailjs/browser";
 const supabase = createClient();
 
 export default function SupportLogsTab({
-  logs = [], 
+  logs = [],
   id, // Resident / Service User ID
   sortOrder,
   router,
-  sortedLogs = [], 
+  sortedLogs = [],
   setSelectedLog,
   handleDeleteLog,
   handleCopy,
@@ -832,25 +854,42 @@ export default function SupportLogsTab({
   setDeleteAllTarget,
   setIsDeleteAllModalOpen,
   toggleSortOrder,
-  sortConfig = { key: "session_date", direction: "desc" }, 
+  sortConfig = { key: "session_date", direction: "desc" },
   setSortConfig,
-  openDocument, 
+  openDocument,
 }) {
   const fileInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
 
-  
-    // Email Flow States
-    const [userData, setUserData] = useState(null);
-    const [logToSend, setLogToSend] = useState(null);
-    const [inputEmail, setInputEmail] = useState("");
-    const [isSendingEmail, setIsSendingEmail] = useState(false);
-    
-    // Pipeline Step Management
-    const [currentEmailPhase, setCurrentEmailPhase] = useState(null); // 'MISSING_EMAIL' | 'PREVIEW_PDF' | 'WRITE_MESSAGE' | null
-    const [customMessage, setCustomMessage] = useState("");
-    const [previewPdfBlob, setPreviewPdfBlob] = useState(null);
-    const [previewPdfUrl, setPreviewPdfUrl] = useState(null);
+  // Email Flow States
+  const [userData, setUserData] = useState(null);
+  const [logToSend, setLogToSend] = useState(null);
+  const [inputEmail, setInputEmail] = useState("");
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+
+  // Pipeline Step Management
+  const [currentEmailPhase, setCurrentEmailPhase] = useState(null); // 'MISSING_EMAIL' | 'PREVIEW_PDF' | 'WRITE_MESSAGE' | 'WRITE_MESSAGE_TEXT_ONLY' | null
+  const [customMessage, setCustomMessage] = useState("");
+  const [previewPdfBlob, setPreviewPdfBlob] = useState(null);
+  const [previewPdfUrl, setPreviewPdfUrl] = useState(null);
+
+  // Flag tracking if the current process stream requires an attachment or not
+  const [skipAttachment, setSkipAttachment] = useState(false);
+
+  const topScrollRef = useRef(null);
+  const bottomScrollRef = useRef(null);
+
+  const handleTopScroll = () => {
+    if (topScrollRef.current && bottomScrollRef.current) {
+      bottomScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
+    }
+  };
+
+  const handleBottomScroll = () => {
+    if (topScrollRef.current && bottomScrollRef.current) {
+      topScrollRef.current.scrollLeft = bottomScrollRef.current.scrollLeft;
+    }
+  };
 
   // Read PDF, send to backend parser, and save to Supabase
   const handleFileImport = async (e) => {
@@ -861,23 +900,23 @@ export default function SupportLogsTab({
     try {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("residentId", id); // Passes active service user record ID context
+      formData.append("residentId", id);
 
-      // 1. Fetch the active user's authorization session token from the browser client
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData?.session?.access_token;
 
       if (!accessToken) {
-        alert("Your login session has expired. Please log out and sign back in.");
+        alert(
+          "Your login session has expired. Please log out and sign back in.",
+        );
         setIsImporting(false);
         return;
       }
 
-      // 2. Transmit payload over network passing authorization headers
       const response = await fetch("/api/import-pdf-logs", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
         },
         body: formData,
       });
@@ -889,24 +928,24 @@ export default function SupportLogsTab({
       }
 
       alert(`Success! Imported ${result.count} logs into table.`);
-      
+
       if (router) {
-        router.refresh(); // Tells Next.js to pull the newly appended logs rows onto the dashboard view
+        router.refresh();
       }
     } catch (error) {
       console.error("Frontend Import Error:", error);
       alert(`Import error encountered: ${error.message}`);
     } finally {
       setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input selection
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
-
 
   // --- COMPREHENSIVE 3-PHASE EMAIL PIPELINE MANAGEMENT ROUTINES ---
 
   const getSupabaseClient = () => {
-    if (typeof window !== "undefined" && window.supabase) return window.supabase;
+    if (typeof window !== "undefined" && window.supabase)
+      return window.supabase;
     try {
       const { supabase } = require("@/lib/supabase");
       return supabase;
@@ -914,634 +953,928 @@ export default function SupportLogsTab({
       console.warn("Supabase integration resolving strategy exception.");
     }
     return null;
-  }
+  };
 
   const generateLogPDFBlob = (logItem, serviceUserData) => {
-      const doc = new jsPDF("landscape");
-      
-      // Header title
-      doc.setFontSize(14);
-      const residentName = serviceUserData?.service_user_name || logItem.service_user_name || "Resident";
-      doc.text(`Official Support Record Transcripts: ${residentName}`, 14, 20);
-  
-      // Dynamic field translation array matching your exact requirements
-      const tableData = [
-        ["service_user_name", residentName],
-        ["support_worker_id", logItem.support_worker_id || ""],
-        ["support_worker_name", logItem.support_worker_name || ""],
-        ["session_type", logItem.session_type || ""],
-        ["session_mode", logItem.session_mode || ""],
-        ["session_date", logItem.session_date ? new Date(logItem.session_date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0]],
-        ["duration", logItem.duration || ""],
-        ["notes", logItem.notes || ""],
-        ["follow_up_date", logItem.follow_up_date ? new Date(logItem.follow_up_date).toISOString().split("T")[0] : "null"],
-        ["file_path", logItem.file_path || "null"],
-        ["file_url", logItem.file_url || "null"]
-      ];
-  
-      autoTable(doc, {
-        startY: 28,
-        head: [["METRIC DATA PROPERTY KEY", "SYSTEM REGISTERED VALUE"]],
-        body: tableData,
-        theme: "striped",
-        styles: { font: "helvetica", fontSize: 9, cellPadding: 4, valign: "middle" },
-        headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255], fontStyle: "bold" },
-        columnStyles: { 
-          0: { cellWidth: 55, fontStyle: "bold" }, 
-          1: { cellWidth: "auto" } 
-        }
-      });
-  
-      return doc.output("blob");
-    };
-  
-  
-    // PHASE 1: Initial Database Validation Check
-    const handleEmailActionClick = async (logItem) => {
-      setLogToSend(logItem);
-      setCustomMessage("");
-      
-      try {
-        const client = getSupabaseClient();
-        if (!client) {
-          toast.error("Database initialization context is missing.");
-          return;
-        }
-  
-        const { data: userProfile, error } = await client
-          .from("service_user_intake")
-          .select("pa_email, service_user_name")
-          .eq("id", id)
-          .single();
-  
-        if (error) throw error;
-        setUserData(userProfile);
-  
-        if (userProfile?.pa_email?.trim()) {
-          // email exists -> update component state variable AND pass directly to prevent render updates pipeline latency
-          setInputEmail(userProfile.pa_email.trim());
-          initiatePdfPreviewPhase(logItem, userProfile, userProfile.pa_email.trim());
+    const doc = new jsPDF("landscape");
+
+    doc.setFontSize(14);
+    const residentName =
+      serviceUserData?.service_user_name ||
+      logItem.service_user_name ||
+      "Resident";
+    doc.text(`Official Support Record Transcripts: ${residentName}`, 14, 20);
+
+    const tableData = [
+      ["service_user_name", residentName],
+      ["support_worker_id", logItem.support_worker_id || ""],
+      ["support_worker_name", logItem.support_worker_name || ""],
+      ["session_type", logItem.session_type || ""],
+      ["session_mode", logItem.session_mode || ""],
+      [
+        "session_date",
+        logItem.session_date
+          ? new Date(logItem.session_date).toISOString().split("T")[0]
+          : new Date().toISOString().split("T")[0],
+      ],
+      ["duration", logItem.duration || ""],
+      ["notes", logItem.notes || ""],
+      [
+        "follow_up_date",
+        logItem.follow_up_date
+          ? new Date(logItem.follow_up_date).toISOString().split("T")[0]
+          : "null",
+      ],
+      ["file_path", logItem.file_path || "null"],
+      ["file_url", logItem.file_url || "null"],
+    ];
+
+    autoTable(doc, {
+      startY: 28,
+      head: [["METRIC DATA PROPERTY KEY", "SYSTEM REGISTERED VALUE"]],
+      body: tableData,
+      theme: "striped",
+      styles: {
+        font: "helvetica",
+        fontSize: 9,
+        cellPadding: 4,
+        valign: "middle",
+      },
+      headStyles: {
+        fillColor: [0, 0, 0],
+        textColor: [255, 255, 255],
+        fontStyle: "bold",
+      },
+      columnStyles: {
+        0: { cellWidth: 55, fontStyle: "bold" },
+        1: { cellWidth: "auto" },
+      },
+    });
+
+    return doc.output("blob");
+  };
+
+  // PHASE 1: Initial Database Validation Check
+  const handleEmailActionClick = async (logItem, textOnly = false) => {
+    setLogToSend(logItem);
+    setCustomMessage("");
+    setSkipAttachment(textOnly);
+
+    try {
+      const client = getSupabaseClient();
+      if (!client) {
+        toast.error("Database initialization context is missing.");
+        return;
+      }
+
+      const { data: userProfile, error } = await client
+        .from("service_user_intake")
+        .select("pa_email, service_user_name")
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+      setUserData(userProfile);
+
+      if (userProfile?.pa_email?.trim()) {
+        setInputEmail(userProfile.pa_email.trim());
+        if (textOnly) {
+          // Push processing frame straight to text compiler modal view context
+          setCurrentEmailPhase("WRITE_MESSAGE_TEXT_ONLY");
         } else {
-          // email missing -> dispatch raw configuration layout error
-          setInputEmail("");
-          setCurrentEmailPhase("MISSING_EMAIL");
+          initiatePdfPreviewPhase(
+            logItem,
+            userProfile,
+            userProfile.pa_email.trim(),
+          );
         }
-      } catch (err) {
-        console.error(err);
-        toast.error("Failed to query profile account metrics.");
+      } else {
+        setCurrentEmailPhase("MISSING_EMAIL");
       }
-    };
-  
-    // Phase 1 Alternative: Manual field entry processor patching db values
-    const handleSaveEmailAndAdvance = async () => {
-      const targetedEmail = inputEmail?.trim();
-  
-      if (!targetedEmail || !targetedEmail.includes("@")) {
-        return toast.error("Please supply a valid email destination layout.");
-      }
-  
-      try {
-        const client = getSupabaseClient();
-        if (!client) throw new Error("Supabase instance resolution crash");
-  
-        const { error: patchError } = await client
-          .from("service_user_intake")
-          .update({ pa_email: targetedEmail })
-          .eq("id", id);
-  
-        if (patchError) throw patchError;
-  
-        const updatedProfile = {
-          ...userData,
-          pa_email: targetedEmail,
-          service_user_name: userData?.service_user_name || "Resident"
-        };
-        setUserData(updatedProfile);
-        
-        // CRITICAL FIX: Pass down explicitEmail down the lifecycle chain to keep phase state variables unified
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to query profile account metrics.");
+    }
+  };
+
+  // Phase 1 Alternative: Manual field entry processor patching db values
+  const handleSaveEmailAndAdvance = async () => {
+    const targetedEmail = inputEmail?.trim();
+
+    if (!targetedEmail || !targetedEmail.includes("@")) {
+      return toast.error("Please supply a valid email destination layout.");
+    }
+
+    try {
+      const client = getSupabaseClient();
+      if (!client) throw new Error("Supabase instance resolution crash");
+
+      const { error: patchError } = await client
+        .from("service_user_intake")
+        .update({ pa_email: targetedEmail })
+        .eq("id", id);
+
+      if (patchError) throw patchError;
+
+      const updatedProfile = {
+        ...userData,
+        pa_email: targetedEmail,
+        service_user_name: userData?.service_user_name || "Resident",
+      };
+      setUserData(updatedProfile);
+
+      if (skipAttachment) {
+        setCurrentEmailPhase("WRITE_MESSAGE_TEXT_ONLY");
+      } else {
         initiatePdfPreviewPhase(logToSend, updatedProfile, targetedEmail);
-      } catch (err) {
-        console.error(err);
-        toast.error("Failed to append profile metadata patch options.");
       }
-    };
-  
-    // PHASE 2: Generate system blob link pointers explicitly binding explicit target address
-    const initiatePdfPreviewPhase = (targetLog, profileInfo, explicitEmail) => {
-      const pdfBlob = generateLogPDFBlob(targetLog, profileInfo);
-      const objectUrl = URL.createObjectURL(pdfBlob);
-      
-      setPreviewPdfBlob(pdfBlob);
-      setPreviewPdfUrl(objectUrl);
-      
-      // Explicitly bind to prevent async state lag leaks
-      setInputEmail(explicitEmail);
-      setCurrentEmailPhase("PREVIEW_PDF");
-    };
-  
-    // Internal routine resetting modal flow parameters completely
-    const closeEmailPipelineWorkflow = () => {
-      if (previewPdfUrl) {
-        URL.revokeObjectURL(previewPdfUrl);
-      }
-      setPreviewPdfBlob(null);
-      setPreviewPdfUrl(null);
-      setLogToSend(null);
-      setCustomMessage("");
-      setCurrentEmailPhase(null);
-      setIsSendingEmail(false);
-    };
-  
-    // PHASE 3: Dispatch final message parameter array maps to EmailJS
-    // PHASE 3: Complete execution channel with base64 native attachment streams
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to append profile metadata patch options.");
+    }
+  };
+
+  // PHASE 2: Generate system blob link pointers explicitly binding explicit target address
+  const initiatePdfPreviewPhase = (targetLog, profileInfo, explicitEmail) => {
+    const pdfBlob = generateLogPDFBlob(targetLog, profileInfo);
+    const objectUrl = URL.createObjectURL(pdfBlob);
+
+    setPreviewPdfBlob(pdfBlob);
+    setPreviewPdfUrl(objectUrl);
+
+    setInputEmail(explicitEmail);
+    setCurrentEmailPhase("PREVIEW_PDF");
+  };
+
+  // Internal routine resetting modal flow parameters completely
+  const closeEmailPipelineWorkflow = () => {
+    if (previewPdfUrl) {
+      URL.revokeObjectURL(previewPdfUrl);
+    }
+    setPreviewPdfBlob(null);
+    setPreviewPdfUrl(null);
+    setLogToSend(null);
+    setCustomMessage("");
+    setCurrentEmailPhase(null);
+    setIsSendingEmail(false);
+    setSkipAttachment(false);
+  };
+
+  // PHASE 3: Dispatch final message parameter array maps to EmailJS
   const executeFinalEmailTransmission = async () => {
     const finalRecipient = inputEmail?.trim() || userData?.pa_email?.trim();
-  
+
     if (!finalRecipient) {
       setIsSendingEmail(false);
-      return toast.error("Transmission blocked: Recipient email address is missing.");
+      return toast.error(
+        "Transmission blocked: Recipient email address is missing.",
+      );
     }
-  
+
     setIsSendingEmail(true);
     try {
-      // Helper processing closure transforming raw file blobs into standard base64 data strings
-      const convertBlobToBase64 = (blob) => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            // Extract the raw base64 portion out of the data URL layout string
-            const base64String = reader.result.split(",")[1];
-            resolve(base64String);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
+      let emailParams = {};
+
+      const residentName =
+        userData?.service_user_name ||
+        logToSend?.service_user_name ||
+        "Resident";
+      const supportWorkerName = logToSend?.support_worker_name || "N/A";
+
+      // Format Session Date gracefully
+      const sessionDate = logToSend?.session_date
+        ? new Date(logToSend.session_date).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })
+        : new Date().toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
+
+      const notes = logToSend?.notes || "No notes recorded for this session.";
+
+      // 1. Build the primary narrative block requested
+      // let detailsBody = `\n"${notes}"\n\n\nThis session was taken by ${supportWorkerName} on ${sessionDate}.`;
+
+      let detailsBody = `
+--------------------------------------------------
+"${notes}"
+--------------------------------------------------
+
+This session was taken by ${supportWorkerName} on ${sessionDate}.`;
+
+      // 2. Conditionally append attachments if present
+      if (logToSend?.file_url && logToSend.file_url !== "null") {
+        detailsBody += `\n\nSession Attachment Link:\n${logToSend.file_url}`;
+      }
+
+      // 3. Conditionally append follow up dates if present
+      if (logToSend?.follow_up_date && logToSend.follow_up_date !== "null") {
+        const formattedFollowUp = new Date(
+          logToSend.follow_up_date,
+        ).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
         });
-      };
-  
-      // Encode our active PDF state preview blob
-      const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
-  
-      // Assemble parameter keys perfectly aligning with your EmailJS template UI input tokens
-      const emailParams = {
-        pa_email: finalRecipient, 
-        custom_message_body: customMessage || "Please find the attached onsite residential record sheet data log package below.",
-        resident_name: userData?.service_user_name || logToSend.service_user_name || "Resident",
-        support_worker_name: logToSend.support_worker_name || "N/A",
-        session_date: logToSend.session_date ? new Date(logToSend.session_date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
-        
-        // EmailJS handles this field as an immediate physical file attachment
-        pdf_attachment: {
-          name: `Support_Log_${logToSend.id || "Record"}.pdf`,
-          data: base64PdfAttachment
-        }
-      };
-  
+        detailsBody += `\n\nScheduled Follow-up Date is set on:\n${formattedFollowUp}`;
+      }
+
+      if (skipAttachment) {
+        emailParams = {
+          pa_email: finalRecipient,
+          service_user_name: residentName, // Binds with your updated EmailJS Subject Line slot
+          custom_message_body:
+            customMessage ||
+            "Hello, please find the requested session updates below.",
+          service_user_details: detailsBody,
+          pdf_attachment: "",
+        };
+      } else {
+        const convertBlobToBase64 = (blob) => {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64String = reader.result.split(",")[1];
+              resolve(base64String);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        };
+
+        const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
+
+        emailParams = {
+          pa_email: finalRecipient,
+          service_user_name: residentName, // Binds with your updated EmailJS Subject Line slot
+          custom_message_body:
+            customMessage ||
+            "Hello, please find the attached official record log package below.",
+          service_user_details: detailsBody,
+          pdf_attachment: {
+            name: `Support_Log_${logToSend?.id || "Record"}.pdf`,
+            data: base64PdfAttachment,
+          },
+        };
+      }
+
       const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
       const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE;
       const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-  
+
       if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-        throw new Error("One or more Next.js EmailJS environment configuration variables are missing.");
+        throw new Error(
+          "One or more Next.js EmailJS environment configuration variables are missing.",
+        );
       }
-  
+
       const mailResponse = await emailjs.send(
         SERVICE_ID,
         TEMPLATE_ID,
         emailParams,
-        PUBLIC_KEY
+        PUBLIC_KEY,
       );
-  
+
       if (mailResponse.status !== 200) {
-        throw new Error(`EmailJS API rejected with status code: ${mailResponse.status}`);
+        throw new Error(
+          `EmailJS API rejected with status code: ${mailResponse.status}`,
+        );
       }
-  
-      toast.success(`Transcript package sent successfully to ${finalRecipient}`);
+
+      toast.success(`Message sent successfully to ${finalRecipient}`);
       closeEmailPipelineWorkflow();
     } catch (err) {
-      console.error("EmailJS transmission channel exception error:", JSON.stringify(err, Object.getOwnPropertyNames(err), 2));
-      const detailedError = err?.text || err?.message || "Unknown client execution mismatch context.";
+      console.error(
+        "EmailJS transmission channel exception error:",
+        JSON.stringify(err, Object.getOwnPropertyNames(err), 2),
+      );
+      const detailedError =
+        err?.text ||
+        err?.message ||
+        "Unknown client execution mismatch context.";
       toast.error(`Transmission Failed: ${detailedError}`);
       setIsSendingEmail(false);
     }
   };
-  
 
   return (
     <div className="space-y-6">
-      <Card className="w-full border border-black shadow-sm bg-[#FFFDD0]">
-  <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
-      <ClipboardList className="w-4 h-4" /> Session History
-    </CardTitle>
+      <Card className="w-full border border-black shadow-sm bg-[#FFFDD0] overflow-hidden">
+        <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 sm:p-6">
+          <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
+            <ClipboardList className="w-4 h-4" /> Session History
+          </CardTitle>
 
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        {logs?.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            className="h-9"
-            onClick={() => {
-              setDeleteAllTarget("logs");
-              setIsDeleteAllModalOpen(true);
-            }}
-          >
-            <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
-          </Button>
-        )}
-      </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {logs?.length > 0 && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="h-9 text-xs"
+                  onClick={() => {
+                    setDeleteAllTarget("logs");
+                    setIsDeleteAllModalOpen(true);
+                  }}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
+                </Button>
+              )}
+            </div>
 
-      {/* DEDICATED SORTING SELECT */}
-      <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
-        <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">
-          Sort By
-        </Label>
-        <select
-          className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
-          value={sortConfig ? `${sortConfig.key}-${sortConfig.direction}` : "session_date-desc"}
-          onChange={(e) => {
-            if (setSortConfig) {
-              const [key, direction] = e.target.value.split("-");
-              setSortConfig({ key, direction });
-            }
-          }}
-        >
-          <option value="session_date-desc">Date: Newest to Oldest</option>
-          <option value="session_date-asc">Date: Oldest to Newest</option>
-          <option value="support_worker_name-asc">Staff: A to Z</option>
-          <option value="support_worker_name-desc">Staff: Z to A</option>
-          <option value="session_type-asc">Type: A to Z</option>
-          <option value="session_type-desc">Type: Z to A</option>
-        </select>
-      </div>
-
-      {/* HIDDEN FILE INPUT */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileImport}
-        accept=".pdf"
-        className="hidden"
-        disabled={isImporting}
-      />
-      
-      <Button
-        variant="outline"
-        onClick={() => fileInputRef.current?.click()}
-        className="border-black text-black hover:bg-[#FFFDD0] h-9"
-        disabled={isImporting}
-      >
-        {isImporting ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importing...
-          </>
-        ) : (
-          <>
-            <Upload className="mr-2 h-4 w-4" /> Import PDF
-          </>
-        )}
-      </Button>
-
-      <Button
-        variant="outline"
-        onClick={() => setIsExportModalOpen && setIsExportModalOpen(true)}
-        className="border-black text-black hover:bg-[#FFFDD0] h-9"
-      >
-        <Download className="mr-2 h-4 w-4" /> Export
-      </Button>
-
-      <Link href={`/service-users/${id}/add`}>
-        <Button
-          variant="outline"
-          className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9"
-        >
-          <Plus className="mr-2 h-4 w-4" /> Add Support Log
-        </Button>
-      </Link>
-    </div>
-  </CardHeader>
-  
-  <CardContent className="pt-6 px-4 sm:px-6">
-    {sortedLogs?.length > 0 ? (
-      /* KEY CORRECTION: Changed overflow-hidden to overflow-x-auto to make table container scrollable horizontally */
-      <div className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar">
-        {/* Added min-w-max or min-w-[1200px] to ensure table columns preserve space on narrow layouts */}
-        <table className="w-full min-w-[1100px] text-left text-sm border-collapse">
-          <thead>
-  <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-16">Edit</th>
-    <th
-      className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2] w-36"
-      onClick={toggleSortOrder}
-    >
-      <div className="flex flex-col items-start leading-tight">
-        <span className="flex items-center gap-1 font-semibold">
-          Support Date {sortOrder === "asc" ? "↑" : "↓"}
-        </span>
-        <span className="text-[8px] opacity-50">
-          ({sortOrder === "asc" ? "Oldest" : "Youngest"})
-        </span>
-      </div>
-    </th> 
-    <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-[250px]">Details</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-32">Support Type</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Mode</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Duration</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-28">Attachments</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-32">Dispatch</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Copy</th>
-    <th className="py-4 px-4 border-r border-[#e1dbd2] w-36">Created By</th>
-    <th className="py-4 px-4 text-right w-20">Delete</th>
-  </tr>
-</thead>
-          <tbody className="divide-y divide-[#e1dbd2]">
-            {sortedLogs.map((log) => (
-              <tr
-                key={log.id}
-                className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
-                onClick={() => setSelectedLog && setSelectedLog(log)}
+            <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
+              <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">
+                Sort By
+              </Label>
+              <select
+                className="bg-transparent text-xs font-bold text-black outline-none cursor-pointer py-1"
+                value={
+                  sortConfig
+                    ? `${sortConfig.key}-${sortConfig.direction}`
+                    : "session_date-desc"
+                }
+                onChange={(e) => {
+                  if (setSortConfig) {
+                    const [key, direction] = e.target.value.split("-");
+                    setSortConfig({ key, direction });
+                  }
+                }}
               >
-                <td
-                  className="py-4 px-4 border-r border-[#e1dbd2]"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-black hover:bg-[#ece6de]"
-                    onClick={() =>
-                      router?.push(`/service-users/${log.id}/editSupport`)
-                    }
-                  >
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                </td>
+                <option value="session_date-desc">
+                  Date: Newest to Oldest
+                </option>
+                <option value="session_date-asc">Date: Oldest to Newest</option>
+                <option value="support_worker_name-asc">Staff: A to Z</option>
+                <option value="support_worker_name-desc">Staff: Z to A</option>
+                <option value="session_type-asc">Type: A to Z</option>
+                <option value="session_type-desc">Type: Z to A</option>
+              </select>
+            </div>
 
-                <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
-                  {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
-                </td>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileImport}
+              accept=".pdf"
+              className="hidden"
+              disabled={isImporting}
+            />
 
-                <td
-                  className="py-4 px-4 text-xs text-gray-600 max-w-sm whitespace-normal border-r border-[#e1dbd2]"
-                  title={log.notes}
-                >
-                  <div className="line-clamp-3 overflow-hidden text-ellipsis">
-                    {log.notes}
-                  </div>
-                </td>
+            <Button
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              className="border-black text-black hover:bg-[#FFFDD0] h-9 text-xs"
+              disabled={isImporting}
+            >
+              {isImporting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importing...
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-4 w-4" /> Import PDF
+                </>
+              )}
+            </Button>
 
-                <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap">
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] uppercase border-black text-black"
-                  >
-                    {log.session_type}
-                  </Badge>
-                </td>
+            <Button
+              variant="outline"
+              onClick={() => setIsExportModalOpen && setIsExportModalOpen(true)}
+              className="border-black text-black hover:bg-[#FFFDD0] h-9 text-xs"
+            >
+              <Download className="mr-2 h-4 w-4" /> Export
+            </Button>
 
-                <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2] whitespace-nowrap">
-                  {log.session_mode}
-                </td>
+            <Link href={`/service-users/${id}/add`}>
+              <Button
+                variant="outline"
+                className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9 text-xs"
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add Support Log
+              </Button>
+            </Link>
+          </div>
+        </CardHeader>
 
-                <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2] whitespace-nowrap">
-                  {log.duration}
-                </td>
+        <CardContent className="pt-6 px-2 sm:px-6">
+          {sortedLogs?.length > 0 ? (
+            <div className="flex flex-col w-full">
+              <div
+                ref={topScrollRef}
+                onScroll={handleTopScroll}
+                className="w-full overflow-x-auto hidden min-[701px]:block mb-1 custom-scrollbar"
+              >
+                <div className="min-[701px]:w-[1350px] h-[1px]" />
+              </div>
 
-                <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap">
-                  {log.file_url ? (
-                    <div 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openDocument && openDocument(log.file_url);
-                      }}
-                      className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit cursor-pointer hover:bg-black hover:text-white transition-colors"
-                    >
-                      <FileText className="w-3 h-3" /> View
-                    </div>
-                  ) : (
-                    <span className="text-[10px] text-gray-400 italic">None</span>
-                  )}
-                </td>
+              <div
+                ref={bottomScrollRef}
+                onScroll={handleBottomScroll}
+                className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar"
+              >
+                <table className="w-full min-w-full text-left text-sm border-collapse table-fixed min-[701px]:min-w-[1350px]">
+                  <thead>
+                    <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
+                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[60px] sm:w-16">
+                        Edit
+                      </th>
+                      <th
+                        className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell"
+                        onClick={toggleSortOrder}
+                      >
+                        <div className="flex flex-col items-start leading-tight">
+                          <span className="flex items-center gap-1 font-semibold">
+                            Support Date {sortOrder === "asc" ? "↑" : "↓"}
+                          </span>
+                          <span className="text-[8px] opacity-50">
+                            ({sortOrder === "asc" ? "Oldest" : "Youngest"})
+                          </span>
+                        </div>
+                      </th>
+                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] min-w-[170px] sm:min-w-[300px]">
+                        Details
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-32 hidden min-[701px]:table-cell">
+                        Support Type
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
+                        Mode
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
+                        Duration
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-28 hidden min-[701px]:table-cell">
+                        Attachments
+                      </th>
+                      {/* Expanded Column layout space to avoid visual clamping on dual transmission actions */}
+                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[100px] sm:w-[150px]">
+                        Dispatch
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
+                        Copy
+                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell">
+                        Created By
+                      </th>
+                      <th className="py-4 px-3 sm:px-4 text-right w-[65px] sm:w-20">
+                        Delete
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e1dbd2]">
+                    {sortedLogs.map((log) => (
+                      <tr
+                        key={log.id}
+                        className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
+                        onClick={() => setSelectedLog && setSelectedLog(log)}
+                      >
+                        <td
+                          className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2]"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-black hover:bg-[#ece6de]"
+                            onClick={() =>
+                              router?.push(
+                                `/service-users/${log.id}/editSupport`,
+                              )
+                            }
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </td>
 
-                <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleEmailActionClick(log)}
-                    className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[10px] font-black uppercase flex items-center gap-1"
-                  >
-                    <Mail className="h-3 w-3" />
-                    Send Email
-                  </Button>
-                </td>
+                        <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2] hidden min-[701px]:table-cell">
+                          {log.session_date
+                            ? new Date(log.session_date).toLocaleDateString()
+                            : "N/A"}
+                        </td>
 
-                <td
-                  className="py-4 px-4 border-r border-[#e1dbd2] relative whitespace-nowrap"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`h-8 px-2 transition-all ${
-                      copiedId === log.id
-                        ? "text-black bg-green-50"
-                        : "text-black hover:bg-[#ece6de]"
-                    }`}
-                    onClick={() => handleCopy && handleCopy(log)}
-                  >
-                    {copiedId === log.id ? (
-                      <>
-                        <Check className="h-3 w-3 mr-1" />
-                        <span className="text-[10px]">Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3 mr-1" />
-                        <span className="text-[10px]">Copy</span>
-                      </>
-                    )}
-                  </Button>
-                </td>
+                        <td
+                          className="py-4 px-3 sm:px-4 text-xs text-gray-600 border-r border-[#e1dbd2] break-words"
+                          title={log.notes}
+                        >
+                          <div className="line-clamp-3 overflow-hidden text-ellipsis">
+                            {log.notes}
+                          </div>
+                        </td>
 
-                <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap">
-                  {log.support_worker_name}
-                </td>
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] uppercase border-black text-black"
+                          >
+                            {log.session_type}
+                          </Badge>
+                        </td>
 
-                <td
-                  className="py-4 px-4 text-right"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-red-600 hover:bg-red-50"
-                    onClick={() => handleDeleteLog && handleDeleteLog(log)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ) : (
-      <div className="text-center py-12 text-muted-foreground italic text-sm">
-        No support logs found for this resident.
-      </div>
-    )}
-  </CardContent>
-</Card>
+                        <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                          {log.session_mode}
+                        </td>
+
+                        <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                          {log.duration}
+                        </td>
+
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                          {log.file_url ? (
+                            <div
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDocument && openDocument(log.file_url);
+                              }}
+                              className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit cursor-pointer hover:bg-black hover:text-white transition-colors"
+                            >
+                              <FileText className="w-3 h-3" /> View
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-gray-400 italic">
+                              None
+                            </span>
+                          )}
+                        </td>
+
+                        <td
+                          className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {/* <div className="flex flex-row items-center gap-1.5 w-full">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEmailActionClick(log, false)}
+                        className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
+                      >
+                        <Mail className="h-3 w-3" />
+                        <span>With PDF</span>
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEmailActionClick(log, true)}
+                        className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
+                      >
+                        <MessageSquare className="h-3 w-3" />
+                        <span>Text Only</span>
+                      </Button>
+                    </div> */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEmailActionClick(log, true)}
+                            className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
+                          >
+                            <MessageSquare className="h-3 w-3" />
+                            <span>Text Only</span>
+                          </Button>
+                        </td>
+
+                        <td
+                          className="py-4 px-4 border-r border-[#e1dbd2] relative whitespace-nowrap hidden min-[701px]:table-cell"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`h-8 px-2 transition-all ${
+                              copiedId === log.id
+                                ? "text-black bg-green-50"
+                                : "text-black hover:bg-[#ece6de]"
+                            }`}
+                            onClick={() => handleCopy && handleCopy(log)}
+                          >
+                            {copiedId === log.id ? (
+                              <>
+                                <Check className="h-3 w-3 mr-1" />
+                                <span className="text-[10px]">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3 mr-1" />
+                                <span className="text-[10px]">Copy</span>
+                              </>
+                            )}
+                          </Button>
+                        </td>
+
+                        <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                          {log.support_worker_name}
+                        </td>
+
+                        <td
+                          className="py-4 px-3 sm:px-4 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-red-600 hover:bg-red-50"
+                            onClick={() =>
+                              handleDeleteLog && handleDeleteLog(log)
+                            }
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12 text-muted-foreground italic text-sm">
+              No support logs found for this resident.
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* ========================================================= */}
-              {/* MODAL INTERFACE PHASES FOR EMAIL PIPELINE       */}
-              {/* ========================================================= */}
-      
-              {/* PHASE 1: EMAIL CAPTURE DIALOG IF BLANK IN DB */}
-              <Dialog open={currentEmailPhase === "MISSING_EMAIL"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
-                <DialogContent className="sm:max-w-md bg-[#FFFDD0] border border-black">
-                  <DialogHeader>
-                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs">
-                      <Mail className="w-4 h-4" /> Missing Profile Email Field
-                    </DialogTitle>
-                    <DialogDescription className="text-black/70 text-xs">
-                      No active Power of Attorney (PA) email is registered on this user profile card. Please enter one now to update the profile system card index.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-2">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] uppercase font-bold text-black">PA Destination Email Address</Label>
-                      <Input
-                        type="email"
-                        placeholder="representative@domain.com"
-                        value={inputEmail}
-                        onChange={(e) => setInputEmail(e.target.value)}
-                        className="bg-white border-black/40 text-black"
-                      />
-                    </div>
-                    <DialogFooter className="pt-2 flex gap-2">
-                      <Button variant="outline" onClick={closeEmailPipelineWorkflow} className="border-black text-black bg-transparent">
-                        Cancel
-                      </Button>
-                      <Button onClick={handleSaveEmailAndAdvance} className="bg-black text-white hover:bg-black/90">
-                        Save Address & View PDF
-                      </Button>
-                    </DialogFooter>
-                  </div>
-                </DialogContent>
-              </Dialog>
-      
-              {/* PHASE 2: VERIFICATION PREVIEW LAYER (SHOW GENERATED TABULAR PDF IN-APP) */}
-              <Dialog open={currentEmailPhase === "PREVIEW_PDF"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
-                <DialogContent className="sm:max-w-3xl bg-white border border-black max-h-[90vh] flex flex-col">
-                  <DialogHeader className="border-b border-gray-100 pb-3">
-                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-wider">
-                      <FileCheck className="w-4 h-4 text-green-600" /> Phase 2: Verify Formatted PDF Transcript
-                    </DialogTitle>
-                    <DialogDescription className="text-xs">
-                      Please review the structural parameters mapped below before proceeding. You can also download a copy immediately if required.
-                    </DialogDescription>
-                  </DialogHeader>
-                  
-                  <div className="flex-1 min-h-[50vh] bg-gray-100 rounded-lg overflow-hidden border my-2 relative">
-                    {previewPdfUrl && (
-                      <iframe 
-                        src={`${previewPdfUrl}#toolbar=0`} 
-                        className="w-full h-full border-0 bg-white" 
-                        title="Pipeline Document Preview Snapshot"
-                      />
-                    )}
-                  </div>
-      
-                  <DialogFooter className="border-t border-gray-100 pt-3 flex justify-between items-center w-full">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => {
-                        if (previewPdfBlob) {
-                          const downloadLink = document.createElement("a");
-                          downloadLink.href = previewPdfUrl;
-                          downloadLink.download = `Draft_Verification_Transcript_${id}.pdf`;
-                          downloadLink.click();
-                        }
-                      }}
-                      className="border-gray-400 text-black font-semibold text-xs h-9"
-                    >
-                      <Download className="w-3.5 h-3.5 mr-1" /> Download Copy
-                    </Button>
-      
-                    <div className="flex gap-2">
-                      <Button variant="ghost" onClick={closeEmailPipelineWorkflow} className="text-gray-500 text-xs">
-                        Cancel
-                      </Button>
-                      <Button 
-                        onClick={() => setCurrentEmailPhase("WRITE_MESSAGE")} 
-                        className="bg-black text-white hover:bg-black/90 text-xs font-bold px-4 h-9"
-                      >
-                        Looks Good, Write Message →
-                      </Button>
-                    </div>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-      
-              {/* PHASE 3: CUSTOM EMAIL MESSAGE COMPOSER */}
-              <Dialog open={currentEmailPhase === "WRITE_MESSAGE"} onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}>
-                <DialogContent className="sm:max-w-lg bg-[#FFFDD0] border border-black">
-                  <DialogHeader>
-                    <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-widest">
-                      <Send className="w-4 h-4 text-black" /> Phase 3: Compose Email Text Body
-                    </DialogTitle>
-                    <DialogDescription className="text-black/70 text-xs">
-                      Provide a customized notification message below. This will accompany the embedded cloud download link and metadata matrix values inside EmailJS.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-2">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-black uppercase text-gray-500">Recipient Target (pa_email)</Label>
-                      <p className="text-xs font-bold text-black border border-black/10 bg-white/60 p-2 rounded">
-                        {inputEmail || userData?.pa_email}
-                      </p>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label className="text-[10px] uppercase font-bold text-black">Email Message Body Context</Label>
-                      <Textarea
-                        placeholder="Type an optional personalized message here..."
-                        value={customMessage}
-                        onChange={(e) => setCustomMessage(e.target.value)}
-                        className="bg-white border-black/40 min-h-32 text-black text-xs placeholder:text-gray-400"
-                        disabled={isSendingEmail}
-                      />
-                    </div>
-      
-                    <DialogFooter className="pt-2 flex gap-2">
-                      <Button 
-                        variant="outline" 
-                        onClick={() => setCurrentEmailPhase("PREVIEW_PDF")} 
-                        className="border-black text-black bg-transparent text-xs"
-                        disabled={isSendingEmail}
-                      >
-                        ← Back to Preview
-                      </Button>
-                      <Button 
-                        onClick={executeFinalEmailTransmission} 
-                        className="bg-black text-white hover:bg-black/90 font-bold text-xs px-4"
-                        disabled={isSendingEmail}
-                      >
-                        {isSendingEmail ? (
-                          <>
-                            <Loader2 className="w-3 h-3 animate-spin mr-2" />
-                            Executing EmailJS Transmission...
-                          </>
-                        ) : (
-                          "Send Email via EmailJS"
-                        )}
-                      </Button>
-                    </DialogFooter>
-                  </div>
-                </DialogContent>
-              </Dialog>
-      
+      {/* MODAL INTERFACE PHASES FOR EMAIL PIPELINE       */}
+      {/* ========================================================= */}
+
+      {/* PHASE 1: EMAIL CAPTURE DIALOG IF BLANK IN DB */}
+      <Dialog
+        open={currentEmailPhase === "MISSING_EMAIL"}
+        onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}
+      >
+        <DialogContent className="sm:max-w-md bg-[#FFFDD0] border border-black">
+          <DialogHeader>
+            <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs">
+              <Mail className="w-4 h-4" /> Missing Profile Email Field
+            </DialogTitle>
+            <DialogDescription className="text-black/70 text-xs">
+              No active Power of Attorney (PA) email is registered on this user
+              profile card. Please enter one now to update the profile system
+              card index.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label className="text-[10px] uppercase font-bold text-black">
+                PA Destination Email Address
+              </Label>
+              <Input
+                type="email"
+                placeholder="representative@domain.com"
+                value={inputEmail}
+                onChange={(e) => setInputEmail(e.target.value)}
+                className="bg-white border-black/40 text-black"
+              />
+            </div>
+            <DialogFooter className="pt-2 flex gap-2">
+              <Button
+                variant="outline"
+                onClick={closeEmailPipelineWorkflow}
+                className="border-black text-black bg-transparent"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSaveEmailAndAdvance}
+                className="bg-black text-white hover:bg-black/90"
+              >
+                Save Address & Proceed
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* PHASE 2: VERIFICATION PREVIEW LAYER (SHOW GENERATED TABULAR PDF IN-APP) */}
+      <Dialog
+        open={currentEmailPhase === "PREVIEW_PDF"}
+        onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}
+      >
+        <DialogContent className="sm:max-w-3xl bg-white border border-black max-h-[90vh] flex flex-col">
+          <DialogHeader className="border-b border-gray-100 pb-3">
+            <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-wider">
+              <FileCheck className="w-4 h-4 text-green-600" /> Phase 2: Verify
+              Formatted PDF Transcript
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Please review the structural parameters mapped below before
+              proceeding. You can also download a copy immediately if required.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 min-h-[50vh] bg-gray-100 rounded-lg overflow-hidden border my-2 relative">
+            {previewPdfUrl && (
+              <iframe
+                src={`${previewPdfUrl}#toolbar=0`}
+                className="w-full h-full border-0 bg-white"
+                title="Pipeline Document Preview Snapshot"
+              />
+            )}
+          </div>
+
+          <DialogFooter className="border-t border-gray-100 pt-3 flex justify-between items-center w-full">
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (previewPdfBlob) {
+                  const downloadLink = document.createElement("a");
+                  downloadLink.href = previewPdfUrl;
+                  downloadLink.download = `Draft_Verification_Transcript_${id}.pdf`;
+                  downloadLink.click();
+                }
+              }}
+              className="border-gray-400 text-black font-semibold text-xs h-9"
+            >
+              <Download className="w-3.5 h-3.5 mr-1" /> Download Copy
+            </Button>
+
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                onClick={closeEmailPipelineWorkflow}
+                className="text-gray-500 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => setCurrentEmailPhase("WRITE_MESSAGE")}
+                className="bg-black text-white hover:bg-black/90 text-xs font-bold px-4 h-9"
+              >
+                Looks Good, Write Message →
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* PHASE 3: CUSTOM EMAIL MESSAGE COMPOSER & METADATA PREVIEW MODAL */}
+      <Dialog
+        open={
+          currentEmailPhase === "WRITE_MESSAGE" ||
+          currentEmailPhase === "WRITE_MESSAGE_TEXT_ONLY"
+        }
+        onOpenChange={(open) => !open && closeEmailPipelineWorkflow()}
+      >
+        <DialogContent className="sm:max-w-xl bg-[#FFFDD0] border border-black max-h-[92vh] flex flex-col overflow-hidden">
+          <DialogHeader className="px-1">
+            <DialogTitle className="text-black flex items-center gap-2 uppercase font-black text-xs tracking-widest">
+              <Send className="w-4 h-4 text-black" />{" "}
+              {skipAttachment
+                ? "Compose Direct Text Message"
+                : "Phase 3: Compose Email Text Body"}
+            </DialogTitle>
+            <DialogDescription className="text-black/70 text-xs">
+              {skipAttachment
+                ? "Verify the live row metrics mapping sheet data before writing your custom text message framework body down below."
+                : "Provide a customized notification message below. This text will accompany the attached system generated PDF transcript payload."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto space-y-4 py-2 px-1 custom-scrollbar">
+            {/* NEW: Live Interactive Metadata Verification Card Panel Grid */}
+            <div className="border border-black/20 bg-amber-50/60 rounded-xl p-3 space-y-2.5 shadow-inner">
+              <div className="flex items-center gap-1.5 text-black font-black text-[10px] uppercase tracking-wider border-b border-black/10 pb-1.5">
+                <ListTodo className="w-3.5 h-3.5 text-black" />
+                Live Form Metric Data Matrix Verification Block
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+                <div>
+                  <span className="font-bold text-gray-500">
+                    service_user_name:
+                  </span>{" "}
+                  <span className="font-mono text-black">
+                    {userData?.service_user_name ||
+                      logToSend?.service_user_name ||
+                      "Resident"}
+                  </span>
+                </div>
+                {/* <div><span className="font-bold text-gray-500">support_worker_id:</span> <span className="font-mono text-black">{logToSend?.support_worker_id || "N/A"}</span></div> */}
+                <div>
+                  <span className="font-bold text-gray-500">
+                    support_worker_name:
+                  </span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.support_worker_name || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500">session_type:</span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.session_type || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500">session_mode:</span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.session_mode || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500">session_date:</span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.session_date
+                      ? new Date(logToSend.session_date)
+                          .toISOString()
+                          .split("T")[0]
+                      : new Date().toISOString().split("T")[0]}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500">duration:</span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.duration || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500">
+                    follow_up_date:
+                  </span>{" "}
+                  <span className="font-mono text-black">
+                    {logToSend?.follow_up_date
+                      ? new Date(logToSend.follow_up_date)
+                          .toISOString()
+                          .split("T")[0]
+                      : "null"}
+                  </span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="font-bold text-gray-500">file_path:</span>{" "}
+                  <span className="font-mono text-black break-all">
+                    {logToSend?.file_path || "null"}
+                  </span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="font-bold text-gray-500">file_url:</span>{" "}
+                  <span className="font-mono text-black break-all text-blue-700 underline">
+                    {logToSend?.file_url || "null"}
+                  </span>
+                </div>
+                <div className="sm:col-span-2 border-t border-black/5 pt-1.5 mt-0.5">
+                  <span className="font-bold text-gray-500 block mb-0.5">
+                    notes column log payload:
+                  </span>
+                  <p className="bg-white/80 p-2 rounded border border-black/10 font-sans text-xs text-gray-700 max-h-24 overflow-y-auto custom-scrollbar whitespace-pre-wrap">
+                    {logToSend?.notes || "N/A"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-black uppercase text-gray-500">
+                Recipient Target Target Address (pa_email)
+              </Label>
+              <p className="text-xs font-bold text-black border border-black/10 bg-white/60 p-2 rounded">
+                {inputEmail || userData?.pa_email}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] uppercase font-bold text-black">
+                Email Message Body Context (custom_message_body)
+              </Label>
+              <Textarea
+                placeholder="Type your optional custom message details context frame here..."
+                value={customMessage}
+                onChange={(e) => setCustomMessage(e.target.value)}
+                className="bg-white border-black/40 min-h-28 text-black text-xs placeholder:text-gray-400 focus-visible:ring-black"
+                disabled={isSendingEmail}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="pt-3 border-t border-black/10 flex flex-row items-center justify-end gap-2 px-1">
+            {!skipAttachment && (
+              <Button
+                variant="outline"
+                onClick={() => setCurrentEmailPhase("PREVIEW_PDF")}
+                className="border-black text-black bg-transparent text-xs h-9"
+                disabled={isSendingEmail}
+              >
+                ← Back to PDF Preview
+              </Button>
+            )}
+            <Button
+              onClick={executeFinalEmailTransmission}
+              className="bg-black text-white hover:bg-black/90 font-bold text-xs px-4 h-9 shadow-sm"
+              disabled={isSendingEmail}
+            >
+              {isSendingEmail ? (
+                <>
+                  <Loader2 className="w-3 h-3 animate-spin mr-2" />
+                  Sending to EmailJS...
+                </>
+              ) : (
+                "Send Email "
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
