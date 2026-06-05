@@ -346,7 +346,7 @@ const ComplianceAuditPage = () => {
               <TabsTrigger value="audits">Audits</TabsTrigger>
               <TabsTrigger value="templates">Templates</TabsTrigger>
               <TabsTrigger value="findings">Findings</TabsTrigger>
-              <TabsTrigger value="actions">Corrective Actions</TabsTrigger>
+              {/* <TabsTrigger value="actions">Corrective Actions</TabsTrigger> */}
               <TabsTrigger value="reports">Reports</TabsTrigger>
               <TabsTrigger value="settings">Settings</TabsTrigger>
             </TabsList>
