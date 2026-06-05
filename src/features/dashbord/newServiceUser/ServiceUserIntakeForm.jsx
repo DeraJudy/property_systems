@@ -1,6 +1,7 @@
+
 // "use client";
 
-// import React, { useState, useEffect } from "react"
+// import React, { useState, useEffect } from "react";
 // import {
 //   Plus,
 //   Trash2,
@@ -59,6 +60,10 @@
 //   "St Lucia",
 //   "Other Caribbean",
 // ];
+
+// // Official UK Regex Patterns
+// const UK_NI_REGEX = /^[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]\s*\d{2}\s*\d{2}\s*\d{2}\s*[A-D]$/i;
+// const UK_PHONE_REGEX = /^(?:\+44|0)7\d{9}$|^(?:\+44|0)(?:1|2|3)\d{8,9}$/;
 
 // const DocumentSection = ({
 //   title,
@@ -176,6 +181,24 @@
 
 //   const handleSelectChange = (field, value) => {
 //     setFormData((prev) => ({ ...prev, [field]: value }));
+//   };
+
+//   // Beautiful auto-spacing for UK NI Numbers (QQ 12 34 56 A)
+//   const formatNiNumber = (value) => {
+//     const cleaned = value.replace(/\s+/g, "").toUpperCase();
+//     const match = cleaned.match(/^([A-Z]{0,2})(\d{0,2})(\d{0,2})(\d{0,2})([A-D]?)$/);
+    
+//     if (!match) return cleaned;
+    
+//     const parts = [
+//       match[1], // Letters
+//       match[2], // Digits 1-2
+//       match[3], // Digits 3-4
+//       match[4], // Digits 5-6
+//       match[5], // Final Letter
+//     ].filter(Boolean);
+
+//     return parts.join(" ");
 //   };
 
 //   const getEthnicOrigins = () => {
@@ -320,39 +343,30 @@
 //   };
 
 //   const handleSave = async () => {
+//     // 1. Mandatory field check
 //     if (!formData.service_user_name?.trim()) {
 //       return toast.error("You must enter a Service User Name before saving.");
 //     }
 
-//     // Check if About File is uploaded
-//     const baseFileUploaded = !!formData.about_file_url;
+//     // 2. Validate UK National Insurance format if filled
+//     if (formData.ni_number && !UK_NI_REGEX.test(formData.ni_number.replace(/\s+/g, ""))) {
+//       return toast.error("Invalid UK National Insurance Number format (e.g., QQ 12 34 56 A)");
+//     }
 
-//     // Check if manual fields are complete
-//     const manualFieldsFilled = !!(
-//       formData.dob &&
-//       formData.gender &&
-//       formData.ni_number &&
-//       formData.contact_number &&
-//       formData.email &&
-//       formData.ethnic_group &&
-//       formData.ethnic_origin &&
-//       formData.nok_name &&
-//       formData.nok_relationship &&
-//       formData.nok_phone &&
-//       formData.nok_email &&
-//       formData.nok_address
-//     );
-
-//     // Conditional Validation Rule: Must have About File OR fill the inputs
-//     if (!baseFileUploaded && !manualFieldsFilled) {
-//       return toast.error(
-//         "Validation failed: Please either fill out all of the identity form fields or upload an 'About File'."
-//       );
+//     // 3. Validate UK Phone number format if filled
+//     if (formData.contact_number && !UK_PHONE_REGEX.test(formData.contact_number.replace(/\s+/g, ""))) {
+//       return toast.error("Invalid UK Contact Number format. Must be an 11-digit UK number (e.g. 07123456789)");
 //     }
 
 //     setLoading(true);
 //     try {
-//       const finalData = { ...formData, id: tempId };
+//       // Clean empty strings to null for Supabase stability
+//       const cleanedFormData = Object.entries(formData).reduce((acc, [key, value]) => {
+//         acc[key] = value === "" ? null : value;
+//         return acc;
+//       }, {});
+
+//       const finalData = { ...cleanedFormData, id: tempId };
 
 //       const { error } = await supabase
 //         .from("service_user_intake")
@@ -362,7 +376,8 @@
 //       toast.success("User created with ID-linked storage!");
 //       router.push("/service-users");
 //     } catch (err) {
-//       toast.error("Save failed");
+//       console.error("Supabase Insertion Error:", err);
+//       toast.error(`Save failed: ${err.message || "Unknown error"}`);
 //     } finally {
 //       setLoading(false);
 //     }
@@ -416,17 +431,12 @@
 //             />
 //           </div>
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               About File (Primary Doc) {!formData.dob && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">About File (Primary Doc)</Label>
 //             <Input
 //               type="file"
 //               onChange={(e) => handleFileUpload(e, "about_file")}
 //               disabled={uploadingFields["about_file"]}
 //             />
-//             <p className="text-[11px] text-gray-400">
-//               *Optional if filling out fields below completely.
-//             </p>
 //           </div>
 //           <div className="space-y-4 md:col-span-2 border-b pb-6">
 //             <Label className="font-bold">Profile Picture</Label>
@@ -463,7 +473,7 @@
 //                   value={formData.property_name}
 //                   disabled={loadingProperties}
 //                 >
-//                   <SelectTrigger className="border-2 focus:ring-black bg-white min-w-[180px]">
+//                   <SelectTrigger className="border-2 focus:ring-black bg-white min-w-45">
 //                     <SelectValue
 //                       placeholder={
 //                         loadingProperties
@@ -503,9 +513,7 @@
 
 //           {/* --- SERVICE USER PERSONAL DETAILS --- */}
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Date of Birth {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Date of Birth</Label>
 //             <Input
 //               type="date"
 //               value={formData.dob}
@@ -515,9 +523,7 @@
 //           </div>
 
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Gender {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Gender</Label>
 //             <Select 
 //               value={formData.gender} 
 //               onValueChange={(val) => handleSelectChange("gender", val)}
@@ -535,21 +541,18 @@
 //           </div>
 
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               National Insurance Number {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">National Insurance Number</Label>
 //             <Input
 //               placeholder="e.g. QQ 12 34 56 A"
 //               value={formData.ni_number}
-//               onChange={(e) => setFormData({ ...formData, ni_number: e.target.value.toUpperCase() })}
+//               maxLength={13} // Max characters accounting for clean spacing formatting
+//               onChange={(e) => setFormData({ ...formData, ni_number: formatNiNumber(e.target.value) })}
 //               className="border-2 focus:ring-black uppercase"
 //             />
 //           </div>
 
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Contact Number {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Contact Number</Label>
 //             <Input
 //               type="tel"
 //               placeholder="e.g. 07123456789"
@@ -560,9 +563,7 @@
 //           </div>
 
 //           <div className="space-y-2 md:col-span-2">
-//             <Label className="font-bold">
-//               Email Address {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Email Address</Label>
 //             <Input
 //               type="email"
 //               placeholder="user@example.com"
@@ -573,9 +574,7 @@
 //           </div>
 
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Ethnic Origin Group {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Ethnic Origin Group</Label>
 //             <Select
 //               value={formData.ethnic_group}
 //               onValueChange={(val) => {
@@ -599,9 +598,7 @@
 //           </div>
 
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Ethnic Origin {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Ethnic Origin</Label>
 //             <Select
 //               disabled={!formData.ethnic_group || getEthnicOrigins().length === 0}
 //               value={formData.ethnic_origin}
@@ -631,9 +628,7 @@
 //         </CardHeader>
 //         <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Full Name {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Full Name</Label>
 //             <Input
 //               placeholder="Next of kin full name"
 //               value={formData.nok_name}
@@ -642,9 +637,7 @@
 //             />
 //           </div>
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Relationship {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Relationship</Label>
 //             <Input
 //               placeholder="e.g. Parent, Spouse, Sibling"
 //               value={formData.nok_relationship}
@@ -653,9 +646,7 @@
 //             />
 //           </div>
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Phone Number {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Phone Number</Label>
 //             <Input
 //               type="tel"
 //               placeholder="Emergency contact number"
@@ -665,9 +656,7 @@
 //             />
 //           </div>
 //           <div className="space-y-2">
-//             <Label className="font-bold">
-//               Email Address {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Email Address</Label>
 //             <Input
 //               type="email"
 //               placeholder="nok@example.com"
@@ -677,9 +666,7 @@
 //             />
 //           </div>
 //           <div className="space-y-2 md:col-span-2">
-//             <Label className="font-bold">
-//               Postal Address {!formData.about_file_url && <span className="text-red-500">*</span>}
-//             </Label>
+//             <Label className="font-bold">Postal Address</Label>
 //             <Input
 //               placeholder="Full physical address"
 //               value={formData.nok_address}
@@ -747,8 +734,6 @@
 //     </div>
 //   );
 // }
-
-
 
 "use client";
 
@@ -911,6 +896,10 @@ export default function ServiceUserIntakeForm() {
     about_file_url: "",
     about_file_path: "",
     
+    // Personal Advisor (PA) Details
+    pa_name: "",
+    pa_email: "",
+
     // Form Inputs
     ni_number: "",
     dob: "",
@@ -1260,6 +1249,28 @@ export default function ServiceUserIntakeForm() {
                 </Select>
               </div>
             </div>
+          </div>
+
+          {/* --- PERSONAL ADVISOR DETAILS --- */}
+          <div className="space-y-2">
+            <Label className="font-bold">Personal Advisor (PA) Name</Label>
+            <Input
+              placeholder="Enter PA full name"
+              value={formData.pa_name}
+              onChange={(e) => setFormData({ ...formData, pa_name: e.target.value })}
+              className="border-2 focus:ring-black"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="font-bold">Personal Advisor (PA) Email</Label>
+            <Input
+              type="email"
+              placeholder="pa.name@example.com"
+              value={formData.pa_email}
+              onChange={(e) => setFormData({ ...formData, pa_email: e.target.value })}
+              className="border-2 focus:ring-black"
+            />
           </div>
 
           {/* --- SERVICE USER PERSONAL DETAILS --- */}

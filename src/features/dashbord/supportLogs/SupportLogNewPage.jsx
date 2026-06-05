@@ -544,7 +544,7 @@ const  SupportLogNewPage = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label>Service User</Label>
-              <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-muted rounded-md border border-input text-sm font-semibold text-[#123d2b]">
+              <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-muted rounded-md border border-input text-sm font-semibold text-black">
                 <UserCircle className="w-4 h-4" /> {fetchingUser ? "Loading..." : serviceUserName}
               </div>
             </div>
@@ -552,7 +552,7 @@ const  SupportLogNewPage = () => {
             {/* <div>
               <Label>Support Worker</Label>
               <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-accent/50 rounded-md border border-input text-sm font-medium">
-                <User className="w-4 h-4 text-[#123d2b]" /> {formData.support_worker_name}
+                <User className="w-4 h-4 text-black" /> {formData.support_worker_name}
               </div>
             </div> */}
 
@@ -694,7 +694,7 @@ const  SupportLogNewPage = () => {
             <Button 
               onClick={handleSave} 
               disabled={loading} 
-              className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white"
+              className="bg-black hover:bg-[#1f6b4a] text-white"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Save Log

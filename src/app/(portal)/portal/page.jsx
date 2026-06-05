@@ -194,7 +194,8 @@ const page = () => {
             transition={{ delay: 0.2, duration: 0.6 }}
           >
             <TiltCard
-              href="/support-logs"
+              // href="/support-logs"
+              href="/onsite-support-logs"
               badge="On-site"
               title="Support Logs"
               description="Mobile-first inspection flow for Support logs"

@@ -36,6 +36,10 @@ export default function AuditTable({ query = "" }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoadingAudits, setIsLoadingAudits] = useState(true);
 
+  const [dbTemplates, setDbTemplates] = useState([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+
   // Fetch audits directly from the database table
   const fetchAudits = async () => {
     setIsLoadingAudits(true);
@@ -61,7 +65,8 @@ export default function AuditTable({ query = "" }) {
     // Listen for custom refresh events if an entry gets added externally
     const handleRefresh = () => fetchAudits();
     window.addEventListener("refresh-audits-list", handleRefresh);
-    return () => window.removeEventListener("refresh-audits-list", handleRefresh);
+    return () =>
+      window.removeEventListener("refresh-audits-list", handleRefresh);
   }, []);
 
   // Compute filters seamlessly based on user selections
@@ -163,9 +168,7 @@ export default function AuditTable({ query = "" }) {
                   {a.auditor_name || "Unassigned"}
                 </TableCell>
                 <TableCell className="text-sm">
-                  {a.due_date
-                    ? new Date(a.due_date).toLocaleDateString()
-                    : "—"}
+                  {a.due_date ? new Date(a.due_date).toLocaleDateString() : "—"}
                 </TableCell>
                 <TableCell className="text-xs">
                   <Badge variant="secondary" className="font-normal">
