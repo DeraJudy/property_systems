@@ -388,6 +388,7 @@ const  SupportLogNewPage = () => {
 
   // Static list of support workers
   const supportWorkers = [
+    "Amna"
     "Omar",
     "Megan",
     "Adnan",
