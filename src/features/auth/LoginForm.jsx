@@ -531,7 +531,7 @@ export default function LoginForm() {
     // --- INTEGRATED REDIRECT LOGIC ---
     // 1. Check for 'redirect' from Middleware (e.g., /login?redirect=/users)
     // 2. Default to '/portal' (your workspace chooser) if no specific path was requested
-    const redirectTo = searchParams.get("redirect") || "/portal";
+    const redirectTo = searchParams.get("redirect") || "/dashboard";
 
     setLoading(false);
     router.push(redirectTo);
