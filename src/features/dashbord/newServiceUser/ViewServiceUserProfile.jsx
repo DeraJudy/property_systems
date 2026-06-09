@@ -4818,6 +4818,7 @@ export default function ViewServiceUserProfile() {
               toggleSortOrder={toggleSortOrder}
               sortConfig={sortConfig}
               setSortConfig={setSortConfig} // <-- Added
+              openDocument={openDocument}
             />
           </TabsContent>
 
@@ -4874,6 +4875,7 @@ export default function ViewServiceUserProfile() {
               setDocToDelete={setDocToDelete}
               setDeleteAllTarget={setDeleteAllTarget}
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
+              openDocument={openDocument}
             />
           </TabsContent>
         </Tabs>

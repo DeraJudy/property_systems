@@ -61,6 +61,7 @@ export default function KeyWorkingSessionsTab({
   setDocToDelete,
   setDeleteAllTarget,
   setIsDeleteAllModalOpen,
+  openDocument,
 }) {
   return (
     // Paste ONLY the content that was inside your <TabsContent value="kws">
@@ -115,12 +116,12 @@ export default function KeyWorkingSessionsTab({
                   <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
                     Media
                   </th>
-                  <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
+                  {/* <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
                     Service User Sign
-                  </th>
-                  <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
+                  </th> */}
+                  {/* <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
                     Support Worker Sign
-                  </th>
+                  </th> */}
                   <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-right">
                     Actions
                   </th>
@@ -164,7 +165,7 @@ export default function KeyWorkingSessionsTab({
                     </td>
 
                     {/* Service User Signature Column */}
-                    <td className="p-4 text-center">
+                    {/* <td className="p-4 text-center">
                       {doc.service_user_signature ? (
                         <div className="relative inline-block group/sig">
                           <img
@@ -204,10 +205,10 @@ export default function KeyWorkingSessionsTab({
                           Sign
                         </Button>
                       )}
-                    </td>
+                    </td> */}
 
                     {/* Support Worker Signature Column */}
-                    <td className="p-4 text-center">
+                    {/* <td className="p-4 text-center">
                       {doc.support_worker_signature ? (
                         <div className="relative inline-block group/sig">
                           <img
@@ -247,7 +248,7 @@ export default function KeyWorkingSessionsTab({
                           Sign
                         </Button>
                       )}
-                    </td>
+                    </td> */}
 
                     <td className="p-4 text-right">
                       <div className="flex justify-end gap-1">
