@@ -69,7 +69,7 @@ export default function AboutMeTab({
         {userData?.dob || userData?.ni_number || userData?.contact_number || userData?.email ? (
           <div className="space-y-6">
             {/* Profile & Demographic Information Grid */}
-            <Card className="border border-black shadow-sm bg-[#FFFDD0]">
+            <Card className="shadow-sm bg-[#FFFDD0]">
               <CardHeader className="pb-2 border-b border-black/5">
                 <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                   <User className="h-4 w-4 text-black" /> Personal Details
@@ -113,7 +113,7 @@ export default function AboutMeTab({
       
             {/* Next of Kin Profile Information */}
             {userData?.nok_name && (
-              <Card className="border border-black shadow-sm bg-[#FFFDD0]">
+              <Card className="shadow-sm bg-[#FFFDD0]">
                 <CardHeader className="pb-2 border-b border-black/5">
                   <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                     <Users className="h-4 w-4 text-black" /> Next of Kin Details

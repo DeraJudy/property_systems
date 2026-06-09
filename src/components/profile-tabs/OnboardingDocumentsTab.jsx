@@ -26,41 +26,43 @@ const DocCard = ({ title, url, openDocument, onDelete }) => {
   if (!url) return null;
 
   return (
-    <div
-      className="flex items-center justify-between p-4 bg-white border 
-    border-black rounded-xl shadow-sm hover:shadow-md transition-all"
-    >
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-[#e6f2ec] rounded-lg text-black">
-          <FileText size={18} />
+    <div className="w-full min-w-0 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 flex items-center justify-between gap-3 shadow-sm hover:shadow transition-shadow">
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <FileText size={18} className="text-gray-500 shrink-0" />
+
+        <div className="min-w-0 flex-1">
+          {/* 3. 'truncate' smoothly turns long titles into 'Name of file...' instead of expanding the card */}
+          <p
+            onClick={() => openDocument(url)}
+            className="text-xs sm:text-sm font-medium text-gray-900 truncate hover:underline cursor-pointer"
+            title={title}
+          >
+            {title}
+          </p>
         </div>
-        <span className="text-sm font-bold text-black truncate max-w-50">
-          {title}
-        </span>
       </div>
 
-      {/* Action Buttons Group */}
-      <div className="flex items-center gap-1">
-        <button
-          onClick={() => openDocument && openDocument(url)} // Added safe check guard
-          className="p-2 text-black hover:bg-[#e6f2ec] rounded-lg transition-colors"
-          title="View Document"
+      {/* RIGHT SIDE: Action Buttons */}
+      {/* 4. 'shrink-0' stops flexbox from smashing or cutting off these buttons on small phones */}
+      <div className="flex items-center gap-1 shrink-0">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 sm:h-9 sm:w-9 text-gray-500 hover:text-black shrink-0"
+          onClick={() => openDocument(url)}
         >
-          <ExternalLink size={16} />
-        </button>
+          <ExternalLink size={15} />
+        </Button>
 
-        {/* Added Delete Button Module */}
         {onDelete && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
-            }}
-            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-            title="Delete Document"
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-8 w-8 sm:h-9 sm:w-9 text-red-500 hover:bg-red-50 shrink-0"
+            onClick={onDelete}
           >
-            <Trash2 size={16} />
-          </button>
+            <Trash2 size={15} />
+          </Button>
         )}
       </div>
     </div>
@@ -72,16 +74,17 @@ export default function OnboardingDocumentsTab({
   setUploadTargetField,
   setIsUploadModalsOpen,
   handleDeleteItem,
+  openDocument,
 }) {
   return (
     // Paste ONLY the content that was inside your <TabsContent value="onboarding">
-    <div className="space-y-6">
+    <div className="space-y-6 w-full px-2 sm:px-4">
       {/* ... your onboarding layout ... */}
-      <Card className="border border-black shadow-sm bg-[#FFFDD0]">
-        <CardHeader>
+      <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
+        <CardHeader className="p-4 sm:p-6">
           {/* Example for Onboarding Section */}
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-bold text-black flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2">
+            <h3 className="text-base sm:text-lg font-bold text-black flex items-center gap-2 tracking-tight">
               <FileText size={20} /> Onboarding Documents
             </h3>
             <Button
@@ -91,7 +94,7 @@ export default function OnboardingDocumentsTab({
               }}
               variant="outline"
               size="sm"
-              className="border-[#fffdf6] text-black hover:bg-[#FFFDD0]"
+              className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
             >
               <Plus size={16} className="mr-1" /> Add Document
             </Button>
@@ -103,6 +106,7 @@ export default function OnboardingDocumentsTab({
               key={i}
               title={doc.name || `Onboarding Doc ${i + 1}`}
               url={doc.url}
+              openDocument={openDocument}
               onDelete={() => handleDeleteItem("onboarding_documents", doc)}
             />
           )) || (

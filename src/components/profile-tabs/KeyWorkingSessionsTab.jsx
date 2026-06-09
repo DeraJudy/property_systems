@@ -65,7 +65,7 @@ export default function KeyWorkingSessionsTab({
 }) {
   return (
     // Paste ONLY the content that was inside your <TabsContent value="kws">
-    <div className="space-y-6">
+    <div className="space-y-6 mt-20">
       {/* ... your key working session cards/tables layout ... */}
 
       <div className="border border-black shadow-sm bg-[#FFFDD0] p-8 rounded-2xl">

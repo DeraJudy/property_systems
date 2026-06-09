@@ -1689,7 +1689,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ">
       <Card className="w-full border border-black shadow-sm bg-[#FFFDD0] overflow-hidden">
         <CardHeader className="border-b border-[#e1dbd2]/50 flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 sm:p-6">
           <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
@@ -1816,6 +1816,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
         <CardContent className="pt-6 px-2 sm:px-6">
           {sortedLogs?.length > 0 ? (
             <div className="flex flex-col w-full">
+              {/* Desktop view scrollbar synchronizer wrapper */}
               <div
                 ref={topScrollRef}
                 onScroll={handleTopScroll}
@@ -1824,19 +1825,18 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                 <div className="min-[701px]:w-[1350px] h-[1px]" />
               </div>
 
+              {/* Desktop Table View (Hidden below 701px screen width) */}
               <div
                 ref={bottomScrollRef}
                 onScroll={handleBottomScroll}
-                className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar"
+                className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar hidden min-[701px]:block"
               >
                 <table className="w-full min-w-full text-left text-sm border-collapse table-fixed min-[701px]:min-w-[1350px]">
                   <thead>
                     <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[60px] sm:w-16">
-                        Edit
-                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-16">Edit</th>
                       <th
-                        className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell"
+                        className="py-4 px-4 cursor-pointer hover:bg-[#ece6de] transition-colors border-r border-[#e1dbd2] w-36"
                         onClick={toggleSortOrder}
                       >
                         <div className="flex flex-col items-start leading-tight">
@@ -1848,34 +1848,15 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                           </span>
                         </div>
                       </th>
-                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] min-w-[170px] sm:min-w-[300px]">
-                        Details
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-32 hidden min-[701px]:table-cell">
-                        Support Type
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
-                        Mode
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
-                        Duration
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-28 hidden min-[701px]:table-cell">
-                        Attachments
-                      </th>
-                      {/* Expanded Column layout space to avoid visual clamping on dual transmission actions */}
-                      <th className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] w-[100px] sm:w-[150px]">
-                        Dispatch
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24 hidden min-[701px]:table-cell">
-                        Copy
-                      </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-36 hidden min-[701px]:table-cell">
-                        Created By
-                      </th>
-                      <th className="py-4 px-3 sm:px-4 text-right w-[65px] sm:w-20">
-                        Delete
-                      </th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-[300px]">Details</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-32">Support Type</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Mode</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Duration</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-28">Attachments</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-36">Dispatch</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Copy</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] w-36">Created By</th>
+                      <th className="py-4 px-4 text-right w-20">Delete</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e1dbd2]">
@@ -1885,57 +1866,40 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                         className="hover:bg-[#fdfbf9] transition-colors group cursor-pointer"
                         onClick={() => setSelectedLog && setSelectedLog(log)}
                       >
-                        <td
-                          className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2]"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <td className="py-4 px-4 border-r border-[#e1dbd2]" onClick={(e) => e.stopPropagation()}>
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-black hover:bg-[#ece6de]"
-                            onClick={() =>
-                              router?.push(
-                                `/service-users/${log.id}/editSupport`,
-                              )
-                            }
+                            onClick={() => router?.push(`/service-users/${log.id}/editSupport`)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
                         </td>
 
-                        <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2] hidden min-[701px]:table-cell">
-                          {log.session_date
-                            ? new Date(log.session_date).toLocaleDateString()
-                            : "N/A"}
+                        <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
+                          {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
                         </td>
 
-                        <td
-                          className="py-4 px-3 sm:px-4 text-xs text-gray-600 border-r border-[#e1dbd2] break-words"
-                          title={log.notes}
-                        >
-                          <div className="line-clamp-3 overflow-hidden text-ellipsis">
-                            {log.notes}
-                          </div>
+                        <td className="py-4 px-4 text-xs text-gray-600 border-r border-[#e1dbd2] break-words" title={log.notes}>
+                          <div className="line-clamp-3 overflow-hidden text-ellipsis">{log.notes}</div>
                         </td>
 
-                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] uppercase border-black text-black"
-                          >
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap">
+                          <Badge variant="outline" className="text-[10px] uppercase border-black text-black">
                             {log.session_type}
                           </Badge>
                         </td>
 
-                        <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                        <td className="py-4 px-4 text-black font-bold border-r capitalize border-[#e1dbd2] whitespace-nowrap">
                           {log.session_mode}
                         </td>
 
-                        <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                        <td className="py-4 px-4 font-mono text-xs text-black border-r border-[#e1dbd2] whitespace-nowrap">
                           {log.duration}
                         </td>
 
-                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap">
                           {log.file_url ? (
                             <div
                               onClick={(e) => {
@@ -1947,60 +1911,27 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                               <FileText className="w-3 h-3" /> View
                             </div>
                           ) : (
-                            <span className="text-[10px] text-gray-400 italic">
-                              None
-                            </span>
+                            <span className="text-[10px] text-gray-400 italic">None</span>
                           )}
                         </td>
 
-                        <td
-                          className="py-4 px-3 sm:px-4 border-r border-[#e1dbd2] whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {/* <div className="flex flex-row items-center gap-1.5 w-full">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEmailActionClick(log, false)}
-                        className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
-                      >
-                        <Mail className="h-3 w-3" />
-                        <span>With PDF</span>
-                      </Button>
-
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEmailActionClick(log, true)}
-                        className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
-                      >
-                        <MessageSquare className="h-3 w-3" />
-                        <span>Text Only</span>
-                      </Button>
-                    </div> */}
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleEmailActionClick(log, true)}
-                            className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[9px] sm:text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center"
+                            className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-2 text-[10px] font-black uppercase flex items-center gap-1 flex-1 justify-center w-full"
                           >
                             <MessageSquare className="h-3 w-3" />
                             <span>Text Only</span>
                           </Button>
                         </td>
 
-                        <td
-                          className="py-4 px-4 border-r border-[#e1dbd2] relative whitespace-nowrap hidden min-[701px]:table-cell"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <td className="py-4 px-4 border-r border-[#e1dbd2] relative whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <Button
                             variant="ghost"
                             size="sm"
-                            className={`h-8 px-2 transition-all ${
-                              copiedId === log.id
-                                ? "text-black bg-green-50"
-                                : "text-black hover:bg-[#ece6de]"
-                            }`}
+                            className={`h-8 px-2 transition-all ${copiedId === log.id ? "text-black bg-green-50" : "text-black hover:bg-[#ece6de]"}`}
                             onClick={() => handleCopy && handleCopy(log)}
                           >
                             {copiedId === log.id ? (
@@ -2017,21 +1948,16 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                           </Button>
                         </td>
 
-                        <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap hidden min-[701px]:table-cell">
+                        <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap">
                           {log.support_worker_name}
                         </td>
 
-                        <td
-                          className="py-4 px-3 sm:px-4 text-right"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-red-600 hover:bg-red-50"
-                            onClick={() =>
-                              handleDeleteLog && handleDeleteLog(log)
-                            }
+                            onClick={() => handleDeleteLog && handleDeleteLog(log)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -2040,6 +1966,100 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Card Grid View (Visible below 701px screen width) */}
+              <div className="grid grid-cols-1 gap-4 min-[701px]:hidden">
+                {sortedLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="bg-white border border-[#e1dbd2] rounded-xl p-4 shadow-sm space-y-3 hover:border-black transition-colors cursor-pointer"
+                    onClick={() => setSelectedLog && setSelectedLog(log)}
+                  >
+                    <div className="flex justify-between items-start border-b border-gray-100 pb-2">
+                      <div>
+                        <span className="text-xs font-black text-black block">
+                          {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
+                        </span>
+                        <span className="text-[11px] text-gray-500 font-medium mt-0.5 block">
+                          By: {log.support_worker_name || "N/A"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-8 w-8 text-black border-[#e1dbd2]"
+                          onClick={() => router?.push(`/service-users/${log.id}/editSupport`)}
+                        >
+                          <Edit className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-8 w-8 text-red-600 border-[#e1dbd2] hover:bg-red-50"
+                          onClick={() => handleDeleteLog && handleDeleteLog(log)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-gray-700 line-clamp-3 leading-relaxed break-words">
+                      {log.notes}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
+                      <Badge variant="outline" className="text-[9px] uppercase border-black text-black px-1.5 py-0">
+                        {log.session_type}
+                      </Badge>
+                      <span className="bg-gray-100 text-gray-800 font-bold px-2 py-0.5 rounded capitalize">
+                        Mode: {log.session_mode}
+                      </span>
+                      <span className="bg-gray-100 text-gray-800 font-mono px-2 py-0.5 rounded">
+                        Duration: {log.duration}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-gray-100 pt-3" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {log.file_url ? (
+                          <button
+                            onClick={() => openDocument && openDocument(log.file_url)}
+                            className="flex items-center gap-1 text-[10px] font-black text-black uppercase bg-[#ece6de] px-2.5 py-1.5 rounded hover:bg-black hover:text-white transition-colors"
+                          >
+                            <FileText className="w-3 h-3" /> View Doc
+                          </button>
+                        ) : (
+                          <span className="text-[10px] text-gray-400 italic">No Attachments</span>
+                        )}
+
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={`h-7 px-2 border border-[#e1dbd2] rounded ${copiedId === log.id ? "text-green-700 bg-green-50 border-green-200" : "text-black bg-white"}`}
+                          onClick={() => handleCopy && handleCopy(log)}
+                        >
+                          {copiedId === log.id ? (
+                            <><Check className="h-3 w-3 mr-1" /><span className="text-[10px]">Copied</span></>
+                          ) : (
+                            <><Copy className="h-3 w-3 mr-1" /><span className="text-[10px]">Copy</span></>
+                          )}
+                        </Button>
+                      </div>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEmailActionClick(log, true)}
+                        className="border-black text-black hover:bg-black hover:text-white transition-all h-7 px-3 text-[10px] font-black uppercase flex items-center gap-1"
+                      >
+                        <MessageSquare className="h-3 w-3" />
+                        <span>Text Only</span>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ) : (
@@ -2319,7 +2339,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
               {isSendingEmail ? (
                 <>
                   <Loader2 className="w-3 h-3 animate-spin mr-2" />
-                  Sending to EmailJS...
+                  Sending...
                 </>
               ) : (
                 "Send Email "
