@@ -4841,16 +4841,16 @@ export default function ViewServiceUserProfile() {
             />
           </TabsContent>
 
-          {/* <TabsContent value="onboarding">
+          <TabsContent value="onboarding">
             <OnboardingDocumentsTab
               userData={userData}
               setUploadTargetField={setUploadTargetField}
               setIsUploadModalsOpen={setIsUploadModalsOpen}
               handleDeleteItem={handleDeleteItem}
             />
-          </TabsContent> */}
+          </TabsContent>
 
-          {/* <TabsContent value="personal_independence">
+          <TabsContent value="personal_independence">
             <IndependenceJourneyTab
               id={id}
               independenceMilestones={independenceMilestones}
@@ -4858,9 +4858,9 @@ export default function ViewServiceUserProfile() {
               router={router}
               IndependenceTimeline={IndependenceTimeline} // <-- Pass the component function directly here
             />
-          </TabsContent> */}
+          </TabsContent>
 
-          {/* <TabsContent value="kws">
+          <TabsContent value="kws">
             <KeyWorkingSessionsTab
               kwsDocs={kwsDocs}
               setIsUploadModalOpen={setIsUploadModalOpen}
@@ -4875,7 +4875,7 @@ export default function ViewServiceUserProfile() {
               setDeleteAllTarget={setDeleteAllTarget}
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
             />
-          </TabsContent> */}
+          </TabsContent>
         </Tabs>
 
         {/* MODALS - EXACTLY AS IN COMMENTED PART */}
