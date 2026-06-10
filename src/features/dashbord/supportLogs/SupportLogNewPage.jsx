@@ -398,7 +398,8 @@ const  SupportLogNewPage = () => {
     "Zivile",
     "Lukhmann Ali",
     "Mikee",
-    "Marie McGill"
+    "Marie McGill",
+    "Annar"
   ];
 
   const [formData, setFormData] = useState({

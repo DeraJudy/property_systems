@@ -4507,10 +4507,11 @@ export default function ViewServiceUserProfile() {
 
   // --- NEW COMPONENT: Independence Timeline ---
   const IndependenceTimeline = ({ id, sessions, progress, onAddClick }) => (
-    <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
-      <div className="flex justify-between items-center border-b border-black/5 pb-6">
+    <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-black/5 shadow-sm space-y-6 sm:space-y-8 max-w-full overflow-hidden">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-black/5 pb-4 sm:pb-6">
         <div>
-          <h3 className="text-2xl font-black uppercase tracking-tighter text-black">
+          <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-black">
             Independence Journey
           </h3>
           <p className="text-black/50 text-[10px] font-bold uppercase tracking-widest mt-1">
@@ -4519,28 +4520,28 @@ export default function ViewServiceUserProfile() {
         </div>
         <Button
           onClick={onAddClick}
-          className="bg-black hover:bg-black/80 text-white rounded-full px-6"
+          className="bg-black hover:bg-black/80 text-white rounded-full px-5 sm:px-6 text-xs sm:text-sm w-full sm:w-auto h-10 shadow-sm transition-colors"
         >
-          <Plus className="mr-2 h-4 w-4" /> Add Independence
+          <Plus className="mr-2 h-4 w-4 shrink-0" /> Add Independence
         </Button>
       </div>
 
-      {/* Progress Bar */}
+      {/* Progress Bar Container */}
       <div className="space-y-2">
-        <div className="flex justify-between text-[10px] font-black uppercase">
+        <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-black">
           <span>Current Progress</span>
           <span>{Math.round(progress)}%</span>
         </div>
-        <div className="relative h-2 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
+        <div className="relative h-2.5 w-full bg-[#F5F5F0] rounded-full overflow-hidden border border-black/5">
           <div
-            className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out"
+            className="absolute top-0 left-0 h-full bg-black transition-all duration-1000 ease-out rounded-full"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      {/* Vertical Timeline */}
-      <div className="space-y-8 relative before:absolute before:left-2.75 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+      {/* Vertical Timeline Wrapper */}
+      <div className="space-y-4 sm:space-y-6 relative before:absolute before:left-[11px] sm:before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
         {sessions.length > 0 ? (
           sessions.map((doc) => (
             <div
@@ -4548,46 +4549,47 @@ export default function ViewServiceUserProfile() {
               onClick={() =>
                 router.push(`/service-users/${id}/independence/${doc.id}`)
               }
-              className="relative pl-10 group flex justify-between items-start cursor-pointer hover:bg-black/2 p-2 rounded-xl transition-all"
+              className="relative pl-8 sm:pl-10 group flex flex-col sm:flex-row justify-between items-start sm:items-center cursor-pointer hover:bg-black/[0.02] p-2.5 sm:p-3 rounded-xl transition-all border border-transparent hover:border-black/5 gap-3"
             >
-              <div className="flex gap-4">
-                <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <div className="w-2 h-2 rounded-full bg-black" />
-                </div>
-                <div className="flex flex-col">
-                  {/* Badge to show if it came from a KWS session */}
-                  {/* <span className="text-[10px] font-black text-black/40 uppercase">
-                  {new Date(doc.session_date).toLocaleDateString()}
-                  {doc.source === 'kws' && <span className="ml-2 text-black/20">• KWS</span>}
-                </span> */}
-                  <h4 className="text-lg font-bold text-black leading-tight">
-                    {doc.kws_name}
-                  </h4>
-                  {/* This handles notes from both tables: */}
-                  {/* <p className="text-xs text-black/60 italic line-clamp-1">
-                  {doc.service_user_notes || doc.notes || "Milestone achieved"}
-                </p> */}
-                </div>
+              {/* Timeline Bullet Node indicator point */}
+              <div className="absolute left-0 top-[13px] sm:top-1/2 sm:-translate-y-1/2 w-[22px] h-[22px] sm:w-6 sm:h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-105 transition-transform z-10">
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black" />
               </div>
 
-              {/* Only show Edit button if it's from the "Independence Journey" table */}
-              <Link
-                href={`/service-users/${id}/independence/${doc.id}/edit`}
+              {/* Title Header text wrapper elements */}
+              <div className="flex flex-col min-w-0 flex-1 pr-2">
+                <h4 className="text-base sm:text-lg font-bold text-black leading-snug break-words">
+                  {doc.kws_name}
+                </h4>
+                {/* Optional description lines can be re-enabled here safely */}
+                {/* <p className="text-xs text-black/60 italic line-clamp-2 mt-0.5 break-words">
+                  {doc.service_user_notes || doc.notes || "Milestone achieved"}
+                </p> */}
+              </div>
+
+              {/* Edit Milestone Call to Action */}
+              <div 
+                className="w-full sm:w-auto pt-1 sm:pt-0 shrink-0"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="border border-black/10 rounded-full 
-                h-8 px-4 text-[10px] font-black uppercase"
+                <Link
+                  href={`/service-users/${id}/independence/${doc.id}/edit`}
+                  className="block w-full sm:w-auto"
                 >
-                  <Edit className="h-3 w-3 mr-2" /> Edit Milestone
-                </Button>
-              </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border border-black/10 rounded-full h-8 px-4 text-[10px] font-black uppercase w-full sm:w-auto bg-white hover:bg-gray-50 text-black shadow-sm transition-all flex items-center justify-center"
+                  >
+                    <Edit className="h-3 w-3 mr-2 shrink-0" /> Edit Milestone
+                  </Button>
+                </Link>
+              </div>
             </div>
           ))
         ) : (
-          <div className="py-12 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/30">
+          /* Empty State Dashboard View Layout block */
+          <div className="py-12 px-4 text-center border-2 border-dashed border-black/10 rounded-2xl bg-[#F5F5F0]/20">
             <p className="text-black/40 font-bold uppercase text-[10px] tracking-widest">
               Waiting for first milestone
             </p>
