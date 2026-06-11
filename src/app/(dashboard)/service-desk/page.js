@@ -16,10 +16,10 @@ import { Separator } from "@/components/ui/separator";
 import { motion } from "framer-motion";
 import {
   Headphones, Plus, Search, Filter, Clock, AlertTriangle, CheckCircle2, User2,
-  Flame, CalendarClock, Paperclip, MessageSquarePlus, History, Building2, UserCircle, Send, X, Loader2
+  Flame, CalendarClock, Paperclip, MessageSquarePlus, History, Building2, UserCircle, Send, Loader2
 } from "lucide-react";
 import { toast } from "sonner";
-import { currentUser, priorityRank } from "@/components/ServiceDeskData";
+import { priorityRank } from "@/components/ServiceDeskData";
 import { supabase } from "@/lib/supabase"; 
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
@@ -51,7 +51,7 @@ const KpiCard = ({ icon: Icon, label, value, hint, accent }) => (
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
           <p className="mt-2 text-3xl font-bold text-foreground">{value}</p>
-          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-muted-foreground truncate max-w-[160px]">{hint}</p>}
         </div>
         <div className="rounded-xl bg-foreground/5 p-2.5">
           <Icon className="h-5 w-5 text-foreground" />
@@ -73,9 +73,8 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
   const canCreateTask = userRole === "admin" || userRole === "cys_admin";
   if (!canCreateTask) return null;
 
-  const assignableStaff = useMemo(() => {
-    return systemUsers.filter(u => u.id !== currentUserId);
-  }, [systemUsers, currentUserId]);
+  const activeCreator = systemUsers.find(u => u.id === currentUserId);
+  const activeCreatorName = activeCreator ? (activeCreator.full_name || activeCreator.email) : "Unknown User";
 
   const handleFileChange = (e) => {
     if (e.target.files) {
@@ -96,7 +95,6 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
       const targetStaff = systemUsers.find(u => u.id === form.assignedTo);
       const staffLabel = targetStaff ? (targetStaff.full_name || targetStaff.email) : "Unassigned";
 
-      // Process files names into a saving format for the JSONB column
       const processedAttachments = attachedFiles.map(file => ({
         name: file.name,
         size: file.size,
@@ -105,22 +103,23 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
 
       const dbPayload = {
         title: form.title.trim(),
-        description: form.description,
+        description: form.description || "",
         assigned_to_id: form.assignedTo,
         assigned_to_name: staffLabel,
-        created_by_name: currentUser,
+        created_by_name: activeCreatorName, 
+        created_by_id: currentUserId,       
         priority: form.priority,
         status: "New",
         due_date: form.dueDate,
         due_time: form.dueTime,
-        expected_outcome: form.expectedOutcome,
+        expected_outcome: form.expectedOutcome || "",
         related_property: form.relatedProperty || null,
         related_service_user: form.relatedServiceUser || null,
-        attachments: processedAttachments, // Saves attachment metadata arrays cleanly now
+        attachments: processedAttachments,
         comments: [],
         activity: [
-          { id: "v1", type: "created", by: currentUser, at: stamp, detail: "Task created" },
-          { id: "v2", type: "assigned", by: currentUser, at: stamp, detail: `Assigned to ${staffLabel}` },
+          { id: "v1", type: "created", by: activeCreatorName, at: stamp, detail: `Task created by ${activeCreatorName}` },
+          { id: "v2", type: "assigned", by: activeCreatorName, at: stamp, detail: `Assigned to ${staffLabel}` },
         ],
       };
 
@@ -132,35 +131,38 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
 
       if (error) throw error;
 
-      const uiTask = {
-        id: data.id,
-        ref: data.ref, // This will accurately catch the database automatic "Ref X" value
-        title: data.title,
-        description: data.description,
-        assignedTo: data.assigned_to_name,
-        assignedToId: data.assigned_to_id,
-        createdBy: data.created_by_name,
-        priority: data.priority,
-        status: data.status,
-        createdAt: new Date(data.created_at).toISOString().slice(0, 10),
-        dueDate: data.due_date,
-        dueTime: data.due_time,
-        expectedOutcome: data.expected_outcome,
-        relatedProperty: data.related_property,
-        relatedServiceUser: data.related_service_user,
-        attachments: data.attachments || [],
-        comments: data.comments || [],
-        activity: data.activity || []
-      };
+      if (data) {
+        const uiTask = {
+          id: data.id,
+          ref: data.ref,
+          title: data.title,
+          description: data.description,
+          assignedTo: data.assigned_to_name,
+          assignedToId: data.assigned_to_id,
+          createdBy: data.created_by_name,
+          createdById: data.created_by_id,
+          priority: data.priority,
+          status: data.status,
+          createdAt: new Date(data.created_at).toISOString().slice(0, 10),
+          dueDate: data.due_date,
+          dueTime: data.due_time,
+          expectedOutcome: data.expected_outcome,
+          relatedProperty: data.related_property,
+          relatedServiceUser: data.related_service_user,
+          attachments: data.attachments || [],
+          comments: data.comments || [],
+          activity: data.activity || []
+        };
 
-      onCreate(uiTask);
-      toast.success(`${data.ref} saved to database successfully!`);
-      setOpen(false);
-      setAttachedFiles([]);
-      setForm({ title: "", description: "", assignedTo: "", priority: "Medium", dueDate: "", dueTime: "12:00", expectedOutcome: "", relatedProperty: "", relatedServiceUser: "" });
+        onCreate(uiTask);
+        toast.success(`${data.ref || "Task"} saved to database successfully!`);
+        setOpen(false);
+        setAttachedFiles([]);
+        setForm({ title: "", description: "", assignedTo: "", priority: "Medium", dueDate: "", dueTime: "12:00", expectedOutcome: "", relatedProperty: "", relatedServiceUser: "" });
+      }
     } catch (err) {
-      console.error(err);
-      toast.error("Database save transaction failed");
+      console.error("Submission details:", err);
+      toast.error(err.message || "Database save transaction failed");
     } finally {
       setIsSubmitting(false);
     }
@@ -194,7 +196,7 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
               <Select value={form.assignedTo} onValueChange={(v) => setForm({ ...form, assignedTo: v })}>
                 <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
                 <SelectContent>
-                  {assignableStaff.map((s) => (
+                  {systemUsers.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.full_name || s.email}
                     </SelectItem>
@@ -303,7 +305,8 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
   const [updating, setUpdating] = useState(false);
   if (!task) return null;
 
-  const assignableStaff = systemUsers.filter(u => u.id !== currentUserId);
+  const activeUser = systemUsers.find(u => u.id === currentUserId);
+  const currentStaffName = activeUser ? (activeUser.full_name || activeUser.email) : "Unknown User";
 
   const stamp = () => {
     const d = new Date();
@@ -342,7 +345,7 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
       status: s,
       activity: [
         ...task.activity,
-        { id: "v" + Date.now(), type: s === "Completed" ? "completed" : "status", by: currentUser, at: stamp(), detail: `Status changed to ${s}` },
+        { id: "v" + Date.now(), type: s === "Completed" ? "completed" : "status", by: currentStaffName, at: stamp(), detail: `Status changed to ${s}` },
       ],
     };
     saveToDatabase(updated);
@@ -357,7 +360,7 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
       ...task, 
       assignedTo: staffLabel,
       assignedToId: aId,
-      activity: [...task.activity, { id: "v" + Date.now(), type: "reassigned", by: currentUser, at: stamp(), detail: `Reassigned to ${staffLabel}` }],
+      activity: [...task.activity, { id: "v" + Date.now(), type: "reassigned", by: currentStaffName, at: stamp(), detail: `Reassigned to ${staffLabel}` }],
     };
     saveToDatabase(updated);
     toast.success(`Reassigned task successfully`);
@@ -367,142 +370,157 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
     if (!note.trim()) return;
     const updated = {
       ...task,
-      comments: [...task.comments, { id: "c" + Date.now(), author: currentUser, body: note.trim(), at: stamp() }],
-      activity: [...task.activity, { id: "v" + Date.now(), type: "note", by: currentUser, at: stamp(), detail: "Added a note" }],
+      comments: [...task.comments, { id: "c" + Date.now(), author: currentStaffName, body: note.trim(), at: stamp() }],
+      activity: [...task.activity, { id: "v" + Date.now(), type: "note", by: currentStaffName, at: stamp(), detail: `${currentStaffName} added a note` }],
     };
     saveToDatabase(updated);
     setNote("");
+    toast.success("Note saved to database!");
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-6 md:p-8">
-        <DialogHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="font-mono">{task.ref}</span>
+      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-6 md:p-8 space-y-6">
+        <DialogHeader className="pb-4 border-b border-border/60">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground font-medium">
+                <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground/80">{task.ref}</span>
                 <span>·</span>
-                <span>Created {task.createdAt} by {task.createdBy}</span>
+                <span>Created {task.createdAt} by <b className="text-foreground/80 font-semibold">{task.createdBy}</b></span>
               </div>
-              <DialogTitle className="mt-1 text-xl">{task.title}</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight text-foreground">{task.title}</DialogTitle>
             </div>
-            <div className="flex gap-2">
-              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${priorityStyle[task.priority]}`}>{task.priority}</span>
-              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyle[task.status]}`}>{task.status}</span>
+            <div className="flex gap-2 self-start shrink-0">
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${priorityStyle[task.priority]}`}>{task.priority}</span>
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusStyle[task.status]}`}>{task.status}</span>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="grid gap-5 md:grid-cols-3 mt-4">
-          <div className="md:col-span-2 space-y-4">
-            <Card className="p-4 shadow-card">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Description</p>
-              <p className="mt-2 text-sm text-foreground/90">{task.description || "—"}</p>
+        <div className="grid gap-6 md:grid-cols-3 mt-2">
+          <div className="md:col-span-2 space-y-6">
+            <Card className="p-5 shadow-card space-y-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</p>
+                <p className="mt-1.5 text-sm text-foreground/90 leading-relaxed">{task.description || "—"}</p>
+              </div>
               {task.expectedOutcome && (
-                <>
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Expected outcome</p>
-                  <p className="mt-2 text-sm text-foreground/90">{task.expectedOutcome}</p>
-                </>
+                <div className="pt-3 border-t border-border/40">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Expected outcome</p>
+                  <p className="mt-1.5 text-sm text-foreground/90 leading-relaxed">{task.expectedOutcome}</p>
+                </div>
               )}
             </Card>
 
-            {/* Display saved Attachments list if any exist */}
             {task.attachments && task.attachments.length > 0 && (
-              <Card className="p-4 shadow-card">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1">
+              <Card className="p-5 shadow-card">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
                   <Paperclip className="h-3.5 w-3.5" /> Attachments
                 </p>
-                <div className="space-y-1.5">
+                <div className="grid gap-2">
                   {task.attachments.map((file, idx) => (
-                    <div key={idx} className="text-sm bg-muted/50 p-2 rounded flex items-center justify-between border">
-                      <span className="truncate font-medium">{file.name}</span>
-                      <span className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</span>
+                    <div key={idx} className="text-sm bg-muted/40 p-2.5 rounded-lg flex items-center justify-between border border-border/50">
+                      <span className="truncate font-medium text-foreground/80">{file.name}</span>
+                      <span className="text-xs text-muted-foreground shrink-0 pl-2">{(file.size / 1024).toFixed(1)} KB</span>
                     </div>
                   ))}
                 </div>
               </Card>
             )}
 
-            <Card className="p-4 shadow-card">
-              <div className="mb-2 flex items-center gap-2">
+            <Card className="p-5 shadow-card space-y-4">
+              <div className="flex items-center gap-2 border-b border-border/40 pb-2">
                 <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notes & comments</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Notes & comments</p>
               </div>
-              <div className="space-y-3">
-                {task.comments.length === 0 && <p className="text-sm text-muted-foreground">No notes yet.</p>}
+              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                {task.comments.length === 0 && <p className="text-sm text-muted-foreground italic">No notes yet.</p>}
                 {task.comments.map((c) => (
-                  <div key={c.id} className="rounded-lg border border-border/60 bg-background/60 p-3">
+                  <div key={c.id} className="rounded-lg border border-border/60 bg-muted/20 p-3.5 space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground">{c.author}</span>
+                      <span className="font-bold text-foreground">{c.author}</span>
                       <span className="text-muted-foreground">{c.at}</span>
                     </div>
-                    <p className="mt-1 text-sm text-foreground/90">{c.body}</p>
+                    <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">{c.body}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex gap-2">
-                <Textarea rows={2} value={note} disabled={updating} onChange={(e) => setNote(e.target.value)} placeholder="Add a note..." />
-                <Button onClick={addNote} disabled={updating} className="self-end"><Send className="h-4 w-4" /></Button>
+              <div className="flex gap-2 pt-2">
+                <Textarea rows={2} value={note} disabled={updating} onChange={(e) => setNote(e.target.value)} placeholder="Add an official status update note..." className="resize-none" />
+                <Button onClick={addNote} disabled={updating || !note.trim()} className="self-end h-10 w-10 p-0 shrink-0"><Send className="h-4 w-4" /></Button>
               </div>
             </Card>
 
-            <Card className="p-4 shadow-card">
-              <div className="mb-2 flex items-center gap-2">
+            <Card className="p-5 shadow-card space-y-4">
+              <div className="flex items-center gap-2 border-b border-border/40 pb-2">
                 <History className="h-4 w-4 text-muted-foreground" />
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Activity timeline</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Activity timeline</p>
               </div>
-              <ol className="relative border-l border-border/60 pl-4">
+              <ol className="relative border-l border-border/80 ml-2 pl-4 space-y-4">
                 {task.activity.map((a) => (
-                  <li key={a.id} className="mb-3 last:mb-0">
-                    <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-foreground/80" />
-                    <p className="text-sm text-foreground">{a.detail}</p>
-                    <p className="text-xs text-muted-foreground">{a.by} · {a.at}</p>
+                  <li key={a.id} className="relative">
+                    <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
+                    <p className="text-sm font-medium text-foreground">{a.detail}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{a.by} · {a.at}</p>
                   </li>
                 ))}
               </ol>
             </Card>
           </div>
 
-          <div className="space-y-4">
-            <Card className="p-4 shadow-card">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</p>
-              <Select value={task.status} disabled={updating} onValueChange={(v) => setStatus(v)}>
-                <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {["New", "In Progress", "Waiting for Information", "Completed", "Cancelled"].map((s) => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Separator className="my-3" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Assigned to</p>
-              <Select value={task.assignedToId || ""} disabled={updating} onValueChange={setAssignee}>
-                <SelectTrigger className="mt-2"><SelectValue placeholder="Select Assignee" /></SelectTrigger>
-                <SelectContent>
-                  {assignableStaff.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.full_name || s.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Separator className="my-3" />
-              <dl className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Due</dt>
-                  <dd className="font-medium text-right">
+          <div className="space-y-6">
+            <Card className="p-5 shadow-card space-y-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Status</p>
+                <Select value={task.status} disabled={updating} onValueChange={(v) => setStatus(v)}>
+                  <SelectTrigger className="mt-2 w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {["New", "In Progress", "Waiting for Information", "Completed", "Cancelled"].map((s) => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Separator />
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Assigned to</p>
+                <Select value={task.assignedToId || ""} disabled={updating} onValueChange={setAssignee}>
+                  <SelectTrigger className="mt-2 w-full"><SelectValue placeholder="Select Assignee" /></SelectTrigger>
+                  <SelectContent>
+                    {systemUsers.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.full_name || s.email}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Separator />
+              <div className="space-y-3 text-sm pt-1">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">Due</span>
+                  <span className="font-semibold text-right text-foreground">
                     {task.dueDate} {task.dueTime ? `at ${task.dueTime}` : ""}
-                  </dd>
+                  </span>
                 </div>
-                <div className="flex items-center justify-between"><dt className="text-muted-foreground">Created</dt><dd className="font-medium">{task.createdAt}</dd></div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">Created</span>
+                  <span className="font-semibold text-foreground">{task.createdAt}</span>
+                </div>
                 {task.relatedProperty && (
-                  <div className="flex items-center justify-between gap-2"><dt className="text-muted-foreground flex items-center gap-1"><Building2 className="h-3.5 w-3.5" />Property</dt><dd className="text-right text-xs">{task.relatedProperty}</dd></div>
+                  <div className="flex items-start justify-between gap-4 pt-2 border-t border-border/30">
+                    <span className="text-muted-foreground font-medium flex items-center gap-1"><Building2 className="h-3.5 w-3.5" />Property</span>
+                    <span className="text-right text-xs font-semibold text-foreground/90 max-w-[140px] truncate">{task.relatedProperty}</span>
+                  </div>
                 )}
                 {task.relatedServiceUser && (
-                  <div className="flex items-center justify-between"><dt className="text-muted-foreground flex items-center gap-1"><UserCircle className="h-3.5 w-3.5" />Service user</dt><dd className="text-xs text-right">{task.relatedServiceUser}</dd></div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="text-muted-foreground font-medium flex items-center gap-1"><UserCircle className="h-3.5 w-3.5" />User</span>
+                    <span className="text-xs text-right font-semibold text-foreground/90 max-w-[140px] truncate">{task.relatedServiceUser}</span>
+                  </div>
                 )}
-              </dl>
+              </div>
             </Card>
           </div>
         </div>
@@ -622,6 +640,7 @@ const ServiceDeskPage = () => {
             assignedTo: t.assigned_to_name,
             assignedToId: t.assigned_to_id,
             createdBy: t.created_by_name,
+            createdById: t.created_by_id, 
             priority: t.priority,
             status: t.status,
             createdAt: new Date(t.created_at).toISOString().slice(0, 10),
@@ -672,7 +691,7 @@ const ServiceDeskPage = () => {
 
   const open = tasks.filter((t) => t.status !== "Completed" && t.status !== "Cancelled");
   const completed = tasks.filter((t) => t.status === "Completed");
-  const mine = tasks.filter((t) => t.assignedTo === currentUser);
+  const mine = tasks.filter((t) => t.assignedToId === currentUserId);
   const overdue = tasks.filter(isOverdue);
   const highPriority = open.filter((t) => t.priority === "High" || t.priority === "Urgent");
 
@@ -683,6 +702,9 @@ const ServiceDeskPage = () => {
     const week = new Date(); week.setDate(week.getDate() - 7);
     return d >= week;
   }).length;
+
+  const currentProfile = users.find(u => u.id === currentUserId);
+  const activeStaffNameHint = currentProfile ? (currentProfile.full_name || currentProfile.email) : "My account";
 
   if (loading) {
     return (
@@ -700,7 +722,7 @@ const ServiceDeskPage = () => {
         <motion.div variants={item} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground"><Headphones className="h-6 w-6" />Service Desk</h1>
-            <p className="text-sm text-muted-foreground">Internal task management for Kenley Group staff</p>
+            <p className="text-sm text-muted-foreground">Internal task management for staff</p>
           </div>
           <NewTaskDialog 
             onCreate={createTask} 
@@ -726,7 +748,7 @@ const ServiceDeskPage = () => {
               <KpiCard icon={AlertTriangle} label="High priority" value={highPriority.length} hint="High & Urgent" accent="hsl(35 95% 55%)" />
               <KpiCard icon={Flame} label="Overdue" value={overdue.length} hint="Past due date" accent="hsl(0 85% 55%)" />
               <KpiCard icon={CheckCircle2} label="Completed this week" value={completedThisWeek} hint="Last 7 days" accent="hsl(140 60% 50%)" />
-              <KpiCard icon={User2} label="Assigned to me" value={mine.length} hint={currentUser} accent="hsl(54 100% 65%)" />
+              <KpiCard icon={User2} label="Assigned to me" value={mine.length} hint={activeStaffNameHint} accent="hsl(54 100% 65%)" />
             </motion.div>
 
             <motion.div variants={item}>
@@ -782,7 +804,13 @@ const ServiceDeskPage = () => {
 
           <TabsContent value="mine" className="space-y-4">
             <motion.div variants={item}>
-              <TaskTable tasks={tasks.filter((t) => t.assignedToId === currentUserId).sort((a, b) => priorityRank[b.priority] - priorityRank[a.priority])} onOpen={openTask} />
+              <TaskTable 
+                tasks={tasks
+                  .filter((t) => t.assignedToId === currentUserId)
+                  .sort((a, b) => (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0))
+                } 
+                onOpen={openTask} 
+              />
             </motion.div>
           </TabsContent>
 
