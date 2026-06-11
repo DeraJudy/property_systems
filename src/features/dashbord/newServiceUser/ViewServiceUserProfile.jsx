@@ -4541,7 +4541,7 @@ export default function ViewServiceUserProfile() {
       </div>
 
       {/* Vertical Timeline Wrapper */}
-      <div className="space-y-4 sm:space-y-6 relative before:absolute before:left-[11px] sm:before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
+      <div className="space-y-4 sm:space-y-6 relative before:absolute before:left-2.75 sm:before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/10">
         {sessions.length > 0 ? (
           sessions.map((doc) => (
             <div
@@ -4552,13 +4552,13 @@ export default function ViewServiceUserProfile() {
               className="relative pl-8 sm:pl-10 group flex flex-col sm:flex-row justify-between items-start sm:items-center cursor-pointer hover:bg-black/[0.02] p-2.5 sm:p-3 rounded-xl transition-all border border-transparent hover:border-black/5 gap-3"
             >
               {/* Timeline Bullet Node indicator point */}
-              <div className="absolute left-0 top-[13px] sm:top-1/2 sm:-translate-y-1/2 w-[22px] h-[22px] sm:w-6 sm:h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-105 transition-transform z-10">
+              <div className="absolute left-0 top-3.25 sm:top-1/2 sm:-translate-y-1/2 w-[22px] h-[22px] sm:w-6 sm:h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-105 transition-transform z-10">
                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black" />
               </div>
 
               {/* Title Header text wrapper elements */}
               <div className="flex flex-col min-w-0 flex-1 pr-2">
-                <h4 className="text-base sm:text-lg font-bold text-black leading-snug break-words">
+                <h4 className="text-base sm:text-lg font-bold text-black leading-snug wrap-break-word">
                   {doc.kws_name}
                 </h4>
                 {/* Optional description lines can be re-enabled here safely */}
