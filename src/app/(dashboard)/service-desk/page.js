@@ -1090,8 +1090,16 @@ const statusStyle = {
   Cancelled: "bg-muted text-muted-foreground border-border",
 };
 
-const isOverdue = (t) =>
-  t.status !== "Completed" && t.status !== "Cancelled" && new Date(t.dueDate) < new Date(new Date().toDateString());
+const isOverdue = (t) => {
+  if (t.status === "Completed" || t.status === "Cancelled") return false;
+  if (!t.dueDate) return false;
+
+  // Combine date and time strings (defaulting to midnight if no time is provided)
+  const timeString = t.dueTime ? t.dueTime : "00:00";
+  const dueDateTime = new Date(`${t.dueDate}T${timeString}`);
+  
+  return dueDateTime < new Date();
+};
 
 // Helper function to resolve preview type via file extension
 const getFileType = (fileName) => {
@@ -1384,6 +1392,291 @@ const NewTaskDialog = ({ onCreate, userRole, systemUsers, currentUserId, realPro
   );
 };
 
+const EditTaskDialog = ({ task, open, setOpen, onUpdate, systemUsers, currentUserId, realProperties, realServiceUsers }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState([]);
+  const [form, setForm] = useState({
+    title: "", description: "", assignedTo: "", priority: "Medium", status: "New",
+    dueDate: "", dueTime: "12:00", expectedOutcome: "", relatedProperty: "", relatedServiceUser: "",
+  });
+
+  // Sync state whenever the active task changes
+  useEffect(() => {
+    if (task) {
+      setForm({
+        title: task.title || "",
+        description: task.description || "",
+        assignedTo: task.assignedToId || "",
+        priority: task.priority || "Medium",
+        status: task.status || "New",
+        dueDate: task.dueDate || "",
+        dueTime: task.dueTime || "12:00",
+        expectedOutcome: task.expectedOutcome || "",
+        relatedProperty: task.relatedProperty || "",
+        relatedServiceUser: task.relatedServiceUser || "",
+      });
+      setAttachedFiles([]);
+    }
+  }, [task, open]);
+
+  const activeModifier = systemUsers.find(u => u.id === currentUserId);
+  const activeModifierName = activeModifier ? (activeModifier.full_name || activeModifier.email) : "Unknown User";
+
+  const handleFileChange = (e) => {
+    if (e.target.files) {
+      setAttachedFiles(Array.from(e.target.files));
+    }
+  };
+
+  const submit = async () => {
+    if (!form.title.trim()) { toast.error("Task title is required"); return; }
+    if (!form.assignedTo) { toast.error("Please assign the task to a staff member"); return; }
+    if (!form.dueDate) { toast.error("Please set a due date"); return; }
+    
+    setIsSubmitting(true);
+    try {
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 5);
+      
+      const targetStaff = systemUsers.find(u => u.id === form.assignedTo);
+      const staffLabel = targetStaff ? (targetStaff.full_name || targetStaff.email) : "Unassigned";
+
+      // Process new file attachments if any were supplied
+      const uploadedAttachments = [...(task.attachments || [])];
+      for (const file of attachedFiles) {
+        const fileParts = file.name.split('.');
+        const fileExt = fileParts.pop();
+        const baseName = fileParts.join('.').replace(/[^a-zA-Z0-9]/g, "_");
+        const uniqueFileName = `${baseName}_${Date.now()}.${fileExt}`;
+        const filePath = `tasks/${uniqueFileName}`;
+
+        const { data: storageData, error: uploadError } = await supabase.storage
+          .from("task-attachments")
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from("task-attachments")
+          .getPublicUrl(filePath);
+
+        uploadedAttachments.push({
+          name: uniqueFileName,
+          size: file.size,
+          uploadedAt: stamp,
+          storagePath: filePath,
+          url: publicUrl
+        });
+      }
+
+      // Generate activity history timeline log entries for structural adjustments
+      const additionalActivities = [];
+      if (form.status !== task.status) {
+        additionalActivities.push({ id: "edit_" + Date.now() + "_1", type: "status", by: activeModifierName, at: stamp, detail: `Status updated to ${form.status} during admin modification` });
+      }
+      if (form.assignedTo !== task.assignedToId) {
+        additionalActivities.push({ id: "edit_" + Date.now() + "_2", type: "assigned", by: activeModifierName, at: stamp, detail: `Reassigned to ${staffLabel}` });
+      }
+      if (additionalActivities.length === 0) {
+        additionalActivities.push({ id: "edit_" + Date.now() + "_3", type: "updated", by: activeModifierName, at: stamp, detail: `Task parameters amended by ${activeModifierName}` });
+      }
+
+      const dbPayload = {
+        title: form.title.trim(),
+        description: form.description || "",
+        assigned_to_id: form.assignedTo,
+        assigned_to_name: staffLabel,
+        priority: form.priority,
+        status: form.status,
+        due_date: form.dueDate,
+        due_time: form.dueTime,
+        expected_outcome: form.expectedOutcome || "",
+        related_property: form.relatedProperty || null,
+        related_service_user: form.relatedServiceUser || null,
+        attachments: uploadedAttachments,
+        activity: [...(task.activity || []), ...additionalActivities]
+      };
+
+      const { error } = await supabase
+        .from("tasks")
+        .update(dbPayload)
+        .eq("id", task.id);
+
+      if (error) throw error;
+
+      const uiTask = {
+        ...task,
+        title: dbPayload.title,
+        description: dbPayload.description,
+        assignedTo: dbPayload.assigned_to_name,
+        assignedToId: dbPayload.assigned_to_id,
+        priority: dbPayload.priority,
+        status: dbPayload.status,
+        dueDate: dbPayload.due_date,
+        dueTime: dbPayload.due_time,
+        expectedOutcome: dbPayload.expected_outcome,
+        relatedProperty: dbPayload.related_property,
+        relatedServiceUser: dbPayload.related_service_user,
+        attachments: dbPayload.attachments,
+        activity: dbPayload.activity
+      };
+
+      onUpdate(uiTask);
+      toast.success(`${task.ref || "Task"} has been modified successfully!`);
+      setOpen(false);
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message || "Failed to update backend records.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8">
+        <DialogHeader className="mb-4">
+          <DialogTitle>Edit Task Details — {task?.ref}</DialogTitle>
+          <DialogDescription>Modify task specifications, updates or targets in real-time records.</DialogDescription>
+        </DialogHeader>
+        
+        <div className="flex flex-col gap-6 py-2">
+          <div className="space-y-2">
+            <Label>Task title *</Label>
+            <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Replace boiler thermostat" />
+          </div>
+          
+          <div className="space-y-2">
+            <Label>Description</Label>
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="What needs to be done?" />
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="space-y-2">
+              <Label>Assigned to *</Label>
+              <Select value={form.assignedTo} onValueChange={(v) => setForm({ ...form, assignedTo: v })}>
+                <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
+                <SelectContent>
+                  {systemUsers.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.full_name || s.email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Priority</Label>
+              <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {["Low", "Medium", "High", "Urgent"].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Status</Label>
+              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {["New", "In Progress", "Waiting for Information", "Completed", "Cancelled"].map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="md:col-span-2 space-y-2">
+              <Label>Due date *</Label>
+              <Input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Due time</Label>
+              <Input type="time" value={form.dueTime} onChange={(e) => setForm({ ...form, dueTime: e.target.value })} />
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label>Expected outcome</Label>
+            <Input value={form.expectedOutcome} onChange={(e) => setForm({ ...form, expectedOutcome: e.target.value })} placeholder="How will we know it's done?" />
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <Label>Related property (optional)</Label>
+              <Select value={form.relatedProperty} onValueChange={(v) => setForm({ ...form, relatedProperty: v })}>
+                <SelectTrigger><SelectValue placeholder="Select Property" /></SelectTrigger>
+                <SelectContent>
+                  {realProperties && realProperties.length > 0 ? (
+                    realProperties.map((p) => {
+                      const displayProperty = p.name || p.address || p.property_name || `Property ${p.id}`;
+                      return (
+                        <SelectItem key={p.id} value={displayProperty}>
+                          {displayProperty}
+                        </SelectItem>
+                      );
+                    })
+                  ) : (
+                    <SelectItem value="none" disabled>No properties available</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Related service user (optional)</Label>
+              <Select value={form.relatedServiceUser} onValueChange={(v) => setForm({ ...form, relatedServiceUser: v })}>
+                <SelectTrigger><SelectValue placeholder="Select Service User" /></SelectTrigger>
+                <SelectContent>
+                  {realServiceUsers && realServiceUsers.length > 0 ? (
+                    realServiceUsers.map((su) => {
+                      const fullName = su.service_user_name || `User ID: ${su.id}`;
+                      return (
+                        <SelectItem key={su.id} value={fullName}>
+                          {fullName}
+                        </SelectItem>
+                      );
+                    })
+                  ) : (
+                    <SelectItem value="none" disabled>No service users found</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label>Add Attachments (optional)</Label>
+            <Input type="file" multiple onChange={handleFileChange} />
+            {task?.attachments?.length > 0 && (
+              <div className="text-xs text-muted-foreground mt-1">
+                <span className="font-semibold text-foreground/80">Existing Attachments ({task.attachments.length})</span>
+              </div>
+            )}
+            {attachedFiles.length > 0 && (
+              <div className="mt-2 text-xs text-muted-foreground space-y-1">
+                <p className="font-semibold text-foreground/80">New Files Ready to Upload:</p>
+                {attachedFiles.map((f, i) => (
+                  <p key={i} className="flex items-center gap-1"><Paperclip className="h-3 w-3" /> {f.name}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <DialogFooter className="mt-6 gap-2">
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={submit} disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Save Changes
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUserId, onPreviewAttachment }) => {
   const [note, setNote] = useState("");
   const [updating, setUpdating] = useState(false);
@@ -1613,7 +1906,7 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
   );
 };
 
-const TaskTable = ({ tasks, onOpen, userRole, onDeleteTask }) => {
+const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
   const isAuthorized = userRole === "admin" || userRole === "cys_admin";
 
   return (
@@ -1652,34 +1945,43 @@ const TaskTable = ({ tasks, onOpen, userRole, onDeleteTask }) => {
                 <TableCell className={`hidden md:table-cell text-sm ${overdue ? "text-destructive font-semibold" : "text-muted-foreground"}`}>
                   {t.dueDate} {t.dueTime ? `@ ${t.dueTime}` : ""}
                 </TableCell>
-                <TableCell>
+                {/* <TableCell>
                   <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyle[t.status]}`}>{t.status}</span>
-                </TableCell>
+                </TableCell> */}
+                <TableCell>
+  <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+    overdue 
+      ? "bg-destructive/15 text-destructive border-destructive/30" // Red styling for Overdue
+      : statusStyle[t.status]
+  }`}>
+    {overdue ? "Overdue" : t.status}
+  </span>
+</TableCell>
                 {isAuthorized && (
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                        onClick={() => onOpen(t)}
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-7 w-7 text-destructive/70 hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => onDeleteTask(t)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                )}
-              </TableRow>
-            );
-          })}
+            <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-end gap-1.5">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  onClick={() => onEditClick(t)} // Updated to trigger edit dialog state
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-7 w-7 text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                  onClick={() => onDeleteTask(t)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </TableCell>
+          )}
+        </TableRow>
+      );
+    })}
         </TableBody>
       </Table>
     </Card>
@@ -1704,6 +2006,10 @@ const ServiceDeskPage = () => {
   const [currentUserId, setCurrentUserId] = useState(null);
   const [currentUserRole, setCurrentUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Add these next to your existing active/detail state lines:
+const [editActive, setEditActive] = useState(null);
+const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     async function initPageData() {
@@ -1785,6 +2091,11 @@ const ServiceDeskPage = () => {
   };
   const createTask = (t) => setTasks((prev) => [t, ...prev]);
 
+  const handleEditClick = (t) => {
+  setEditActive(t);
+  setEditOpen(true);
+};
+
   const handleDeleteTask = async (targetTask) => {
     const confirmation = window.confirm(`Are you sure you want to permanently delete task ${targetTask.ref}? This will delete all linked storage files layout assets.`);
     if (!confirmation) return;
@@ -1854,6 +2165,16 @@ const ServiceDeskPage = () => {
   const currentProfile = users.find(u => u.id === currentUserId);
   const activeStaffNameHint = currentProfile ? (currentProfile.full_name || currentProfile.email) : "My account";
 
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    // This forces a component re-render to recalculate `isOverdue(t)` dynamically in useMemo
+    setTasks(prev => [...prev]); 
+  }, 60000); // 1 minute intervals
+  
+  return () => clearInterval(interval);
+}, []);
+
   if (loading) {
     return (
       <div className="flex h-[60vh] w-full items-center justify-center">
@@ -1908,6 +2229,7 @@ const ServiceDeskPage = () => {
                 <TaskTable 
                   tasks={[...overdue, ...open.filter((t) => !overdue.includes(t))].slice(0, 6)} 
                   onOpen={openTask} 
+                  onEditClick={handleEditClick}
                   userRole={currentUserRole}
                   onDeleteTask={handleDeleteTask}
                 />
@@ -1954,6 +2276,7 @@ const ServiceDeskPage = () => {
               <TaskTable 
                 tasks={filtered.filter((t) => t.status !== "Completed" && t.status !== "Cancelled")} 
                 onOpen={openTask} 
+                onEditClick={handleEditClick}
                 userRole={currentUserRole}
                 onDeleteTask={handleDeleteTask}
               />
@@ -1968,6 +2291,7 @@ const ServiceDeskPage = () => {
                   .sort((a, b) => (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0))
                 } 
                 onOpen={openTask} 
+                onEditClick={handleEditClick}
                 userRole={currentUserRole}
                 onDeleteTask={handleDeleteTask}
               />
@@ -1980,6 +2304,7 @@ const ServiceDeskPage = () => {
                 tasks={completed} 
                 onOpen={openTask} 
                 userRole={currentUserRole}
+                onEditClick={handleEditClick}
                 onDeleteTask={handleDeleteTask}
               />
             </motion.div>
@@ -1996,6 +2321,17 @@ const ServiceDeskPage = () => {
         currentUserId={currentUserId}
         onPreviewAttachment={(previewObj) => setActivePreview(previewObj)}
       />
+
+      <EditTaskDialog
+  task={editActive}
+  open={editOpen}
+  setOpen={setEditOpen}
+  onUpdate={upsertTask}
+  systemUsers={users}
+  currentUserId={currentUserId}
+  realProperties={properties}
+  realServiceUsers={serviceUsers}
+/>
 
       {/* Document View Preview Modal Markup */}
       {/* Update 3: Explicit fixed stack ordering layout ensures active preview context covers task detail dashboard completely */}
