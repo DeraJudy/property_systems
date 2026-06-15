@@ -4613,7 +4613,8 @@ export default function ViewServiceUserProfile() {
         <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
           <Button
             variant="ghost"
-            onClick={() => router.push("/service-users")}
+            // onClick={() => router.push("/service-users")}
+            onClick={() => router.back()}
             className="text-black w-full sm:w-auto justify-center sm:justify-start"
           >
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to List

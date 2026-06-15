@@ -900,6 +900,9 @@ export default function ServiceUserIntakeForm() {
     pa_name: "",
     pa_email: "",
 
+    // Governing Body Field
+    governing_body: "",
+
     // Form Inputs
     ni_number: "",
     dob: "",
@@ -1271,6 +1274,24 @@ export default function ServiceUserIntakeForm() {
               onChange={(e) => setFormData({ ...formData, pa_email: e.target.value })}
               className="border-2 focus:ring-black"
             />
+          </div>
+
+          {/* --- GOVERNING BODY DROPDOWN --- */}
+          <div className="space-y-2 md:col-span-2 border-b pb-6">
+            <Label className="font-bold">Governing Body</Label>
+            <Select 
+              value={formData.governing_body} 
+              onValueChange={(val) => handleSelectChange("governing_body", val)}
+            >
+              <SelectTrigger className="border-2 focus:ring-black bg-white w-full">
+                <SelectValue placeholder="Select Governing Body" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="GCH">GCH</SelectItem>
+                <SelectItem value="OFSTED">OFSTED</SelectItem>
+                <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {/* --- SERVICE USER PERSONAL DETAILS --- */}
