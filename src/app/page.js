@@ -30,11 +30,11 @@
 import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-// import StandardsStrip from '@/components/StandardsStrip';
-// import Features from '@/components/Features';
-// import OperationsRegister from '@/components/OperationsRegister';
-// import Provenance from '@/components/Provenance';
-// import CtaBand from '@/components/CtaBand';
+import SocialSection from "@/components/SocialSection";
+import StorySection from "@/components/StorySection";
+import VideoSection from "@/components/VideoSection";
+import Features from "@/components/Features";
+import CtaBand from '@/components/CtaBand';
 import Footer from '@/components/Footer';
 
 export default function Home() {
@@ -61,11 +61,11 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        {/* <StandardsStrip /> */}
-        {/* <Features />
-        <OperationsRegister />
-        <Provenance />
-        <CtaBand /> */}
+        <StorySection />
+        <Features />
+        <VideoSection />
+        <SocialSection />
+        <CtaBand /> 
       </main>
       <Footer />
     </>
