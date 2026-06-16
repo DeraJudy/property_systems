@@ -1769,7 +1769,7 @@ export default function EditServiceUserForm() {
       {/* Make sure the 'value' props match your exact SQL uppercase configuration */}
       <SelectItem value="GCH">GCH</SelectItem>
       <SelectItem value="OFSTED">Ofsted</SelectItem>
-      <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+      {/* <SelectItem value="HOMELESSNESS">Homelessness</SelectItem> */}
     </SelectContent>
   </Select>
 </div>
