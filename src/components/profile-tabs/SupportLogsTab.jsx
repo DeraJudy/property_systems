@@ -1697,7 +1697,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
           </CardTitle>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {/* <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {logs?.length > 0 && (
                 <Button
                   variant="destructive"
@@ -1711,7 +1711,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                   <Trash2 className="mr-2 h-4 w-4" /> Delete All Logs
                 </Button>
               )}
-            </div>
+            </div> */}
 
             <div className="flex items-center gap-2 bg-[#fcfcfc] border border-[#e1dbd2] rounded-lg px-3 py-1 shadow-sm">
               <Label className="text-[10px] font-black text-gray-400 uppercase whitespace-nowrap">

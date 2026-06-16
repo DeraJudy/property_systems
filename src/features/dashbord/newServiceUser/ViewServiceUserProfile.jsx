@@ -3306,6 +3306,26 @@ export default function ViewServiceUserProfile() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  // 1. At the top of your function, extract the parent parameters from window location
+let backUrl = "/service-users";
+if (typeof window !== "undefined") {
+  const currentParams = new URLSearchParams(window.location.search);
+  const fromMode = currentParams.get("fromMode");
+  const fromGov = currentParams.get("fromGov");
+  const fromProp = currentParams.get("fromProp");
+
+  const returnParams = new URLSearchParams();
+  if (fromMode) returnParams.append("fromMode", fromMode);
+  if (fromGov) returnParams.append("fromGov", fromGov);
+  if (fromProp) returnParams.append("fromProp", fromProp);
+
+  const queryStr = returnParams.toString();
+  if (queryStr) {
+    backUrl = `/service-users?${queryStr}`;
+  }
+}
+
+
   // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
 
@@ -3419,6 +3439,7 @@ export default function ViewServiceUserProfile() {
   });
 
   const [activeTab, setActiveTab] = useState("about");
+  
 
   // 2. Read the initial tab parameter from URL on load
   useEffect(() => {
@@ -3433,9 +3454,21 @@ export default function ViewServiceUserProfile() {
 
   // 3. Helper handler to change the tab and update the URL cleanly without reloading
   const handleTabChange = (value) => {
-    setActiveTab(value);
+  setActiveTab(value);
+  
+  if (typeof window !== "undefined") {
+    // 1. Capture the existing URL search params
+    const currentParams = new URLSearchParams(window.location.search);
+    
+    // 2. Simply update or append the active tab
+    currentParams.set("tab", value);
+    
+    // 3. Push the complete combined query string back to the router
+    router.push(`/service-users/${id}?${currentParams.toString()}`, { scroll: false });
+  } else {
     router.push(`/service-users/${id}?tab=${value}`, { scroll: false });
-  };
+  }
+};
 
   const fetchAllData = async () => {
     try {
@@ -4614,7 +4647,8 @@ export default function ViewServiceUserProfile() {
           <Button
             variant="ghost"
             // onClick={() => router.push("/service-users")}
-            onClick={() => router.back()}
+            // onClick={() => router.back()}
+            onClick={() => router.push(backUrl)}
             className="text-black w-full sm:w-auto justify-center sm:justify-start"
           >
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
@@ -5285,13 +5319,14 @@ export default function ViewServiceUserProfile() {
                             toast.success("Notes copied to clipboard");
                           }
                         }}
-                        className="flex items-center gap-1 text-[10px] font-black text-black transition-colors uppercase"
+                        className="flex items-center gap-1 text-[10px] font-black text-black 
+                        transition-colors uppercase"
                       >
                         <Copy className="h-3 w-3" /> Copy
                       </button>
                     </div>
                     {/* Notes will wrap and expand this container, which is now scrollable */}
-                    <p className="text-sm text-gray-700 leading-relaxed italic whitespace-pre-wrap">
+                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
                       {selectedLog.notes ||
                         "No notes provided for this session."}
                     </p>

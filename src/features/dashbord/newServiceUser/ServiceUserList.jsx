@@ -3401,14 +3401,61 @@ export default function ServiceUserList() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // --- Multi-Tier Folder Navigation State ---
-  const [viewMode, setViewMode] = useState("folder");
-  const [currentGovBody, setCurrentGovBody] = useState(null);
-  const [currentProperty, setCurrentProperty] = useState(null);
+  // const [viewMode, setViewMode] = useState("folder");
+  // const [currentGovBody, setCurrentGovBody] = useState(null);
+  // const [currentProperty, setCurrentProperty] = useState(null);
 
   // --- Pagination State ---
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 10;
+
+  // Change your initial states at the top of ServiceUserList to check search params:
+const [viewMode, setViewMode] = useState(() => {
+  if (typeof window !== "undefined") {
+    return new URLSearchParams(window.location.search).get("fromMode") || "folder";
+  }
+  return "folder";
+});
+
+const [currentGovBody, setCurrentGovBody] = useState(() => {
+  if (typeof window !== "undefined") {
+    return new URLSearchParams(window.location.search).get("fromGov") || null;
+  }
+  return null;
+});
+
+const [currentProperty, setCurrentProperty] = useState(() => {
+  if (typeof window !== "undefined") {
+    return new URLSearchParams(window.location.search).get("fromProp") || null;
+  }
+  return null;
+});
+
+  // Place this inside your ServiceUserList component body right after state definitions:
+useEffect(() => {
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    
+    // Manage viewMode parameter
+    if (viewMode) params.set("fromMode", viewMode);
+    else params.delete("fromMode");
+    
+    // Manage currentGovBody parameter
+    if (currentGovBody) params.set("fromGov", currentGovBody);
+    else params.delete("fromGov");
+    
+    // Manage currentProperty parameter
+    if (currentProperty) params.set("fromProp", currentProperty);
+    else params.delete("fromProp");
+
+    // Formulate new path safely without triggering full component reload loops
+    const currentQuery = params.toString();
+    const newUrl = currentQuery ? `${window.location.pathname}?${currentQuery}` : window.location.pathname;
+    
+    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, "", newUrl);
+  }
+}, [viewMode, currentGovBody, currentProperty]);
 
   // --- Deep Nested Grouping Hierarchy for Folder View ---
   const groupedHierarchy = useMemo(() => {
@@ -3577,7 +3624,18 @@ export default function ServiceUserList() {
             </PopoverTrigger>
             <PopoverContent className="w-40 p-1 bg-white border-black/10 shadow-xl" align="end">
               <div className="flex flex-col">
-                <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}`)}>
+                <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2
+                 text-black hover:bg-black/5" 
+                //  onClick={() => router.push(`/service-users/${user.id}`)}
+                onClick={() => {
+  const params = new URLSearchParams();
+  if (viewMode) params.append("fromMode", viewMode);
+  if (currentGovBody) params.append("fromGov", currentGovBody);
+  if (currentProperty) params.append("fromProp", currentProperty);
+  
+  router.push(`/service-users/${user.id}?${params.toString()}`);
+}}
+                 >
                   <Eye size={14} /> View
                 </Button>
                 <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
@@ -3600,7 +3658,7 @@ export default function ServiceUserList() {
   );
 
   return (
-    <div className="space-y-6 mx-auto py-10 px-4 min-h-screen bg-[#fdfbf7]">
+    <div className="space-y-6 mx-auto py-10 px-4 min-h-screen">
       <PageBanner title="Service Users" subtitle="Manage resident profiles and documents" category="people" />
 
       {/* --- TOOLBAR --- */}
@@ -3766,7 +3824,18 @@ export default function ServiceUserList() {
                           </PopoverTrigger>
                           <PopoverContent className="w-36 p-1 bg-white border-black/10 shadow-xl" align="start">
                             <div className="flex flex-col">
-                              <Button variant="ghost" className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}`)}>
+                              <Button variant="ghost" className="justify-start text-[10px] font-black 
+                              uppercase h-9 gap-2 text-black hover:bg-black/5" 
+                              // onClick={() => router.push(`/service-users/${user.id}`)}
+                              onClick={() => {
+  const params = new URLSearchParams();
+  if (viewMode) params.append("fromMode", viewMode);
+  if (currentGovBody) params.append("fromGov", currentGovBody);
+  if (currentProperty) params.append("fromProp", currentProperty);
+  
+  router.push(`/service-users/${user.id}?${params.toString()}`);
+}}
+                              >
                                 <Eye size={14} /> View Profile
                               </Button>
                               <Button variant="ghost" className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
@@ -3789,7 +3858,15 @@ export default function ServiceUserList() {
 
                       {/* Folder Avatar UI Unit */}
                       <div
-                        onClick={() => router.push(`/service-users/${user.id}`)}
+                        // onClick={() => router.push(`/service-users/${user.id}`)}
+                        onClick={() => {
+  const params = new URLSearchParams();
+  if (viewMode) params.append("fromMode", viewMode);
+  if (currentGovBody) params.append("fromGov", currentGovBody);
+  if (currentProperty) params.append("fromProp", currentProperty);
+  
+  router.push(`/service-users/${user.id}?${params.toString()}`);
+}}
                         className="cursor-pointer flex flex-col items-center gap-3 w-full"
                       >
                         <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border-black/20 group-hover:border-black transition-all shadow-sm">
@@ -3878,7 +3955,15 @@ export default function ServiceUserList() {
                   >
                     <TableCell
                       className="py-4 cursor-pointer group"
-                      onClick={() => router.push(`/service-users/${user.id}`)}
+                      // onClick={() => router.push(`/service-users/${user.id}`)}
+                      onClick={() => {
+  const params = new URLSearchParams();
+  if (viewMode) params.append("fromMode", viewMode);
+  if (currentGovBody) params.append("fromGov", currentGovBody);
+  if (currentProperty) params.append("fromProp", currentProperty);
+  
+  router.push(`/service-users/${user.id}?${params.toString()}`);
+}}
                     >
                       <div className="flex items-center gap-3">
                         {/* Avatar / Initials Circle */}
