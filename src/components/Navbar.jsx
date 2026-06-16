@@ -43,7 +43,7 @@
 //   return (
 //     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
 //       <div className="container mx-auto flex h-16 items-center justify-between px-6">
-        
+
 //         {/* Logo — circle + point */}
 //         <Link href="/" className="flex items-center gap-2 transition-transform hover:-translate-y-0.5">
 //           <span className="flex h-7 w-7 items-center justify-center rounded-full border border-foreground/70">
@@ -124,7 +124,7 @@
 //                   {link.name}
 //                 </a>
 //               ))}
-              
+
 //               <div className="flex flex-col gap-3 pt-4 border-t border-border">
 //                 {!loading && (
 //                   user ? (
@@ -159,8 +159,6 @@
 
 // export default Navbar;
 
-
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -174,6 +172,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [hasHydrated, setHasHydrated] = useState(false);
 
   // Array of your core navigation page hashes
   const navLinks = [
@@ -183,6 +182,9 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
+    // Notify the component that it has completed initial client-side hydration
+    setHasHydrated(true);
+
     // Check initial session state
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
@@ -190,7 +192,9 @@ export default function Navbar() {
     });
 
     // Listen to authentication changes dynamically
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -200,7 +204,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-[rgba(244,239,224,0.86)] backdrop-blur-md">
-      <div className="wrap nav flex items-center justify-between h-[74px]">
+      <div className="wrap nav flex items-center justify-between h-18.5">
         {/* Brand Identity Branding Logo */}
         <a href="#" className="mark text-[27px] tracking-[0.3px]">
           Regwell
@@ -221,29 +225,31 @@ export default function Navbar() {
 
         {/* Action Buttons */}
         <div className="hidden items-center gap-4 md:flex">
-          <li>
-            <a href="#demo" className="btn">
-              Request a demo
-            </a>
-          </li>
-          {!loading && (
+          <ul className="list-none m-0 p-0">
+            <li>
+              <a href="#demo" className="btn w-full text-center block">
+                Request a demo
+              </a>
+            </li>
+          </ul>
+          {/* Suppress mismatch warnings by checking mounting hydration states */}
+          {hasHydrated && !loading && (
             <>
               {user ? (
-                <>
-                  {/* <Link href="/portal">
-                    <Button variant="ghost" size="sm" className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground">
-                      Portal
-                    </Button>
-                  </Link> */}
-                  <Link href="/dashboard">
-                    <Button size="sm" className="bg-primary text-primary-foreground shadow-sm hover:opacity-90">
-                      Dashboard
-                    </Button>
-                  </Link>
-                </>
+                <Link href="/dashboard">
+                  <Button
+                    size="sm"
+                    className="bg-primary text-primary-foreground shadow-sm hover:opacity-90"
+                  >
+                    Dashboard
+                  </Button>
+                </Link>
               ) : (
                 <Link href="/login">
-                  <Button size="sm" className="bg-primary text-primary-foreground shadow-sm hover:opacity-90">
+                  <Button
+                    size="sm"
+                    className="bg-primary text-primary-foreground shadow-sm hover:opacity-90"
+                  >
                     Log In
                   </Button>
                 </Link>
@@ -270,7 +276,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="fixed inset-x-0 top-[74px] z-40 border-b border-border bg-background px-6 py-8 md:hidden"
+            className="fixed inset-x-0 top-18.5 z-40 border-b border-border bg-background px-6 py-8 md:hidden"
           >
             <div className="flex flex-col gap-6">
               {navLinks.map((link) => (
@@ -283,29 +289,26 @@ export default function Navbar() {
                   {link.name}
                 </a>
               ))}
-              
+
               <div className="flex flex-col gap-3 pt-4 border-t border-border">
-                <ul>
+                <ul className="list-none m-0 p-0">
                   <li>
-                    <a href="#demo" className="btn">
+                    <a
+                      href="#demo"
+                      onClick={() => setMobileOpen(false)}
+                      className="btn w-full text-center block"
+                    >
                       Request a demo
                     </a>
                   </li>
                 </ul>
-                {!loading && (
+                {hasHydrated && !loading && (
                   user ? (
-                    <>
-                      {/* <Link href="/portal" onClick={() => setMobileOpen(false)}>
-                        <Button variant="outline" className="w-full justify-center text-xs font-medium uppercase tracking-widest">
-                          Portal
-                        </Button>
-                      </Link> */}
-                      <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
-                        <Button className="w-full justify-center bg-primary text-primary-foreground">
-                          Dashboard
-                        </Button>
-                      </Link>
-                    </>
+                    <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                      <Button className="w-full justify-center bg-primary text-primary-foreground">
+                        Dashboard
+                      </Button>
+                    </Link>
                   ) : (
                     <Link href="/login" onClick={() => setMobileOpen(false)}>
                       <Button className="w-full justify-center bg-primary text-primary-foreground">

@@ -1822,7 +1822,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                 onScroll={handleTopScroll}
                 className="w-full overflow-x-auto hidden min-[701px]:block mb-1 custom-scrollbar"
               >
-                <div className="min-[701px]:w-[1350px] h-[1px]" />
+                <div className="min-[701px]:w-337.5 h-px" />
               </div>
 
               {/* Desktop Table View (Hidden below 701px screen width) */}
@@ -1831,7 +1831,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                 onScroll={handleBottomScroll}
                 className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm custom-scrollbar hidden min-[701px]:block"
               >
-                <table className="w-full min-w-full text-left text-sm border-collapse table-fixed min-[701px]:min-w-[1350px]">
+                <table className="w-full min-w-full text-left text-sm border-collapse table-fixed min-[701px]:min-w-337.5">
                   <thead>
                     <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
                       <th className="py-4 px-4 border-r border-[#e1dbd2] w-16">Edit</th>
@@ -1848,7 +1848,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                           </span>
                         </div>
                       </th>
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-[300px]">Details</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-75">Details</th>
                       <th className="py-4 px-4 border-r border-[#e1dbd2] w-32">Support Type</th>
                       <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Mode</th>
                       <th className="py-4 px-4 border-r border-[#e1dbd2] w-24">Duration</th>
@@ -1881,7 +1881,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                           {log.session_date ? new Date(log.session_date).toLocaleDateString() : "N/A"}
                         </td>
 
-                        <td className="py-4 px-4 text-xs text-gray-600 border-r border-[#e1dbd2] break-words" title={log.notes}>
+                        <td className="py-4 px-4 text-xs text-gray-600 border-r border-[#e1dbd2] wrap-break-word" title={log.notes}>
                           <div className="line-clamp-3 overflow-hidden text-ellipsis">{log.notes}</div>
                         </td>
 
@@ -2005,7 +2005,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                       </div>
                     </div>
 
-                    <div className="text-xs text-gray-700 line-clamp-3 leading-relaxed break-words">
+                    <div className="text-xs text-gray-700 line-clamp-3 leading-relaxed wrap-break-word">
                       {log.notes}
                     </div>
 
@@ -2282,7 +2282,7 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                 </div>
                 <div className="sm:col-span-2">
                   <span className="font-bold text-gray-500">file_url:</span>{" "}
-                  <span className="font-mono text-black break-all text-blue-700 underline">
+                  <span className="font-mono text-black break-all underline">
                     {logToSend?.file_url || "null"}
                   </span>
                 </div>

@@ -72,7 +72,7 @@ const KpiCard = ({ icon: Icon, label, value, hint, accent }) => (
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
           <p className="mt-2 text-3xl font-bold text-foreground">{value}</p>
-          {hint && <p className="mt-1 text-xs text-muted-foreground truncate max-w-[160px]">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-muted-foreground truncate max-w-40">{hint}</p>}
         </div>
         <div className="rounded-xl bg-foreground/5 p-2.5">
           <Icon className="h-5 w-5 text-foreground" />
@@ -762,7 +762,7 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
                 <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Notes & comments</p>
               </div>
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-75 overflow-y-auto pr-1">
                 {task.comments.length === 0 && <p className="text-sm text-muted-foreground italic">No notes yet.</p>}
                 {task.comments.map((c) => (
                   <div key={c.id} className="rounded-lg border border-border/60 bg-muted/20 p-3.5 space-y-1">
@@ -788,7 +788,7 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
               <ol className="relative border-l border-border/80 ml-2 pl-4 space-y-4">
                 {task.activity.map((a) => (
                   <li key={a.id} className="relative">
-                    <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
+                    <span className="absolute -left-5.5 top-1 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
                     <p className="text-sm font-medium text-foreground">{a.detail}</p>
                     {/* <p className="text-xs text-muted-foreground mt-0.5">{a.by} · {a.at}</p> */}
                   </li>
@@ -839,13 +839,13 @@ const TaskDetail = ({ task, open, onOpenChange, onUpdate, systemUsers, currentUs
                 {task.relatedProperty && (
                   <div className="flex items-start justify-between gap-4 pt-2 border-t border-border/30">
                     <span className="text-muted-foreground font-medium flex items-center gap-1"><Building2 className="h-3.5 w-3.5" />Property</span>
-                    <span className="text-right text-xs font-semibold text-foreground/90 max-w-[140px] truncate">{task.relatedProperty}</span>
+                    <span className="text-right text-xs font-semibold text-foreground/90 max-w-35 truncate">{task.relatedProperty}</span>
                   </div>
                 )}
                 {task.relatedServiceUser && (
                   <div className="flex items-start justify-between gap-4">
                     <span className="text-muted-foreground font-medium flex items-center gap-1"><UserCircle className="h-3.5 w-3.5" />User</span>
-                    <span className="text-xs text-right font-semibold text-foreground/90 max-w-[140px] truncate">{task.relatedServiceUser}</span>
+                    <span className="text-xs text-right font-semibold text-foreground/90 max-w-35 truncate">{task.relatedServiceUser}</span>
                   </div>
                 )}
               </div>
@@ -883,7 +883,7 @@ const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
             return (
               <TableRow key={t.id} className="cursor-pointer hover:bg-accent/30" onClick={() => onOpen(t)}>
                 <TableCell className="font-mono text-xs text-muted-foreground">{t.ref}</TableCell>
-                <TableCell className="max-w-[280px] font-medium text-foreground">
+                <TableCell className="max-w-70 font-medium text-foreground">
                   <div className="flex items-center gap-2">
                     {overdue && <Flame className="h-3.5 w-3.5 text-destructive" />}
                     <span className="truncate">{t.title}</span>
@@ -1190,33 +1190,33 @@ useEffect(() => {
 
           <TabsContent value="open" className="space-y-4">
             <motion.div variants={item} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-50">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input placeholder="Search tasks, ref, assignee..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[170px]"><Filter className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-42.5"><Filter className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All statuses</SelectItem>
                   {["New", "In Progress", "Waiting for Information", "Completed", "Cancelled"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                <SelectTrigger className="w-full sm:w-[150px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-37.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All priorities</SelectItem>
                   {["Low", "Medium", "High", "Urgent"].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-                <SelectTrigger className="w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-45"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All staff</SelectItem>
                   {users.map((s) => <SelectItem key={s.id} value={s.full_name || s.email}>{s.full_name || s.email}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={sortDue} onValueChange={(v) => setSortDue(v)}>
-                <SelectTrigger className="w-full sm:w-[170px]"><CalendarClock className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-42.5"><CalendarClock className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="asc">Due date ↑</SelectItem>
                   <SelectItem value="desc">Due date ↓</SelectItem>
@@ -1287,7 +1287,7 @@ useEffect(() => {
       {/* Document View Preview Modal Markup */}
       {/* Update 3: Explicit fixed stack ordering layout ensures active preview context covers task detail dashboard completely */}
       {activePreview && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white border border-black rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="flex justify-between items-center px-6 py-4 border-b border-black/5 bg-white">

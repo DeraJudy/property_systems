@@ -4582,10 +4582,12 @@ if (typeof window !== "undefined") {
               onClick={() =>
                 router.push(`/service-users/${id}/independence/${doc.id}`)
               }
-              className="relative pl-8 sm:pl-10 group flex flex-col sm:flex-row justify-between items-start sm:items-center cursor-pointer hover:bg-black/[0.02] p-2.5 sm:p-3 rounded-xl transition-all border border-transparent hover:border-black/5 gap-3"
+              className="relative pl-8 sm:pl-10 group flex flex-col sm:flex-row justify-between 
+              items-start sm:items-center cursor-pointer hover:bg-black/2 p-2.5 sm:p-3 
+              rounded-xl transition-all border border-transparent hover:border-black/5 gap-3"
             >
               {/* Timeline Bullet Node indicator point */}
-              <div className="absolute left-0 top-3.25 sm:top-1/2 sm:-translate-y-1/2 w-[22px] h-[22px] sm:w-6 sm:h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-105 transition-transform z-10">
+              <div className="absolute left-0 top-3.25 sm:top-1/2 sm:-translate-y-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-white border-2 border-black flex items-center justify-center group-hover:scale-105 transition-transform z-10">
                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black" />
               </div>
 
@@ -4667,14 +4669,14 @@ if (typeof window !== "undefined") {
         <div className="bg-[#FFFDD0] p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl flex flex-col-reverse md:flex-row justify-between items-center gap-6 text-center md:text-left">
           <div className="flex flex-col items-center md:items-start gap-4 w-full">
             <div className="space-y-2 w-full">
-              <h1 className="text-2xl sm:text-3xl text-black font-bold uppercase break-words">
+              <h1 className="text-2xl sm:text-3xl text-black font-bold uppercase wrap-break-word">
                 {userData?.service_user_name}
               </h1>
 
               <div className="flex flex-col items-center md:items-start gap-3">
                 <div className="flex items-center gap-2 text-slate-500 justify-center md:justify-start">
-                  <Home className="h-4 w-4 flex-shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-tight break-words">
+                  <Home className="h-4 w-4 shrink-0" />
+                  <span className="text-xs font-bold uppercase tracking-tight wrap-break-word">
                     {userData?.property_name || "No Property Assigned"}
                   </span>
                 </div>
@@ -4691,7 +4693,7 @@ if (typeof window !== "undefined") {
           </div>
 
           {/* Profile Image Section */}
-          <div className="flex-shrink-0">
+          <div className="shrink-0">
             <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center group">
               {userData?.profile_image_url ? (
                 <>
