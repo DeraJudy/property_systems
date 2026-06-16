@@ -285,11 +285,13 @@ export default function Navbar() {
               ))}
               
               <div className="flex flex-col gap-3 pt-4 border-t border-border">
-                <li>
-                  <a href="#demo" className="btn">
-                    Request a demo
-                  </a>
-                </li>
+                <ul>
+                  <li>
+                    <a href="#demo" className="btn">
+                      Request a demo
+                    </a>
+                  </li>
+                </ul>
                 {!loading && (
                   user ? (
                     <>
