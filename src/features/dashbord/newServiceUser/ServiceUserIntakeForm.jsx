@@ -1289,7 +1289,7 @@ export default function ServiceUserIntakeForm() {
               <SelectContent>
                 <SelectItem value="GCH">GCH</SelectItem>
                 <SelectItem value="OFSTED">OFSTED</SelectItem>
-                {/* <SelectItem value="HOMELESSNESS">Homelessness</SelectItem> */}
+                <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
               </SelectContent>
             </Select>
           </div>
