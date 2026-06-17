@@ -124,19 +124,72 @@
 
 
 
-"use client"
+// "use client"
+
+// export default function StorySection() {
+//   return (
+//     <div className="strip">
+//       <div className="wrap">
+//         <span className="label">Mapped to the standards that matter</span>
+//         <ul>
+//           <li>Supported Accommodation (England) Regulations 2023</li>
+//           <li>Fire safety order 2005</li>
+//           <li>Safeguarding &amp; housing standards</li>
+//           <li>Vision 2030 social development</li>
+//         </ul>
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
+
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function StorySection() {
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   return (
-    <div className="strip">
-      <div className="wrap">
-        <span className="label">Mapped to the standards that matter</span>
-        <ul>
-          <li>Supported Accommodation (England) Regulations 2023</li>
-          <li>Fire safety order 2005</li>
-          <li>Safeguarding &amp; housing standards</li>
-          <li>Vision 2030 social development</li>
-        </ul>
+    <div className="border-t border-b border-[var(--line)] bg-[var(--cream-2)]">
+      <div className="mx-auto flex max-w-[1140px] flex-wrap items-center gap-[38px] px-8 py-[22px]">
+        
+        {/* String pulled to a single unbroken line to bypass \r\n variations */}
+        <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[2px] text-[var(--ink-soft)]">
+          Mapped to the standards that matter
+        </span>
+
+        <AnimatePresence>
+          {hasMounted && (
+            <motion.ul 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="m-0 flex flex-wrap gap-[30px] list-none p-0"
+            >
+              <li className="text-[14px] text-[var(--ink-soft)]">
+                Supported Accommodation (England) Regulations 2023
+              </li>
+              <li className="text-[14px] text-[var(--ink-soft)]">
+                Fire safety order 2005
+              </li>
+              <li className="text-[14px] text-[var(--ink-soft)]">
+                Safeguarding &amp; housing standards
+              </li>
+              <li className="text-[14px] text-[var(--ink-soft)]">
+                Vision 2030 social development
+              </li>
+            </motion.ul>
+          )}
+        </AnimatePresence>
+
       </div>
     </div>
   );

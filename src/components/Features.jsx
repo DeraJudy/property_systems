@@ -87,38 +87,119 @@
 
 
 
+// "use client";
+
+// export default function Features() {
+//   return (
+//     <section className="block" id="platform">
+//       <div className="wrap">
+//         <div className="head-row reveal">
+//           <h2>One record. Every property. Always current.</h2>
+//           <p>Compliance fails in the gaps between checks. Regwell closes them by keeping every obligation live, evidenced, and accountable to a name and a date.</p>
+//         </div>
+//         <div className="feat reveal">
+//           <article>
+//             <span className="n">01</span>
+//             <h3>Continuous monitoring</h3>
+//             <p>Every certificate, check and standard is tracked against its renewal date — so nothing lapses quietly. The dashboard always shows where a property actually stands.</p>
+//           </article>
+//           <article>
+//             <span className="n">02</span>
+//             <h3>Inspection-ready evidence</h3>
+//             <p>Every action leaves a record — who did it, when, with proof attached. When an inspector asks, the evidence is already assembled, not reconstructed.</p>
+//           </article>
+//           <article>
+//             <span className="n">03</span>
+//             <h3>Oversight across a portfolio</h3>
+//             <p>One property or fifty, see the whole estate at a glance and drill into any address. Spot the outlier before it becomes the finding.</p>
+//           </article>
+//           <article>
+//             <span className="n">04</span>
+//             <h3>Alerts before breaches</h3>
+//             <p>Regwell warns you while there is still time to act — a certificate weeks from expiry, a check overdue, a standard slipping. Early, not after the fact.</p>
+//           </article>
+//         </div>
+//       </div>
+//     </section>
+//   );
+// }
+
+
 "use client";
 
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
 export default function Features() {
+  const [hasMounted, setHasMounted] = useState(false);
+
+  // Guarantee matching SSR & client markup via hydration control
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   return (
-    <section className="block" id="platform">
-      <div className="wrap">
-        <div className="head-row reveal">
-          <h2>One record. Every property. Always current.</h2>
-          <p>Compliance fails in the gaps between checks. Regwell closes them by keeping every obligation live, evidenced, and accountable to a name and a date.</p>
+    /* section.block mapping -> padding: 96px 0; */
+    <section className="py-[96px]" id="platform">
+      {/* .wrap mapping -> max-width: 1140px; margin: 0 auto; padding: 0 32px; */}
+      <div className="mx-auto max-w-[1140px] px-8">
+        
+        {/* .head-row layout mapping -> flex, align-items: flex-end, justify-content: space-between, gap: 30px, margin-bottom: 54px, flex-wrap: wrap */}
+        <div className="mb-[54px] flex flex-wrap items-end justify-between gap-[30px]">
+          {/* h2 explicit typography mapping */}
+          <h2 className="max-w-[18ch] font-serif text-[clamp(28px,4vw,42px)] font-normal leading-[1.12] tracking-[-0.4px] text-[var(--ink)]">
+            One record. Every property. Always current.
+          </h2>
+          {/* p description typography mapping */}
+          <p className="max-w-[42ch] font-sans text-[17px] leading-relaxed text-[var(--ink-soft)]">
+            Compliance fails in the gaps between checks. Regwell closes them by keeping every obligation live, evidenced, and accountable to a name and a date.
+          </p>
         </div>
-        <div className="feat reveal">
-          <article>
-            <span className="n">01</span>
-            <h3>Continuous monitoring</h3>
-            <p>Every certificate, check and standard is tracked against its renewal date — so nothing lapses quietly. The dashboard always shows where a property actually stands.</p>
-          </article>
-          <article>
-            <span className="n">02</span>
-            <h3>Inspection-ready evidence</h3>
-            <p>Every action leaves a record — who did it, when, with proof attached. When an inspector asks, the evidence is already assembled, not reconstructed.</p>
-          </article>
-          <article>
-            <span className="n">03</span>
-            <h3>Oversight across a portfolio</h3>
-            <p>One property or fifty, see the whole estate at a glance and drill into any address. Spot the outlier before it becomes the finding.</p>
-          </article>
-          <article>
-            <span className="n">04</span>
-            <h3>Alerts before breaches</h3>
-            <p>Regwell warns you while there is still time to act — a certificate weeks from expiry, a check overdue, a standard slipping. Early, not after the fact.</p>
-          </article>
-        </div>
+
+        <AnimatePresence>
+          {hasMounted && (
+            /* .feat layout grid metrics -> display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); md viewports reset to 1 column */
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+              className="grid grid-cols-1 gap-[1px] border border-[var(--line)] bg-[var(--line)] md:grid-cols-2"
+            >
+              {/* Card 01 */}
+              {/* .feat article padding mapping -> background: var(--cream); padding: 38px 36px; */}
+              <article className="bg-[var(--cream)] p-[38px_36px]">
+                {/* .feat .n style mapping -> font-family: var(--mono); font-size: 12px; color: var(--camb-deep); letter-spacing: 2px; */}
+                <span className="font-mono text-[12px] uppercase tracking-[2px] text-[var(--camb-deep)]">01</span>
+                {/* .feat h3 style mapping -> font-family: var(--serif); font-weight: 400; font-size: 23px; margin: 18px 0 12px; */}
+                <h3 className="m-[18px_0_12px] font-serif text-[23px] font-normal text-[var(--ink)]">Continuous monitoring</h3>
+                {/* .feat p style mapping -> color: var(--ink-soft); font-size: 16px; */}
+                <p className="font-sans text-[16px] leading-relaxed text-[var(--ink-soft)]">Every certificate, check and standard is tracked against its renewal date — so nothing lapses quietly. The dashboard always shows where a property actually stands.</p>
+              </article>
+
+              {/* Card 02 */}
+              <article className="bg-[var(--cream)] p-[38px_36px]">
+                <span className="font-mono text-[12px] uppercase tracking-[2px] text-[var(--camb-deep)]">02</span>
+                <h3 className="m-[18px_0_12px] font-serif text-[23px] font-normal text-[var(--ink)]">Inspection-ready evidence</h3>
+                <p className="font-sans text-[16px] leading-relaxed text-[var(--ink-soft)]">Every action leaves a record — who did it, when, with proof attached. When an inspector asks, the evidence is already assembled, not reconstructed.</p>
+              </article>
+
+              {/* Card 03 */}
+              <article className="bg-[var(--cream)] p-[38px_36px]">
+                <span className="font-mono text-[12px] uppercase tracking-[2px] text-[var(--camb-deep)]">03</span>
+                <h3 className="m-[18px_0_12px] font-serif text-[23px] font-normal text-[var(--ink)]">Oversight across a portfolio</h3>
+                <p className="font-sans text-[16px] leading-relaxed text-[var(--ink-soft)]">One property or fifty, see the whole estate at a glance and drill into any address. Spot the outlier before it becomes the finding.</p>
+              </article>
+
+              {/* Card 04 */}
+              <article className="bg-[var(--cream)] p-[38px_36px]">
+                <span className="font-mono text-[12px] uppercase tracking-[2px] text-[var(--camb-deep)]">04</span>
+                <h3 className="m-[18px_0_12px] font-serif text-[23px] font-normal text-[var(--ink)]">Alerts before breaches</h3>
+                <p className="font-sans text-[16px] leading-relaxed text-[var(--ink-soft)]">Regwell warns you while there is still time to act — a certificate weeks from expiry, a check overdue, a standard slipping. Early, not after the fact.</p>
+              </article>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

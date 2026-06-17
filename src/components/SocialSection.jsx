@@ -135,24 +135,108 @@
 // export default SocialSection;
 
 
+// "use client";
+
+
+// export default function Provenance() {
+//   return (
+//     <section className="prov">
+//       <div className="wrap">
+//         <div className="reveal">
+//           <p className="eyebrow">Provenance</p>
+//           <h2>Built on Cambridge research, not guesswork.</h2>
+//           <p>Regwell grew out of original research into housing and accommodation pathways — the same evidence base now built into how the platform tracks, evidences and protects compliance.</p>
+//           <p>Founded and led by a Cambridge graduate, with frontline experience running regulated accommodation. We build the tool we wished we had on inspection day.</p>
+//           <p className="credit">Founded by a Cambridge graduate · MSt, University of Cambridge</p>
+//         </div>
+//         <div className="prov-visual ph reveal">
+//           <i>Your image</i>
+//           <span>Drop in your own photo — team, workspace, or a property you support</span>
+//         </div>
+//       </div>
+//     </section>
+//   );
+// }
+
+
 "use client";
 
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-export default function Provenance() {
+export default function SocialSection() {
+  const [hasMounted, setHasMounted] = useState(false);
+
+  // Eliminate client/server structural string splits during first hydration cycle
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   return (
-    <section className="prov">
-      <div className="wrap">
-        <div className="reveal">
-          <p className="eyebrow">Provenance</p>
-          <h2>Built on Cambridge research, not guesswork.</h2>
-          <p>Regwell grew out of original research into housing and accommodation pathways — the same evidence base now built into how the platform tracks, evidences and protects compliance.</p>
-          <p>Founded and led by a Cambridge graduate, with frontline experience running regulated accommodation. We build the tool we wished we had on inspection day.</p>
-          <p className="credit">Founded by a Cambridge graduate · MSt, University of Cambridge</p>
-        </div>
-        <div className="prov-visual ph reveal">
-          <i>Your image</i>
-          <span>Drop in your own photo — team, workspace, or a property you support</span>
-        </div>
+    /* .prov layout mapping -> border-top: 1px solid var(--line); background: var(--cream-2); */
+    <section className="border-t border-[var(--line)] bg-[var(--cream-2)]">
+      
+      {/* .prov .wrap mapping -> display: grid; grid-template-columns: .96fr 1.04fr; gap: 58px; align-items: center; padding: 88px 32px; responsive max-width reset at 820px viewport */}
+      <div className="mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-[32px] px-[32px] py-[88px] lg:grid-cols-[0.96fr_1.04fr] lg:gap-[58px]">
+        
+        <AnimatePresence>
+          {hasMounted && (
+            <motion.div 
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+            >
+              {/* .eyebrow typography mapping -> font-family: var(--mono); font-size: 12px; letter-spacing: 3px; uppercase; color: var(--camb-deep); mb: 22px */}
+              <p className="mb-[22px] font-mono text-[12px] uppercase tracking-[3px] text-[var(--camb-deep)]">
+                Provenance
+              </p>
+              
+              {/* h2 typography mapping -> font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.16; letter-spacing: -.3px; mb: 20px; max-width: 17ch; */}
+              <h2 className="mb-[20px] max-w-[17ch] font-serif text-[clamp(26px,3.4vw,38px)] font-normal leading-[1.16] tracking-[-0.3px] text-[var(--ink)]">
+                Built on Cambridge research, not guesswork.
+              </h2>
+              
+              {/* p typography mapping -> color: var(--ink-soft); font-size: 17px; max-width: 48ch; mb: 16px; */}
+              <p className="mb-[16px] max-w-[48ch] font-sans text-[17px] leading-relaxed text-[var(--ink-soft)]">
+                Regwell grew out of original research into housing and accommodation pathways — the same evidence base now built into how the platform tracks, evidences and protects compliance.
+              </p>
+              
+              <p className="mb-[16px] max-w-[48ch] font-sans text-[17px] leading-relaxed text-[var(--ink-soft)]">
+                Founded and led by a Cambridge graduate, with frontline experience running regulated accommodation. We build the tool we wished we had on inspection day.
+              </p>
+              
+              {/* .prov .credit typography mapping -> font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; uppercase; color: var(--camb-deep); mt: 10px; border-top: 1px solid var(--line); pt: 18px; */}
+              <p className="mt-[10px] border-t border-[var(--line)] pt-[18px] font-mono text-[12px] uppercase tracking-[1.5px] text-[var(--camb-deep)]">
+                Founded by a Cambridge graduate · MSt, University of Cambridge
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {hasMounted && (
+            /* .prov-visual & .ph custom mapping -> aspect-ratio: 5/4; border: 1px dashed #C8C0A8; background: var(--cream-2); items/justify center; text align center; color ink soft; gap 7px; padding 24px */
+            <motion.div 
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
+              className="flex aspect-[5/4] flex-col items-center justify-center gap-[7px] border border-dashed border-[#C8C0A8] bg-[var(--cream-2)] p-[24px] text-center text-[var(--ink-soft)]"
+            >
+              {/* .ph i typography mapping -> font-family: var(--mono); font-size: 11px; letter-spacing: 2px; uppercase; font-style: normal; */}
+              <i className="font-mono text-[11px] uppercase tracking-[2px] not-italic">
+                Your image
+              </i>
+              
+              {/* .ph span typography mapping -> font-size: 13px; max-width: 26ch; line-height: 1.5; */}
+              <span className="max-w-[26ch] font-sans text-[13px] leading-[1.5]">
+                Drop in your own photo — team, workspace, or a property you support
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
       </div>
     </section>
   );

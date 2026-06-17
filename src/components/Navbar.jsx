@@ -159,6 +159,10 @@
 
 // export default Navbar;
 
+
+
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -174,7 +178,6 @@ export default function Navbar() {
   const [loading, setLoading] = useState(true);
   const [hasHydrated, setHasHydrated] = useState(false);
 
-  // Array of your core navigation page hashes
   const navLinks = [
     { name: "Platform", href: "#platform" },
     { name: "Compliance", href: "#compliance" },
@@ -182,16 +185,13 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
-    // Notify the component that it has completed initial client-side hydration
     setHasHydrated(true);
 
-    // Check initial session state
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
-    // Listen to authentication changes dynamically
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -203,20 +203,20 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-[rgba(244,239,224,0.86)] backdrop-blur-md">
-      <div className="wrap nav flex items-center justify-between h-18.5">
-        {/* Brand Identity Branding Logo */}
-        <a href="#" className="mark text-[27px] tracking-[0.3px]">
+    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[rgba(244,239,224,0.86)] backdrop-blur-md">
+      <div className="mx-auto max-w-[1140px] px-8 h-[74px] flex items-center justify-between">
+        
+        <a href="#" className="font-serif text-[27px] tracking-[0.3px] text-[var(--ink)]">
           Regwell
         </a>
 
         {/* Desktop Links */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-[34px] md:flex">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
-              className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[15px] text-[var(--ink-soft)] transition-colors duration-200 hover:text-[var(--ink)]"
             >
               {link.name}
             </a>
@@ -225,14 +225,17 @@ export default function Navbar() {
 
         {/* Action Buttons */}
         <div className="hidden items-center gap-4 md:flex">
-          <ul className="list-none m-0 p-0">
+          <ul className="m-0 list-none p-0">
             <li>
-              <a href="#demo" className="btn w-full text-center block">
+              <a 
+                href="#demo" 
+                className="block w-full text-center font-sans text-[15px] border border-[var(--ink)] bg-[var(--ink)] text-[var(--cream)] px-[22px] py-[11px] rounded-[2px] cursor-pointer transition-all duration-200 hover:bg-transparent hover:text-[var(--ink)]"
+              >
                 Request a demo
               </a>
             </li>
           </ul>
-          {/* Suppress mismatch warnings by checking mounting hydration states */}
+          
           {hasHydrated && !loading && (
             <>
               {user ? (
@@ -260,7 +263,7 @@ export default function Navbar() {
 
         {/* Mobile Toggle */}
         <button
-          className="flex h-10 w-10 items-center justify-center rounded-md text-foreground md:hidden hover:bg-accent transition-colors"
+          className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink)] md:hidden hover:bg-accent transition-colors"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle navigation menu"
         >
@@ -276,7 +279,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="fixed inset-x-0 top-18.5 z-40 border-b border-border bg-background px-6 py-8 md:hidden"
+            className="fixed inset-x-0 top-[74px] z-40 border-b border-[var(--line)] bg-[var(--cream)] px-6 py-8 md:hidden"
           >
             <div className="flex flex-col gap-6">
               {navLinks.map((link) => (
@@ -284,19 +287,19 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-sm font-medium uppercase tracking-widest text-foreground hover:text-primary transition-colors"
+                  className="text-base font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] transition-colors"
                 >
                   {link.name}
                 </a>
               ))}
 
-              <div className="flex flex-col gap-3 pt-4 border-t border-border">
-                <ul className="list-none m-0 p-0">
+              <div className="flex flex-col gap-3 pt-4 border-t border-[var(--line)]">
+                <ul className="m-0 list-none p-0">
                   <li>
                     <a
                       href="#demo"
                       onClick={() => setMobileOpen(false)}
-                      className="btn w-full text-center block"
+                      className="block w-full text-center font-sans text-[15px] border border-[var(--ink)] bg-[var(--ink)] text-[var(--cream)] px-[22px] py-[11px] rounded-[2px] cursor-pointer transition-all duration-200 hover:bg-transparent hover:text-[var(--ink)]"
                     >
                       Request a demo
                     </a>
