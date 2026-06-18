@@ -43,6 +43,7 @@
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.184.0",
     "toastify": "^2.0.1",
+    "twilio": "^6.0.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
