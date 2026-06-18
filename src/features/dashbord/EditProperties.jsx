@@ -916,9 +916,10 @@ export default function EditPropertyForm() {
                           <SelectContent className="bg-card border-border">
                             <SelectItem value="Ofstead">Ofstead</SelectItem>
                             <SelectItem value="Homelessness">Homelessness</SelectItem>
-                            {/* <SelectItem value="HMO">HMO (House in Multiple Occupation)</SelectItem>
-                            <SelectItem value="Social Housing">Social Housing</SelectItem>
-                            <SelectItem value="Apartment">Apartment</SelectItem> */}
+                            <SelectItem value="Ofstead">Ofstead</SelectItem>
+                            <SelectItem value="Homelessness">Homelessness</SelectItem>
+                            <SelectItem value="KenleyGroup">Kenley Group</SelectItem>
+                            <SelectItem value="GCH">GCH</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
