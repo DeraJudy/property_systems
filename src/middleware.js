@@ -1,3 +1,71 @@
+// import { createServerClient } from "@supabase/ssr";
+// import { NextResponse } from "next/server";
+
+// export async function middleware(request) {
+//   let response = NextResponse.next({
+//     request: { headers: request.headers },
+//   });
+
+//   const supabase = createServerClient(
+//     process.env.NEXT_PUBLIC_SUPABASE_URL,
+//     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+//     {
+//       cookies: {
+//         getAll() { return request.cookies.getAll(); },
+//         setAll(cookiesToSet) {
+//           cookiesToSet.forEach(({ name, value, options }) => {
+//             response.cookies.set(name, value, options);
+//           });
+//         },
+//       },
+//     }
+//   );
+
+//   const { data: { user } } = await supabase.auth.getUser();
+//   const url = new URL(request.url);
+//   const path = url.pathname;
+
+//   // Added/Corrected paths from your list
+//   const protectedPaths = [
+//     "/dashboard", "/users", "/properties/*", "/service-users/*", "/personal-independence/*", 
+//     "/support-logs/*",
+//     "/hrList/*", "/repository", "/pre-migration", "/core-documents", "/portal", "/inbox", "/permissions",
+//     "/links", 
+//   ];
+
+//   // Helper function to check the path
+// function isProtected(currentPath) {
+//   return protectedPaths.some(path => {
+//     if (path.endsWith('*')) {
+//       const baseRoute = path.slice(0, -1); // Get path without the '*'
+//       return currentPath.startsWith(baseRoute);
+//     }
+//     return currentPath === path;
+//   });
+// }
+
+//   const isProtectedRoute = protectedPaths.some(p => path.startsWith(p));
+
+//   // If NOT logged in and trying to access protected route
+//   if (!user && isProtectedRoute) {
+//     const loginUrl = new URL("/login", request.url);
+//     loginUrl.searchParams.set("redirect", path); // This sets the ?redirect=/path
+//     return NextResponse.redirect(loginUrl);
+//   }
+
+//   // If IS logged in and trying to access login, go to dashboard
+//   if (user && path === "/login") {
+//     return NextResponse.redirect(new URL("/dashboard", request.url));
+//   }
+
+//   return response;
+// }
+
+// export const config = {
+//   matcher: ["/((?!_next/static|_next/image|favicon.ico|public|api/auth).*)"],
+// };
+
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
@@ -25,37 +93,77 @@ export async function middleware(request) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // Added/Corrected paths from your list
+  // 1. Protected paths list
   const protectedPaths = [
-    "/dashboard", "/users", "/properties/*", "/service-users/*", "/personal-independence/*", 
-    "/support-logs/*",
-    "/hrList/*", "/repository", "/pre-migration", "/core-documents", "/portal", "/inbox", "/permissions",
-    "/links", 
+    "/dashboard", "/users", "/properties", "/service-users", 
+    "/hrList", "/repository", "/pre-migration", "/core-documents", 
+    "/permissions", "/links", "/ceoTab", "/compliance-audit", "/service-desk"
   ];
 
-  // Helper function to check the path
-function isProtected(currentPath) {
-  return protectedPaths.some(path => {
-    if (path.endsWith('*')) {
-      const baseRoute = path.slice(0, -1); // Get path without the '*'
-      return currentPath.startsWith(baseRoute);
-    }
-    return currentPath === path;
-  });
-}
+  function isProtectedRoute(currentPath) {
+    return protectedPaths.some(p => currentPath === p || currentPath.startsWith(`${p}/`));
+  }
 
-  const isProtectedRoute = protectedPaths.some(p => path.startsWith(p));
+  function getBaseRoute(currentPath) {
+    return protectedPaths.find(p => currentPath === p || currentPath.startsWith(`${p}/`)) || null;
+  }
 
-  // If NOT logged in and trying to access protected route
-  if (!user && isProtectedRoute) {
+  const isProtected = isProtectedRoute(path);
+
+  // --- AUTHENTICATION GUARD ---
+  if (!user && isProtected) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", path); // This sets the ?redirect=/path
+    loginUrl.searchParams.set("redirect", path);
     return NextResponse.redirect(loginUrl);
   }
 
-  // If IS logged in and trying to access login, go to dashboard
   if (user && path === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  // --- AUTHORIZATION MATRIX GUARD ---
+  if (user && isProtected) {
+    let userRole = "support_worker"; // Safety default
+
+    try {
+      // 2. NEW: Look up the role dynamically from your public.profiles table
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profile?.role) {
+        userRole = profile.role; // This will now correctly evaluate to "admin"
+      }
+    } catch (dbError) {
+      console.error("Middleware profile lookup failed:", dbError);
+    }
+
+    // B. Let admins bypass all matrix checks entirely
+    if (userRole.toLowerCase() !== "admin") {
+      try {
+        // C. Fetch your saved JSON matrix from Supabase
+        const { data } = await supabase
+          .from("system_permissions")
+          .select("matrix")
+          .eq("id", 1)
+          .maybeSingle();
+
+        const matrix = data?.matrix || {};
+        const allowedPaths = matrix[userRole] || [];
+        const baseRoute = getBaseRoute(path);
+
+        // D. Block access if path is missing from their matrix permissions array
+        if (!baseRoute || !allowedPaths.includes(baseRoute)) {
+          console.warn(`Middleware Blocked: ${userRole} attempted to access unauthorized path: ${path}`);
+          return NextResponse.redirect(new URL("/dashboard", request.url));
+        }
+      } catch (error) {
+        console.error("Middleware matrix evaluation failed:", error);
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+    }
   }
 
   return response;

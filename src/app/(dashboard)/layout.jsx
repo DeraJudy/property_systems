@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/superbase/server";
 import DashboardShell from "./dashboardShell";
+import { PermissionsProvider } from "@/context/PermissionsContext";
+import IdleLogoutGuard from "@/components/dashboard/IdleLogoutGuard";
 
 export default async function DashboardLayout({ children }) {
 
@@ -14,5 +16,11 @@ export default async function DashboardLayout({ children }) {
     redirect("/login");
   }
 
-  return <DashboardShell> {children} </DashboardShell> ;
+  return <PermissionsProvider>
+      <IdleLogoutGuard>
+        <DashboardShell>
+          {children}
+        </DashboardShell>
+      </IdleLogoutGuard>
+    </PermissionsProvider>;
 }

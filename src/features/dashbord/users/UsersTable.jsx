@@ -254,6 +254,7 @@ export default function UsersTable() {
                               <SelectItem value="finance">Finance</SelectItem>
                               <SelectItem value="support_worker">Support</SelectItem>
                               <SelectItem value="auditor">Auditor</SelectItem>
+                              <SelectItem value="gch_auditor">GCH Auditor</SelectItem>
                             </SelectContent>
                           </Select>
                         </TableCell>
