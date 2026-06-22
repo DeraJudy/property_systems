@@ -55,7 +55,7 @@ export default function Header({ setSidebarOpen }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-foreground px-6">
       <Button
         variant="ghost"
         size="icon"
@@ -79,7 +79,8 @@ export default function Header({ setSidebarOpen }) {
           />
         </div>
       ) : (
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground transition-transform hover:scale-105">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-xs font-medium 
+        text-foreground transition-transform hover:scale-105">
           {initials || "U"}
         </div>
       )}
