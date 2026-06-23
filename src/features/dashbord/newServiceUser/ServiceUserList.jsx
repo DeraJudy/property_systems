@@ -3628,13 +3628,13 @@ useEffect(() => {
                  text-black hover:bg-black/5" 
                 //  onClick={() => router.push(`/service-users/${user.id}`)}
                 onClick={() => {
-  const params = new URLSearchParams();
-  if (viewMode) params.append("fromMode", viewMode);
-  if (currentGovBody) params.append("fromGov", currentGovBody);
-  if (currentProperty) params.append("fromProp", currentProperty);
-  
-  router.push(`/service-users/${user.id}?${params.toString()}`);
-}}
+                const params = new URLSearchParams();
+                if (viewMode) params.append("fromMode", viewMode);
+                if (currentGovBody) params.append("fromGov", currentGovBody);
+                if (currentProperty) params.append("fromProp", currentProperty);
+                
+                router.push(`/service-users/${user.id}?${params.toString()}`);
+              }}
                  >
                   <Eye size={14} /> View
                 </Button>
