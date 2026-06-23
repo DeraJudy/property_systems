@@ -7,9 +7,9 @@ const page = () => {
   return (
     <div className=''>
 
-      <ViewServiceUserProfile />
+      {/* <ViewServiceUserProfile /> */}
 
-      {/* <ViewAbdulVersion /> */}
+      <ViewAbdulVersion />
     </div>
   )
 }
