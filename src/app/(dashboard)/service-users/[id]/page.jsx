@@ -5,11 +5,11 @@ import React from 'react'
 
 const page = () => {
   return (
-    <div className='bg-abdul'>
+    <div className=''>
 
-      {/* <ViewServiceUserProfile /> */}
+      <ViewServiceUserProfile />
 
-      <ViewAbdulVersion />
+      {/* <ViewAbdulVersion /> */}
     </div>
   )
 }
