@@ -1412,7 +1412,7 @@ export default function RegwellDashboard() {
       id: 3,
       label: "Key working sessions",
       icon: MessageSquare,
-      description: "Documented formal action goals and multi-media sessions.",
+      description: "",
     },
     {
       id: 4,
@@ -1571,14 +1571,14 @@ export default function RegwellDashboard() {
                       CONTENT SECTION (BOTTOM)
                   ======================= */}
                   <div className="rounded-2xl bg-[#F2ECDC] p-6 min-h-[500px] mt-48">
-                    <div className="mb-6">
+                    {/* <div className="mb-6">
                       <p className="text-xs uppercase tracking-widest text-[#3F7A69]">
                         {activeTabMeta.label}
                       </p>
                       <p className="text-sm text-[#666] mt-2">
                         {activeTabMeta.description}
                       </p>
-                    </div>
+                    </div> */}
 
                     {/* TAB CONTENTS */}
                     <TabsContent value="0">
