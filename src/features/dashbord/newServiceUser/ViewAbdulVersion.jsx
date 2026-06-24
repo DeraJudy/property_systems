@@ -1232,7 +1232,7 @@ export default function RegwellDashboard() {
     { id: 5, label: 'Identity & status', icon: Fingerprint, description: 'Legal compliance background verification documents.' },
     { id: 6, label: 'Health & wellbeing', icon: Heart, description: 'Clinical tracking and emotional health updates.' },
     { id: 7, label: 'Education & work', icon: GraduationCap, description: 'Accreditation records and job training progress.' },
-    { id: 8, label: 'Independence Timeline', icon: Wallet, description: 'Milestones tracking and independence journey progress.' },
+    { id: 8, label: 'Independence & money', icon: Wallet, description: 'Budgetary workflows and financial management training.' },
     { id: 9, label: 'Safeguarding', icon: ShieldCheck, description: 'Incidents log monitoring profiles.' },
     { id: 10, label: 'Accommodation & rights', icon: Home, description: 'Tenancy rules and local flat guidelines.' },
     { id: 11, label: 'Professional feedback', icon: Users, description: 'Social worker checkins and outer reviews.' },
@@ -1394,13 +1394,7 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="8">
-                      <IndependenceTimeline 
-                        userData={userData}
-                        handleFileUpload={handleFileUpload}
-                        isUploadingDoc={isUploadingDoc}
-                        handleDeleteItem={handleDeleteItem}
-                        openDocument={openDocument}
-                      />
+                      <div className="p-4 text-black font-semibold text-center">Independence Passport & Financial Training Workspace</div>
                     </TabsContent>
 
                     <TabsContent value="9">
