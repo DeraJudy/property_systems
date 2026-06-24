@@ -54,7 +54,7 @@ import { Separator } from "@/components/ui/separator";
 import AboutMeTab from "@/components/service_user_profile/AboutMeTab";
 import DailyLogs from "@/components/service_user_profile/DailyLogs";
 import KeyWorkingSessionsTab from "@/components/service_user_profile/Keyworkingsessions";
-import DocumentsTab from "@/components/profile-tabs/DocumentsTab";
+import Support_Planning from "@/components/service_user_profile/Support_Planning";
 import { supabase } from "@/lib/supabase";
 
 // const supabase = createClient();
@@ -1592,7 +1592,7 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="1">
-                      <DocumentsTab
+                      <Support_Planning
                         userData={userData}
                         setUploadTargetField={setUploadTargetField}
                         setIsUploadModalsOpen={setIsUploadModalsOpen}
