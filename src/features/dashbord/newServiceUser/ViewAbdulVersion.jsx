@@ -61,6 +61,7 @@ import AdditionalDocumentsTab from "@/components/service_user_profile/Additional
 import OutcomeContainer from "@/components/service_user_profile/Outcomes";
 import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
 import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
+import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
 
 // const supabase = createClient();
 
@@ -1685,11 +1686,21 @@ export default function RegwellDashboard() {
                       />
                     </TabsContent>
 
+                    {/* <TabsContent value="7">
+                      <EducationWorkSection 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
+                    </TabsContent> */}
+
                     <TabsContent value="7">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Education & Career Milestones Configuration Profile
-                      </div>
-                    </TabsContent>
+  <EducationWorkContainer 
+    initialUserData={userData} 
+    serviceUserId={id} 
+    onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+  />
+</TabsContent>
 
                     <TabsContent value="8">
                       <div className="p-4 text-black font-semibold text-center">
