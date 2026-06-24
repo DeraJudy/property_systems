@@ -33,6 +33,7 @@ import {
   Loader2,
   FileText,
   ExternalLink,
+  File,
 } from "lucide-react";
 import SignatureCanvas from "react-signature-canvas";
 import Link from "next/link";
@@ -56,6 +57,10 @@ import DailyLogs from "@/components/service_user_profile/DailyLogs";
 import KeyWorkingSessionsTab from "@/components/service_user_profile/Keyworkingsessions";
 import Support_Planning from "@/components/service_user_profile/Support_Planning";
 import { supabase } from "@/lib/supabase";
+import AdditionalDocumentsTab from "@/components/service_user_profile/AdditionalDocumentTab";
+import OutcomeContainer from "@/components/service_user_profile/Outcomes";
+import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
+import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
 
 // const supabase = createClient();
 
@@ -1462,26 +1467,32 @@ export default function RegwellDashboard() {
       icon: Users,
       description: "Social worker checkins and outer reviews.",
     },
+
+    {
+      id: 12,
+      label: "Additional Document",
+      icon: File,
+      description: "Social worker checkins and outer reviews.",
+    },
   ];
 
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) || tabs[0];
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-[#060606]">
+      <div className="h-screen flex items-center justify-center rounded-[2rem] bg-[#060606]">
         <Loader2 className="animate-spin text-white" size={40} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen text-[#F4EFE0] py-6 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen text-[#F4EFE0] py-6 ">
       <div className="mx-auto max-w-7xl">
         <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#060606] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
           <div className="bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.08),_transparent_40%),linear-gradient(180deg,_rgba(255,255,255,0.04),_transparent)] p-6 sm:p-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="space-y-4 w-full">
-                
                 {/* Navigation and Action Bar */}
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 pb-2">
                   <Button
@@ -1507,7 +1518,7 @@ export default function RegwellDashboard() {
                 <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
                   Service user profile
                 </p>
-                
+
                 <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
                   {userData?.service_user_name || "Reaper Mills Bloodthorn"}
                 </h1>
@@ -1522,18 +1533,24 @@ export default function RegwellDashboard() {
             </div>
           </div>
 
-          
-
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
-            <div className="rounded-[2rem] border border-white/10 bg-[#111] p-4 sm:p-6">
-              <div>
-                <h2 className="text-base font-semibold uppercase tracking-[0.35em] text-slate-400">
-                  Profile sections
-                </h2>
-                <p className="mt-2 text-sm text-slate-300">
-                  Choose a section to view records, documents, plans and
-                  progress.
-                </p>
+            <div
+              className="rounded-[2rem] border border-white/10 bg-[#111]"
+            >
+              <div className="">
+
+                <div className="p-4 sm:p-6">
+                    <h2
+                    className="text-base font-semibold uppercase tracking-[0.35em] 
+                  text-slate-400"
+                  >
+                    Profile sections
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-300">
+                    Choose a section to view records, documents, plans and
+                    progress.
+                  </p>
+                </div>
 
                 <Tabs
                   value={String(activeTab)}
@@ -1542,15 +1559,20 @@ export default function RegwellDashboard() {
                   {/* =======================
                       TABS SECTION (TOP)
                   ======================= */}
-                  <div className="mt-6">
-                    <TabsList className="grid w-full h-auto bg-[#111] p-0 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-white">
+                  <div className="mt-6 p-4 sm:p-6">
+                    <TabsList
+                      className="grid w-full h-auto bg-[#111] p-0 
+                    grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-white"
+                    >
                       {tabs.map((tab) => {
                         const Icon = tab.icon;
                         return (
                           <TabsTrigger
                             key={tab.id}
                             value={String(tab.id)}
-                            className="h-auto p-5 rounded-xl border border-white/10 bg-[#0a0a0a] flex flex-col items-center justify-center gap-3 text-center text-white data-[state=active]:bg-[#3F7A69] data-[state=active]:text-white"
+                            className="h-auto p-5 rounded-xl border border-white/10
+                            bg-[#0a0a0a] flex flex-col items-center justify-center
+                            gap-3 text-center text-white data-[state=active]:bg-[#3F7A69] data-[state=active]:text-white"
                           >
                             <Icon className="h-5 w-5" />
                             <div>
@@ -1565,20 +1587,20 @@ export default function RegwellDashboard() {
                   {/* =======================
                       SEPARATOR
                   ======================= */}
-                  <div className="my-12 border-t border-white/10" />
+                  <div className="my-48 border-t border-white/10" />
 
                   {/* =======================
                       CONTENT SECTION (BOTTOM)
                   ======================= */}
-                  <div className="rounded-2xl bg-[#F2ECDC] p-6 min-h-[500px] mt-48">
-                    {/* <div className="mb-6">
+                  <div className="bg-[#F2ECDC] p-6 min-h-[500px] ">
+                    <div className="mb-6">
                       <p className="text-xs uppercase tracking-widest text-[#3F7A69]">
                         {activeTabMeta.label}
                       </p>
                       <p className="text-sm text-[#666] mt-2">
                         {activeTabMeta.description}
                       </p>
-                    </div> */}
+                    </div>
 
                     {/* TAB CONTENTS */}
                     <TabsContent value="0">
@@ -1593,11 +1615,9 @@ export default function RegwellDashboard() {
 
                     <TabsContent value="1">
                       <Support_Planning
-                        userData={userData}
-                        setUploadTargetField={setUploadTargetField}
-                        setIsUploadModalsOpen={setIsUploadModalsOpen}
-                        handleDeleteItem={handleDeleteItem}
-                        openDocument={openDocument}
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
                     </TabsContent>
 
@@ -1641,21 +1661,28 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="4">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Outcomes View Summary Module Interface
-                      </div>
+                      <OutcomeContainer
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
+
                     </TabsContent>
 
                     <TabsContent value="5">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Identity & Verification Records Container
-                      </div>
+                      <IdentityStatusSection 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="6">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Health & Wellbeing Tracking Node Component
-                      </div>
+                      <HealthWellbeingSection
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="7">
@@ -1686,6 +1713,16 @@ export default function RegwellDashboard() {
                       <div className="p-4 text-black font-semibold text-center">
                         Outer Stakeholder & Professional Review Feed
                       </div>
+                    </TabsContent>
+
+                    <TabsContent value="12">
+                      <AdditionalDocumentsTab 
+                        userData={userData}
+                        setUploadTargetField={setUploadTargetField}
+                        setIsUploadModalsOpen={setIsUploadModalsOpen}
+                        handleDeleteItem={handleDeleteItem}
+                        openDocument={openDocument}
+                      />
                     </TabsContent>
                   </div>
                 </Tabs>

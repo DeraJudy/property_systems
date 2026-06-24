@@ -1,215 +1,368 @@
 "use client";
-import React from "react";
-import {
-  FileText,
-  ExternalLink,
-  Plus,
-  Trash2, // <-- Added Trash2 icon import
-} from "lucide-react";
-import { createClient } from "@/lib/superbase/clientUtils";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const supabase = createClient();
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronRight, Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase"; 
 
-// --- Helper: Data Display Row ---
-const DataRow = ({ label, value }) => (
-  <div className="py-3 border-b border-black/10 flex justify-between items-center">
-    <span className="text-xs font-bold text-black/60 uppercase tracking-wider">
-      {label}
-    </span>
-    <span className="text-black font-semibold">{value || "N/A"}</span>
-  </div>
-);
+// --- Fixed Statutory Categories ---
+const SUPPORT_CATEGORIES = [
+  { key: "support_plan", label: "Support plan" },
+  { key: "placement_plan", label: "Placement plan & agreement" },
+  { key: "risk_assessment", label: "Risk assessment" },
+  { key: "cse_risk_plans", label: "Missing & CSE risk plans" },
+  { key: "pathway_plan", label: "Pathway plan (LA copy)" },
+  { key: "voice_booklet", label: "Young person's voice booklet" },
+  { key: "review_minutes", label: "Review minutes" }
+];
 
-
-// --- Helper: Document Link Card ---
-// Added onDelete here to accept the parameter
-const DocCard = ({ title, url, openDocument, onDelete }) => { 
-  if (!url) return null;
+// --- Custom Deletion Confirmation Modal ---
+const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, isDeleting }) => {
+  if (!isOpen) return null;
 
   return (
-    <div className="w-full min-w-0 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 flex items-center justify-between gap-3 shadow-sm hover:shadow transition-shadow">
-      
-      <div className="flex items-center gap-2 min-w-0 flex-1">
-        <FileText size={18} className="text-gray-500 shrink-0" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-[#FFFDF9] border border-[#EBE9E0] rounded-2xl p-6 max-w-md w-full shadow-xl relative animate-in zoom-in-95 duration-200">
         
-        <div className="min-w-0 flex-1">
-          {/* 3. 'truncate' smoothly turns long titles into 'Name of file...' instead of expanding the card */}
-          <p 
-            onClick={() => openDocument(url)} 
-            className="text-xs sm:text-sm font-medium text-gray-900 truncate hover:underline cursor-pointer"
-            title={title}
-          >
-            {title}
+        {/* Close Button Icon */}
+        <button 
+          onClick={onClose}
+          disabled={isDeleting}
+          className="absolute top-4 right-4 p-1 rounded-lg text-slate-400 hover:bg-black/5 hover:text-slate-600 transition-colors disabled:opacity-50"
+        >
+          <X size={18} />
+        </button>
+
+        {/* Warning Indicator */}
+        <div className="flex items-center gap-3 mb-4 text-[#D97706]">
+          <div className="p-2 bg-amber-50 rounded-xl border border-amber-200/60">
+            <AlertTriangle size={24} />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">Delete Document?</h3>
+            <p className="text-xs text-slate-500 font-medium tracking-wide uppercase mt-0.5">Permanent Action</p>
+          </div>
+        </div>
+
+        {/* Informative Body Content */}
+        <div className="text-sm text-slate-600 leading-relaxed space-y-2 mb-6">
+          <p>
+            Are you sure you want to delete the uploaded asset on file for <span className="font-semibold text-slate-800">"{categoryLabel}"</span>?
+          </p>
+          <p className="text-xs text-red-500 font-medium">
+            This will permanently remove the record binary from active file storage and clear out the snapshot metadata entirely.
           </p>
         </div>
-      </div>
 
-      {/* RIGHT SIDE: Action Buttons */}
-      {/* 4. 'shrink-0' stops flexbox from smashing or cutting off these buttons on small phones */}
-      <div className="flex items-center gap-1 shrink-0">
-        <Button
-          size="icon"
-          variant="ghost"
-          className="h-8 w-8 sm:h-9 sm:w-9 text-gray-500 hover:text-black shrink-0"
-          onClick={() => openDocument(url)}
-        >
-          <ExternalLink size={15} />
-        </Button>
-        
-        {onDelete && (
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8 sm:h-9 sm:w-9 text-red-500 hover:bg-red-50 shrink-0"
-            onClick={onDelete}
+        {/* Operational Footer Actions */}
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-black/5">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isDeleting}
+            className="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Trash2 size={15} />
-          </Button>
-        )}
-      </div>
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isDeleting}
+            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 min-w-[90px] justify-center disabled:opacity-75"
+          >
+            {isDeleting ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                Purging...
+              </>
+            ) : (
+              'Delete'
+            )}
+          </button>
+        </div>
 
+      </div>
     </div>
   );
 };
 
-export default function DocumentsTab({ 
-  userData, 
-  setUploadTargetField, 
-  setIsUploadModalsOpen, 
-  handleDeleteItem,
-  openDocument
+// --- Single Document Row Component ---
+const CategoryDocRow = ({ categoryLabel, uploadedFile, isProcessing, onTriggerUpload, onDelete, onOpen }) => {
+  return (
+    <div className="flex items-center justify-between py-4 border-b border-black/10 group hover:bg-black/[0.01] transition-colors px-2">
+      
+      {/* Content Area */}
+      <div className="flex-1 text-left">
+        <h4 className="text-base font-medium text-[#2D2D2D]">
+          {categoryLabel}
+        </h4>
+        <p className="text-xs mt-0.5 font-medium text-slate-400">
+          {uploadedFile ? (uploadedFile.status || "On file") : "Not uploaded"}
+        </p>
+      </div>
+
+      {/* Actions Configured Based On State */}
+      <div className="flex items-center gap-3">
+        {isProcessing ? (
+          <div className="p-2 animate-spin text-[#4A6B5D]">
+            <Loader2 size={16} />
+          </div>
+        ) : uploadedFile ? (
+          <>
+            {/* View Action */}
+            <button
+              type="button"
+              onClick={() => onOpen && onOpen(uploadedFile.file_url)}
+              className="text-xs font-bold text-[#4A6B5D] bg-[#FAF9F5] border border-[#EBE9E0] px-3 py-1.5 rounded-lg hover:bg-[#4A6B5D] hover:text-white transition-all cursor-pointer flex items-center gap-1"
+            >
+              <FileText size={12} /> VIEW
+            </button>
+            
+            {/* Delete Action Trigger */}
+            <button
+              type="button"
+              onClick={() => onDelete && onDelete({ id: uploadedFile.id, path: uploadedFile.storage_path, label: categoryLabel })}
+              className="text-red-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+              title="Delete document"
+            >
+              <Trash2 size={16} />
+            </button>
+          </>
+        ) : (
+          /* Add / Upload Action triggering hidden input */
+          <button
+            type="button"
+            onClick={onTriggerUpload}
+            className="p-2 border border-black/10 text-[#4A6B5D] hover:text-black hover:border-black/40 bg-white rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center"
+            title={`Add ${categoryLabel}`}
+          >
+            <Plus size={16} />
+          </button>
+        )}
+        
+        <ChevronRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors ml-1" />
+      </div>
+    </div>
+  );
+};
+
+// --- Main Support & Planning Presentational View Component ---
+export function SupportPlanningSection({ 
+  documentsMap = {}, 
+  processingKeys = {},
+  onOpenDocument, 
+  onTriggerUploadClick, 
+  onDeleteDocument 
 }) {
   return (
-    
+    <div className="w-full bg-[#FFFDF9] border border-[#EBE9E0] shadow-sm  mx-auto">
+      
 
-      // Responsive grid layout with improved mobile handling and better empty state design
-    <div className="space-y-6 w-full px-2 sm:px-4">
-  <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
-    <CardHeader className="p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2">
-        <h3 className="text-base sm:text-lg font-bold text-black flex items-center gap-2 tracking-tight">
-          <FileText size={20} className="shrink-0" /> 
-          <span className="truncate">Additional Documents</span>
-        </h3>
-        <Button
-          onClick={() => {
-            setUploadTargetField("additional_documents");
-            setIsUploadModalsOpen(true);
-          }}
-          variant="outline"
-          size="sm"
-          className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
-        >
-          <Plus size={16} className="mr-1" /> Add Document
-        </Button>
-      </div>
-    </CardHeader>
-
-    <CardContent className="p-3 sm:p-6 w-full">
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0">
-    {userData?.additional_documents && userData.additional_documents.length > 0 ? (
-      userData.additional_documents.map((doc, i) => (
-        /* Each grid item wrapper ensures a clean flexible width environment */
-        <div key={i} className="w-full min-w-0 flex">
-          <DocCard
-            title={doc.name || `Document ${i + 1}`}
-            url={doc.url}
-            openDocument={openDocument}
-            onDelete={() => handleDeleteItem("additional_documents", doc)}
+      {/* Structured Category Stack */}
+      <div className="flex flex-col">
+        {SUPPORT_CATEGORIES.map((cat) => (
+          <CategoryDocRow 
+            key={cat.key}
+            categoryLabel={cat.label}
+            uploadedFile={documentsMap[cat.key]}
+            isProcessing={processingKeys[cat.key]}
+            onOpen={onOpenDocument}
+            onTriggerUpload={() => onTriggerUploadClick(cat.key, cat.label)}
+            onDelete={onDeleteDocument}
           />
-        </div>
-      ))
-    ) : (
-      <div className="col-span-full text-center py-8 text-xs sm:text-sm italic text-gray-400 bg-black/5 rounded-lg border border-dashed border-gray-300 px-4">
-        No additional documents found.
+        ))}
       </div>
-    )}
-  </div>
-</CardContent>
-  </Card>
+      
+    </div>
+  );
+}
 
+// --- Combined Parent State Container ---
+export default function SupportPlanningContainer({ initialUserData, serviceUserId, onOpenDocument }) {
+  const [userData, setUserData] = useState(initialUserData || { support_planning_documents: [] });
+  const [processingKeys, setProcessingKeys] = useState({});
+  const [isDeletingAsset, setIsDeletingAsset] = useState(false);
 
-  <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
-          <CardHeader className="p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2">
-              <h3 className="text-base sm:text-lg font-bold text-black flex items-center gap-2 tracking-tight">
-                <FileText size={20} /> Independence Passport
-              </h3>
-              <Button
-                onClick={() => {
-                  setUploadTargetField("Independence_passport");
-                  setIsUploadModalsOpen(true);
-                }}
-                variant="outline"
-                size="sm"
-                className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
-              >
-                <Plus size={16} className="mr-1" /> Add Document
-              </Button>
-            </div>
-          </CardHeader>
+  // Deletion Modal Context State
+  const [deleteModalCtx, setDeleteModalCtx] = useState({
+    isOpen: false,
+    docId: null,
+    storagePath: null,
+    categoryLabel: ""
+  });
   
-          <CardContent className="p-3 sm:p-6 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0">
-              {userData?.Independence_passport?.map((doc, i) => (
-              <DocCard
-                key={i}
-                title={doc.name || `Independence Passport Doc ${i + 1}`}
-                url={doc.url}
-                openDocument={openDocument} // <-- Pass openDocument to DocCard loop here
-                onDelete={() => handleDeleteItem("Independence_passport", doc)} // Handled correctly here
-              />
-            )) || (
-              <p className="col-span-2 text-center py-6 italic text-gray-400">
-                Independence Passport documents.
-              </p>
-            )}
-            </div>
-  
-          </CardContent>
-        </Card>
+  const fileInputRef = useRef(null);
+  const activeCategoryRef = useRef(null);
 
+  // Sync state if initialUserData loads asynchronously inside parent dashboard
+  useEffect(() => {
+    if (initialUserData) {
+      setUserData(initialUserData);
+    }
+  }, [initialUserData]);
 
-        <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
-                <CardHeader className="p-4 sm:p-6">
-                  {/* Example for Onboarding Section */}
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2">
-                    <h3 className="text-base sm:text-lg font-bold text-black flex items-center gap-2 tracking-tight">
-                      <FileText size={20} /> Onboarding Documents
-                    </h3>
-                    <Button
-                      onClick={() => {
-                        setUploadTargetField("onboarding_documents");
-                        setIsUploadModalsOpen(true);
-                      }}
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
-                    >
-                      <Plus size={16} className="mr-1" /> Add Document
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {userData.onboarding_documents?.map((doc, i) => (
-                    <DocCard
-                      key={i}
-                      title={doc.name || `Onboarding Doc ${i + 1}`}
-                      url={doc.url}
-                      openDocument={openDocument}
-                      onDelete={() => handleDeleteItem("onboarding_documents", doc)}
-                    />
-                  )) || (
-                    <p className="col-span-2 text-center py-6 italic text-gray-400">
-                      No onboarding documents.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-</div>
+  const documentsMap = (userData?.support_planning_documents || []).reduce((acc, doc) => {
+    if (doc.category_key) acc[doc.category_key] = doc;
+    return acc;
+  }, {});
 
+  const handleTriggerUploadClick = (categoryKey, categoryLabel) => {
+    if (!serviceUserId) {
+      toast.error(`Missing standard Service User ID variable context. Received: ${serviceUserId}`);
+      return;
+    }
+    activeCategoryRef.current = { key: categoryKey, label: categoryLabel };
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''; 
+      fileInputRef.current.click();
+    }
+  };
 
+  // 1. Storage Upload + Database Entry Generation Loop
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeCategoryRef.current) return;
+
+    const { key: categoryKey, label: categoryLabel } = activeCategoryRef.current;
+    
+    if (!supabase) {
+      toast.error("Supabase client instance was not loaded correctly.");
+      return;
+    }
+
+    setProcessingKeys(prev => ({ ...prev, [categoryKey]: true }));
+    const loadingToastId = toast.loading(`Uploading ${categoryLabel}...`);
+
+    try {
+      const fileExtension = file.name.split('.').pop();
+      const storagePath = `${serviceUserId}/support_planning/${categoryKey}-${Date.now()}.${fileExtension}`;
+
+      // A. Push file blob up to your specified storage bucket
+      const { error: storageError } = await supabase.storage
+        .from('service-user-intake-docs')
+        .upload(storagePath, file, { cacheControl: '3600', upsert: true });
+
+      if (storageError) throw storageError;
+
+      // B. Retrieve public path URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('service-user-intake-docs')
+        .getPublicUrl(storagePath);
+
+      // C. Build object record tracking dataset model
+      const newDocPayload = {
+        id: crypto.randomUUID(),
+        category_key: categoryKey,
+        title: categoryLabel,
+        status: `Updated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+        file_url: publicUrl,
+        storage_path: storagePath
+      };
+
+      const updatedDocs = [...(userData?.support_planning_documents || []), newDocPayload];
+
+      // D. Commit changes to JSONB array field column target layout structures
+      const { error: dbError } = await supabase
+        .from('service_user_intake')
+        .update({ support_planning_documents: updatedDocs })
+        .eq('id', serviceUserId);
+
+      if (dbError) throw dbError;
+
+      // E. Persist changes down locally on runtime view memory space
+      setUserData(prev => ({ ...prev, support_planning_documents: updatedDocs }));
+      toast.success(`${categoryLabel} saved successfully!`, { id: loadingToastId });
+    } catch (err) {
+      console.error("Upload process crashed completely:", err);
+      toast.error(`Upload error: ${err.message || 'Unknown server exception'}`, { id: loadingToastId });
+    } finally {
+      setProcessingKeys(prev => ({ ...prev, [categoryKey]: false }));
+      activeCategoryRef.current = null;
+    }
+  };
+
+  // Triggers the custom modal modal backdrop presentation context
+  const handleOpenDeleteModal = ({ id, path, label }) => {
+    setDeleteModalCtx({
+      isOpen: true,
+      docId: id,
+      storagePath: path,
+      categoryLabel: label
+    });
+  };
+
+  // 2. Database reference cleaning loop + Cloud folder object asset removal
+  const handleConfirmDeleteDocument = async () => {
+    const { docId, storagePath } = deleteModalCtx;
+    if (!supabase || !docId) return;
+
+    setIsDeletingAsset(true);
+    const actionToastId = toast.loading("Removing document files from server context...");
+
+    try {
+      // A. Remove physical item asset from bucket workspace
+      if (storagePath) {
+        await supabase.storage
+          .from('service-user-intake-docs')
+          .remove([storagePath]);
+      }
+
+      // B. Filter array record out
+      const updatedDocs = (userData?.support_planning_documents || []).filter(doc => doc.id !== docId);
+
+      const { error: dbError } = await supabase
+        .from('service_user_intake')
+        .update({ support_planning_documents: updatedDocs })
+        .eq('id', serviceUserId);
+
+      if (dbError) throw dbError;
+
+      setUserData(prev => ({ ...prev, support_planning_documents: updatedDocs }));
+      toast.success("Document removed completely.", { id: actionToastId });
+      
+      // Close the modal cleanly upon completion
+      setDeleteModalCtx(prev => ({ ...prev, isOpen: false }));
+    } catch (err) {
+      console.error("Purge workflow failure context summary:", err);
+      toast.error("Failed executing storage cleanup operations.", { id: actionToastId });
+    } finally {
+      setIsDeletingAsset(false);
+    }
+  };
+
+  const handleOpenDocument = (url) => {
+    if (onOpenDocument) {
+      onOpenDocument(url);
+    } else if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  return (
+    <>
+      <input 
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="hidden"
+        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+      />
+      
+      <SupportPlanningSection 
+        documentsMap={documentsMap}
+        processingKeys={processingKeys}
+        onOpenDocument={handleOpenDocument}
+        onTriggerUploadClick={handleTriggerUploadClick}
+        onDeleteDocument={handleOpenDeleteModal}
+      />
+
+      <DeleteConfirmationModal 
+        isOpen={deleteModalCtx.isOpen}
+        categoryLabel={deleteModalCtx.categoryLabel}
+        isDeleting={isDeletingAsset}
+        onClose={() => setDeleteModalCtx(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={handleConfirmDeleteDocument}
+      />
+    </>
   );
 }
