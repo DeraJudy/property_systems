@@ -62,6 +62,7 @@ import OutcomeContainer from "@/components/service_user_profile/Outcomes";
 import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
 import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
+import IndependenceTimeline from "@/components/service_user_profile/IndependenceTimeline";
 
 // const supabase = createClient();
 
@@ -1446,7 +1447,7 @@ export default function RegwellDashboard() {
     },
     {
       id: 8,
-      label: "Independence & money",
+      label: "Independence Timeline",
       icon: Wallet,
       description: "Budgetary workflows and financial management training.",
     },
@@ -1695,17 +1696,19 @@ export default function RegwellDashboard() {
                     </TabsContent> */}
 
                     <TabsContent value="7">
-  <EducationWorkContainer 
-    initialUserData={userData} 
-    serviceUserId={id} 
-    onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
-  />
-</TabsContent>
+                      <EducationWorkContainer 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
+                    </TabsContent>
 
                     <TabsContent value="8">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Independence Passport & Financial Training Workspace
-                      </div>
+                      <IndependenceTimeline 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="9">
