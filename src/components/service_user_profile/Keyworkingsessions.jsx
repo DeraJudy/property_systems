@@ -321,7 +321,7 @@ export default function KeyWorkingSessionsTab({
   openDocument,
 }) {
   return (
-    <div className="w-full max-w-5xl mx-auto py-6 md:py-10 space-y-6">
+    <div className="w-full px-1 mx-auto py-6 md:py-10 space-y-6">
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -628,13 +628,13 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
   };
 
   return (
-    <div className="space-y-6 w-full max-w-5xl mx-auto">
+    <div className="space-y-6 w-full px-1 mx-auto">
       {/* Structural Card Container */}
       <Card className="w-full border-0 shadow-none bg-transparent overflow-hidden">
         {/* Header Action Controls */}
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-0 pb-6 bg-transparent">
           <CardTitle className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-widest">
-            <ClipboardList className="w-4 h-4" /> Session History
+            <ClipboardList className="w-4 h-4" /> Daily Logs History
           </CardTitle>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -764,10 +764,10 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                     <div className="flex items-start justify-between w-full gap-4">
                       <div className="flex items-center gap-1.5 text-sm md:text-base font-bold text-black">
                         <span>{cleanDate}</span>
-                        <span className="text-gray-400 font-normal">•</span>
+                        {/* <span className="text-gray-400 font-normal">•</span>
                         <span className="text-gray-400 font-normal text-xs md:text-sm">
                           {mockTime}
-                        </span>
+                        </span> */}
                       </div>
 
                       {/* Worker Details Avatar Badge block */}
