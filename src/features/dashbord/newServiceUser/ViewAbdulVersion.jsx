@@ -59,10 +59,10 @@ import Support_Planning from "@/components/service_user_profile/Support_Planning
 import { supabase } from "@/lib/supabase";
 import AdditionalDocumentsTab from "@/components/service_user_profile/AdditionalDocumentTab";
 import OutcomeContainer from "@/components/service_user_profile/Outcomes";
-import IdentityStatusSection from "@/components/service_user_profile/Identity_Status";
-import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing";
+import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
+import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
-import SafeguardingContainer, { SafeguardingSection } from "@/components/service_user_profile/Safeguarding";
+import IndependenceTimeline from "@/components/service_user_profile/IndependenceTimeline";
 
 // const supabase = createClient();
 
@@ -1447,7 +1447,7 @@ export default function RegwellDashboard() {
     },
     {
       id: 8,
-      label: "Independence & money",
+      label: "Independence Timeline",
       icon: Wallet,
       description: "Budgetary workflows and financial management training.",
     },
@@ -1536,10 +1536,13 @@ export default function RegwellDashboard() {
           </div>
 
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
-            <div className="rounded-[2rem] border border-white/10 bg-[#111]">
+            <div
+              className="rounded-[2rem] border border-white/10 bg-[#111]"
+            >
               <div className="">
+
                 <div className="p-4 sm:p-6">
-                  <h2
+                    <h2
                     className="text-base font-semibold uppercase tracking-[0.35em] 
                   text-slate-400"
                   >
@@ -1614,11 +1617,9 @@ export default function RegwellDashboard() {
 
                     <TabsContent value="1">
                       <Support_Planning
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
                     </TabsContent>
 
@@ -1663,58 +1664,57 @@ export default function RegwellDashboard() {
 
                     <TabsContent value="4">
                       <OutcomeContainer
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
+
                     </TabsContent>
 
                     <TabsContent value="5">
-                      <IdentityStatusSection
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
+                      <IdentityStatusSection 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
                     </TabsContent>
 
                     <TabsContent value="6">
                       <HealthWellbeingSection
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
                     </TabsContent>
 
+                    {/* <TabsContent value="7">
+                      <EducationWorkSection 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
+                    </TabsContent> */}
+
                     <TabsContent value="7">
-                      <EducationWorkContainer
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
+                      <EducationWorkContainer 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
                       />
                     </TabsContent>
 
                     <TabsContent value="8">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Independence & Money Workflow Management Area
-                      </div>
+                      <IndependenceTimeline 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="9">
-                      <SafeguardingContainer 
-                        initialUserData={userData}
-                        serviceUserId={id}
-                        onOpenDocument={(url) =>
-                          setPreviewCtx({ isOpen: true, url: url })
-                        }
-                      />
+                      <div className="p-4 text-black font-semibold text-center">
+                        Safeguarding Audits & Incidents Record Center
+                      </div>
                     </TabsContent>
 
                     <TabsContent value="10">
@@ -1730,7 +1730,7 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="12">
-                      <AdditionalDocumentsTab
+                      <AdditionalDocumentsTab 
                         userData={userData}
                         setUploadTargetField={setUploadTargetField}
                         setIsUploadModalsOpen={setIsUploadModalsOpen}
