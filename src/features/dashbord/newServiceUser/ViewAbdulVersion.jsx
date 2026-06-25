@@ -16,6 +16,7 @@ import {
   Sprout,
   Fingerprint,
   Heart,
+  HeartPulse,
   GraduationCap,
   Wallet,
   ShieldCheck,
@@ -61,8 +62,9 @@ import AdditionalDocumentsTab from "@/components/service_user_profile/Additional
 import OutcomeContainer from "@/components/service_user_profile/Outcomes";
 import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
 import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
+import ProfessionalFeedbackContainer from "@/components/service_user_profile/ProfessionalFeedback";
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
-import IndependenceTimeline from "@/components/service_user_profile/IndependenceTimeline";
+import IndependenceMoneySection from "@/components/service_user_profile/IndependenceMoney";
 
 // const supabase = createClient();
 
@@ -1436,7 +1438,7 @@ export default function RegwellDashboard() {
     {
       id: 6,
       label: "Health & wellbeing",
-      icon: Heart,
+      icon: HeartPulse,
       description: "Clinical tracking and emotional health updates.",
     },
     {
@@ -1704,7 +1706,7 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="8">
-                      <IndependenceTimeline 
+                      <IndependenceMoneySection 
                         initialUserData={userData} 
                         serviceUserId={id} 
                         onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
@@ -1724,9 +1726,11 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="11">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Outer Stakeholder & Professional Review Feed
-                      </div>
+                      <ProfessionalFeedbackContainer 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="12">
