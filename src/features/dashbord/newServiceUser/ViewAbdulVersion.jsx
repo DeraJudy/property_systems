@@ -63,6 +63,7 @@ import IdentityStatusSection from "@/components/service_user_profile/Identity_St
 import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
 import IndependenceTimeline from "@/components/service_user_profile/IndependenceTimeline";
+import SafeguardingContainer from "@/components/service_user_profile/Safeguarding";
 
 // const supabase = createClient();
 
@@ -1712,9 +1713,11 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="9">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Safeguarding Audits & Incidents Record Center
-                      </div>
+                      <SafeguardingContainer 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="10">
