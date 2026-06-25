@@ -1448,7 +1448,7 @@ export default function RegwellDashboard() {
     },
     {
       id: 8,
-      label: "Independence Timeline",
+      label: "Independence & money",
       icon: Wallet,
       description: "Budgetary workflows and financial management training.",
     },
