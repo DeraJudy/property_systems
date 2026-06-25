@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight, Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
+import { Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase"; 
 
@@ -165,7 +165,6 @@ const CategoryDocRow = ({ categoryKey, categoryLabel, uploadedFile, isProcessing
           </button>
         )}
         
-        <ChevronRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors ml-1" />
       </div>
     </div>
   );

@@ -417,7 +417,7 @@ export default function KeyWorkingSessionsTab({
                         className="flex items-center gap-2 bg-[#F4F1EA] hover:bg-[#EAE5DA] border border-[#DDD8CD] rounded-md px-3 py-1.5 transition-colors text-left group/btn"
                       >
                         <FileText size={14} className="text-gray-600" />
-                        <span className="text-xs font-medium text-gray-800 max-w-[180px] truncate">
+                        <span className="text-xs font-medium text-gray-800 max-w-45 truncate">
                           {doc.doc_name || "kws_record.pdf"}
                         </span>
                       </button>

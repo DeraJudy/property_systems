@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight, Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
+import { Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase"; 
 
@@ -60,7 +60,9 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, is
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border 
+            border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer 
+            disabled:opacity-50"
           >
             Cancel
           </button>
@@ -68,7 +70,9 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, is
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 min-w-[90px] justify-center disabled:opacity-75"
+            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl 
+            hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 
+            min-w-22.5 justify-center disabled:opacity-75"
           >
             {isDeleting ? (
               <>
@@ -89,7 +93,8 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, is
 // --- Single Document Row Component ---
 const CategoryDocRow = ({ categoryLabel, uploadedFile, isProcessing, onTriggerUpload, onDelete, onOpen }) => {
   return (
-    <div className="flex items-center justify-between py-4 border-b border-black/10 group hover:bg-black/[0.01] transition-colors px-2">
+    <div className="flex items-center justify-between py-4 border-b border-black/10 group 
+    hover:bg-black/1 transition-colors px-2">
       
       {/* Content Area */}
       <div className="flex-1 text-left">
@@ -140,7 +145,6 @@ const CategoryDocRow = ({ categoryLabel, uploadedFile, isProcessing, onTriggerUp
           </button>
         )}
         
-        <ChevronRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors ml-1" />
       </div>
     </div>
   );

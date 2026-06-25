@@ -66,6 +66,8 @@ import ProfessionalFeedbackContainer from "@/components/service_user_profile/Pro
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
 import IndependenceMoneySection from "@/components/service_user_profile/IndependenceMoney";
 import SafeguardingContainer from "@/components/service_user_profile/Safeguarding";
+import AccommodationSectionContainer from "@/components/service_user_profile/Accommodation_Rights";
+
 
 // const supabase = createClient();
 
@@ -1723,9 +1725,11 @@ export default function RegwellDashboard() {
                     </TabsContent>
 
                     <TabsContent value="10">
-                      <div className="p-4 text-black font-semibold text-center">
-                        Accommodation Guidelines & Legal Rights Agreement Layout
-                      </div>
+                      <AccommodationSectionContainer 
+                        initialUserData={userData} 
+                        serviceUserId={id} 
+                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                      />
                     </TabsContent>
 
                     <TabsContent value="11">

@@ -1,26 +1,26 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight, Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
+import { Trash2, Plus, FileText, Loader2, AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase"; 
 
 // --- Fixed Statutory Categories with explicit custom labels ---
-const Safeguarding_CATEGORIES = [
+const Accommodation_CATEGORIES = [
   { 
-    key: "safeguarding_chronology", 
-    label: "Safeguarding chronology",
-    getStatus: () => `Updated ${new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`
+    key: "licence_occupancy_agreement", 
+    label: "Licence / occupancy agreement",
+    getStatus: () => "Signed"
   },
   { 
-    key: "incident_reg", 
-    label: "Incident & Reg 27 cross-references",
-    getStatus: () => "Linked to register"
+    key: "young_person_guide_issued", 
+    label: "Young person's guide issued",
+    getStatus: () => "Acknowledged"
   },
   { 
-    key: "missing_episodes", 
-    label: "Missing episodes",
-    getStatus: () => "Recorded"
+    key: "out_of_hours_contacts", 
+    label: "Out-of-hours contacts",
+    getStatus: () => "Accessible to YP"
   },
   { 
     key: "advocacy_complaints_access", 
@@ -81,7 +81,9 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, is
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 min-w-[90px] justify-center disabled:opacity-75"
+            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl 
+            hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 
+            min-w-22.5 justify-center disabled:opacity-75"
           >
             {isDeleting ? (
               <>
@@ -104,12 +106,13 @@ const CategoryDocRow = ({ categoryKey, categoryLabel, uploadedFile, isProcessing
   // FIX: Force dynamic matching lookup so old database values update automatically on screen
   let displayStatus = "None recorded";
   if (uploadedFile) {
-    const matchedCategory = Safeguarding_CATEGORIES.find(cat => cat.key === categoryKey);
+    const matchedCategory = Accommodation_CATEGORIES.find(cat => cat.key === categoryKey);
     displayStatus = matchedCategory ? matchedCategory.getStatus() : (uploadedFile.status || "On file");
   }
 
   return (
-    <div className="flex items-center justify-between py-4 border-b border-black/10 group hover:bg-black/[0.01] transition-colors px-2">
+    <div className="flex items-center justify-between py-4 border-b border-black/10 group 
+    hover:bg-black/1 transition-colors px-2">
       
       {/* Content Area */}
       <div className="flex-1 text-left">
@@ -160,13 +163,12 @@ const CategoryDocRow = ({ categoryKey, categoryLabel, uploadedFile, isProcessing
           </button>
         )}
         
-        <ChevronRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors ml-1" />
       </div>
     </div>
   );
 };
 
-export function SafeguardingSection({ 
+export function AccommodationSection({ 
   documentsMap = {}, 
   processingKeys = {},
   onOpenDocument = () => {}, 
@@ -178,7 +180,7 @@ export function SafeguardingSection({
       
       {/* Structured Category Stack */}
       <div className="flex flex-col">
-        {Safeguarding_CATEGORIES.map((cat) => (
+        {Accommodation_CATEGORIES.map((cat) => (
           <CategoryDocRow 
             key={cat.key}
             categoryKey={cat.key}
@@ -197,8 +199,8 @@ export function SafeguardingSection({
 }
 
 // --- Combined Parent State Container ---
-export default function SafeguardingContainer({ initialUserData, serviceUserId, onOpenDocument }) {
-  const [userData, setUserData] = useState(initialUserData || { safeguarding_documents: [] });
+export default function AccommodationSectionContainer({ initialUserData, serviceUserId, onOpenDocument }) {
+  const [userData, setUserData] = useState(initialUserData || { accommodation_section_documents: [] });
   const [processingKeys, setProcessingKeys] = useState({});
   const [isDeletingAsset, setIsDeletingAsset] = useState(false);
 
@@ -220,7 +222,7 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
     }
   }, [initialUserData]);
 
-  const documentsMap = (userData?.safeguarding_documents || []).reduce((acc, doc) => {
+  const documentsMap = (userData?.accommodation_section_documents || []).reduce((acc, doc) => {
     if (doc.category_key) acc[doc.category_key] = doc;
     return acc;
   }, {});
@@ -254,7 +256,7 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
 
     try {
       const fileExtension = file.name.split('.').pop();
-      const storagePath = `${serviceUserId}/safeguarding/${categoryKey}-${Date.now()}.${fileExtension}`;
+      const storagePath = `${serviceUserId}/accommodation_documents/${categoryKey}-${Date.now()}.${fileExtension}`;
 
       // A. Push file blob up to your specified storage bucket
       const { error: storageError } = await supabase.storage
@@ -269,7 +271,7 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
         .getPublicUrl(storagePath);
 
       // C. Dynamically fetch matching text format from array config
-      const matchingCategory = Safeguarding_CATEGORIES.find(cat => cat.key === categoryKey);
+      const matchingCategory = Accommodation_CATEGORIES.find(cat => cat.key === categoryKey);
       const computedStatus = matchingCategory ? matchingCategory.getStatus() : "Uploaded";
 
       // D. Build object record tracking dataset model
@@ -282,18 +284,18 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
         storage_path: storagePath
       };
 
-      const updatedDocs = [...(userData?.safeguarding_documents || []), newDocPayload];
+      const updatedDocs = [...(userData?.accommodation_section_documents || []), newDocPayload];
 
       // E. Commit changes to JSONB array field column target layout structures
       const { error: dbError } = await supabase
         .from('service_user_intake')
-        .update({ safeguarding_documents: updatedDocs })
+        .update({ accommodation_section_documents: updatedDocs })
         .eq('id', serviceUserId);
 
       if (dbError) throw dbError;
 
       // F. Persist changes down locally on runtime view memory space
-      setUserData(prev => ({ ...prev, safeguarding_documents: updatedDocs }));
+      setUserData(prev => ({ ...prev, accommodation_section_documents: updatedDocs }));
       toast.success(`${categoryLabel} saved successfully!`, { id: loadingToastId });
     } catch (err) {
       console.error("Upload process crashed completely:", err);
@@ -331,16 +333,16 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
       }
 
       // B. Filter array record out
-      const updatedDocs = (userData?.safeguarding_documents || []).filter(doc => doc.id !== docId);
+      const updatedDocs = (userData?.accommodation_section_documents || []).filter(doc => doc.id !== docId);
 
       const { error: dbError } = await supabase
         .from('service_user_intake')
-        .update({ safeguarding_documents: updatedDocs })
+        .update({ accommodation_section_documents: updatedDocs })
         .eq('id', serviceUserId);
 
       if (dbError) throw dbError;
 
-      setUserData(prev => ({ ...prev, safeguarding_documents: updatedDocs }));
+      setUserData(prev => ({ ...prev, accommodation_section_documents: updatedDocs }));
       toast.success("Document removed completely.", { id: actionToastId });
       
       // Close the modal cleanly upon completion
@@ -371,7 +373,7 @@ export default function SafeguardingContainer({ initialUserData, serviceUserId, 
         accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
       />
       
-      <SafeguardingSection
+      <AccommodationSection
         documentsMap={documentsMap}
         processingKeys={processingKeys}
         onOpenDocument={handleOpenDocument}
