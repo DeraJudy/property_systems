@@ -86,7 +86,9 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, categoryLabel, is
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 min-w-[90px] justify-center disabled:opacity-75"
+            className="px-4 py-2 text-sm font-semibold text-white bg-red-500 rounded-xl 
+            hover:bg-red-600 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 
+            min-w-22.5 justify-center disabled:opacity-75"
           >
             {isDeleting ? (
               <>
@@ -114,7 +116,8 @@ const CategoryDocRow = ({ categoryKey, categoryLabel, uploadedFile, isProcessing
   }
 
   return (
-    <div className="flex items-center justify-between py-4 border-b border-black/10 group hover:bg-black/[0.01] transition-colors px-2">
+    <div className="flex items-center justify-between py-4 border-b border-black/10 group 
+    hover:bg-black/1 transition-colors px-2">
       
       {/* Content Area */}
       <div className="flex-1 text-left">

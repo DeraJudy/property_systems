@@ -25,7 +25,7 @@ import {
   ArrowLeft,
   Users,
   Video,
-  ImageIcon,
+  ImageIcon, 
   Download,
   ShieldAlert,
   Plus,
@@ -1244,10 +1244,10 @@ export default function RegwellDashboard() {
 
   const handleDeleteItem = async (field, docToDelete) => {
     // 1. Physical Confirmation
-    const confirm = window.confirm(
-      `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
-    );
-    if (!confirm) return;
+    // const confirm = window.confirm(
+    //   `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
+    // );
+    // if (!confirm) return;
 
     try {
       const bucketName = "service-user-intake-docs";
@@ -1516,7 +1516,7 @@ export default function RegwellDashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center rounded-[2rem] bg-[#060606]">
+      <div className="h-screen flex items-center justify-center rounded-4xl bg-[#060606]">
         <Loader2 className="animate-spin text-white" size={40} />
       </div>
     );
@@ -1525,53 +1525,70 @@ export default function RegwellDashboard() {
   return (
     <div className="min-h-screen text-[#F4EFE0] py-6 ">
       <div className="mx-auto max-w-7xl">
-        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#060606] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-          <div className="bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.08),_transparent_40%),linear-gradient(180deg,_rgba(255,255,255,0.04),_transparent)] p-6 sm:p-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="space-y-4 w-full">
-                {/* Navigation and Action Bar */}
-                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 pb-2">
-                  <Button
-                    variant="ghost"
-                    onClick={() => router.push(backUrl)}
-                    className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto justify-center sm:justify-start"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
-                  </Button>
-                  <Link
-                    href={`/service-users/${id}/edit`}
-                    className="w-full sm:w-auto"
-                  >
-                    <Button
-                      variant="outline"
-                      className="border-white/20 text-white bg-transparent hover:bg-white hover:text-black w-full sm:w-auto justify-center transition-colors"
-                    >
-                      <Edit className="mr-2 h-4 w-4" /> Edit Profile
-                    </Button>
-                  </Link>
-                </div>
+        <div className="overflow-hidden rounded-4xl border border-white/10 bg-[#060606] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+          <div className="bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)] p-6 sm:p-8">
+  <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-4 w-full">
+      {/* Navigation and Action Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 pb-2">
+        <Button
+          variant="ghost"
+          onClick={() => router.push(backUrl)}
+          className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto justify-center sm:justify-start"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+        </Button>
+        <Link
+          href={`/service-users/${id}/edit`}
+          className="w-full sm:w-auto"
+        >
+          <Button
+            variant="outline"
+            className="border-white/20 text-white bg-transparent hover:bg-white hover:text-black w-full sm:w-auto justify-center transition-colors"
+          >
+            <Edit className="mr-2 h-4 w-4" /> Edit Profile
+          </Button>
+        </Link>
+      </div>
 
-                <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
-                  Service user profile
-                </p>
+      {/* Main Profile Info Row */}
+      <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+        {/* Avatar Circle Container */}
+        <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner">
+          {userData?.image_url ? (
+            <img 
+              src={userData.image_url} 
+              alt={userData?.service_user_name || "Profile"} 
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <User className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
+          )}
+        </div>
 
-                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                  {userData?.service_user_name || "Reaper Mills Bloodthorn"}
-                </h1>
-                {/* <p className="max-w-2xl text-sm text-slate-300">
-                  Age {userData?.age || "19"} · {userData?.property_name || "Standalone flat, Peterborough"} · Keyworker: Omar Mahmood · Last review 10 Jun 2026.
-                </p> */}
+        {/* Text Details */}
+        <div className="space-y-1">
+          <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
+            Service user profile
+          </p>
 
-                <p className="max-w-2xl text-sm text-slate-300">
-                  {userData?.property_name || "Standalone flat, Peterborough"}
-                </p>
-              </div>
-            </div>
-          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+            {userData?.service_user_name || "Reaper Mills Bloodthorn"}
+          </h1>
+
+          <p className="max-w-2xl text-sm text-slate-300">
+            {userData?.property_name || "Standalone flat, Peterborough"}
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
             <div
-              className="rounded-[2rem] border border-white/10 bg-[#111]"
+              className="rounded-4xl border border-white/10 bg-[#111]"
             >
               <div className="">
 
@@ -1628,7 +1645,7 @@ export default function RegwellDashboard() {
                   {/* =======================
                       CONTENT SECTION (BOTTOM)
                   ======================= */}
-                  <div className="bg-[#F2ECDC] p-6 min-h-[500px] ">
+                  <div className="bg-[#F2ECDC] p-6 min-h-125 ">
                     <div className="mb-6">
                       <p className="text-xs uppercase tracking-widest text-[#3F7A69]">
                         {activeTabMeta.label}
