@@ -1651,7 +1651,8 @@ export default function RegwellDashboard() {
   return (
     <div className="min-h-screen text-[#F4EFE0] py-6 ">
       <div className="mx-auto max-w-7xl">
-        <div className="overflow-hidden rounded-4xl border border-white/10 bg-[#060606] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+        <div className="overflow-hidden rounded-4xl border border-white/10 bg-[#060606] 
+        shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
           <div className="bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)] p-6 sm:p-8">
   <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
     <div className="space-y-4 w-full">
@@ -1660,7 +1661,8 @@ export default function RegwellDashboard() {
         <Button
           variant="ghost"
           onClick={() => router.push(backUrl)}
-          className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto justify-center sm:justify-start"
+          className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto 
+          justify-center sm:justify-start"
         >
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
         </Button>
@@ -1670,7 +1672,8 @@ export default function RegwellDashboard() {
         >
           <Button
             variant="outline"
-            className="border-white/20 text-white bg-transparent hover:bg-white hover:text-black w-full sm:w-auto justify-center transition-colors"
+            className="border-white/20 text-white bg-transparent hover:bg-white 
+            hover:text-black w-full sm:w-auto justify-center transition-colors"
           >
             <Edit className="mr-2 h-4 w-4" /> Edit Profile
           </Button>
@@ -1899,14 +1902,6 @@ export default function RegwellDashboard() {
                       />
                     </TabsContent>
 
-                    {/* <TabsContent value="7">
-                      <EducationWorkSection 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
-                      />
-                    </TabsContent> */}
-
                     <TabsContent value="7">
                       <EducationWorkContainer 
                         initialUserData={userData} 
@@ -1981,7 +1976,7 @@ export default function RegwellDashboard() {
 
                         </div>
 
-                        <div className="relative h-[700px] bg-zinc-100">
+                        <div className="relative h-175 bg-zinc-100">
 
                           {isIframeLoading && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-20 gap-3">

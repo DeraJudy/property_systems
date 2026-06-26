@@ -62,7 +62,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Regwell",
+  title: "Regwell | Software for Regulated Industries",
   description: "Software for Regulated Industries", // Updated for clarity
 };
 
