@@ -62,8 +62,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Kenley Property Systems",
-  description: "Management and Compliance Portal", // Updated for clarity
+  title: "Regwell",
+  description: "Software for Regulated Industries", // Updated for clarity
 };
 
 export default function RootLayout({ children }) {

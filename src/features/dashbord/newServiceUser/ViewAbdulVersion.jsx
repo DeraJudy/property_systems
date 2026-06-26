@@ -173,6 +173,8 @@ export default function RegwellDashboard() {
   const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
   const [deleteAllTarget, setDeleteAllTarget] = useState(""); // "logs" or "kws"
 
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
   const [copiedId, setCopiedId] = useState(null);
 
   // State for controlling the document preview modal
@@ -476,59 +478,117 @@ export default function RegwellDashboard() {
     }
   };
 
+  // const handleFileUpload = async (e, type) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+
+  //   const isDoc = type === "about_file";
+  //   const isProfile = type === "profile_image";
+
+  //   // Loading states
+  //   if (isDoc) setIsUploadingDoc(true);
+  //   if (isProfile) setLoading(true); // Or use a specific profile loading state
+
+  //   try {
+  //     // 1. Generate Path: UUID / category / timestamp_filename
+  //     const fileExt = file.name.split(".").pop();
+  //     const fileName = `${Date.now()}_${type}.${fileExt}`;
+  //     const filePath = `${id}/${type}/${fileName}`;
+
+  //     // 2. Upload to Storage (Using the correct bucket)
+  //     const { error: uploadError } = await supabase.storage
+  //       .from("service-user-intake-docs")
+  //       .upload(filePath, file);
+
+  //     if (uploadError) throw uploadError;
+
+  //     // 3. Get Public URL
+  //     const { data: urlData } = supabase.storage
+  //       .from("service-user-intake-docs")
+  //       .getPublicUrl(filePath);
+
+  //     // 4. Update Database
+  //     // map the 'type' to the actual database column name
+  //     const dbField = isProfile ? "profile_image_url" : "about_file_url";
+
+  //     const { error: dbError } = await supabase
+  //       .from("service_user_intake")
+  //       .update({ [dbField]: urlData.publicUrl })
+  //       .eq("id", id);
+
+  //     if (dbError) throw dbError;
+
+  //     // 5. Update Local State
+  //     setUserData({ ...userData, [dbField]: urlData.publicUrl });
+  //     toast.success(
+  //       `${isProfile ? "Profile photo" : "About document"} updated!`,
+  //     );
+  //   } catch (error) {
+  //     console.error("Upload Error:", error);
+  //     toast.error("Upload failed: " + error.message);
+  //   } finally {
+  //     setIsUploadingDoc(false);
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleFileUpload = async (e, type) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const file = e.target.files[0];
+  if (!file) return;
 
-    const isDoc = type === "about_file";
-    const isProfile = type === "profile_image";
+  const isDoc = type === "about_file";
+  const isProfile = type === "profile_image";
 
-    // Loading states
-    if (isDoc) setIsUploadingDoc(true);
-    if (isProfile) setLoading(true); // Or use a specific profile loading state
+  // 1. Align loading states with your JSX conditions
+  if (isDoc) setIsUploadingDoc(true);
+  if (isProfile) setIsUploadingImage(true); // Matches your JSX condition: isUploadingImage
 
-    try {
-      // 1. Generate Path: UUID / category / timestamp_filename
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}_${type}.${fileExt}`;
-      const filePath = `${id}/${type}/${fileName}`;
+  try {
+    // 2. Generate Path: UUID / category / timestamp_filename
+    const fileExt = file.name.split(".").pop();
+    const fileName = `${Date.now()}_${type}.${fileExt}`;
+    const filePath = `${id}/${type}/${fileName}`;
 
-      // 2. Upload to Storage (Using the correct bucket)
-      const { error: uploadError } = await supabase.storage
-        .from("service-user-intake-docs")
-        .upload(filePath, file);
+    // 3. Upload to Storage
+    const { error: uploadError } = await supabase.storage
+      .from("service-user-intake-docs")
+      .upload(filePath, file);
 
-      if (uploadError) throw uploadError;
+    if (uploadError) throw uploadError;
 
-      // 3. Get Public URL
-      const { data: urlData } = supabase.storage
-        .from("service-user-intake-docs")
-        .getPublicUrl(filePath);
+    // 4. Get Public URL
+    const { data: urlData } = supabase.storage
+      .from("service-user-intake-docs")
+      .getPublicUrl(filePath);
 
-      // 4. Update Database
-      // map the 'type' to the actual database column name
-      const dbField = isProfile ? "profile_image_url" : "about_file_url";
+    // 5. Update Database column maps
+    const dbField = isProfile ? "profile_image_url" : "about_file_url";
 
-      const { error: dbError } = await supabase
-        .from("service_user_intake")
-        .update({ [dbField]: urlData.publicUrl })
-        .eq("id", id);
+    const { error: dbError } = await supabase
+      .from("service_user_intake")
+      .update({ [dbField]: urlData.publicUrl })
+      .eq("id", id);
 
-      if (dbError) throw dbError;
+    if (dbError) throw dbError;
 
-      // 5. Update Local State
-      setUserData({ ...userData, [dbField]: urlData.publicUrl });
-      toast.success(
-        `${isProfile ? "Profile photo" : "About document"} updated!`,
-      );
-    } catch (error) {
-      console.error("Upload Error:", error);
-      toast.error("Upload failed: " + error.message);
-    } finally {
-      setIsUploadingDoc(false);
-      setLoading(false);
-    }
-  };
+    // 6. Update Local State smoothly
+    setUserData((prev) => ({ 
+      ...prev, 
+      [dbField]: urlData.publicUrl 
+    }));
+    
+    toast.success(
+      `${isProfile ? "Profile photo" : "About document"} updated!`
+    );
+  } catch (error) {
+    console.error("Upload Error:", error);
+    toast.error("Upload failed: " + error.message);
+  } finally {
+    // 7. Clean up individual states cleanly
+    if (isDoc) setIsUploadingDoc(false);
+    if (isProfile) setIsUploadingImage(false); // Shuts down the local loader loop inside the circle
+  }
+};
 
   const handleKWSFileUpload = async (e, type) => {
     const file = e.target.files[0];
@@ -1242,62 +1302,128 @@ export default function RegwellDashboard() {
     toast.success("Export successful!");
   };
 
+  // const handleDeleteItem = async (field, docToDelete) => {
+  //   // 1. Physical Confirmation
+  //   // const confirm = window.confirm(
+  //   //   `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
+  //   // );
+  //   // if (!confirm) return;
+
+  //   try {
+  //     const bucketName = "service-user-intake-docs";
+
+  //     // 2. Extract the correct path for Supabase Storage
+  //     // Ensure docToDelete.file_path is the relative path (e.g., "folder/file.pdf")
+  //     const filePath = docToDelete.file_path || docToDelete.path;
+
+  //     if (filePath) {
+  //       const { error: storageError } = await supabase.storage
+  //         .from(bucketName)
+  //         .remove([filePath]);
+
+  //       if (storageError) {
+  //         console.error("Storage Error:", storageError);
+  //         // We continue to DB update even if storage fails to keep UI in sync,
+  //         // or you can return here if you want strict deletion.
+  //       }
+  //     }
+
+  //     // 3. Update the Database
+  //     let updatedData;
+  //     if (field === "independence_passport") {
+  //       updatedData = null; // Reset single object
+  //     } else {
+  //       // Filter out the item from the array (Onboarding/Additional)
+  //       updatedData = userData[field].filter(
+  //         (item) => item.file_path !== filePath,
+  //       );
+  //     }
+
+  //     const { error: dbError } = await supabase
+  //       .from("service_user_intake")
+  //       .update({ [field]: updatedData })
+  //       .eq("id", id);
+
+  //     if (dbError) throw dbError;
+
+  //     // 4. Update Local State for instant UI feedback
+  //     setUserData((prev) => ({
+  //       ...prev,
+  //       [field]: updatedData,
+  //     }));
+
+  //     toast.success("Document deleted successfully");
+  //   } catch (err) {
+  //     console.error("Delete operation failed:", err);
+  //     toast.error("Failed to delete the document");
+  //   }
+  // };
+
   const handleDeleteItem = async (field, docToDelete) => {
-    // 1. Physical Confirmation
-    // const confirm = window.confirm(
-    //   `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
-    // );
-    // if (!confirm) return;
+  try {
+    const bucketName = "service-user-intake-docs";
 
-    try {
-      const bucketName = "service-user-intake-docs";
+    // 1. Safely extract file path
+    let filePath = docToDelete?.file_path || docToDelete?.path;
 
-      // 2. Extract the correct path for Supabase Storage
-      // Ensure docToDelete.file_path is the relative path (e.g., "folder/file.pdf")
-      const filePath = docToDelete.file_path || docToDelete.path;
-
-      if (filePath) {
-        const { error: storageError } = await supabase.storage
-          .from(bucketName)
-          .remove([filePath]);
-
-        if (storageError) {
-          console.error("Storage Error:", storageError);
-          // We continue to DB update even if storage fails to keep UI in sync,
-          // or you can return here if you want strict deletion.
-        }
-      }
-
-      // 3. Update the Database
-      let updatedData;
-      if (field === "independence_passport") {
-        updatedData = null; // Reset single object
+    // Fix for profile image URL string parsing
+    if (!filePath && field === "profile_image_url" && userData?.profile_image_url) {
+      const url = userData.profile_image_url;
+      
+      // Look for the bucket name in the URL and grab everything after it
+      const bucketSearchStr = `/${bucketName}/`;
+      if (url.includes(bucketSearchStr)) {
+        filePath = url.split(bucketSearchStr)[1];
       } else {
-        // Filter out the item from the array (Onboarding/Additional)
-        updatedData = userData[field].filter(
-          (item) => item.file_path !== filePath,
-        );
+        // Fallback split if URL format differs slightly
+        filePath = url.split('/storage/v1/object/public/')[1]?.replace(`${bucketName}/`, '') || url;
       }
-
-      const { error: dbError } = await supabase
-        .from("service_user_intake")
-        .update({ [field]: updatedData })
-        .eq("id", id);
-
-      if (dbError) throw dbError;
-
-      // 4. Update Local State for instant UI feedback
-      setUserData((prev) => ({
-        ...prev,
-        [field]: updatedData,
-      }));
-
-      toast.success("Document deleted successfully");
-    } catch (err) {
-      console.error("Delete operation failed:", err);
-      toast.error("Failed to delete the document");
     }
-  };
+
+    // Debugging point: Make sure this logs exactly: "userId/profile_image/filename.jpg"
+    console.log("Attempting to delete from storage:", filePath);
+
+    if (filePath) {
+      const { error: storageError } = await supabase.storage
+        .from(bucketName)
+        .remove([filePath]); // Needs array format: ['folder/subfolder/file.png']
+
+      if (storageError) {
+        console.error("Supabase Storage Deletion Error:", storageError);
+        toast.error(`Storage error: ${storageError.message}`);
+        return; // Stop here if storage fails so state doesn't get out of sync
+      }
+    }
+
+    // 2. Update the Database
+    let updatedData;
+    if (field === "independence_passport" || field === "profile_image_url") {
+      updatedData = null; 
+    } else {
+      updatedData = Array.isArray(userData?.[field]) 
+        ? userData[field].filter((item) => item?.file_path !== filePath)
+        : [];
+    }
+
+    const { error: dbError } = await supabase
+      .from("service_user_intake")
+      .update({ [field]: updatedData })
+      .eq("id", id);
+
+    if (dbError) throw dbError;
+
+    // 3. Update Local State
+    setUserData((prev) => ({
+      ...prev,
+      [field]: updatedData,
+    }));
+
+    toast.success("Profile image deleted successfully");
+  } catch (err) {
+    console.error("Delete operation failed:", err);
+    toast.error("Failed to delete the item");
+  }
+};
 
   // --- Add this near your other delete functions (approx. line 270) ---
   const handleConfirmDeleteAll = async () => {
@@ -1553,18 +1679,53 @@ export default function RegwellDashboard() {
 
       {/* Main Profile Info Row */}
       <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-        {/* Avatar Circle Container */}
-        <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner">
-          {userData?.image_url ? (
-            <img 
-              src={userData.image_url} 
-              alt={userData?.service_user_name || "Profile"} 
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <User className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
-          )}
-        </div>
+        
+        {/* Profile Image Section */}
+        <div className="relative group shrink-0">
+          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner relative">
+            {isUploadingImage ? (
+      /* Loading State inside the circle */
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
+        <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
+        <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
+          Uploading
+        </span>
+      </div>
+    ) : userData?.profile_image_url ? (
+      /* Image View State */
+      <img
+        src={userData.profile_image_url}
+        alt={userData?.service_user_name || "Profile"}
+        className="h-full w-full object-cover"
+      />
+    ) : (
+      /* Empty / Upload Trigger State */
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400 group-hover:bg-slate-700 transition-colors cursor-pointer relative">
+        <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 mb-0.5" />
+        <span className="text-[8px] font-bold uppercase tracking-tighter">
+          No Photo
+        </span>
+        {/* Hidden Input for fancy upload triggering */}
+        <input
+          type="file"
+          accept="image/*"
+          className="absolute inset-0 opacity-0 cursor-pointer"
+          onChange={(e) => handleFileUpload(e, "profile_image")}
+        />
+      </div>
+    )}
+          </div>
+
+          {/* Delete Action Button (Only show if not loading and image exists) */}
+  {!isUploadingImage && userData?.profile_image_url && (
+    <button
+      onClick={() => handleDeleteItem("profile_image_url")}
+      className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 hover:bg-red-600 transition-colors"
+    >
+      <Trash2 size={12} />
+    </button>
+  )}
+</div>
 
         {/* Text Details */}
         <div className="space-y-1">
