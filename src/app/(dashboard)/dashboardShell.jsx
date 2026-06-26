@@ -244,7 +244,7 @@ export default function DashboardShell({ children }) {
 
     <div className="flex flex-col min-h-screen">
       {/* 1. Header sits at the absolute top of the page layout */}
-      {/* <Header setSidebarOpen={setSidebarOpen} /> */}
+      <Header setSidebarOpen={setSidebarOpen} />
 
       {/* 2. Horizontal wrapper container for everything below the Header */}
       <div className="flex flex-1">

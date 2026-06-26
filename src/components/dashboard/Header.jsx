@@ -119,6 +119,7 @@ export default function Header({ setSidebarOpen }) {
         size="icon"
         className="lg:hidden mr-2"
         onClick={() => setSidebarOpen(true)}
+        style={{ color: "var(--new-green)" }}
       >
         <Menu className="h-5 w-5" />
       </Button>
