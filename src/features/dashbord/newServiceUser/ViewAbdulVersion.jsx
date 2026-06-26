@@ -176,7 +176,7 @@ export default function RegwellDashboard() {
   const [copiedId, setCopiedId] = useState(null);
 
   // State for controlling the document preview modal
-  const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
+  const [previewCtx, setPreviewCtx] = useState({ /*isOpen: false,*/ url: "" });
   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
 
   const handleCopy = (log) => {
@@ -1348,10 +1348,31 @@ export default function RegwellDashboard() {
     }
   };
 
+  // const openDocument = (url) => {
+  //   if (!url) return;
+
+  //   setIsIframeLoading(true); // 1. Trigger loading spinner state
+
+  //   const extension = url.split(".").pop().toLowerCase();
+  //   const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+  //   let processedUrl = url;
+
+  //   if (
+  //     !nativeBrowsers.includes(extension) &&
+  //     ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+  //   ) {
+  //     processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+  //   }
+
+  //   setPreviewCtx({ isOpen: true, url: processedUrl });
+  // };
+
+  // --- Helper: Document Link Card ---
+  
   const openDocument = (url) => {
     if (!url) return;
 
-    setIsIframeLoading(true); // 1. Trigger loading spinner state
+    setIsIframeLoading(true);
 
     const extension = url.split(".").pop().toLowerCase();
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
@@ -1361,13 +1382,21 @@ export default function RegwellDashboard() {
       !nativeBrowsers.includes(extension) &&
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
-      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
+        url
+      )}`;
     }
 
-    setPreviewCtx({ isOpen: true, url: processedUrl });
+    setPreviewCtx({
+      url: processedUrl,
+    });
   };
 
-  // --- Helper: Document Link Card ---
+  const closePreview = () => {
+    setPreviewCtx({ url: "" });
+    setIsIframeLoading(false);
+  };
+
   const DocCard = ({ title, url, onDelete }) => {
     if (!url) return null;
 
@@ -1624,7 +1653,7 @@ export default function RegwellDashboard() {
                       <Support_Planning
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1671,7 +1700,7 @@ export default function RegwellDashboard() {
                       <OutcomeContainer
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
 
                     </TabsContent>
@@ -1680,7 +1709,7 @@ export default function RegwellDashboard() {
                       <IdentityStatusSection 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1688,7 +1717,7 @@ export default function RegwellDashboard() {
                       <HealthWellbeingSection
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1704,7 +1733,7 @@ export default function RegwellDashboard() {
                       <EducationWorkContainer 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1712,7 +1741,7 @@ export default function RegwellDashboard() {
                       <IndependenceMoneySection 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1720,7 +1749,7 @@ export default function RegwellDashboard() {
                       <SafeguardingContainer 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1728,7 +1757,7 @@ export default function RegwellDashboard() {
                       <AccommodationSectionContainer 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1736,7 +1765,7 @@ export default function RegwellDashboard() {
                       <ProfessionalFeedbackContainer 
                         initialUserData={userData} 
                         serviceUserId={id} 
-                        onOpenDocument={(url) => setPreviewCtx({ isOpen: true, url: url })}
+                        onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
@@ -1749,6 +1778,53 @@ export default function RegwellDashboard() {
                         openDocument={openDocument}
                       />
                     </TabsContent>
+
+
+
+                    {/* =======================
+                        DOCUMENT PREVIEW
+                    ======================= */}
+
+                    {previewCtx.url && (
+                      <div className="mt-8 border rounded-lg overflow-hidden bg-white shadow-sm">
+
+                        <div className="flex items-center justify-between px-4 py-3 border-b bg-[#f7f2e9]">
+
+                          <h3 className="text-sm font-bold uppercase tracking-wider">
+                            Document Preview
+                          </h3>
+
+                          <button
+                            onClick={closePreview}
+                            className="text-xs text-[#333] px-3 py-1 rounded border hover:bg-gray-100"
+                          >
+                            Close
+                          </button>
+
+                        </div>
+
+                        <div className="relative h-[700px] bg-zinc-100">
+
+                          {isIframeLoading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-20 gap-3">
+                              <Loader2 className="h-8 w-8 animate-spin" />
+                              <p className="text-xs uppercase tracking-wide">
+                                Fetching Document Context...
+                              </p>
+                            </div>
+                          )}
+
+                          <iframe
+                            src={previewCtx.url}
+                            className="w-full h-full border-0"
+                            title="Document Preview"
+                            onLoad={() => setIsIframeLoading(false)}
+                          />
+
+                        </div>
+
+                      </div>
+                    )}
                   </div>
                 </Tabs>
               </div>
@@ -2487,7 +2563,7 @@ export default function RegwellDashboard() {
       </Dialog>
 
       {/* Document View Modal */}
-      <Dialog
+      {/* <Dialog
         open={previewCtx.isOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -2502,9 +2578,9 @@ export default function RegwellDashboard() {
               Document Preview
             </DialogTitle>
           </DialogHeader>
-          <div className="flex-1 w-full h-full bg-zinc-100 relative">
+          <div className="flex-1 w-full h-full bg-zinc-100 relative"> */}
             {/* Loading Indicator Overlay */}
-            {isIframeLoading && (
+            {/* {isIframeLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-black" />
                 <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
@@ -2524,10 +2600,10 @@ export default function RegwellDashboard() {
               <div className="flex items-center justify-center h-full text-xs text-gray-400 italic">
                 No active document resource selected.
               </div>
-            )}
-          </div>
+            )} */}
+          {/* </div>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
     </div>
   );
 }
