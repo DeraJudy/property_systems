@@ -43,7 +43,7 @@
 //       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
 //       { title: "Users", url: "/users", icon: Users },
 //       { title: "Properties", url: "/properties", icon: Home },
-//       { title: "Service Users", url: "/service-users", icon: UserCircle },     
+//       { title: "Service Users", url: "/service-users", icon: UserCircle },
 //       { title: "Safer Recruitment", url: "/hrList", icon: UserCog },
 //       { title: "Repository", url: "/repository", icon: FileArchiveIcon },
 //       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
@@ -153,8 +153,6 @@
 //   );
 // }
 
-
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -171,10 +169,10 @@ import {
   ShieldCheck,
   Link2,
   Mailbox,
-  FileArchiveIcon, 
-  HardDriveUpload, 
-  DownloadCloud, 
-  ClipboardCheck
+  FileArchiveIcon,
+  HardDriveUpload,
+  DownloadCloud,
+  ClipboardCheck,
 } from "lucide-react";
 // 1. Import your custom hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -186,7 +184,7 @@ const navSections = [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
       { title: "Users", url: "/users", icon: Users },
       { title: "Properties", url: "/properties", icon: Home },
-      { title: "Service Users", url: "/service-users", icon: UserCircle },     
+      { title: "Service Users", url: "/service-users", icon: UserCircle },
       { title: "Safer Recruitment", url: "/hrList", icon: UserCog },
       { title: "Repository", url: "/repository", icon: FileArchiveIcon },
       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
@@ -196,7 +194,11 @@ const navSections = [
       { title: "Compliance", url: "/compliance", icon: Shield },
       { title: "Employee Inbox", url: "/employee-inbox", icon: Mailbox },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Shield },
-      { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck}
+      {
+        title: "Compliance Audit",
+        url: "/compliance-audit",
+        icon: ClipboardCheck,
+      },
     ],
   },
 ];
@@ -218,25 +220,48 @@ export default function DashboardShell({ children }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#FFFDD0]">
-      {/* Desktop Sidebar (This component filters internally) */}
-      <Sidebar />
+    // <div className="flex min-h-screen bg-[#FFFDD0]">
+    //   {/* Desktop Sidebar (This component filters internally) */}
+    //   <Sidebar />
 
-      {/* 4. Pass the hasAccess filtering logic down to your MobileSidebar */}
-      <MobileSidebar
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-        navSections={navSections}
-        setSidebarOpen={setSidebarOpen}
-        hasAccess={hasAccess} 
-      />
+    //   {/* 4. Pass the hasAccess filtering logic down to your MobileSidebar */}
+    //   <MobileSidebar
+    //     open={sidebarOpen}
+    //     setOpen={setSidebarOpen}
+    //     navSections={navSections}
+    //     setSidebarOpen={setSidebarOpen}
+    //     hasAccess={hasAccess}
+    //   />
 
-      <div className="flex flex-1 flex-col">
-        <Header setSidebarOpen={setSidebarOpen} />
+    //   <div className="flex flex-1 flex-col">
+    //     <Header setSidebarOpen={setSidebarOpen} />
 
-        <main className="flex-1 p-6">
-          {children}
-        </main>
+    //     <main className="flex-1 p-6">
+    //       {children}
+    //     </main>
+    //   </div>
+    // </div>
+
+    <div className="flex flex-col min-h-screen">
+      {/* 1. Header sits at the absolute top of the page layout */}
+      {/* <Header setSidebarOpen={setSidebarOpen} /> */}
+
+      {/* 2. Horizontal wrapper container for everything below the Header */}
+      <div className="flex flex-1">
+        {/* Permanent Sidebar on large screens, now sitting cleanly under the Header */}
+        <Sidebar />
+
+        {/* Mobile Sidebar overlay portal */}
+        <MobileSidebar
+          open={sidebarOpen}
+          setOpen={setSidebarOpen}
+          navSections={navSections}
+          setSidebarOpen={setSidebarOpen}
+          hasAccess={hasAccess}
+        />
+
+        {/* 3. Main Content Area takes up the remaining workspace */}
+        <main className="flex-1 p-6">{children}</main>
       </div>
     </div>
   );

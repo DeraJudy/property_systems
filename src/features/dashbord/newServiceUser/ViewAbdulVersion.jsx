@@ -1789,7 +1789,8 @@ export default function RegwellDashboard() {
                             value={String(tab.id)}
                             className="h-auto p-5 rounded-xl border border-white/10
                             bg-[#0a0a0a] flex flex-col items-center justify-center
-                            gap-3 text-center text-white data-[state=active]:bg-[#3F7A69] data-[state=active]:text-white"
+                            gap-3 text-center text-white data-[state=active]:bg-[#3F7A69] 
+                            data-[state=active]:text-white hover:text-[#3F7A69] "
                           >
                             <Icon className="h-5 w-5" />
                             <div>
@@ -1804,12 +1805,12 @@ export default function RegwellDashboard() {
                   {/* =======================
                       SEPARATOR
                   ======================= */}
-                  <div className="my-48 border-t border-white/10" />
+                  <div className="my-80 md:my-48 border-t border-white/10" />
 
                   {/* =======================
                       CONTENT SECTION (BOTTOM)
                   ======================= */}
-                  <div className="bg-[#F2ECDC] p-6 min-h-125 ">
+                  <div className="bg-[#F2ECDC] p-6 mt-20 lg:mt-0 min-h-125 ">
                     <div className="mb-6">
                       <p className="text-xs uppercase tracking-widest text-[#3F7A69]">
                         {activeTabMeta.label}
