@@ -261,7 +261,7 @@ export default function DashboardShell({ children }) {
         />
 
         {/* 3. Main Content Area takes up the remaining workspace */}
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1">{children}</main>
       </div>
     </div>
   );

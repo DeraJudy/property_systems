@@ -25,7 +25,7 @@ import {
   ArrowLeft,
   Users,
   Video,
-  ImageIcon, 
+  ImageIcon,
   Download,
   ShieldAlert,
   Plus,
@@ -60,14 +60,13 @@ import Support_Planning from "@/components/service_user_profile/Support_Planning
 import { supabase } from "@/lib/supabase";
 import AdditionalDocumentsTab from "@/components/service_user_profile/AdditionalDocumentTab";
 import OutcomeContainer from "@/components/service_user_profile/Outcomes";
-import IdentityStatusSection from "@/components/service_user_profile/Identity_Status"
-import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing"
+import IdentityStatusSection from "@/components/service_user_profile/Identity_Status";
+import HealthWellbeingSection from "@/components/service_user_profile/Health_Wellbeing";
 import ProfessionalFeedbackContainer from "@/components/service_user_profile/ProfessionalFeedback";
 import EducationWorkContainer from "@/components/service_user_profile/Education_Work";
 import IndependenceMoneySection from "@/components/service_user_profile/IndependenceMoney";
 import SafeguardingContainer from "@/components/service_user_profile/Safeguarding";
 import AccommodationSectionContainer from "@/components/service_user_profile/Accommodation_Rights";
-
 
 // const supabase = createClient();
 
@@ -533,62 +532,62 @@ export default function RegwellDashboard() {
   // };
 
   const handleFileUpload = async (e, type) => {
-  const file = e.target.files[0];
-  if (!file) return;
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const isDoc = type === "about_file";
-  const isProfile = type === "profile_image";
+    const isDoc = type === "about_file";
+    const isProfile = type === "profile_image";
 
-  // 1. Align loading states with your JSX conditions
-  if (isDoc) setIsUploadingDoc(true);
-  if (isProfile) setIsUploadingImage(true); // Matches your JSX condition: isUploadingImage
+    // 1. Align loading states with your JSX conditions
+    if (isDoc) setIsUploadingDoc(true);
+    if (isProfile) setIsUploadingImage(true); // Matches your JSX condition: isUploadingImage
 
-  try {
-    // 2. Generate Path: UUID / category / timestamp_filename
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Date.now()}_${type}.${fileExt}`;
-    const filePath = `${id}/${type}/${fileName}`;
+    try {
+      // 2. Generate Path: UUID / category / timestamp_filename
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Date.now()}_${type}.${fileExt}`;
+      const filePath = `${id}/${type}/${fileName}`;
 
-    // 3. Upload to Storage
-    const { error: uploadError } = await supabase.storage
-      .from("service-user-intake-docs")
-      .upload(filePath, file);
+      // 3. Upload to Storage
+      const { error: uploadError } = await supabase.storage
+        .from("service-user-intake-docs")
+        .upload(filePath, file);
 
-    if (uploadError) throw uploadError;
+      if (uploadError) throw uploadError;
 
-    // 4. Get Public URL
-    const { data: urlData } = supabase.storage
-      .from("service-user-intake-docs")
-      .getPublicUrl(filePath);
+      // 4. Get Public URL
+      const { data: urlData } = supabase.storage
+        .from("service-user-intake-docs")
+        .getPublicUrl(filePath);
 
-    // 5. Update Database column maps
-    const dbField = isProfile ? "profile_image_url" : "about_file_url";
+      // 5. Update Database column maps
+      const dbField = isProfile ? "profile_image_url" : "about_file_url";
 
-    const { error: dbError } = await supabase
-      .from("service_user_intake")
-      .update({ [dbField]: urlData.publicUrl })
-      .eq("id", id);
+      const { error: dbError } = await supabase
+        .from("service_user_intake")
+        .update({ [dbField]: urlData.publicUrl })
+        .eq("id", id);
 
-    if (dbError) throw dbError;
+      if (dbError) throw dbError;
 
-    // 6. Update Local State smoothly
-    setUserData((prev) => ({ 
-      ...prev, 
-      [dbField]: urlData.publicUrl 
-    }));
-    
-    toast.success(
-      `${isProfile ? "Profile photo" : "About document"} updated!`
-    );
-  } catch (error) {
-    console.error("Upload Error:", error);
-    toast.error("Upload failed: " + error.message);
-  } finally {
-    // 7. Clean up individual states cleanly
-    if (isDoc) setIsUploadingDoc(false);
-    if (isProfile) setIsUploadingImage(false); // Shuts down the local loader loop inside the circle
-  }
-};
+      // 6. Update Local State smoothly
+      setUserData((prev) => ({
+        ...prev,
+        [dbField]: urlData.publicUrl,
+      }));
+
+      toast.success(
+        `${isProfile ? "Profile photo" : "About document"} updated!`,
+      );
+    } catch (error) {
+      console.error("Upload Error:", error);
+      toast.error("Upload failed: " + error.message);
+    } finally {
+      // 7. Clean up individual states cleanly
+      if (isDoc) setIsUploadingDoc(false);
+      if (isProfile) setIsUploadingImage(false); // Shuts down the local loader loop inside the circle
+    }
+  };
 
   const handleKWSFileUpload = async (e, type) => {
     const file = e.target.files[0];
@@ -1360,70 +1359,77 @@ export default function RegwellDashboard() {
   // };
 
   const handleDeleteItem = async (field, docToDelete) => {
-  try {
-    const bucketName = "service-user-intake-docs";
+    try {
+      const bucketName = "service-user-intake-docs";
 
-    // 1. Safely extract file path
-    let filePath = docToDelete?.file_path || docToDelete?.path;
+      // 1. Safely extract file path
+      let filePath = docToDelete?.file_path || docToDelete?.path;
 
-    // Fix for profile image URL string parsing
-    if (!filePath && field === "profile_image_url" && userData?.profile_image_url) {
-      const url = userData.profile_image_url;
-      
-      // Look for the bucket name in the URL and grab everything after it
-      const bucketSearchStr = `/${bucketName}/`;
-      if (url.includes(bucketSearchStr)) {
-        filePath = url.split(bucketSearchStr)[1];
+      // Fix for profile image URL string parsing
+      if (
+        !filePath &&
+        field === "profile_image_url" &&
+        userData?.profile_image_url
+      ) {
+        const url = userData.profile_image_url;
+
+        // Look for the bucket name in the URL and grab everything after it
+        const bucketSearchStr = `/${bucketName}/`;
+        if (url.includes(bucketSearchStr)) {
+          filePath = url.split(bucketSearchStr)[1];
+        } else {
+          // Fallback split if URL format differs slightly
+          filePath =
+            url
+              .split("/storage/v1/object/public/")[1]
+              ?.replace(`${bucketName}/`, "") || url;
+        }
+      }
+
+      // Debugging point: Make sure this logs exactly: "userId/profile_image/filename.jpg"
+      console.log("Attempting to delete from storage:", filePath);
+
+      if (filePath) {
+        const { error: storageError } = await supabase.storage
+          .from(bucketName)
+          .remove([filePath]); // Needs array format: ['folder/subfolder/file.png']
+
+        if (storageError) {
+          console.error("Supabase Storage Deletion Error:", storageError);
+          toast.error(`Storage error: ${storageError.message}`);
+          return; // Stop here if storage fails so state doesn't get out of sync
+        }
+      }
+
+      // 2. Update the Database
+      let updatedData;
+      if (field === "independence_passport" || field === "profile_image_url") {
+        updatedData = null;
       } else {
-        // Fallback split if URL format differs slightly
-        filePath = url.split('/storage/v1/object/public/')[1]?.replace(`${bucketName}/`, '') || url;
+        updatedData = Array.isArray(userData?.[field])
+          ? userData[field].filter((item) => item?.file_path !== filePath)
+          : [];
       }
+
+      const { error: dbError } = await supabase
+        .from("service_user_intake")
+        .update({ [field]: updatedData })
+        .eq("id", id);
+
+      if (dbError) throw dbError;
+
+      // 3. Update Local State
+      setUserData((prev) => ({
+        ...prev,
+        [field]: updatedData,
+      }));
+
+      toast.success("Profile image deleted successfully");
+    } catch (err) {
+      console.error("Delete operation failed:", err);
+      toast.error("Failed to delete the item");
     }
-
-    // Debugging point: Make sure this logs exactly: "userId/profile_image/filename.jpg"
-    console.log("Attempting to delete from storage:", filePath);
-
-    if (filePath) {
-      const { error: storageError } = await supabase.storage
-        .from(bucketName)
-        .remove([filePath]); // Needs array format: ['folder/subfolder/file.png']
-
-      if (storageError) {
-        console.error("Supabase Storage Deletion Error:", storageError);
-        toast.error(`Storage error: ${storageError.message}`);
-        return; // Stop here if storage fails so state doesn't get out of sync
-      }
-    }
-
-    // 2. Update the Database
-    let updatedData;
-    if (field === "independence_passport" || field === "profile_image_url") {
-      updatedData = null; 
-    } else {
-      updatedData = Array.isArray(userData?.[field]) 
-        ? userData[field].filter((item) => item?.file_path !== filePath)
-        : [];
-    }
-
-    const { error: dbError } = await supabase
-      .from("service_user_intake")
-      .update({ [field]: updatedData })
-      .eq("id", id);
-
-    if (dbError) throw dbError;
-
-    // 3. Update Local State
-    setUserData((prev) => ({
-      ...prev,
-      [field]: updatedData,
-    }));
-
-    toast.success("Profile image deleted successfully");
-  } catch (err) {
-    console.error("Delete operation failed:", err);
-    toast.error("Failed to delete the item");
-  }
-};
+  };
 
   // --- Add this near your other delete functions (approx. line 270) ---
   const handleConfirmDeleteAll = async () => {
@@ -1494,7 +1500,7 @@ export default function RegwellDashboard() {
   // };
 
   // --- Helper: Document Link Card ---
-  
+
   const openDocument = (url) => {
     if (!url) return;
 
@@ -1509,7 +1515,7 @@ export default function RegwellDashboard() {
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
-        url
+        url,
       )}`;
     }
 
@@ -1642,7 +1648,7 @@ export default function RegwellDashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center rounded-4xl bg-[#060606]">
+      <div className="h-screen flex items-center justify-center rounded-4xl">
         <Loader2 className="animate-spin text-white" size={40} />
       </div>
     );
@@ -1651,113 +1657,114 @@ export default function RegwellDashboard() {
   return (
     <div className="min-h-screen text-[#F4EFE0] py-6 ">
       <div className="mx-auto max-w-7xl">
-        <div className="overflow-hidden rounded-4xl border border-white/10 bg-[#060606] 
-        shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-          <div className="bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)] p-6 sm:p-8">
-  <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-    <div className="space-y-4 w-full">
-      {/* Navigation and Action Bar */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 pb-2">
-        <Button
-          variant="ghost"
-          onClick={() => router.push(backUrl)}
-          className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto 
-          justify-center sm:justify-start"
+        <div
+          className="overflow-hidden rounded-4xl "
         >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
-        </Button>
-        <Link
-          href={`/service-users/${id}/edit`}
-          className="w-full sm:w-auto"
-        >
-          <Button
-            variant="outline"
-            className="border-white/20 text-white bg-transparent hover:bg-white 
+          <div className=" p-6 sm:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="space-y-4 w-full">
+                {/* Navigation and Action Bar */}
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 
+                sm:gap-4 pb-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => router.push(backUrl)}
+                    className="text-slate-300 hover:text-white hover:bg-white/10 w-full 
+                    sm:w-auto justify-center sm:justify-start"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+                  </Button>
+                  <Link
+                    href={`/service-users/${id}/edit`}
+                    className="w-full sm:w-auto"
+                  >
+                    <Button
+                      variant="outline"
+                      className="border-white/20 text-white bg-transparent hover:bg-white 
             hover:text-black w-full sm:w-auto justify-center transition-colors"
-          >
-            <Edit className="mr-2 h-4 w-4" /> Edit Profile
-          </Button>
-        </Link>
-      </div>
+                    >
+                      <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                    </Button>
+                  </Link>
+                </div>
 
-      {/* Main Profile Info Row */}
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-        
-        {/* Profile Image Section */}
-        <div className="relative group shrink-0">
-          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner relative">
-            {isUploadingImage ? (
-      /* Loading State inside the circle */
-      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
-        <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
-        <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
-          Uploading
-        </span>
-      </div>
-    ) : userData?.profile_image_url ? (
-      /* Image View State */
-      <img
-        src={userData.profile_image_url}
-        alt={userData?.service_user_name || "Profile"}
-        className="h-full w-full object-cover"
-      />
-    ) : (
-      /* Empty / Upload Trigger State */
-      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400 group-hover:bg-slate-700 transition-colors cursor-pointer relative">
-        <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 mb-0.5" />
-        <span className="text-[8px] font-bold uppercase tracking-tighter">
-          No Photo
-        </span>
-        {/* Hidden Input for fancy upload triggering */}
-        <input
-          type="file"
-          accept="image/*"
-          className="absolute inset-0 opacity-0 cursor-pointer"
-          onChange={(e) => handleFileUpload(e, "profile_image")}
-        />
-      </div>
-    )}
-          </div>
-
-          {/* Delete Action Button (Only show if not loading and image exists) */}
-  {!isUploadingImage && userData?.profile_image_url && (
-    <button
-      onClick={() => handleDeleteItem("profile_image_url")}
-      className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 hover:bg-red-600 transition-colors"
-    >
-      <Trash2 size={12} />
-    </button>
-  )}
-</div>
-
-        {/* Text Details */}
-        <div className="space-y-1">
-          <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
-            Service user profile
-          </p>
-
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-            {userData?.service_user_name || "Reaper Mills Bloodthorn"}
-          </h1>
-
-          <p className="max-w-2xl text-sm text-slate-300">
-            {userData?.property_name || "Standalone flat, Peterborough"}
-          </p>
+                {/* Main Profile Info Row */}
+                <div className="flex flex-col mt-14 items-center justify-center text-center gap-4 w-full">
+  {/* Profile Image Section */}
+  <div className="relative group shrink-0 mx-auto">
+    <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border 
+    border-white/10 bg-slate-800 flex items-center justify-center 
+    overflow-hidden shadow-inner relative mx-auto">
+      {isUploadingImage ? (
+        /* Loading State inside the circle */
+        <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
+          <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
+          <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
+            Uploading
+          </span>
         </div>
-      </div>
-
+      ) : userData?.profile_image_url ? (
+        /* Image View State */
+        <img
+          src={userData.profile_image_url}
+          alt={userData?.service_user_name || "Profile"}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        /* Empty / Upload Trigger State */
+        <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400 group-hover:bg-slate-700 transition-colors cursor-pointer relative">
+          <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 mb-0.5" />
+          <span className="text-[8px] font-bold uppercase tracking-tighter">
+            No Photo
+          </span>
+          {/* Hidden Input for fancy upload triggering */}
+          <input
+            type="file"
+            accept="image/*"
+            className="absolute inset-0 opacity-0 cursor-pointer"
+            onChange={(e) =>
+              handleFileUpload(e, "profile_image")
+            }
+          />
+        </div>
+      )}
     </div>
+
+    {/* Delete Action Button (Only show if not loading and image exists) */}
+    {!isUploadingImage && userData?.profile_image_url && (
+      <button
+        onClick={() => handleDeleteItem("profile_image_url")}
+        className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 hover:bg-red-600 transition-colors"
+      >
+        <Trash2 size={12} />
+      </button>
+    )}
+  </div>
+
+  {/* Text Details */}
+  <div className="space-y-1 flex flex-col items-center justify-center text-center w-full">
+    <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
+      Service user profile
+    </p>
+
+    <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white max-w-xl">
+      {userData?.service_user_name || "Reaper Mills Bloodthorn"}
+    </h1>
+
+    <p className="max-w-2xl text-sm text-slate-300">
+      {userData?.property_name || "Standalone flat, Peterborough"}
+    </p>
   </div>
 </div>
+              </div>
+            </div>
+          </div>
 
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
-            <div
-              className="rounded-4xl border border-white/10 bg-[#111]"
-            >
+            <div className="rounded-4xl border border-white/10 bg-[#111]">
               <div className="">
-
                 <div className="p-4 sm:p-6">
-                    <h2
+                  <h2
                     className="text-base font-semibold uppercase tracking-[0.35em] 
                   text-slate-400"
                   >
@@ -1833,8 +1840,8 @@ export default function RegwellDashboard() {
 
                     <TabsContent value="1">
                       <Support_Planning
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
@@ -1880,71 +1887,70 @@ export default function RegwellDashboard() {
 
                     <TabsContent value="4">
                       <OutcomeContainer
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
-
                     </TabsContent>
 
                     <TabsContent value="5">
-                      <IdentityStatusSection 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <IdentityStatusSection
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="6">
                       <HealthWellbeingSection
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="7">
-                      <EducationWorkContainer 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <EducationWorkContainer
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="8">
-                      <IndependenceMoneySection 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <IndependenceMoneySection
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="9">
-                      <SafeguardingContainer 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <SafeguardingContainer
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="10">
-                      <AccommodationSectionContainer 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <AccommodationSectionContainer
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="11">
-                      <ProfessionalFeedbackContainer 
-                        initialUserData={userData} 
-                        serviceUserId={id} 
+                      <ProfessionalFeedbackContainer
+                        initialUserData={userData}
+                        serviceUserId={id}
                         onOpenDocument={openDocument}
                       />
                     </TabsContent>
 
                     <TabsContent value="12">
-                      <AdditionalDocumentsTab 
+                      <AdditionalDocumentsTab
                         userData={userData}
                         setUploadTargetField={setUploadTargetField}
                         setIsUploadModalsOpen={setIsUploadModalsOpen}
@@ -1953,17 +1959,13 @@ export default function RegwellDashboard() {
                       />
                     </TabsContent>
 
-
-
                     {/* =======================
                         DOCUMENT PREVIEW
                     ======================= */}
 
                     {previewCtx.url && (
                       <div className="mt-8 border rounded-lg overflow-hidden bg-white shadow-sm">
-
                         <div className="flex items-center justify-between px-4 py-3 border-b bg-[#f7f2e9]">
-
                           <h3 className="text-sm font-bold uppercase tracking-wider">
                             Document Preview
                           </h3>
@@ -1974,11 +1976,9 @@ export default function RegwellDashboard() {
                           >
                             Close
                           </button>
-
                         </div>
 
                         <div className="relative h-175 bg-zinc-100">
-
                           {isIframeLoading && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-20 gap-3">
                               <Loader2 className="h-8 w-8 animate-spin" />
@@ -1994,9 +1994,7 @@ export default function RegwellDashboard() {
                             title="Document Preview"
                             onLoad={() => setIsIframeLoading(false)}
                           />
-
                         </div>
-
                       </div>
                     )}
                   </div>
@@ -2753,8 +2751,8 @@ export default function RegwellDashboard() {
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 w-full h-full bg-zinc-100 relative"> */}
-            {/* Loading Indicator Overlay */}
-            {/* {isIframeLoading && (
+      {/* Loading Indicator Overlay */}
+      {/* {isIframeLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-black" />
                 <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
@@ -2775,7 +2773,7 @@ export default function RegwellDashboard() {
                 No active document resource selected.
               </div>
             )} */}
-          {/* </div>
+      {/* </div>
         </DialogContent>
       </Dialog> */}
     </div>

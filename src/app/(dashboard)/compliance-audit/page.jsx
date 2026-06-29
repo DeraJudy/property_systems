@@ -326,7 +326,7 @@ const ComplianceAuditPage = () => {
   const handleNotImplemented = (label) => toast.success(`${label} — saved`);
 
   return (
-    <main>
+    <main className="p-6">
       <PageBanner
         title="Compliance Audit"
         subtitle="Conduct internal audits, manage findings, track remediation, and demonstrate continuous compliance readiness."
@@ -647,7 +647,7 @@ const ComplianceAuditPage = () => {
                     Recent Activity
                   </h3>
                 </div>
-                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-55 overflow-y-auto pr-1">
                   {activity.map((a) => (
                     <div key={a.id} className="flex gap-3 text-sm">
                       <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-foreground" />

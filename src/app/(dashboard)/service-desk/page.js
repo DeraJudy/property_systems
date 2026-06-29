@@ -2925,7 +2925,7 @@ const ServiceDeskPage = () => {
   }
 
   return (
-    <div>
+    <div className="p-6">
       <PageBanner
         title="Service Desk"
         subtitle="Assign tasks, track progress, hit deadlines"

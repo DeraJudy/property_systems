@@ -41,7 +41,7 @@ export default function CEOTab() {
   }, [status]);
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden p-6">
       <PageBanner title="CEO Inbox" subtitle="Executive Control Center" category="ceo" />
 
       {/* Main Content Area */}
