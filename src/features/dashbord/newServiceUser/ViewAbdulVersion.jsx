@@ -1473,7 +1473,7 @@ export default function RegwellDashboard() {
       setIsDeleting(false);
     }
   };
-
+  
   const openDocument = (url) => {
     if (!url) return;
 
@@ -1503,6 +1503,7 @@ export default function RegwellDashboard() {
     setPreviewCtx({ url: "" });
     setIsIframeLoading(false);
   };
+
 
   const DocCard = ({ title, url, onDelete }) => {
     if (!url) return null;
@@ -1668,48 +1669,48 @@ export default function RegwellDashboard() {
         <div className="relative group shrink-0">
           <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner relative">
             {isUploadingImage ? (
-            /* Loading State inside the circle */
-            <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
-              <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
-              <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
-                Uploading
-              </span>
-            </div>
-          ) : userData?.profile_image_url ? (
-            /* Image View State */
-            <img
-              src={userData.profile_image_url}
-              alt={userData?.service_user_name || "Profile"}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            /* Empty / Upload Trigger State */
-            <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400 group-hover:bg-slate-700 transition-colors cursor-pointer relative">
-              <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 mb-0.5" />
-              <span className="text-[8px] font-bold uppercase tracking-tighter">
-                No Photo
-              </span>
-              {/* Hidden Input for fancy upload triggering */}
-              <input
-                type="file"
-                accept="image/*"
-                className="absolute inset-0 opacity-0 cursor-pointer"
-                onChange={(e) => handleFileUpload(e, "profile_image")}
-              />
-            </div>
-          )}
+      /* Loading State inside the circle */
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
+        <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
+        <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
+          Uploading
+        </span>
+      </div>
+    ) : userData?.profile_image_url ? (
+      /* Image View State */
+      <img
+        src={userData.profile_image_url}
+        alt={userData?.service_user_name || "Profile"}
+        className="h-full w-full object-cover"
+      />
+    ) : (
+      /* Empty / Upload Trigger State */
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400 group-hover:bg-slate-700 transition-colors cursor-pointer relative">
+        <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 mb-0.5" />
+        <span className="text-[8px] font-bold uppercase tracking-tighter">
+          No Photo
+        </span>
+        {/* Hidden Input for fancy upload triggering */}
+        <input
+          type="file"
+          accept="image/*"
+          className="absolute inset-0 opacity-0 cursor-pointer"
+          onChange={(e) => handleFileUpload(e, "profile_image")}
+        />
+      </div>
+    )}
           </div>
 
           {/* Delete Action Button (Only show if not loading and image exists) */}
-          {!isUploadingImage && userData?.profile_image_url && (
-            <button
-              onClick={() => handleDeleteItem("profile_image_url")}
-              className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 hover:bg-red-600 transition-colors"
-            >
-              <Trash2 size={12} />
-            </button>
-          )}
-        </div>
+  {!isUploadingImage && userData?.profile_image_url && (
+    <button
+      onClick={() => handleDeleteItem("profile_image_url")}
+      className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 hover:bg-red-600 transition-colors"
+    >
+      <Trash2 size={12} />
+    </button>
+  )}
+</div>
 
         {/* Text Details */}
         <div className="space-y-1">
@@ -1934,7 +1935,16 @@ export default function RegwellDashboard() {
                       />
                     </TabsContent>
 
+
+
+                    {/* =======================
+                        DOCUMENT PREVIEW
+                    ======================= */}
+
                     {previewCtx.url && (
+                      // <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center">
+
+                      //   <div className="relative w-[95vw] h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
                       <div
                         className="fixed inset-0 z-50 bg-[#111b21] backdrop-blur-sm flex items-center justify-center"
                         onClick={closePreview}
@@ -1946,7 +1956,15 @@ export default function RegwellDashboard() {
                           {/* Header */}
                           <div className="h-14 px-5 border-b flex items-center justify-between bg-dark-50 text-white">
 
-                            
+                            <div>
+                              {/* <h3 className="font-semibold text-sm text-white/80">
+                                Document Preview
+                              </h3> */}
+
+                              {/* <p className="text-xs text-white/80">
+                                Secure document viewer
+                              </p> */}
+                            </div>
 
                             <div className="flex items-center gap-2">
 
