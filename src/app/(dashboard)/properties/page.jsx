@@ -4,7 +4,6 @@ import PropertiesTable from "@/features/dashbord/PropertiesTable";
 
 
 
-
 export default function PropertiesPage() {
   return (
     <div className="space-y-6">
