@@ -1624,7 +1624,7 @@ export default function RegwellDashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center rounded-4xl bg-[#060606]">
+      <div className="h-screen flex items-center justify-center rounded-4xl">
         <Loader2 className="animate-spin text-white" size={40} />
       </div>
     );
@@ -1633,28 +1633,28 @@ export default function RegwellDashboard() {
   return (
     <div className="min-h-screen text-[#F4EFE0] py-6 ">
       <div className="mx-auto max-w-7xl">
-        <div className="overflow-hidden rounded-4xl border border-white/10 bg-[#060606] 
-        shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-          <div className="bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_40%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)] p-6 sm:p-8">
-  <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-    <div className="space-y-4 w-full">
-      {/* Navigation and Action Bar */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 pb-2">
-        <Button
-          variant="ghost"
-          onClick={() => router.push(backUrl)}
-          className="text-slate-300 hover:text-white hover:bg-white/10 w-full sm:w-auto 
-          justify-center sm:justify-start"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
-        </Button>
-        <Link
-          href={`/service-users/${id}/edit`}
-          className="w-full sm:w-auto"
-        >
-          <Button
-            variant="outline"
-            className="border-white/20 text-white bg-transparent hover:bg-white 
+        <div className="overflow-hidden rounded-4xl">
+          <div className=" p-6 sm:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="space-y-4 w-full">
+                {/* Navigation and Action Bar */}
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 
+                sm:gap-4 pb-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => router.push(backUrl)}
+                    className="text-slate-300 hover:text-white hover:bg-white/10 w-full 
+                    sm:w-auto justify-center sm:justify-start"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+                  </Button>
+                  <Link
+                    href={`/service-users/${id}/edit`}
+                    className="w-full sm:w-auto"
+                  >
+                    <Button
+                      variant="outline"
+                      className="border-white/20 text-white bg-transparent hover:bg-white 
             hover:text-black w-full sm:w-auto justify-center transition-colors"
           >
             <Edit className="mr-2 h-4 w-4" /> Edit Profile
@@ -1662,26 +1662,26 @@ export default function RegwellDashboard() {
         </Link>
       </div>
 
-      {/* Main Profile Info Row */}
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-        
-        {/* Profile Image Section */}
-        <div className="relative group shrink-0">
-          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border border-white/10 bg-slate-800 flex items-center justify-center overflow-hidden shadow-inner relative">
-            {isUploadingImage ? (
-      /* Loading State inside the circle */
-      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
-        <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
-        <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
-          Uploading
-        </span>
-      </div>
-    ) : userData?.profile_image_url ? (
-      /* Image View State */
-      <img
-        src={userData.profile_image_url}
-        alt={userData?.service_user_name || "Profile"}
-        className="h-full w-full object-cover"
+       <div className="flex flex-col mt-14 items-center justify-center text-center gap-4 w-full">
+  {/* Profile Image Section */}
+  <div className="relative group shrink-0 mx-auto">
+    <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full border 
+    border-white/10 bg-slate-800 flex items-center justify-center 
+    overflow-hidden shadow-inner relative mx-auto">
+      {isUploadingImage ? (
+        /* Loading State inside the circle */
+        <div className="flex flex-col items-center justify-center w-full h-full bg-slate-800 text-slate-400">
+          <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-sky-500" />
+          <span className="text-[8px] font-medium uppercase tracking-tighter mt-1">
+            Uploading
+          </span>
+        </div>
+      ) : userData?.profile_image_url ? (
+        /* Image View State */
+        <img
+          src={userData.profile_image_url}
+          alt={userData?.service_user_name || "Profile"}
+          className="h-full w-full object-cover"
       />
     ) : (
       /* Empty / Upload Trigger State */
