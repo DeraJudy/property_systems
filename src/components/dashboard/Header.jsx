@@ -55,58 +55,132 @@ export default function Header({ setSidebarOpen }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-foreground px-6">
+  //   <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-foreground px-6">
+  //     <Button
+  //       variant="ghost"
+  //       size="icon"
+  //       className="lg:hidden"
+  //       onClick={() => setSidebarOpen(true)}
+  //     >
+  //       <Menu className="h-5 w-5" />
+  //     </Button>
+
+  //     <div className="flex-1" />
+
+  //     <DropdownMenu>
+  //   <DropdownMenuTrigger className="focus:outline-none ml-4">
+  //     {avatar ? (
+  //       <div className="relative h-8 w-8 transition-transform hover:scale-105">
+  //         <Image
+  //           src={avatar}
+  //           alt="Profile"
+  //           fill
+  //           className="rounded-full object-cover border border-border"
+  //         />
+  //       </div>
+  //     ) : (
+  //       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-xs font-medium 
+  //       text-foreground transition-transform hover:scale-105">
+  //         {initials || "U"}
+  //       </div>
+  //     )}
+  //   </DropdownMenuTrigger>
+
+  //   <DropdownMenuContent align="end" className="w-48 bg-popover border-border">
+  //     <DropdownMenuLabel className="text-foreground font-medium">My account</DropdownMenuLabel>
+  //     <DropdownMenuSeparator className="bg-border" />
+
+  //     <Link href="/profile">
+  //       <DropdownMenuItem className="cursor-pointer text-foreground hover:bg-accent">
+  //          <User className="mr-2 h-4 w-4" />
+  //         <span>Profile</span>
+  //       </DropdownMenuItem>
+  //     </Link>
+
+  //     <DropdownMenuSeparator className="bg-border" />
+
+  //     <Link href="/logout">
+  //       <DropdownMenuItem className="cursor-pointer text-foreground focus:text-foreground focus:bg-accent">
+  //         <LogOut className="mr-2 h-4 w-4" />
+  //         <span>Sign out</span>
+  //       </DropdownMenuItem>
+  //     </Link>
+  //   </DropdownMenuContent>
+  // </DropdownMenu>
+  //   </header>
+
+
+
+
+  <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-sidebar px-6">
+      {/* Mobile Menu Trigger Button */}
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
+        className="lg:hidden mr-2"
         onClick={() => setSidebarOpen(true)}
+        style={{ color: "var(--new-green)" }}
       >
         <Menu className="h-5 w-5" />
       </Button>
 
+      {/* Logo Header - Integrated from Sidebar block */}
+      <div className="flex h-16 items-center shrink-0">
+        <div className="flex items-center gap-2 overflow-hidden">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sidebar-foreground/60">
+            <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
+          </div>
+          <Link href="/">
+            <h2 className="text-xl px-5 font-bold tracking-tight text-sidebar-foreground whitespace-nowrap 
+            transition-all duration-300">Regwell</h2>
+          </Link>
+        </div>
+      </div>
+
+      {/* Spacer pushing user menu to the far right */}
       <div className="flex-1" />
 
+      {/* User Profile Dropdown Menu */}
       <DropdownMenu>
-    <DropdownMenuTrigger className="focus:outline-none ml-4">
-      {avatar ? (
-        <div className="relative h-8 w-8 transition-transform hover:scale-105">
-          <Image
-            src={avatar}
-            alt="Profile"
-            fill
-            className="rounded-full object-cover border border-border"
-          />
-        </div>
-      ) : (
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-xs font-medium 
-        text-foreground transition-transform hover:scale-105">
-          {initials || "U"}
-        </div>
-      )}
-    </DropdownMenuTrigger>
+        <DropdownMenuTrigger className="focus:outline-none ml-4">
+          {avatar ? (
+            <div className="relative h-8 w-8 transition-transform hover:scale-105">
+              <Image
+                src={avatar}
+                alt="Profile"
+                fill
+                className="rounded-full object-cover border border-border"
+              />
+            </div>
+          ) : (
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-xs font-medium 
+            text-foreground transition-transform hover:scale-105">
+              {initials || "U"}
+            </div>
+          )}
+        </DropdownMenuTrigger>
 
-    <DropdownMenuContent align="end" className="w-48 bg-popover border-border">
-      <DropdownMenuLabel className="text-foreground font-medium">My account</DropdownMenuLabel>
-      <DropdownMenuSeparator className="bg-border" />
+        <DropdownMenuContent align="end" className="w-48 bg-popover border-border">
+          <DropdownMenuLabel className="text-foreground font-medium">My account</DropdownMenuLabel>
+          <DropdownMenuSeparator className="bg-border" />
 
-      <Link href="/profile">
-        <DropdownMenuItem className="cursor-pointer text-foreground hover:bg-accent">
-           <User className="mr-2 h-4 w-4" />
-          <span>Profile</span>
-        </DropdownMenuItem>
-      </Link>
+          <Link href="/profile">
+            <DropdownMenuItem className="cursor-pointer text-foreground hover:bg-accent">
+               <User className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </DropdownMenuItem>
+          </Link>
 
-      <DropdownMenuSeparator className="bg-border" />
+          <DropdownMenuSeparator className="bg-border" />
 
-      <Link href="/logout">
-        <DropdownMenuItem className="cursor-pointer text-foreground focus:text-foreground focus:bg-accent">
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Sign out</span>
-        </DropdownMenuItem>
-      </Link>
-    </DropdownMenuContent>
-  </DropdownMenu>
+          <Link href="/logout">
+            <DropdownMenuItem className="cursor-pointer text-foreground focus:text-foreground focus:bg-accent">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Sign out</span>
+            </DropdownMenuItem>
+          </Link>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }

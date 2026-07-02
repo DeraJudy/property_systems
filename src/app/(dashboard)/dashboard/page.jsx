@@ -57,7 +57,7 @@ const StatCard = ({ title, value, icon: Icon, trend }) => (
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8 p-10">
       {/* Header Section */}
       <PageBanner 
         title="Dashboard" 

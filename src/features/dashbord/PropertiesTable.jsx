@@ -638,7 +638,7 @@ export default function PropertiesTable() {
   }
 
   return (
-    <div className="space-y-8 max-w-350 mx-auto px-4 py-4 min-h-screen bg-[#FFFDF9]">
+    <div className="space-y-8 max-w-350 mx-auto px-10 py-8 min-h-screen ">
       <PageBanner
         title="Properties"
         subtitle="Manage housing properties and performance"
@@ -1034,7 +1034,7 @@ function PropertyActionsDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-30"
+        className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-[120px]"
       >
         <DropdownMenuItem
           onClick={() => router.push(`/properties/${property.id}`)}

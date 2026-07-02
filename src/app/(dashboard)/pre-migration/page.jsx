@@ -1026,7 +1026,7 @@ const PreMigrationPage = () => {
   );
 
   return (
-    <div>
+    <div className="px-10 py-8">
       <PageBanner title="Pre-migration" subtitle="Manage and stage legacy assets" category="compliance" />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
