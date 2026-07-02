@@ -326,7 +326,7 @@ const ComplianceAuditPage = () => {
   const handleNotImplemented = (label) => toast.success(`${label} — saved`);
 
   return (
-    <main>
+    <main className="p-10">
       <PageBanner
         title="Compliance Audit"
         subtitle="Conduct internal audits, manage findings, track remediation, and demonstrate continuous compliance readiness."

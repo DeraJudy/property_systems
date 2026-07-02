@@ -437,7 +437,7 @@ export default function UsersTable() {
   if (loading) return <div className="p-8 text-center text-sm font-bold uppercase tracking-widest">Loading...</div>;
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 px-4 sm:px-6 lg:px-8">
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 p-10 sm:px-6 lg:px-8">
       {/* HEADER */}
       <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
