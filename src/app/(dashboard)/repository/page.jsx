@@ -417,6 +417,9 @@
 //   );
 // }
 
+
+
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
@@ -714,37 +717,56 @@ export default function RepositoryPage() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto min-h-screen">
-      <CardHeader className="flex flex-row items-center justify-between px-0 mb-8">
-        <div>
-          <CardTitle className="text-3xl font-black tracking-tight uppercase">Repository</CardTitle>
-          <p className="text-sm text-slate-500 font-medium">Key Working Session Records</p>
-        </div>
-        <div className="flex items-center gap-3">
-            {/* View Toggle */}
-            <div className="bg-slate-100 p-1 rounded-full flex gap-1 border border-black/5 mr-2">
-                <Button 
-                    variant={viewMode === 'folder' ? 'default' : 'ghost'} 
-                    size="icon" 
-                    className={`rounded-full h-8 w-8 ${viewMode === 'folder' ? 'bg-black text-[#FFFDD0]' : ''}`}
-                    onClick={() => { setViewMode('folder'); setSelectedFolder(null); }}
-                >
-                    <LayoutGrid className="w-4 h-4" />
-                </Button>
-                <Button 
-                    variant={viewMode === 'list' ? 'default' : 'ghost'} 
-                    size="icon" 
-                    className={`rounded-full h-8 w-8 ${viewMode === 'list' ? 'bg-black text-[#FFFDD0]' : ''}`}
-                    onClick={() => setViewMode('list')}
-                >
-                    <List className="w-4 h-4" />
-                </Button>
-            </div>
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-0 mb-8">
+  {/* Title & Subtitle */}
+  <div>
+    <CardTitle className="text-2xl sm:text-3xl font-black tracking-tight uppercase">
+      Repository
+    </CardTitle>
+    <p className="text-sm text-slate-500 font-medium">
+      Key Working Session Records
+    </p>
+  </div>
 
-            <Button onClick={() => setIsUploadModalOpen(true)} className="bg-black text-[#FFFDD0] gap-2 rounded-full px-6">
-                <Plus className="w-5 h-5" /> New Entry
-            </Button>
-        </div>
-      </CardHeader>
+  {/* Controls Container */}
+  <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+    {/* View Toggle Wrapper */}
+    <div className="bg-slate-100 p-1 rounded-full flex gap-1 border border-black/5">
+      <Button
+        variant={viewMode === 'folder' ? 'default' : 'ghost'}
+        size="icon"
+        className={`rounded-full h-8 w-8 transition-all ${
+          viewMode === 'folder' ? 'bg-black text-[#FFFDD0]' : ''
+        }`}
+        onClick={() => {
+          setViewMode('folder');
+          setSelectedFolder(null);
+        }}
+      >
+        <LayoutGrid className="w-4 h-4" />
+      </Button>
+      <Button
+        variant={viewMode === 'list' ? 'default' : 'ghost'}
+        size="icon"
+        className={`rounded-full h-8 w-8 transition-all ${
+          viewMode === 'list' ? 'bg-black text-[#FFFDD0]' : ''
+        }`}
+        onClick={() => setViewMode('list')}
+      >
+        <List className="w-4 h-4" />
+      </Button>
+    </div>
+
+    {/* New Entry Action Button */}
+    <Button
+      onClick={() => setIsUploadModalOpen(true)}
+      className="bg-black text-[#FFFDD0] gap-2 rounded-full px-4 sm:px-6 flex-1 sm:flex-none justify-center h-9 text-sm sm:text-base"
+    >
+      <Plus className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+      <span>New Entry</span>
+    </Button>
+  </div>
+</CardHeader>
 
       
       {/* --- FOLDER VIEW (WINDOWS EXPLORER STYLE) --- */}
@@ -785,69 +807,70 @@ export default function RepositoryPage() {
         </div>
       )}
 
-      {/* --- FOLDER CONTENT (INSIDE A FOLDER) --- */}
+      {/* --- FOLDER CONTENT --- */}
       {viewMode === "folder" && selectedFolder && (
-        <div className="flex flex-col border border-slate-200 rounded-xl bg-white overflow-hidden shadow-sm min-h-100">
-          {/* Explorer Address Bar */}
+        <div className="flex flex-col border border-slate-200 rounded-xl bg-white 
+        overflow-hidden shadow-sm min-h-100">
           <div className="flex items-center gap-3 p-3 bg-slate-50 border-b border-slate-200 text-[11px] select-none">
             <Button 
               variant="ghost" 
               size="icon"
               onClick={() => setSelectedFolder(null)}
-              className="h-7 w-7 hover:bg-slate-200 rounded-md"
+              className="h-7 w-7 hover:bg-slate-200 rounded-md shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
-            <div className="flex items-center gap-2 text-slate-400">
-              <Folder className="w-3.5 h-3.5 fill-slate-300" />
-              <span>Repository</span>
-              <span className="text-slate-300">/</span>
-              <span className="text-slate-800 font-bold">{selectedFolder}</span>
+            <div className="flex items-center gap-2 text-slate-400 min-w-0">
+              <Folder className="w-3.5 h-3.5 fill-slate-300 shrink-0" />
+              <span className="hidden xs:inline">Repository</span>
+              <span className="text-slate-300 hidden xs:inline">/</span>
+              <span className="text-slate-800 font-bold truncate">{selectedFolder}</span>
             </div>
           </div>
           
-          <div className="p-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-8">
+          <div className="p-4 sm:p-6">
+            {/* FIX: Optimized columns for ultra-small screens & added adaptive grid behavior */}
+            <div className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-6 sm:gap-6 justify-items-center">
               {folderFiles.flatMap((doc) => {
                 const items = [];
-                // Separate Document Entry
                 if (doc.doc_url) {
                   items.push({ id: `${doc.id}-doc`, type: 'DOC', url: doc.doc_url, date: doc.created_at, original: doc });
                 }
-                // Separate Media Entry
                 if (doc.media_url) {
                   const isVideo = doc.media_url.match(/\.(mp4|webm|mov|ogg)/i);
                   items.push({ id: `${doc.id}-media`, type: isVideo ? 'VIDEO' : 'IMG', url: doc.media_url, date: doc.created_at, original: doc });
                 }
                 return items;
               }).map((file) => (
-                <div key={file.id} className="group flex flex-col items-center gap-2 w-full max-w-25">
+                /* FIX: Centered text alignment wrappers with isolated hit boxes */
+                <div key={file.id} className="group flex flex-col items-center gap-2 w-full 
+                max-w-20 sm:max-w-25">
                   <div 
-                    className="relative w-20 h-20 flex items-center justify-center rounded-lg border border-transparent group-hover:bg-muted group-hover:border-border transition-all cursor-pointer"
+                    className="relative w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center rounded-lg border border-slate-100 bg-slate-50/50 group-hover:bg-slate-100/50 group-hover:border-slate-200 transition-all cursor-pointer"
                     onClick={() => {
                       if (file.type === 'VIDEO' || file.type === 'IMG') setViewingMedia(file.url);
                       else window.open(file.url, "_blank");
                     }}
                   >
                     {file.type === 'VIDEO' ? (
-                      <Film className="w-12 h-12 text-slate-600 fill-slate-100" />
+                      <Film className="w-6 h-6 sm:w-12 sm:h-12 text-slate-600 fill-slate-100" />
                     ) : file.type === 'IMG' ? (
-                      <div className="w-12 h-12 rounded overflow-hidden border border-slate-200">
+                      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded overflow-hidden border border-slate-200">
                         <img src={file.url} alt="thumb" className="w-full h-full object-cover" />
                       </div>
                     ) : (
-                      <FileText className="w-12 h-12 text-foreground fill-muted" />
+                      <FileText className="w-6 h-6 sm:w-12 sm:h-12 text-foreground fill-muted" />
                     )}
 
-                    {/* Quick Actions Hover Overlay */}
-                    <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 flex flex-col gap-1 transition-opacity z-10">
-                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-white shadow-md border border-slate-200 text-slate-600" 
+                    {/* FIX: Made responsive. On mobile, actions stay beautifully contained and scaled down inside bounds without clipping */}
+                    <div className="absolute -top-1.5 -right-1.5 md:-top-2 md:-right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 flex gap-0.5 md:gap-1 transition-opacity z-10">
+                      <Button variant="secondary" size="icon" className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-white shadow-md border border-slate-200 text-slate-600" 
                         onClick={(e) => { e.stopPropagation(); setEditingId(file.original.id); setKwsName(file.original.kws_name); setDocUrl(file.original.doc_url); setMediaUrl(file.original.media_url); setIsUploadModalOpen(true); }}>
-                        <Edit3 className="w-3 h-3" />
+                        <Edit3 className="w-2.5 h-2.5 md:w-3 md:h-3" />
                       </Button>
-                      <Button variant="secondary" size="icon" className="h-6 w-6 rounded-full bg-card shadow-md border border-border text-foreground"
+                      <Button variant="secondary" size="icon" className="h-5 w-5 md:h-6 md:w-6 rounded-full bg-white shadow-md border border-slate-200 text-destructive hover:text-destructive"
                         onClick={(e) => { e.stopPropagation(); setDocToDelete(file.original); }}>
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-2.5 h-2.5 md:w-3 md:h-3" />
                       </Button>
                     </div>
                   </div>

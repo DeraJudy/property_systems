@@ -13,7 +13,7 @@
 // import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 // import { motion, AnimatePresence } from "framer-motion";
 // import { toast } from "sonner";
-// import { Folder, FolderPlus, Upload, MoreVertical, Pencil, Trash2, Move, Download, FileText, FileImage, FileSpreadsheet, File as FileIcon, Search, ArrowLeft, Eye, Loader2 } from "lucide-react";
+// import { Folder, FolderPlus, Upload, MoreVertical, Pencil, Trash2, Move, FileText, FileImage, FileSpreadsheet, File as FileIcon, Search, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 
 // const ROOT_ID = null;
 
@@ -50,6 +50,7 @@
 //   const [search, setSearch] = useState("");
 //   const [loading, setLoading] = useState(true);
 //   const [actionLoading, setActionLoading] = useState(false);
+//   const [isDragging, setIsDragging] = useState(false);
 
 //   // Modal States
 //   const [newFolderOpen, setNewFolderOpen] = useState(false);
@@ -85,17 +86,27 @@
 //     return nodes.filter((n) => (s ? n.name.toLowerCase().includes(s) : true));
 //   }, [nodes, search]);
 
+//   // FIX: CREATE NEW FOLDER (ANTI-DUPLICATE)
 //   const createFolder = async () => {
 //     const name = newFolderName.trim();
 //     if (!name) return;
 //     setActionLoading(true);
 //     const { data: userData } = await supabase.auth.getUser();
-//     const { error } = await supabase.from("coredocuments").insert([{ name, type: "folder", parent_id: currentFolderId, owner_id: userData?.user?.id }]);
-//     if (error) toast.error("Creation failed");
-//     else { toast.success("Folder created"); setNewFolderName(""); setNewFolderOpen(false); fetchNodes(); }
+    
+//     // Check if folder exists
+//     const { data: existing } = await supabase.from("coredocuments").select("id").eq("name", name).eq("type", "folder").eq(currentFolderId ? "parent_id" : "parent_id", currentFolderId).maybeSingle();
+
+//     if (existing) {
+//       toast.error("A folder with this name already exists here.");
+//     } else {
+//       const { error } = await supabase.from("coredocuments").insert([{ name, type: "folder", parent_id: currentFolderId, owner_id: userData?.user?.id }]);
+//       if (error) toast.error("Creation failed");
+//       else { toast.success("Folder created"); setNewFolderName(""); setNewFolderOpen(false); fetchNodes(); }
+//     }
 //     setActionLoading(false);
 //   };
 
+//   // FIX: UPLOAD LOGIC (ANTI-DUPLICATE + MULTI-FOLDER)
 //   const handleFiles = async (fileList) => {
 //     if (!fileList || fileList.length === 0) return;
 //     setActionLoading(true);
@@ -104,17 +115,19 @@
 
 //     try {
 //       for (const file of Array.from(fileList)) {
-//         // Handle folder structure if webkitRelativePath is available
 //         const pathParts = file.webkitRelativePath ? file.webkitRelativePath.split("/") : [];
 //         let targetParentId = currentFolderId;
 
+//         // Traverse/Create folder structure
 //         if (pathParts.length > 1) {
-//           // This loop creates the necessary folder structure for "Upload Folder"
 //           for (let i = 0; i < pathParts.length - 1; i++) {
 //             const folderName = pathParts[i];
-//             const { data: existing } = await supabase.from("coredocuments")
-//               .select("id").eq("name", folderName).eq("type", "folder")
-//               .eq(targetParentId ? "parent_id" : "parent_id", targetParentId).maybeSingle();
+            
+//             let query = supabase.from("coredocuments").select("id").eq("name", folderName).eq("type", "folder");
+//             if (targetParentId === null) query = query.is("parent_id", null);
+//             else query = query.eq("parent_id", targetParentId);
+            
+//             const { data: existing } = await query.maybeSingle();
 
 //             if (existing) {
 //               targetParentId = existing.id;
@@ -127,7 +140,19 @@
 //           }
 //         }
 
+//         // Check if file exists in the target folder
 //         const cleanName = file.name.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
+//         let fileQuery = supabase.from("coredocuments").select("id").eq("name", file.name).eq("type", "file");
+//         if (targetParentId === null) fileQuery = fileQuery.is("parent_id", null);
+//         else fileQuery = fileQuery.eq("parent_id", targetParentId);
+        
+//         const { data: existingFile } = await fileQuery.maybeSingle();
+
+//         if (existingFile) {
+//            console.log(`Skipping duplicate file: ${file.name}`);
+//            continue; 
+//         }
+
 //         const storagePath = `core/${targetParentId || "root"}/${Date.now()}-${cleanName}`;
 //         await supabase.storage.from("core-assets").upload(storagePath, file);
 
@@ -141,6 +166,40 @@
 //       fetchNodes();
 //     } catch (err) { toast.error("Process failed"); }
 //     finally { setActionLoading(false); }
+//   };
+
+//   // DRAG AND DROP HANDLERS
+//   const onDrop = async (e) => {
+//     e.preventDefault();
+//     setIsDragging(false);
+//     const items = e.dataTransfer.items;
+//     if (!items) return;
+
+//     const filesToUpload = [];
+//     const traverse = async (entry, path = "") => {
+//       if (entry.isFile) {
+//         const file = await new Promise((res) => entry.file(res));
+//         // Manually set path to simulate folder upload structure
+//         Object.defineProperty(file, 'webkitRelativePath', {
+//           value: path + file.name,
+//           writable: false
+//         });
+//         filesToUpload.push(file);
+//       } else if (entry.isDirectory) {
+//         const reader = entry.createReader();
+//         const entries = await new Promise((res) => reader.readEntries(res));
+//         for (const child of entries) {
+//           await traverse(child, path + entry.name + "/");
+//         }
+//       }
+//     };
+
+//     for (let i = 0; i < items.length; i++) {
+//       const entry = items[i].webkitGetAsEntry();
+//       if (entry) await traverse(entry);
+//     }
+
+//     if (filesToUpload.length > 0) handleFiles(filesToUpload);
 //   };
 
 //   const confirmRename = async () => {
@@ -191,7 +250,7 @@
 //   };
 
 //   return (
-//     <div className="p-6">
+//     <div className="p-6" onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={onDrop}>
 //       <PageBanner title="Core Documents" subtitle="Centralized Compliance Files" category="compliance" />
       
 //       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 mt-6">
@@ -231,33 +290,47 @@
 //         </div>
 //       </Card>
 
-//       {loading ? (
-//         <div className="flex flex-col items-center py-20 text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin mb-4" /> Syncing...</div>
-//       ) : (
-//         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-//           {visibleNodes.map(node => (
-//             <Card key={node.id} onClick={() => node.type === "folder" ? setPathStack(p => [...p, { id: node.id, name: node.name }]) : handleView(node)} 
-//                   className="p-4 relative cursor-pointer hover:shadow-md transition-all group border-none bg-muted/30">
-//                <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100">
-//                   <DropdownMenu>
-//                     <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
-//                     <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-//                         <DropdownMenuItem onClick={() => { setRenameTarget(node); setRenameValue(node.name); setRenameOpen(true); }}><Pencil className="mr-2 h-4 w-4" /> Rename</DropdownMenuItem>
-//                         <DropdownMenuItem onClick={() => { setMoveTarget(node); setMoveOpen(true); }}><Move className="mr-2 h-4 w-4" /> Move</DropdownMenuItem>
-//                         <DropdownMenuItem onClick={() => { setDeleteTarget(node); setDeleteOpen(true); }} className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
-//                     </DropdownMenuContent>
-//                   </DropdownMenu>
-//                </div>
-//                <div className="flex flex-col items-center text-center">
-//                   <div className={`h-12 w-12 flex items-center justify-center rounded-xl mb-2 ${node.type === 'folder' ? 'bg-primary/10 text-primary' : 'bg-background shadow-sm'}`}>
-//                     {node.type === 'folder' ? <Folder className="h-6 w-6" /> : <FileTypeIcon kind={node.kind} />}
-//                   </div>
-//                   <span className="text-xs font-medium truncate w-full">{node.name}</span>
-//                </div>
-//             </Card>
-//           ))}
-//         </div>
-//       )}
+//       <div className="relative min-h-100">
+//         <AnimatePresence>
+//           {isDragging && (
+//             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-50 flex items-center justify-center bg-primary/10 border-2 border-dashed border-primary rounded-xl backdrop-blur-sm">
+//               <div className="text-center">
+//                 <UploadCloud className="h-12 w-12 text-primary mx-auto mb-2" />
+//                 <p className="font-bold text-primary">Drop to Sync Documents</p>
+//               </div>
+//             </motion.div>
+//           )}
+//         </AnimatePresence>
+
+//         {loading ? (
+//           <div className="flex flex-col items-center py-20 text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin mb-4" /> Syncing...</div>
+//         ) : (
+//           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+//             {visibleNodes.map(node => (
+//               <Card key={node.id} onClick={() => node.type === "folder" ? setPathStack(p => [...p, { id: node.id, name: node.name }]) : handleView(node)} 
+//                     className="p-4 relative cursor-pointer hover:shadow-md transition-all group border-none bg-muted/30">
+//                  <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100">
+//                     <DropdownMenu>
+//                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
+//                       <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+//                           <DropdownMenuItem onClick={() => { setRenameTarget(node); setRenameValue(node.name); setRenameOpen(true); }}><Pencil className="mr-2 h-4 w-4" /> Rename</DropdownMenuItem>
+//                           <DropdownMenuItem onClick={() => { setMoveTarget(node); setMoveOpen(true); }}><Move className="mr-2 h-4 w-4" /> Move</DropdownMenuItem>
+//                           <DropdownMenuItem onClick={() => { setDeleteTarget(node); setDeleteOpen(true); }} className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+//                       </DropdownMenuContent>
+//                     </DropdownMenu>
+//                  </div>
+//                  <div className="flex flex-col items-center text-center">
+//                     <div className={`h-12 w-12 flex items-center justify-center rounded-xl mb-2 ${node.type === 'folder' ? 'text-black' : 'bg-background shadow-sm'}`}>
+//                       {/* {node.type === 'folder' ? <Folder className="h-6 w-6" /> : <FileTypeIcon kind={node.kind} />} */}
+//                       {node.type === 'folder' ? <Folder className="w-16 h-16 text-black fill-black stroke-[1.5px]" /> : <FileTypeIcon kind={node.kind} />}
+//                     </div>
+//                     <span className="text-xs font-medium truncate w-full">{node.name}</span>
+//                  </div>
+//               </Card>
+//             ))}
+//           </div>
+//         )}
+//       </div>
 
 //       {/* Rename Dialog */}
 //       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
@@ -308,11 +381,35 @@
 //           </DialogFooter>
 //         </DialogContent>
 //       </Dialog>
+
+//       {/* Create Folder Modal */}
+//       <Dialog open={newFolderOpen} onOpenChange={setNewFolderOpen}>
+//         <DialogContent>
+//           <DialogHeader><DialogTitle>New Folder</DialogTitle></DialogHeader>
+//           <div className="py-4 space-y-2">
+//             <Label>Folder Name</Label>
+//             <Input value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="Enter name" />
+//           </div>
+//           <DialogFooter>
+//             <Button variant="outline" onClick={() => setNewFolderOpen(false)}>Cancel</Button>
+//             <Button onClick={createFolder} disabled={actionLoading}>Create</Button>
+//           </DialogFooter>
+//         </DialogContent>
+//       </Dialog>
 //     </div>
 //   );
 // };
 
 // export default CoreDocumentPage;
+
+
+
+
+
+
+
+
+
 
 "use client";
 
@@ -402,15 +499,18 @@ const CoreDocumentPage = () => {
     return nodes.filter((n) => (s ? n.name.toLowerCase().includes(s) : true));
   }, [nodes, search]);
 
-  // FIX: CREATE NEW FOLDER (ANTI-DUPLICATE)
   const createFolder = async () => {
     const name = newFolderName.trim();
     if (!name) return;
     setActionLoading(true);
     const { data: userData } = await supabase.auth.getUser();
     
-    // Check if folder exists
-    const { data: existing } = await supabase.from("coredocuments").select("id").eq("name", name).eq("type", "folder").eq(currentFolderId ? "parent_id" : "parent_id", currentFolderId).maybeSingle();
+    const { data: existing } = await supabase.from("coredocuments")
+      .select("id")
+      .eq("name", name)
+      .eq("type", "folder")
+      .eq(currentFolderId ? "parent_id" : "parent_id", currentFolderId)
+      .maybeSingle();
 
     if (existing) {
       toast.error("A folder with this name already exists here.");
@@ -422,7 +522,6 @@ const CoreDocumentPage = () => {
     setActionLoading(false);
   };
 
-  // FIX: UPLOAD LOGIC (ANTI-DUPLICATE + MULTI-FOLDER)
   const handleFiles = async (fileList) => {
     if (!fileList || fileList.length === 0) return;
     setActionLoading(true);
@@ -434,7 +533,6 @@ const CoreDocumentPage = () => {
         const pathParts = file.webkitRelativePath ? file.webkitRelativePath.split("/") : [];
         let targetParentId = currentFolderId;
 
-        // Traverse/Create folder structure
         if (pathParts.length > 1) {
           for (let i = 0; i < pathParts.length - 1; i++) {
             const folderName = pathParts[i];
@@ -456,7 +554,6 @@ const CoreDocumentPage = () => {
           }
         }
 
-        // Check if file exists in the target folder
         const cleanName = file.name.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
         let fileQuery = supabase.from("coredocuments").select("id").eq("name", file.name).eq("type", "file");
         if (targetParentId === null) fileQuery = fileQuery.is("parent_id", null);
@@ -484,7 +581,6 @@ const CoreDocumentPage = () => {
     finally { setActionLoading(false); }
   };
 
-  // DRAG AND DROP HANDLERS
   const onDrop = async (e) => {
     e.preventDefault();
     setIsDragging(false);
@@ -495,7 +591,6 @@ const CoreDocumentPage = () => {
     const traverse = async (entry, path = "") => {
       if (entry.isFile) {
         const file = await new Promise((res) => entry.file(res));
-        // Manually set path to simulate folder upload structure
         Object.defineProperty(file, 'webkitRelativePath', {
           value: path + file.name,
           writable: false
@@ -566,15 +661,15 @@ const CoreDocumentPage = () => {
   };
 
   return (
-    <div className="p-6" onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={onDrop}>
+    <div className="p-4 sm:p-6" onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={onDrop}>
       <PageBanner title="Core Documents" subtitle="Centralized Compliance Files" category="compliance" />
       
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 mt-6">
-          <h1 className="text-2xl font-bold">Document Explorer</h1>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setNewFolderOpen(true)}><FolderPlus className="mr-2 h-4 w-4" /> New Folder</Button>
-            <Button variant="outline" onClick={() => folderInputRef.current?.click()}><Folder className="mr-2 h-4 w-4" /> Upload Folder</Button>
-            <Button onClick={() => fileInputRef.current?.click()} disabled={actionLoading}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 mt-6">
+          <h1 className="text-xl sm:text-2xl font-bold">Document Explorer</h1>
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <Button variant="outline" className="flex-1 sm:flex-initial text-xs sm:text-sm" onClick={() => setNewFolderOpen(true)}><FolderPlus className="mr-2 h-4 w-4" /> New Folder</Button>
+            <Button variant="outline" className="flex-1 sm:flex-initial text-xs sm:text-sm" onClick={() => folderInputRef.current?.click()}><Folder className="mr-2 h-4 w-4" /> Upload Folder</Button>
+            <Button className="w-full sm:w-auto text-xs sm:text-sm" onClick={() => fileInputRef.current?.click()} disabled={actionLoading}>
                 {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />} Upload Files
             </Button>
             <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => handleFiles(e.target.files)} />
@@ -583,10 +678,10 @@ const CoreDocumentPage = () => {
       </div>
 
       <Card className="p-3 mb-4">
-        <div className="flex items-center justify-between">
-           <div className="flex items-center gap-2">
-             <Button variant="ghost" size="icon" onClick={() => setPathStack(p => p.slice(0, -1))} disabled={pathStack.length <= 1}><ArrowLeft className="h-4 w-4" /></Button>
-             <Breadcrumb>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+           <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 md:pb-0">
+             <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setPathStack(p => p.slice(0, -1))} disabled={pathStack.length <= 1}><ArrowLeft className="h-4 w-4" /></Button>
+             <Breadcrumb className="whitespace-nowrap">
                 <BreadcrumbList>
                   {pathStack.map((p, i) => (
                     <span key={i} className="flex items-center gap-1.5">
@@ -599,20 +694,20 @@ const CoreDocumentPage = () => {
                 </BreadcrumbList>
              </Breadcrumb>
            </div>
-           <div className="relative">
+           <div className="relative w-full md:w-64">
              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-             <Input placeholder="Search documents..." className="pl-9 w-64" value={search} onChange={(e) => setSearch(e.target.value)} />
+             <Input placeholder="Search documents..." className="pl-9 w-full" value={search} onChange={(e) => setSearch(e.target.value)} />
            </div>
         </div>
       </Card>
 
-      <div className="relative min-h-100">
+      <div className="relative min-h-75">
         <AnimatePresence>
           {isDragging && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-50 flex items-center justify-center bg-primary/10 border-2 border-dashed border-primary rounded-xl backdrop-blur-sm">
-              <div className="text-center">
+              <div className="text-center p-4">
                 <UploadCloud className="h-12 w-12 text-primary mx-auto mb-2" />
-                <p className="font-bold text-primary">Drop to Sync Documents</p>
+                <p className="font-bold text-primary text-sm sm:text-base">Drop to Sync Documents</p>
               </div>
             </motion.div>
           )}
@@ -621,11 +716,11 @@ const CoreDocumentPage = () => {
         {loading ? (
           <div className="flex flex-col items-center py-20 text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin mb-4" /> Syncing...</div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {visibleNodes.map(node => (
               <Card key={node.id} onClick={() => node.type === "folder" ? setPathStack(p => [...p, { id: node.id, name: node.name }]) : handleView(node)} 
-                    className="p-4 relative cursor-pointer hover:shadow-md transition-all group border-none bg-muted/30">
-                 <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100">
+                    className="p-3 sm:p-4 relative cursor-pointer hover:shadow-md transition-all group border-none break-all select-none">
+                 <div className="absolute top-1 right-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-10">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
@@ -635,12 +730,11 @@ const CoreDocumentPage = () => {
                       </DropdownMenuContent>
                     </DropdownMenu>
                  </div>
-                 <div className="flex flex-col items-center text-center">
-                    <div className={`h-12 w-12 flex items-center justify-center rounded-xl mb-2 ${node.type === 'folder' ? 'text-black' : 'bg-background shadow-sm'}`}>
-                      {/* {node.type === 'folder' ? <Folder className="h-6 w-6" /> : <FileTypeIcon kind={node.kind} />} */}
-                      {node.type === 'folder' ? <Folder className="w-16 h-16 text-black fill-black stroke-[1.5px]" /> : <FileTypeIcon kind={node.kind} />}
+                 <div className="flex flex-col items-center text-center mt-2 sm:mt-0">
+                    <div className=" ">
+                      {node.type === 'folder' ? <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" /> : <FileTypeIcon kind={node.kind} />}
                     </div>
-                    <span className="text-xs font-medium truncate w-full">{node.name}</span>
+                    <span className="text-xs font-medium line-clamp-2 w-full px-1">{node.name}</span>
                  </div>
               </Card>
             ))}
@@ -650,13 +744,13 @@ const CoreDocumentPage = () => {
 
       {/* Rename Dialog */}
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-[90vw] sm:max-w-106.25">
           <DialogHeader><DialogTitle>Rename Item</DialogTitle></DialogHeader>
           <div className="py-4 space-y-2">
             <Label>New Name</Label>
             <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} />
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setRenameOpen(false)}>Cancel</Button>
             <Button onClick={confirmRename} disabled={actionLoading}>Save</Button>
           </DialogFooter>
@@ -665,7 +759,7 @@ const CoreDocumentPage = () => {
 
       {/* Move Dialog */}
       <Dialog open={moveOpen} onOpenChange={setMoveOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-[90vw] sm:max-w-106.25">
           <DialogHeader><DialogTitle>Move Item</DialogTitle></DialogHeader>
           <div className="py-4 space-y-2">
             <Label>Target Folder</Label>
@@ -679,7 +773,7 @@ const CoreDocumentPage = () => {
               </SelectContent>
             </Select>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setMoveOpen(false)}>Cancel</Button>
             <Button onClick={confirmMove} disabled={actionLoading}>Move</Button>
           </DialogFooter>
@@ -688,10 +782,13 @@ const CoreDocumentPage = () => {
 
       {/* Delete Modal */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Confirm Deletion</DialogTitle><DialogDescription>This removes "{deleteTarget?.name}" and all contents permanently. Type <b>DELETE</b> to proceed.</DialogDescription></DialogHeader>
+        <DialogContent className="max-w-[90vw] sm:max-w-106.25">
+          <DialogHeader>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogDescription>This removes "{deleteTarget?.name}" and all contents permanently. Type <b>DELETE</b> to proceed.</DialogDescription>
+          </DialogHeader>
           <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" className="border-destructive" />
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancel</Button>
             <Button variant="destructive" disabled={deleteConfirmText !== 'DELETE' || actionLoading} onClick={confirmDelete}>Wipe Data</Button>
           </DialogFooter>
@@ -700,13 +797,13 @@ const CoreDocumentPage = () => {
 
       {/* Create Folder Modal */}
       <Dialog open={newFolderOpen} onOpenChange={setNewFolderOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-[90vw] sm:max-w-106.25">
           <DialogHeader><DialogTitle>New Folder</DialogTitle></DialogHeader>
           <div className="py-4 space-y-2">
             <Label>Folder Name</Label>
             <Input value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="Enter name" />
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setNewFolderOpen(false)}>Cancel</Button>
             <Button onClick={createFolder} disabled={actionLoading}>Create</Button>
           </DialogFooter>
