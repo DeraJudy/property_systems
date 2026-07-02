@@ -164,7 +164,7 @@
 //       if (propertyToDelete.image_url) pathsToDelete.push(propertyToDelete.image_url);
 //       if (propertyToDelete.lease_url) pathsToDelete.push(propertyToDelete.lease_url);
 //       if (propertyToDelete.insurance_url) pathsToDelete.push(propertyToDelete.insurance_url);
-      
+
 //       certs?.forEach(cert => {
 //         if (cert.document_url) pathsToDelete.push(cert.document_url);
 //       });
@@ -174,7 +174,7 @@
 //         const { error: storageError } = await supabase.storage
 //           .from("property-documents")
 //           .remove(pathsToDelete);
-        
+
 //         if (storageError) console.error("Bucket cleanup failed:", storageError);
 //       }
 
@@ -218,7 +218,6 @@
 //         subtitle="Manage housing properties and performance"
 //         category="properties"
 //       />
-
 
 //       <Card className="border-border bg-card backdrop-blur-sm shadow-xl overflow-hidden rounded-3xl">
 //         <div className="p-6 border-b border-border bg-muted flex flex-col md:flex-row justify-between items-center gap-4">
@@ -351,13 +350,6 @@
 //   );
 // }
 
-
-
-
-
-
-
-
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -406,7 +398,7 @@ import {
   Filter,
   LayoutGrid,
   List,
-  ArrowLeft
+  ArrowLeft,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -418,9 +410,9 @@ import PageBanner from "@/components/dashboard/PageBanner";
 
 // Inline Lightweight Minimal Folder Component
 const InstantFolderIcon = ({ className = "w-24 h-24" }) => (
-  <svg 
-    viewBox="0 0 24 24" 
-    className={`${className} fill-black stroke-black stroke-[0.5] transition-transform`} 
+  <svg
+    viewBox="0 0 24 24"
+    className={`${className} fill-black stroke-black stroke-[0.5] transition-transform`}
     aria-hidden="true"
   >
     <path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z" />
@@ -451,7 +443,10 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
             </DialogTitle>
           </div>
           <DialogDescription className="text-black/60 font-medium">
-            This will permanently remove <span className="font-bold text-black italic">"{itemName}"</span> and all associated legal documents, images, and certificates from the storage bucket. This action cannot be undone.
+            This will permanently remove{" "}
+            <span className="font-bold text-black italic">"{itemName}"</span>{" "}
+            and all associated legal documents, images, and certificates from
+            the storage bucket. This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
 
@@ -468,7 +463,12 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={isDeleting} className="font-bold text-black/60 hover:text-black">
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            disabled={isDeleting}
+            className="font-bold text-black/60 hover:text-black"
+          >
             Cancel
           </Button>
           <Button
@@ -477,7 +477,11 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
             onClick={handleConfirm}
             className="bg-black text-white hover:bg-black/90 px-8 font-bold uppercase tracking-widest"
           >
-            {isDeleting ? <Loader2 className="animate-spin mr-2" /> : "Permanently Purge"}
+            {isDeleting ? (
+              <Loader2 className="animate-spin mr-2" />
+            ) : (
+              "Permanently Purge"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -489,11 +493,11 @@ export default function PropertiesTable() {
   const router = useRouter();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Navigation & View States
   const [viewMode, setViewMode] = useState("folder"); // "folder" | "grid" | "table"
   const [currentFolder, setCurrentFolder] = useState(null); // null = root directory
-  
+
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -504,12 +508,14 @@ export default function PropertiesTable() {
 
   useEffect(() => {
     let isMounted = true;
-    
+
     async function fetchProperties() {
       try {
         const { data, error } = await supabase
           .from("properties")
-          .select("id, property_name, rooms, city, organisation, status, image_url")
+          .select(
+            "id, property_name, rooms, city, organisation, status, image_url",
+          )
           .order("created_at", { ascending: false });
 
         if (error) throw error;
@@ -522,13 +528,17 @@ export default function PropertiesTable() {
     }
 
     fetchProperties();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // --- CORE DELETE LOGIC ---
   const handleDelete = async () => {
     if (!propertyToDelete) return;
-    const toastId = toast.loading(`Purging ${propertyToDelete.property_name}...`);
+    const toastId = toast.loading(
+      `Purging ${propertyToDelete.property_name}...`,
+    );
 
     try {
       // 1. Fetch all certificates to get their storage paths
@@ -539,11 +549,14 @@ export default function PropertiesTable() {
 
       // 2. Identify all paths in the bucket
       const pathsToDelete = [];
-      if (propertyToDelete.image_url) pathsToDelete.push(propertyToDelete.image_url);
-      if (propertyToDelete.lease_url) pathsToDelete.push(propertyToDelete.lease_url);
-      if (propertyToDelete.insurance_url) pathsToDelete.push(propertyToDelete.insurance_url);
-      
-      certs?.forEach(cert => {
+      if (propertyToDelete.image_url)
+        pathsToDelete.push(propertyToDelete.image_url);
+      if (propertyToDelete.lease_url)
+        pathsToDelete.push(propertyToDelete.lease_url);
+      if (propertyToDelete.insurance_url)
+        pathsToDelete.push(propertyToDelete.insurance_url);
+
+      certs?.forEach((cert) => {
         if (cert.document_url) pathsToDelete.push(cert.document_url);
       });
 
@@ -552,7 +565,7 @@ export default function PropertiesTable() {
         const { error: storageError } = await supabase.storage
           .from("property-documents")
           .remove(pathsToDelete);
-        
+
         if (storageError) console.error("Bucket cleanup failed:", storageError);
       }
 
@@ -564,8 +577,10 @@ export default function PropertiesTable() {
 
       if (dbError) throw dbError;
 
-      setProperties(properties.filter(p => p.id !== propertyToDelete.id));
-      toast.success("Property and all assets deleted successfully", { id: toastId });
+      setProperties(properties.filter((p) => p.id !== propertyToDelete.id));
+      toast.success("Property and all assets deleted successfully", {
+        id: toastId,
+      });
     } catch (error) {
       toast.error("Deletion failed: " + error.message, { id: toastId });
     } finally {
@@ -577,15 +592,18 @@ export default function PropertiesTable() {
   const filteredProperties = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     return properties.filter((p) => {
-      const matchesSearch = !query || 
-                           p.property_name?.toLowerCase().includes(query) ||
-                           p.city?.toLowerCase().includes(query) ||
-                           p.organisation?.toLowerCase().includes(query);
-      
+      const matchesSearch =
+        !query ||
+        p.property_name?.toLowerCase().includes(query) ||
+        p.city?.toLowerCase().includes(query) ||
+        p.organisation?.toLowerCase().includes(query);
+
       const matchesStatus = statusFilter === "All" || p.status === statusFilter;
-      
+
       if (viewMode === "folder" && currentFolder) {
-        const orgMatch = p.organisation === currentFolder || (!p.organisation && currentFolder === "UNASSIGNED GOVERNING BODY");
+        const orgMatch =
+          p.organisation === currentFolder ||
+          (!p.organisation && currentFolder === "UNASSIGNED GOVERNING BODY");
         return orgMatch && matchesStatus && matchesSearch;
       }
 
@@ -597,30 +615,30 @@ export default function PropertiesTable() {
   const { organizations, orgCounts } = useMemo(() => {
     const orgMap = {};
     const uniqueOrgs = new Set();
-    
+
     for (let i = 0; i < filteredProperties.length; i++) {
-      const org = filteredProperties[i].organisation || "UNASSIGNED GOVERNING BODY";
+      const org =
+        filteredProperties[i].organisation || "UNASSIGNED GOVERNING BODY";
       uniqueOrgs.add(org);
       orgMap[org] = (orgMap[org] || 0) + 1;
     }
 
     return {
       organizations: Array.from(uniqueOrgs),
-      orgCounts: orgMap
+      orgCounts: orgMap,
     };
   }, [filteredProperties]);
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center min-h-[300px]">
+      <div className="flex h-64 items-center justify-center min-h-75">
         <Loader2 className="h-6 w-6 animate-spin text-black" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 max-w-[1400px] mx-auto px-4 py-4 min-h-screen bg-[#FFFDF9]">
-      
+    <div className="space-y-8 max-w-350 mx-auto px-4 py-4 min-h-screen bg-[#FFFDF9]">
       <PageBanner
         title="Properties"
         subtitle="Manage housing properties and performance"
@@ -629,7 +647,6 @@ export default function PropertiesTable() {
 
       {/* --- CONTROLS BAR --- */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-4">
-        
         {/* Search & Layout Switching Toggle */}
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="relative w-full md:w-80">
@@ -645,11 +662,19 @@ export default function PropertiesTable() {
           {/* Layout Switcher */}
           <div className="flex border border-black/10 rounded-xl bg-white p-1 h-11 shrink-0">
             <button
-              onClick={() => { setViewMode("folder"); setCurrentFolder(null); }}
+              onClick={() => {
+                setViewMode("folder");
+                setCurrentFolder(null);
+              }}
               className={`p-2 rounded-lg transition-all ${viewMode === "folder" ? "bg-black text-white" : "text-black/60 hover:text-black"}`}
               title="Folder View"
             >
-              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 fill-none stroke-current stroke-2"
+              >
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
             </button>
             <button
               onClick={() => setViewMode("grid")}
@@ -693,12 +718,10 @@ export default function PropertiesTable() {
 
       {/* --- CONTENT AREA --- */}
       <div className="pt-2">
-        
         {/* FOLDER VIEW MODE */}
         {viewMode === "folder" && (
           <div className="space-y-6">
-            
-            <div className="flex items-center gap-4 min-h-[38px]">
+            <div className="flex items-center gap-4 min-h-9.5">
               {currentFolder && (
                 <button
                   onClick={() => setCurrentFolder(null)}
@@ -708,7 +731,13 @@ export default function PropertiesTable() {
                 </button>
               )}
               <div className="text-xs font-black tracking-widest text-black/40 uppercase">
-                ROOT {currentFolder && <span className="text-black font-black"> / {currentFolder}</span>}
+                ROOT{" "}
+                {currentFolder && (
+                  <span className="text-black font-black">
+                    {" "}
+                    / {currentFolder}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -725,18 +754,20 @@ export default function PropertiesTable() {
                     >
                       <div className="w-28 h-20 relative flex items-center justify-center">
                         <InstantFolderIcon className="w-24 h-24 group-hover:scale-105" />
-                        <div className="absolute bottom-[22px] bg-white text-black text-[9px] font-black px-2 py-0.5 rounded border border-black font-mono uppercase tracking-tighter">
-                          {count} {count === 1 ? 'Prop' : 'Props'}
+                        <div className="absolute bottom-5.5 bg-white text-black text-[9px] font-black px-2 py-0.5 rounded border border-black font-mono uppercase tracking-tighter">
+                          {count} {count === 1 ? "Prop" : "Props"}
                         </div>
                       </div>
-                      <span className="mt-4 text-xs font-black uppercase tracking-wider max-w-[160px] block break-words leading-tight text-black">
+                      <span className="mt-4 text-xs font-black uppercase tracking-wider max-w-40 block wrap-break-word leading-tight text-black">
                         {org}
                       </span>
                     </div>
                   );
                 })}
                 {organizations.length === 0 && (
-                  <div className="text-sm text-black/40 italic py-4 col-span-full text-center">No structural folders match your search query.</div>
+                  <div className="text-sm text-black/40 italic py-4 col-span-full text-center">
+                    No structural folders match your search query.
+                  </div>
                 )}
               </div>
             ) : (
@@ -750,32 +781,36 @@ export default function PropertiesTable() {
                   >
                     <div className="w-28 h-20 relative flex items-center justify-center">
                       <InstantFolderIcon className="w-24 h-24 group-hover:scale-105" />
-                      
+
                       {/* Floating Indicator context tags */}
-                      <div className="absolute bottom-[22px] bg-white text-black text-[9px] font-black px-2 py-0.5 rounded border border-black font-mono whitespace-nowrap">
+                      <div className="absolute bottom-5.5 bg-white text-black text-[9px] font-black px-2 py-0.5 rounded border border-black font-mono whitespace-nowrap">
                         {property.rooms || 0} Rooms
                       </div>
 
                       {/* Integrated Action System matching your reference sample designs */}
-                      <div 
+                      <div
                         className="absolute -top-3 -right-1 bg-white border border-black/10 rounded-full shadow-sm hover:bg-black/5 z-10 transition-all opacity-0 group-hover:opacity-100 focus-within:opacity-100"
                         onClick={(e) => e.stopPropagation()} // Halts accidental folder click routings
                       >
-                        <PropertyActionsDropdown 
-                          property={property} 
-                          router={router} 
-                          setDeleteModalOpen={setDeleteModalOpen} 
-                          setPropertyToDelete={setPropertyToDelete} 
+                        <PropertyActionsDropdown
+                          property={property}
+                          router={router}
+                          setDeleteModalOpen={setDeleteModalOpen}
+                          setPropertyToDelete={setPropertyToDelete}
                         />
                       </div>
                     </div>
-                    <span className="mt-4 text-xs font-black uppercase tracking-wider max-w-[160px] block break-words leading-tight text-black">
+                    <span className="mt-4 text-xs font-black uppercase tracking-wider max-w-40 
+                    block wrap-break-word leading-tight text-black">
                       {property.property_name}
                     </span>
                   </div>
                 ))}
                 {filteredProperties.length === 0 && (
-                  <div className="text-sm text-black/40 italic py-4 col-span-full text-center">No properties found inside this directory matching your search criteria.</div>
+                  <div className="text-sm text-black/40 italic py-4 col-span-full text-center">
+                    No properties found inside this directory matching your
+                    search criteria.
+                  </div>
                 )}
               </div>
             )}
@@ -785,12 +820,14 @@ export default function PropertiesTable() {
         {/* GRID VIEW MODE */}
         {viewMode === "grid" && (
           <div className="space-y-4">
-            <div className="text-xs font-black tracking-widest text-black uppercase opacity-40">All Matching Properties (Grid Layout)</div>
-            <PropertyGridItems 
-              items={filteredProperties} 
-              router={router} 
-              setDeleteModalOpen={setDeleteModalOpen} 
-              setPropertyToDelete={setPropertyToDelete} 
+            <div className="text-xs font-black tracking-widest text-black uppercase opacity-40">
+              All Matching Properties (Grid Layout)
+            </div>
+            <PropertyGridItems
+              items={filteredProperties}
+              router={router}
+              setDeleteModalOpen={setDeleteModalOpen}
+              setPropertyToDelete={setPropertyToDelete}
             />
           </div>
         )}
@@ -800,12 +837,20 @@ export default function PropertiesTable() {
           <Card className="border border-black/10 bg-white shadow-sm overflow-hidden rounded-2xl contain-inline-size">
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-black/[0.02]">
+                <TableHeader className="bg-black/2">
                   <TableRow className="hover:bg-transparent border-black/5">
-                    <TableHead className="font-black text-[10px] uppercase tracking-widest py-5 text-black">Property</TableHead>
-                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black">Location</TableHead>
-                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black">Org</TableHead>
-                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black text-right">Actions</TableHead>
+                    <TableHead className="font-black text-[10px] uppercase tracking-widest py-5 text-black">
+                      Property
+                    </TableHead>
+                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black">
+                      Location
+                    </TableHead>
+                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black">
+                      Org
+                    </TableHead>
+                    <TableHead className="font-black text-[10px] uppercase tracking-widest text-black text-right">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -817,14 +862,20 @@ export default function PropertiesTable() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.15 }}
-                        className="group hover:bg-black/[0.01] border-black/5 transition-colors"
+                        className="group hover:bg-black/1 border-black/5 transition-colors"
                       >
                         <TableCell className="py-4">
                           <div className="flex items-center gap-4">
-                            <div className="h-11 w-11 rounded-xl bg-black/[0.03] overflow-hidden border border-black/5 flex items-center justify-center shrink-0">
+                            <div className="h-11 w-11 rounded-xl bg-black/3 overflow-hidden 
+                            border border-black/5 flex items-center justify-center shrink-0">
                               {property.image_url ? (
                                 <img
-                                  src={supabase.storage.from("property-documents").getPublicUrl(property.image_url).data.publicUrl}
+                                  src={
+                                    supabase.storage
+                                      .from("property-documents")
+                                      .getPublicUrl(property.image_url).data
+                                      .publicUrl
+                                  }
                                   className="h-full w-full object-cover"
                                   loading="lazy"
                                   alt=""
@@ -834,8 +885,12 @@ export default function PropertiesTable() {
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-black">{property.property_name}</p>
-                              <p className="text-xs text-black/50 font-medium">Rooms: {property.rooms}</p>
+                              <p className="font-bold text-black">
+                                {property.property_name}
+                              </p>
+                              <p className="text-xs text-black/50 font-medium">
+                                Rooms: {property.rooms}
+                              </p>
                             </div>
                           </div>
                         </TableCell>
@@ -851,11 +906,11 @@ export default function PropertiesTable() {
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <PropertyActionsDropdown 
-                            property={property} 
-                            router={router} 
-                            setDeleteModalOpen={setDeleteModalOpen} 
-                            setPropertyToDelete={setPropertyToDelete} 
+                          <PropertyActionsDropdown
+                            property={property}
+                            router={router}
+                            setDeleteModalOpen={setDeleteModalOpen}
+                            setPropertyToDelete={setPropertyToDelete}
                           />
                         </TableCell>
                       </motion.tr>
@@ -884,23 +939,36 @@ export default function PropertiesTable() {
 
 // --- SUB-COMPONENTS REMAIN LIGHTWEIGHT ---
 
-function PropertyGridItems({ items, router, setDeleteModalOpen, setPropertyToDelete }) {
+function PropertyGridItems({
+  items,
+  router,
+  setDeleteModalOpen,
+  setPropertyToDelete,
+}) {
   if (items.length === 0) {
-    return <div className="text-sm text-black/40 italic py-8">No properties found matching criteria.</div>;
+    return (
+      <div className="text-sm text-black/40 italic py-8">
+        No properties found matching criteria.
+      </div>
+    );
   }
-  
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       {items.map((property) => (
-        <Card 
-          key={property.id} 
+        <Card
+          key={property.id}
           className="border border-black/10 bg-white rounded-2xl overflow-hidden shadow-sm group hover:border-black/30 transition-all flex flex-col justify-between context-layout"
         >
           <div className="p-4 space-y-3">
             <div className="w-full aspect-video rounded-xl bg-black/3 overflow-hidden border border-black/5 relative">
               {property.image_url ? (
                 <img
-                  src={supabase.storage.from("property-documents").getPublicUrl(property.image_url).data.publicUrl}
+                  src={
+                    supabase.storage
+                      .from("property-documents")
+                      .getPublicUrl(property.image_url).data.publicUrl
+                  }
                   className="h-full w-full object-cover"
                   loading="lazy"
                   alt=""
@@ -911,18 +979,20 @@ function PropertyGridItems({ items, router, setDeleteModalOpen, setPropertyToDel
                 </div>
               )}
               <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-lg border border-black/5">
-                <PropertyActionsDropdown 
-                  property={property} 
-                  router={router} 
-                  setDeleteModalOpen={setDeleteModalOpen} 
-                  setPropertyToDelete={setPropertyToDelete} 
+                <PropertyActionsDropdown
+                  property={property}
+                  router={router}
+                  setDeleteModalOpen={setDeleteModalOpen}
+                  setPropertyToDelete={setPropertyToDelete}
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-start justify-between gap-2">
-                <h4 className="font-bold text-black tracking-tight leading-tight">{property.property_name}</h4>
+                <h4 className="font-bold text-black tracking-tight leading-tight">
+                  {property.property_name}
+                </h4>
                 <span className="text-[9px] font-black tracking-wide uppercase px-2 py-0.5 rounded bg-black/5 shrink-0">
                   {property.status}
                 </span>
@@ -934,9 +1004,11 @@ function PropertyGridItems({ items, router, setDeleteModalOpen, setPropertyToDel
             </div>
           </div>
 
-          <div className="p-4 pt-0 border-t border-black/[0.04] mt-2 flex items-center justify-between text-[11px] font-bold text-black/60">
+          <div className="p-4 pt-0 border-t border-black/4 mt-2 flex items-center justify-between text-[11px] font-bold text-black/60">
             <span>Rooms: {property.rooms || 0}</span>
-            <span className="italic uppercase text-[10px] opacity-40">{property.organisation}</span>
+            <span className="italic uppercase text-[10px] opacity-40">
+              {property.organisation}
+            </span>
           </div>
         </Card>
       ))}
@@ -944,19 +1016,36 @@ function PropertyGridItems({ items, router, setDeleteModalOpen, setPropertyToDel
   );
 }
 
-function PropertyActionsDropdown({ property, router, setDeleteModalOpen, setPropertyToDelete }) {
+function PropertyActionsDropdown({
+  property,
+  router,
+  setDeleteModalOpen,
+  setPropertyToDelete,
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-black/5 rounded-full flex items-center justify-center">
+        <Button
+          variant="ghost"
+          className="h-8 w-8 p-0 hover:bg-black/5 rounded-full flex items-center justify-center"
+        >
           <MoreVertical className="h-4 w-4 text-black" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-[120px]">
-        <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}`)} className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg">
+      <DropdownMenuContent
+        align="end"
+        className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-30"
+      >
+        <DropdownMenuItem
+          onClick={() => router.push(`/properties/${property.id}`)}
+          className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg"
+        >
           <Eye className="w-4 h-4" /> View
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}/edit`)} className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg">
+        <DropdownMenuItem
+          onClick={() => router.push(`/properties/${property.id}/edit`)}
+          className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg"
+        >
           <Edit className="w-4 h-4" /> Edit
         </DropdownMenuItem>
         <DropdownMenuItem
