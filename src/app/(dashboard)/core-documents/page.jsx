@@ -661,7 +661,7 @@ const CoreDocumentPage = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6" onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={onDrop}>
+    <div className="p-6 sm:p-6" onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={onDrop}>
       <PageBanner title="Core Documents" subtitle="Centralized Compliance Files" category="compliance" />
       
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 mt-6">

@@ -3658,7 +3658,7 @@ useEffect(() => {
   );
 
   return (
-    <div className="space-y-6 mx-auto py-10 px-4 min-h-screen">
+    <div className="space-y-6 mx-auto py-10 px-7 min-h-screen">
       <PageBanner title="Service Users" subtitle="Manage resident profiles and documents" category="people" />
 
       {/* --- TOOLBAR --- */}

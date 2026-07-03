@@ -1034,7 +1034,7 @@ function PropertyActionsDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-[120px]"
+        className="bg-white rounded-xl shadow-xl border border-black/10 p-1 min-w-30"
       >
         <DropdownMenuItem
           onClick={() => router.push(`/properties/${property.id}`)}

@@ -1803,10 +1803,10 @@ const AllEmployees = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="font-bold text-black min-w-[150px]">
+                <TableHead className="font-bold text-black min-w-37.5">
                   Employee
                 </TableHead>
-                <TableHead className="text-right font-bold text-black min-w-[120px]">
+                <TableHead className="text-right font-bold text-black min-w-30">
                   Actions
                 </TableHead>
               </TableRow>
@@ -1880,7 +1880,7 @@ const AllEmployees = () => {
       variants={container}
       initial="hidden"
       animate="show"
-      className="p-4 sm:p-6 min-h-screen space-y-4 sm:space-y-6"
+      className="p-6 sm:p-6 min-h-screen space-y-4 sm:space-y-6"
     >
       <PageBanner
         title="Workforce Directory"
@@ -1993,7 +1993,7 @@ const AllEmployees = () => {
 
       {/* 3D Dialog Overlay (Enhanced Mobile Dialog Dimensions) */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="bg-[#fbf8f2] max-w-[92vw] sm:max-w-[425px] rounded-xl">
+        <DialogContent className="bg-[#fbf8f2] max-w-[92vw] sm:max-w-106.25 rounded-xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
               <AlertCircle className="text-red-600 shrink-0" /> Warning

@@ -664,7 +664,7 @@ export default function RegwellPrototype() {
         </div>
 
         {/* Profile Info Summary */}
-        <div className="text-center px-6 py-6 border-b border-[#F4EFE0]/10 bg-gradient-to-b from-neutral-950 to-black">
+        <div className="text-center px-6 py-6 border-b border-[#F4EFE0]/10 bg-linear-to-b from-neutral-950 to-black">
           <span className="inline-flex w-14 h-14 rounded-full border border-[#A3C1AD]/40 items-center justify-center bg-[#A3C1AD]/5">
             <svg viewBox="0 0 60 66" className="w-8 h-9" fill="none" stroke="#F4EFE0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M30 10 C39 10 44 16 44 23 C44 31 38 36 30 36 C22 36 16 31 16 23 C16 16 21 10 30 10 Z"/>

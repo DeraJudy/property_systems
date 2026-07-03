@@ -366,7 +366,7 @@ const CompliancePage = () => {
   }
 
   return (
-    <div className="w-full px-2 py-3 xs:px-4 sm:px-6 md:py-6 overflow-hidden">
+    <div className="w-full px-6 py-3 xs:px-4 sm:px-6 md:py-6 overflow-hidden">
       <PageBanner title="Compliance" subtitle="Monitor regulatory compliance across operations" category="compliance" />
       
       <motion.div variants={container} initial="hidden" animate="show" className="space-y-5 mt-4">

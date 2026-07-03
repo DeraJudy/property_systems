@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
@@ -341,7 +340,17 @@ const ComplianceAuditPage = () => {
       >
         <Tabs defaultValue="dashboard" className="space-y-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <TabsList className="flex flex-wrap h-auto">
+            {/* <TabsList className="flex flex-wrap h-auto">
+              <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+              <TabsTrigger value="audits">Audits</TabsTrigger>
+              <TabsTrigger value="templates">Templates</TabsTrigger>
+              <TabsTrigger value="findings">Findings</TabsTrigger>
+              <TabsTrigger value="actions">Corrective Actions</TabsTrigger>
+              <TabsTrigger value="reports">Reports</TabsTrigger>
+              <TabsTrigger value="settings">Settings</TabsTrigger>
+            </TabsList> */}
+
+            <TabsList className="grid grid-cols-2 gap-2 h-auto w-full md:flex md:w-auto md:gap-0">
               <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
               <TabsTrigger value="audits">Audits</TabsTrigger>
               <TabsTrigger value="templates">Templates</TabsTrigger>
@@ -351,19 +360,28 @@ const ComplianceAuditPage = () => {
               <TabsTrigger value="settings">Settings</TabsTrigger>
             </TabsList>
 
-            <div className="flex items-center gap-2">
-              <div className="relative">
+            <div
+              className="flex flex-col gap-3 w-full sm:flex-row sm:items-center 
+            sm:justify-between mt-20 md:mt-0"
+            >
+              {/* Search Input Container */}
+              <div className="relative w-full sm:w-72">
                 <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search audits, findings, evidence..."
-                  className="pl-9 h-9 w-64"
+                  className="pl-9 h-9 w-full"
                 />
               </div>
+
+              {/* Dialog Trigger Button */}
               <Dialog open={newAuditOpen} onOpenChange={setNewAuditOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="gap-2">
+                  <Button
+                    size="sm"
+                    className="gap-2 w-full sm:w-auto justify-center"
+                  >
                     <Plus className="h-4 w-4" /> New Audit
                   </Button>
                 </DialogTrigger>
@@ -647,7 +665,7 @@ const ComplianceAuditPage = () => {
                     Recent Activity
                   </h3>
                 </div>
-                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-55 overflow-y-auto pr-1">
                   {activity.map((a) => (
                     <div key={a.id} className="flex gap-3 text-sm">
                       <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-foreground" />
@@ -672,8 +690,8 @@ const ComplianceAuditPage = () => {
           </TabsContent>
 
           <TabsContent value="templates">
-          <TemplateBuilderPage />
-        </TabsContent>
+            <TemplateBuilderPage />
+          </TabsContent>
 
           {/* FINDINGS */}
           <TabsContent value="findings">
@@ -836,16 +854,15 @@ const ComplianceAuditPage = () => {
           </TabsContent> */}
 
           {/* REPORTS TAB CONTENT SECTION */}
-        <TabsContent value="reports">
-          {/* Injecting our newly constructed database sub-component cleanly here */}
-          <AuditReportsPage />
-        </TabsContent>
-
-        
+          <TabsContent value="reports">
+            {/* Injecting our newly constructed database sub-component cleanly here */}
+            <AuditReportsPage />
+          </TabsContent>
 
           {/* SETTINGS */}
           <TabsContent value="settings" className="space-y-4">
-            <Card className="p-5 shadow-card">
+            {/* ESCALATION WORKFLOW */}
+            <Card className="p-4 sm:p-5 shadow-card">
               <h3 className="font-semibold text-foreground mb-1">
                 Escalation Workflow
               </h3>
@@ -856,97 +873,155 @@ const ComplianceAuditPage = () => {
                 {escalationRules.map((r) => (
                   <div
                     key={r.day}
-                    className="flex items-center gap-4 rounded-lg border border-border p-3"
+                    className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-lg border border-border p-3"
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground/5 border border-border">
-                      <Bell className="h-4 w-4" />
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5 border border-border">
+                        <Bell className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground text-sm">
+                          Day {r.day}
+                          {r.day > 0 ? " overdue" : ""}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {r.action}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-foreground text-sm">
-                        Day {r.day}
-                        {r.day > 0 ? " overdue" : ""}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {r.action}
-                      </p>
-                    </div>
-                    <Badge variant="outline">Active</Badge>
+                    <Badge
+                      variant="outline"
+                      className="w-fit sm:w-auto self-end sm:self-center"
+                    >
+                      Active
+                    </Badge>
                   </div>
                 ))}
-                <div className="flex items-center gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
-                    <AlertTriangle className="h-4 w-4" />
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground text-sm">
+                        Critical findings
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Immediate notification to Executive Team and Compliance
+                        Admin.
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-foreground text-sm">
-                      Critical findings
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Immediate notification to Executive Team and Compliance
-                      Admin.
-                    </p>
-                  </div>
-                  <Badge>Always on</Badge>
+                  <Badge className="w-fit sm:w-auto self-end sm:self-center whitespace-nowrap">
+                    Always on
+                  </Badge>
                 </div>
               </div>
             </Card>
 
-            <Card className="p-5 shadow-card">
+            {/* ROLES & PERMISSIONS */}
+            <Card className="p-4 sm:p-5 shadow-card">
               <h3 className="font-semibold text-foreground mb-1">
                 Roles & Permissions
               </h3>
               <p className="text-xs text-muted-foreground mb-4">
                 Respects the existing Kenley RBAC architecture.
               </p>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Permissions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {[
-                    {
-                      role: "Compliance Admin",
-                      perm: "Full access — manage templates, audits, findings, actions, settings.",
-                    },
-                    {
-                      role: "Auditor",
-                      perm: "Create and conduct audits, raise findings, upload evidence.",
-                    },
-                    {
-                      role: "Manager",
-                      perm: "View findings and actions for their department.",
-                    },
-                    {
-                      role: "Staff",
-                      perm: "View and update actions assigned to them.",
-                    },
-                    {
-                      role: "Executive",
-                      perm: "Read-only access to dashboards and reports.",
-                    },
-                  ].map((r) => (
-                    <TableRow key={r.role}>
-                      <TableCell className="font-medium">{r.role}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {r.perm}
-                      </TableCell>
+
+              {/* 1. Mobile Perm Card Stack (Below 'md' breakpoint) */}
+              <div className="divide-y divide-border border border-border rounded-lg md:hidden">
+                {[
+                  {
+                    role: "Compliance Admin",
+                    perm: "Full access — manage templates, audits, findings, actions, settings.",
+                  },
+                  {
+                    role: "Auditor",
+                    perm: "Create and conduct audits, raise findings, upload evidence.",
+                  },
+                  {
+                    role: "Manager",
+                    perm: "View findings and actions for their department.",
+                  },
+                  {
+                    role: "Staff",
+                    perm: "View and update actions assigned to them.",
+                  },
+                  {
+                    role: "Executive",
+                    perm: "Read-only access to dashboards and reports.",
+                  },
+                ].map((r) => (
+                  <div
+                    key={r.role}
+                    className="p-3 space-y-1 bg-card hover:bg-muted/10 transition-colors"
+                  >
+                    <div className="font-semibold text-sm text-foreground">
+                      {r.role}
+                    </div>
+                    <div className="text-xs text-muted-foreground leading-relaxed">
+                      {r.perm}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 2. Desktop Table Display ('md' screens and above) */}
+              <div className="hidden md:block w-full overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-50">Role</TableHead>
+                      <TableHead>Permissions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {[
+                      {
+                        role: "Compliance Admin",
+                        perm: "Full access — manage templates, audits, findings, actions, settings.",
+                      },
+                      {
+                        role: "Auditor",
+                        perm: "Create and conduct audits, raise findings, upload evidence.",
+                      },
+                      {
+                        role: "Manager",
+                        perm: "View findings and actions for their department.",
+                      },
+                      {
+                        role: "Staff",
+                        perm: "View and update actions assigned to them.",
+                      },
+                      {
+                        role: "Executive",
+                        perm: "Read-only access to dashboards and reports.",
+                      },
+                    ].map((r) => (
+                      <TableRow key={r.role}>
+                        <TableCell className="font-medium whitespace-nowrap">
+                          {r.role}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {r.perm}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </Card>
 
-            <Card className="p-5 shadow-card">
+            {/* NOTIFICATIONS */}
+            <Card className="p-4 sm:p-5 shadow-card">
               <h3 className="font-semibold text-foreground mb-1">
                 Notifications
               </h3>
               <p className="text-xs text-muted-foreground mb-4">
                 Uses the existing notification framework.
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
                 {[
                   "Audit Assigned",
                   "Audit Due",
@@ -959,10 +1034,12 @@ const ComplianceAuditPage = () => {
                 ].map((n) => (
                   <div
                     key={n}
-                    className="flex items-center gap-2 rounded-lg border border-border p-2"
+                    className="flex items-center gap-2 rounded-lg border border-border p-2.5 bg-card"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                    {n}
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
+                    <span className="text-xs font-medium text-foreground tracking-tight wrap-break-word">
+                      {n}
+                    </span>
                   </div>
                 ))}
               </div>

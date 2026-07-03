@@ -569,14 +569,23 @@ export default function UsersTable() {
             <Table>
               <TableHeader className="bg-muted/30">
                 <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="h-14 px-6 text-[10px] font-black uppercase tracking-widest min-w-[180px]">Name</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-[200px]">Email</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-[120px]">Role</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-[100px]">Status</TableHead>
+                  <TableHead className="h-14 px-6 text-[10px] font-black uppercase tracking-widest 
+                  min-w-45">Name</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-50">
+                    Email
+                  </TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-30">
+                    Role
+                  </TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-25">
+                    Status
+                  </TableHead>
                   {canManage && (
                     <>
-                      <TableHead className="text-[10px] font-black uppercase tracking-widest text-center min-w-[140px]">Action</TableHead>
-                      <TableHead className="text-[10px] font-black uppercase tracking-widest text-center pr-6 min-w-[160px]">Assign</TableHead>
+                      <TableHead className="text-[10px] font-black uppercase tracking-widest 
+                      text-center min-w-35">Action</TableHead>
+                      <TableHead className="text-[10px] font-black uppercase tracking-widest 
+                      text-center pr-6 min-w-40">Assign</TableHead>
                     </>
                   )}
                 </TableRow>
