@@ -3206,6 +3206,7 @@ import OnboardingDocumentsTab from "@/components/profile-tabs/OnboardingDocument
 import IndependenceJourneyTab from "@/components/profile-tabs/IndependenceJourneyTab";
 import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
 import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
+import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 
 const supabase = createClient();
 
@@ -4855,6 +4856,13 @@ if (typeof window !== "undefined") {
                 Serious Incidents
               </TabsTrigger>
               <TabsTrigger
+                value="correspondence"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
+              >
+                Correspondence
+              </TabsTrigger>
+              <TabsTrigger
                 value="documents"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
                 text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
@@ -4926,8 +4934,11 @@ if (typeof window !== "undefined") {
 
           <TabsContent value="incidents">
             <SeriousIncidentsList
-             
             />
+          </TabsContent>
+
+          <TabsContent value="correspondence">
+            <CorrespondenceTab />
           </TabsContent>
 
           <TabsContent value="documents">

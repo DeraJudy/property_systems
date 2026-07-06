@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { 
-  ArrowLeft, AlertTriangle, UserCircle, Paperclip, Loader2, X, FileText, CheckCircle2, AlertCircle
+  ArrowLeft, Mail, UserCircle, Paperclip, Loader2, X, FileText, CheckCircle2, AlertCircle
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -31,9 +31,9 @@ const item = {
   show: { opacity: 1, y: 0 },
 };
 
-const SeriousIncidentsEditPage = () => {
+const CorrespondenceEditPage = () => {
   const router = useRouter();
-  const { id, incidentId } = useParams(); // Expecting /service-users/[id]/editIncident/[incidentId]
+  const { id, correspondenceId } = useParams(); // Expecting /service-users/[id]/editCorrespondence/[correspondenceId]
 
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(true);
@@ -54,66 +54,67 @@ const SeriousIncidentsEditPage = () => {
     service_user_name: "",
     support_worker_id: "",
     support_worker_name: "",
-    incident_date: "",
+    correspondence_date: "",
     notes: "",
   });
 
   useEffect(() => {
-    if (id && incidentId) {
-      fetchIncidentRecord();
+    if (id && correspondenceId) {
+      fetchCorrespondenceRecord();
     }
-  }, [id, incidentId]);
+  }, [id, correspondenceId]);
 
-  const fetchIncidentRecord = async () => {
+  const fetchCorrespondenceRecord = async () => {
     try {
       setFetchingData(true);
       
-      // 1. Grab primary incident detail
-      const { data: incident, error: iError } = await supabase
-        .from("serious_incidents")
+      const { data: record, error: cError } = await supabase
+        .from("correspondence")
         .select("*")
-        .eq("id", incidentId)
+        .eq("id", correspondenceId)
         .single();
 
-      if (iError) throw iError;
+      if (cError) throw cError;
 
-      if (incident) {
-        setServiceUserName(incident.service_user_name || "");
+      if (record) {
+        setServiceUserName(record.service_user_name || "");
         setFormData({
-          service_user_id: incident.service_user_id,
-          service_user_name: incident.service_user_name || "",
-          support_worker_id: incident.support_worker_id || "",
-          support_worker_name: incident.support_worker_name || "",
-          incident_date: incident.incident_date || "",
-          notes: incident.notes || "",
+          service_user_id: record.service_user_id,
+          service_user_name: record.service_user_name || "",
+          support_worker_id: record.support_worker_id || "",
+          support_worker_name: record.support_worker_name || "",
+          correspondence_date: record.correspondence_date || "",
+          notes: record.notes || "",
         });
 
         // Map existing database jsonb attachments to UI state architecture
-        if (incident.attachments && Array.isArray(incident.attachments)) {
-          const mappedFiles = incident.attachments.map((file, index) => ({
+        if (record.attachments && Array.isArray(record.attachments)) {
+          const mappedFiles = record.attachments.map((file, index) => ({
             clientKey: `db-${index}-${Date.now()}`,
             name: file.name,
-            size: null, // Size historical reading not needed for displays
+            size: null, 
             status: "success",
             path: file.path,
             url: file.url,
-            isExisting: true // Flag indicating asset is stored on the table row
+            isExisting: true 
           }));
           setUploadedFiles(mappedFiles);
         }
       }
     } catch (err) {
-      console.error("Error loading incident record:", err);
-      toast.error("Could not load current incident record data");
+      console.error("Error loading correspondence record:", err);
+      toast.error("Could not load current correspondence record data");
     } finally {
       setFetchingData(false);
     }
   };
 
-  // Immediate Auto-Upload Logic with Sequential Naming 
+  // Immediate Auto-Upload Logic with Sequential Naming & Image Support
   const handleFileChange = async (e) => {
     const files = Array.from(e.target.files);
-    const allowed = ['pdf', 'doc', 'docx'];
+    const allowedDocs = ['pdf', 'doc', 'docx'];
+    const allowedImages = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+    const allAllowed = [...allowedDocs, ...allowedImages];
     
     e.target.value = ""; 
 
@@ -121,13 +122,20 @@ const SeriousIncidentsEditPage = () => {
 
     for (const file of files) {
       const fileExt = file.name.split('.').pop().toLowerCase();
-      if (!allowed.includes(fileExt)) {
-        toast.error(`"${file.name}" is an invalid file type. PDF or Word docs only.`);
+      
+      // Verification Validation Throw Check
+      if (!allAllowed.includes(fileExt)) {
+        toast.error("Please upload an image or a document.");
         continue;
       }
 
       currentFileCount += 1;
-      const sequentialName = `incident${currentFileCount}.${fileExt}`;
+      
+      // Establish naming prefix rule based on categorical type matches
+      const isImage = allowedImages.includes(fileExt);
+      const prefix = isImage ? "image" : "correspondence";
+      
+      const sequentialName = `${prefix}${currentFileCount}.${fileExt}`;
       const filePath = `${id}/${sequentialName}`;
       
       const clientRefKey = `${file.name}-${Date.now()}-${currentFileCount}`;
@@ -145,13 +153,13 @@ const SeriousIncidentsEditPage = () => {
 
       try {
         const { error: uploadError } = await supabase.storage
-          .from("incident_documents")
-          .upload(filePath, file, { upsert: true }); // Upsert replaces conflicting files seamlessly
+          .from("correspondence_documents")
+          .upload(filePath, file, { upsert: true });
 
         if (uploadError) throw uploadError;
 
         const { data: urlData } = supabase.storage
-          .from("incident_documents")
+          .from("correspondence_documents")
           .getPublicUrl(filePath);
 
         // Keep path logged for abandonment cleanups
@@ -176,21 +184,18 @@ const SeriousIncidentsEditPage = () => {
 
   // Immediate Delete Handler
   const removeFile = async (targetItem) => {
-    // 1. Remove from local display array right away
     const updatedFilesList = uploadedFiles.filter(item => item.clientKey !== targetItem.clientKey);
     setUploadedFiles(updatedFilesList);
 
-    // 2. Clear out from Supabase bucket storage
     if (targetItem.status === "success" && targetItem.path) {
       try {
         await supabase.storage
-          .from("incident_documents")
+          .from("correspondence_documents")
           .remove([targetItem.path]);
         
-        // Remove from session tracking array if it was added this turn
         sessionUploadedPaths.current = sessionUploadedPaths.current.filter(p => p !== targetItem.path);
         
-        // 3. If file was already saved in DB, update DB immediately to keep layers in sync
+        // Synchronize DB matrix array values instantly if it was an active record element
         if (targetItem.isExisting) {
           const baseAttachmentsPayload = updatedFilesList
             .filter(f => f.status === "success")
@@ -201,9 +206,9 @@ const SeriousIncidentsEditPage = () => {
             }));
 
           const { error: patchError } = await supabase
-            .from("serious_incidents")
+            .from("correspondence")
             .update({ attachments: baseAttachmentsPayload })
-            .eq("id", incidentId);
+            .eq("id", correspondenceId);
 
           if (patchError) throw patchError;
           toast.success("Attachment permanently deleted");
@@ -222,7 +227,7 @@ const SeriousIncidentsEditPage = () => {
     if (sessionUploadedPaths.current.length > 0) {
       try {
         await supabase.storage
-          .from("incident_documents")
+          .from("correspondence_documents")
           .remove(sessionUploadedPaths.current);
       } catch (err) {
         console.error("Error cleaning up session assets:", err);
@@ -233,7 +238,7 @@ const SeriousIncidentsEditPage = () => {
 
   const handleSave = async () => {
     if (!formData.notes.trim()) {
-      toast.error("Please provide incident notes.");
+      toast.error("Please provide correspondence notes.");
       return;
     }
 
@@ -254,21 +259,21 @@ const SeriousIncidentsEditPage = () => {
         }));
 
       const { error: updateError } = await supabase
-        .from("serious_incidents")
+        .from("correspondence")
         .update({
           ...formData,
           attachments: finalAttachments,
         })
-        .eq("id", incidentId);
+        .eq("id", correspondenceId);
 
       if (updateError) throw updateError;
 
       isSaved.current = true; 
-      toast.success("Incident log updated successfully");
+      toast.success("Correspondence log updated successfully");
       router.back();
     } catch (error) {
       console.error("Update operation exception:", error);
-      toast.error(error.message || "Failed to update incident log");
+      toast.error(error.message || "Failed to update correspondence log");
     } finally {
       setLoading(false);
     }
@@ -290,12 +295,12 @@ const SeriousIncidentsEditPage = () => {
         <Button variant="ghost" size="icon" onClick={handleAbandonFormCleanup}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10">
-          <AlertTriangle className="h-5 w-5 text-destructive" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black/5">
+          <Mail className="h-5 w-5 text-black" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Edit Serious Incident</h1>
-          <p className="text-sm text-muted-foreground">Modify recorded context information configurations</p>
+          <h1 className="text-2xl font-bold text-foreground">Edit Correspondence Log</h1>
+          <p className="text-sm text-muted-foreground">Modify recorded context communication configurations</p>
         </div>
       </motion.div>
 
@@ -329,22 +334,22 @@ const SeriousIncidentsEditPage = () => {
             </div>
 
             <div className="sm:col-span-2">
-              <Label>Incident Date</Label>
+              <Label>Correspondence Date</Label>
               <Input 
                 className="mt-1" 
                 type="date" 
-                value={formData.incident_date} 
-                onChange={(e) => setFormData({...formData, incident_date: e.target.value})} 
+                value={formData.correspondence_date} 
+                onChange={(e) => setFormData({...formData, correspondence_date: e.target.value})} 
               />
             </div>
           </div>
 
           <div>
-            <Label>Incident Notes</Label>
+            <Label>Details & Notes</Label>
             <Textarea 
               className="mt-1" 
               rows={6} 
-              placeholder="Describe the incident details thoroughly..." 
+              placeholder="Describe the context of the communication thoroughly..." 
               value={formData.notes}
               onChange={(e) => setFormData({...formData, notes: e.target.value})} 
             />
@@ -352,12 +357,12 @@ const SeriousIncidentsEditPage = () => {
 
           {/* Multiple Attachments Section */}
           <div className="space-y-2">
-            <Label>Attachments (PDF, DOC, DOCX only)</Label>
+            <Label>Attachments (Documents or Images)</Label>
             <div className="relative">
               <input 
                 type="file" 
                 multiple
-                accept=".pdf,.doc,.docx" 
+                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp" 
                 onChange={handleFileChange} 
                 className="hidden" 
                 id="file-upload" 
@@ -367,7 +372,7 @@ const SeriousIncidentsEditPage = () => {
                 className="flex items-center gap-2 rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground cursor-pointer hover:bg-accent/30 transition-colors"
               >
                 <Paperclip className="h-4 w-4" />
-                Click to append documents (Files upload instantly)
+                Click to append attachments (Images or Documents upload instantly)
               </label>
             </div>
 
@@ -430,7 +435,7 @@ const SeriousIncidentsEditPage = () => {
             <Button 
               onClick={handleSave} 
               disabled={loading} 
-              className="bg-black hover:bg-destructive text-white transition-colors"
+              className="bg-black hover:bg-gray-800 text-white transition-colors"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Update Changes
@@ -443,4 +448,4 @@ const SeriousIncidentsEditPage = () => {
   );
 };
 
-export default SeriousIncidentsEditPage;
+export default CorrespondenceEditPage;
