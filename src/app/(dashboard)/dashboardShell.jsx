@@ -172,7 +172,7 @@ import {
   FileArchiveIcon,
   HardDriveUpload,
   DownloadCloud,
-  ClipboardCheck,
+  ClipboardCheck, BellIcon,
 } from "lucide-react";
 // 1. Import your custom hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -192,13 +192,14 @@ const navSections = [
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
-      { title: "Employee Inbox", url: "/employee-inbox", icon: Mailbox },
+      // { title: "Employee Inbox", url: "/employee-inbox", icon: Mailbox },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Shield },
       {
         title: "Compliance Audit",
         url: "/compliance-audit",
         icon: ClipboardCheck,
       },
+      { title: "Service Desk", url: "/service-desk", icon: BellIcon },
     ],
   },
 ];

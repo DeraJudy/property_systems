@@ -145,7 +145,7 @@ export default function MobileSidebar({ open, setOpen, navItems, navSections, ha
               <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
             </div>
             <Link href="/" className="text-sm font-medium tracking-tight text-sidebar-foreground">
-              Kenley Property
+              RegWell
             </Link>
           </div>
 

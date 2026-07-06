@@ -44,6 +44,7 @@ const EditSupportLogPage = () => {
 
   // Static list of support workers
   const supportWorkers = [
+    "Amna",
     "Omar",
     "Megan",
     "Adnan",
@@ -52,7 +53,10 @@ const EditSupportLogPage = () => {
     "Jermaine",
     "Zivile",
     "Lukhmann Ali",
-    "Mikee"
+    "Mikee",
+    "Marie McGill",
+    "Annar",
+    "Fiona",
   ];
 
   const [formData, setFormData] = useState({

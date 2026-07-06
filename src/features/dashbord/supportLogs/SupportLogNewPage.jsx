@@ -341,6 +341,8 @@
 
 // export default SupportLogNewPage;
 
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -399,7 +401,8 @@ const  SupportLogNewPage = () => {
     "Lukhmann Ali",
     "Mikee",
     "Marie McGill",
-    "Annar"
+    "Annar",
+    "Fiona",
   ];
 
   const [formData, setFormData] = useState({
