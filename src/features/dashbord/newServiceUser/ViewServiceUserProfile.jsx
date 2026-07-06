@@ -3205,6 +3205,7 @@ import IndependencePassportTab from "@/components/profile-tabs/IndependencePassp
 import OnboardingDocumentsTab from "@/components/profile-tabs/OnboardingDocumentsTab";
 import IndependenceJourneyTab from "@/components/profile-tabs/IndependenceJourneyTab";
 import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
+import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
 
 const supabase = createClient();
 
@@ -4834,43 +4835,57 @@ if (typeof window !== "undefined") {
             <TabsList className="h-auto w-full flex flex-wrap gap-1.5 justify-start bg-transparent p-0 border-0">
               <TabsTrigger
                 value="about"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 rounded-md"
               >
                 About Me
               </TabsTrigger>
               <TabsTrigger
                 value="logs"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Support Logs
+              </TabsTrigger>     
+              <TabsTrigger
+                value="incidents"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
+              >
+                Serious Incidents
               </TabsTrigger>
               <TabsTrigger
                 value="documents"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Documents
               </TabsTrigger>
               <TabsTrigger
                 value="Independence_passport"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Independence Passport
               </TabsTrigger>
               <TabsTrigger
                 value="onboarding"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Onboarding
               </TabsTrigger>
               <TabsTrigger
                 value="personal_independence"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Independence Journey
               </TabsTrigger>
               <TabsTrigger
                 value="kws"
-                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-1.5 rounded-md"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Key Working Session
               </TabsTrigger>
@@ -4906,6 +4921,12 @@ if (typeof window !== "undefined") {
               sortConfig={sortConfig}
               setSortConfig={setSortConfig} // <-- Added
               openDocument={openDocument}
+            />
+          </TabsContent>
+
+          <TabsContent value="incidents">
+            <SeriousIncidentsList
+             
             />
           </TabsContent>
 
