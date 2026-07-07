@@ -3207,6 +3207,7 @@ import IndependenceJourneyTab from "@/components/profile-tabs/IndependenceJourne
 import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
 import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
 import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
+import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 
 const supabase = createClient();
 
@@ -4863,6 +4864,13 @@ if (typeof window !== "undefined") {
                 Correspondence
               </TabsTrigger>
               <TabsTrigger
+                value="qualityAssurance"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
+              >
+                QualityAssurance
+              </TabsTrigger>
+              <TabsTrigger
                 value="documents"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
                 text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
@@ -4883,13 +4891,13 @@ if (typeof window !== "undefined") {
               >
                 Onboarding
               </TabsTrigger>
-              <TabsTrigger
+              {/* <TabsTrigger
                 value="personal_independence"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
                 text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Independence Journey
-              </TabsTrigger>
+              </TabsTrigger> */}
               <TabsTrigger
                 value="kws"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
@@ -4927,7 +4935,7 @@ if (typeof window !== "undefined") {
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
               toggleSortOrder={toggleSortOrder}
               sortConfig={sortConfig}
-              setSortConfig={setSortConfig} // <-- Added
+              setSortConfig={setSortConfig}
               openDocument={openDocument}
             />
           </TabsContent>
@@ -4939,6 +4947,10 @@ if (typeof window !== "undefined") {
 
           <TabsContent value="correspondence">
             <CorrespondenceTab />
+          </TabsContent>
+
+          <TabsContent value="qualityAssurance">
+            <QualityAssuranceTab />
           </TabsContent>
 
           <TabsContent value="documents">
@@ -4971,15 +4983,15 @@ if (typeof window !== "undefined") {
             />
           </TabsContent>
 
-          <TabsContent value="personal_independence">
+          {/* <TabsContent value="personal_independence">
             <IndependenceJourneyTab
               id={id}
               independenceMilestones={independenceMilestones}
               progressPercentage={progressPercentage}
               router={router}
-              IndependenceTimeline={IndependenceTimeline} // <-- Pass the component function directly here
+              IndependenceTimeline={IndependenceTimeline}
             />
-          </TabsContent>
+          </TabsContent> */}
 
           <TabsContent value="kws">
             <KeyWorkingSessionsTab

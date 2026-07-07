@@ -210,7 +210,7 @@ const SeriousIncidentsList = ({ setSelectedLog }) => {
                         </td>
 
                         <td className="py-4 px-4 whitespace-nowrap font-bold text-black border-r border-[#e1dbd2]">
-                          {log.incident_date ? new Date(log.incident_date).toLocaleDateString() : "N/A"}
+                          {log.incident_date ? new Date(log.incident_date).toLocaleDateString("en-GB") : "N/A"}
                         </td>
 
                         <td className="py-4 px-4 text-xs text-gray-600 border-r border-[#e1dbd2] wrap-break-word" title={log.notes}>
@@ -289,7 +289,7 @@ const SeriousIncidentsList = ({ setSelectedLog }) => {
                     <div className="flex justify-between items-start border-b border-gray-100 pb-2">
                       <div>
                         <span className="text-xs font-black text-black block">
-                          {log.incident_date ? new Date(log.incident_date).toLocaleDateString() : "N/A"}
+                          {log.incident_date ? new Date(log.incident_date).toLocaleDateString("en-GB") : "N/A"}
                         </span>
                         <span className="text-[11px] text-gray-500 font-medium mt-0.5 block">
                           By: {log.support_worker_name || "N/A"}

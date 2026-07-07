@@ -165,7 +165,7 @@ const CorrespondenceTab = ({ setSelectedLog }) => {
                         </Button>
                       </td>
                       <td className="py-4 px-4 font-bold text-black border-r border-[#e1dbd2]">
-                        {log.correspondence_date ? new Date(log.correspondence_date).toLocaleDateString() : "N/A"}
+                        {log.correspondence_date ? new Date(log.correspondence_date).toLocaleDateString("en-GB") : "N/A"}
                       </td>
                       <td className="py-4 px-4 text-xs text-gray-600 border-r border-[#e1dbd2] truncate">
                         <div className="line-clamp-3">{log.notes}</div>
