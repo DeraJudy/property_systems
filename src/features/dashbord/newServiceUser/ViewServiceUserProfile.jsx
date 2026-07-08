@@ -3208,6 +3208,7 @@ import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsT
 import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
 import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
+import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 
 const supabase = createClient();
 
@@ -4848,7 +4849,14 @@ if (typeof window !== "undefined") {
                 text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
                 Support Logs
-              </TabsTrigger>     
+              </TabsTrigger>
+              <TabsTrigger
+                value="voice"
+                className="data-[state=active]:bg-black data-[state=active]:text-white 
+                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
+              >
+                My Voice
+              </TabsTrigger>    
               <TabsTrigger
                 value="incidents"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
@@ -4921,6 +4929,27 @@ if (typeof window !== "undefined") {
 
           <TabsContent value="logs">
             <SupportLogsTab
+              logs={logs} // <-- Added
+              id={id} // <-- Added
+              sortOrder={sortOrder} // <-- Added
+              router={router} // <-- Added
+              sortedLogs={sortedLogs}
+              setSelectedLog={setSelectedLog}
+              handleDeleteLog={handleDeleteLog}
+              handleCopy={handleCopy}
+              copiedId={copiedId}
+              setIsExportModalOpen={setIsExportModalOpen}
+              setDeleteAllTarget={setDeleteAllTarget}
+              setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
+              toggleSortOrder={toggleSortOrder}
+              sortConfig={sortConfig}
+              setSortConfig={setSortConfig}
+              openDocument={openDocument}
+            />
+          </TabsContent>
+
+          <TabsContent value="voice">
+            <MyVoiceTab
               logs={logs} // <-- Added
               id={id} // <-- Added
               sortOrder={sortOrder} // <-- Added
