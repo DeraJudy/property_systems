@@ -1,474 +1,5 @@
 // "use client";
 
-// import React, { useEffect, useState, useCallback } from "react";
-// import { createClient } from "@/lib/superbase/clientUtils";
-// import {
-//   Edit,
-//   Trash2,
-//   Eye,
-//   Search,
-//   Loader2,
-//   Plus,
-//   UserCircle,
-//   UserPlus,
-// } from "lucide-react";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table";
-// import {
-//   AlertDialog,
-//   AlertDialogAction,
-//   AlertDialogCancel,
-//   AlertDialogContent,
-//   AlertDialogDescription,
-//   AlertDialogFooter,
-//   AlertDialogHeader,
-//   AlertDialogTitle,
-// } from "@/components/ui/alert-dialog";
-// import { Badge } from "@/components/ui/badge";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { toast } from "sonner";
-// import Link from "next/link";
-// import { useRouter } from "next/navigation";
-// import PageBanner from "@/components/dashboard/PageBanner";
-
-// const supabase = createClient();
-
-// export default function ServiceUserList() {
-//   const router = useRouter();
-
-//   // --- State Management ---
-//   const [serviceUsers, setServiceUsers] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [userToDelete, setUserToDelete] = useState(null);
-//   const [deleteConfirmText, setDeleteConfirmText] = useState("");
-//   const [isDeleting, setIsDeleting] = useState(false);
-
-//   // --- Pagination State ---
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [totalCount, setTotalCount] = useState(0);
-//   const itemsPerPage = 10;
-
-//   // --- Fetch Logic ---
-//   const fetchServiceUsers = useCallback(async () => {
-//     setLoading(true);
-//     try {
-//       const from = (currentPage - 1) * itemsPerPage;
-//       const to = from + itemsPerPage - 1;
-
-//       // Fetch with count enabled for pagination
-//       let query = supabase
-//         .from("service_user_intake")
-//         .select("*", { count: "exact" });
-
-//       if (searchTerm) {
-//         query = query.ilike("service_user_name", `%${searchTerm}%`);
-//       }
-
-//       const { data, error, count } = await query
-//         .order("created_at", { ascending: false })
-//         .range(from, to);
-
-//       if (error) throw error;
-
-//       setServiceUsers(data || []);
-//       setTotalCount(count || 0);
-//     } catch (error) {
-//       console.error("Error fetching service users:", error.message);
-//       toast.error("Failed to load service users");
-//     } finally {
-//       setLoading(false);
-//     }
-//   }, [currentPage, searchTerm]);
-
-//   useEffect(() => {
-//     fetchServiceUsers();
-//   }, [fetchServiceUsers]);
-
-//   // Reset to page 1 when searching
-//   useEffect(() => {
-//     setCurrentPage(1);
-//   }, [searchTerm]);
-
-//   // --- Delete Logic ---
-//   const confirmDelete = async () => {
-//     if (deleteConfirmText !== "DELETE") {
-//       return toast.error("Please type DELETE to confirm");
-//     }
-
-//     setIsDeleting(true);
-//     try {
-//       const pathsToDelete = [];
-//       const bucketName = "service-user-intake-docs";
-
-//       // Helper to extract relative path if a full URL was stored by mistake
-//       const extractPath = (pathOrUrl) => {
-//         if (!pathOrUrl || typeof pathOrUrl !== "string") return null;
-//         if (pathOrUrl.includes(`/storage/v1/object/public/${bucketName}/`)) {
-//           return pathOrUrl.split(`${bucketName}/`)[1];
-//         }
-//         return pathOrUrl;
-//       };
-
-//       // 1. Capture the Profile Image (Check both possible naming conventions)
-//       const profilePath =
-//         userToDelete.profile_image || userToDelete.profile_image_path;
-//       if (profilePath) pathsToDelete.push(extractPath(profilePath));
-
-//       // 2. Capture the 'About' file
-//       if (userToDelete.about_file_path) {
-//         pathsToDelete.push(extractPath(userToDelete.about_file_path));
-//       }
-
-//       // 3. Capture all nested document arrays
-//       [
-//         ...(userToDelete.onboarding_documents || []),
-//         ...(userToDelete.additional_documents || []),
-//         // ...(userToDelete.eet_documents || [])
-//       ].forEach((doc) => {
-//         if (doc.file_path) pathsToDelete.push(extractPath(doc.file_path));
-//       });
-
-//       // 4. Clean and Execute Storage Deletion
-//       const cleanPaths = [...new Set(pathsToDelete)].filter(Boolean);
-
-//       if (cleanPaths.length > 0) {
-//         const { error: storageError } = await supabase.storage
-//           .from(bucketName)
-//           .remove(cleanPaths);
-
-//         if (storageError) console.error("Storage cleanup error:", storageError);
-//       }
-
-//       // 5. Delete from Database
-//       const { error: dbError } = await supabase
-//         .from("service_user_intake")
-//         .delete()
-//         .eq("id", userToDelete.id);
-
-//       if (dbError) throw dbError;
-
-//       toast.success(`${userToDelete.service_user_name} and all media deleted.`);
-//       setUserToDelete(null);
-//       setDeleteConfirmText("");
-//       fetchServiceUsers();
-//     } catch (err) {
-//       console.error(err);
-//       toast.error("Deletion failed");
-//     } finally {
-//       setIsDeleting(false);
-//     }
-//   };
-
-//   // Helper to get initials for avatar fallback
-//   const getInitials = (name) => {
-//     if (!name) return "??";
-//     const parts = name.split(" ");
-//     if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-//     return parts[0][0].toUpperCase();
-//   };
-
-//   return (
-//     <div className="space-y-6  mx-auto py-10 px-4">
-
-//       <PageBanner title="Service Users" subtitle="Manage resident profiles and documents" category="people" />
-
-//       {/* Header */}
-//       {/* <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-//         <div>
-//           <h1 className="text-3xl font-bold text-black">Service Users</h1>
-//           <p className="text-gray-500">
-//             Manage resident profiles and documents
-//           </p>
-//         </div>
-//         <Link href="/addServiceUser">
-//           <Button className="bg-black">
-//             <UserPlus className="mr-2 h-4 w-4" /> Add New User
-//           </Button>
-//         </Link>
-//       </div> */}
-
-//       {/* Search */}
-//       <div className="flex justify-between items-center">
-//         <div className="relative w-full max-w-sm">
-//           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
-//           <Input
-//             placeholder="Search users..."
-//             value={searchTerm}
-//             onChange={(e) => setSearchTerm(e.target.value)}
-//             className="pl-10 border-black/10 bg-white focus:ring-black"
-//           />
-//         </div>
-
-//         <Link href="/addServiceUser">
-//           <Button className="bg-black">
-//             <UserPlus className="mr-2 h-4 w-4" /> Add New User
-//           </Button>
-//         </Link>
-//       </div>
-
-//       {/* Table Card */}
-//       <Card className="border-black/10 bg-[#FFFDD0] shadow-sm overflow-hidden rounded-2xl">
-//         <CardHeader className="border-b border-black/5">
-//           <CardTitle className="text-sm font-black uppercase tracking-[0.2em] flex items-center gap-2">
-//             <UserCircle size={18} /> Service Directory
-//           </CardTitle>
-//         </CardHeader>
-//         <CardContent className="p-0">
-//           <Table>
-//             <TableHeader>
-//               <TableRow className="border-black/5 text-lg">
-//                 {/* <TableHead>P</TableHead> */}
-//                 <TableHead className="text-black font-black  ">
-//                   Name
-//                 </TableHead>
-//                 <TableHead className="text-black font-black ">
-//                   Total Documents
-//                 </TableHead>
-//                 <TableHead className="text-black font-black ">
-//                   Property
-//                 </TableHead>
-//                 <TableHead className="text-black font-black  ">
-//                   Status
-//                 </TableHead>
-//                 <TableHead className="text-right text-black font-black ">
-//                   Actions
-//                 </TableHead>
-//               </TableRow>
-//             </TableHeader>
-//             <TableBody>
-//               {loading ? (
-//                 <TableRow>
-//                   <TableCell colSpan={5} className="text-center py-20">
-//                     <Loader2 className="animate-spin mx-auto mb-2" />
-//                     <span className="text-xs text-gray-400">
-//                       Loading data...
-//                     </span>
-//                   </TableCell>
-//                 </TableRow>
-//               ) : serviceUsers.length === 0 ? (
-//                 <TableRow>
-//                   <TableCell
-//                     colSpan={5}
-//                     className="text-center py-10 text-black/40 italic"
-//                   >
-//                     No records found.
-//                   </TableCell>
-//                 </TableRow>
-//               ) : (
-//                 serviceUsers.map((user) => (
-//                   <TableRow
-//                     key={user.id}
-//                     className="border-black/5 hover:bg-[#fdfbf7] transition-colors"
-//                   >
-//                     <TableCell
-//                       className="py-4 cursor-pointer group"
-//                       onClick={() => router.push(`/service-users/${user.id}`)}
-//                     >
-//                       <div className="flex items-center gap-3">
-//                         {/* Avatar / Initials Circle */}
-//                         <div className="h-10 w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
-//                           {user.profile_image_url ? (
-//                             <img
-//                               src={user.profile_image_url}
-//                               alt={user.service_user_name}
-//                               className="h-full w-full object-cover"
-//                               onError={(e) => {
-//                                 // Fallback if the URL is broken/invalid
-//                                 e.target.style.display = "none";
-//                                 e.target.nextSibling.style.display = "flex";
-//                               }}
-//                             />
-//                           ) : null}
-
-//                           {/* Fallback Initials (Visible if no image or if image fails) */}
-//                           <div
-//                             className={`${user.profile_image_url ? "hidden" : "flex"} h-full w-full items-center
-//                             justify-center bg-black text-[#FFFDD0] text-xs font-bold`}
-//                           >
-//                             {getInitials(user.service_user_name)}
-//                           </div>
-//                         </div>
-
-//                         {/* Name and Meta */}
-//                         <div className="flex flex-col">
-//                           <span className="font-bold text-black uppercase tracking-tight leading-none mb-1">
-//                             {user.service_user_name}
-//                           </span>
-//                         </div>
-//                       </div>
-//                     </TableCell>
-//                     <TableCell>
-//                       <span className="bg-gray-100 px-2.5 py-0.5 rounded-full text-xs font-medium text-gray-600">
-//                         {(user.about_file_path ? 1 : 0) +
-//                           (user.onboarding_documents?.length || 0) +
-//                           (user.additional_documents?.length || 0) +
-//                           (user.Independence_passport?.length || 0)}{" "}
-//                         files
-//                       </span>
-//                     </TableCell>
-//                     <TableCell>
-//                       <Badge
-//                         variant="outline"
-//                         className="bg-slate-50 font-medium"
-//                       >
-//                         {user.property_name || "Unassigned"}
-//                       </Badge>
-//                     </TableCell>
-//                     <TableCell>
-//                       <span className="px-3 py-1 bg-black/5 rounded-full text-[10px] font-black uppercase text-black">
-//                         {user.status || "Unassigned" }
-//                       </span>
-//                     </TableCell>
-//                     <TableCell className="text-right">
-//                       <div className="flex justify-end gap-1">
-//                         <Button
-//                           variant="ghost"
-//                           size="icon"
-//                           onClick={() =>
-//                             router.push(`/service-users/${user.id}`)
-//                           }
-//                           className="hover:bg-black hover:text-[#fdfbf7]"
-//                         >
-//                           <Eye className="h-4 w-4" />
-//                         </Button>
-//                         <Link href={`/service-users/${user.id}/edit`}>
-//                           <Button
-//                             variant="ghost"
-//                             size="icon"
-//                             className="hover:bg-black hover:text-[#fdfbf7]"
-//                           >
-//                             <Edit className="h-4 w-4" />
-//                           </Button>
-//                         </Link>
-//                         <Button
-//                           variant="ghost"
-//                           size="icon"
-//                           className="hover:bg-red-50"
-//                           onClick={() => setUserToDelete(user)}
-//                         >
-//                           <Trash2 className="h-4 w-4 text-red-600" />
-//                         </Button>
-//                       </div>
-//                     </TableCell>
-//                   </TableRow>
-//                 ))
-//               )}
-//             </TableBody>
-//           </Table>
-
-//           {/* Pagination Controls */}
-//           <div className="flex items-center justify-between px-6 py-4 border-t border-black/5 bg-white/50">
-//             <div className="text-xs text-gray-500">
-//               Showing <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> to{" "}
-//               <strong>
-//                 {Math.min(currentPage * itemsPerPage, totalCount)}
-//               </strong>{" "}
-//               of <strong>{totalCount}</strong> users
-//             </div>
-
-//             <div className="flex items-center gap-4">
-//               <Button
-//                 variant="outline"
-//                 size="sm"
-//                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-//                 disabled={currentPage === 1 || loading}
-//                 className="h-8 text-xs border-black/10"
-//               >
-//                 Previous
-//               </Button>
-
-//               <span className="text-xs font-bold text-black">
-//                 Page {currentPage} of{" "}
-//                 {Math.ceil(totalCount / itemsPerPage) || 1}
-//               </span>
-
-//               <Button
-//                 variant="outline"
-//                 size="sm"
-//                 onClick={() => setCurrentPage((prev) => prev + 1)}
-//                 disabled={
-//                   currentPage >= Math.ceil(totalCount / itemsPerPage) || loading
-//                 }
-//                 className="h-8 text-xs border-black/10"
-//               >
-//                 Next
-//               </Button>
-//             </div>
-//           </div>
-//         </CardContent>
-//       </Card>
-
-//       {/* Delete Modal */}
-//       <AlertDialog
-//         open={!!userToDelete}
-//         onOpenChange={(open) => !open && setUserToDelete(null)}
-//       >
-//         <AlertDialogContent className="bg-[#fbf8f2] border-[#e1dbd2]">
-//           <AlertDialogHeader>
-//             <AlertDialogTitle className="text-[#123d2b] flex items-center gap-2">
-//               <Trash2 className="text-red-600" size={20} />
-//               Confirm Permanent Deletion
-//             </AlertDialogTitle>
-//             <AlertDialogDescription asChild>
-//               <div className="text-[#6b7d74] space-y-4">
-//                 <p>
-//                   This will permanently delete{" "}
-//                   <strong>{userToDelete?.service_user_name}</strong> and all
-//                   associated files.
-//                 </p>
-//                 <div className="p-3 bg-red-50 border border-red-100 rounded-lg">
-//                   <p className="text-red-700 text-sm font-medium mb-2">
-//                     Type <span className="font-bold">DELETE</span> to confirm:
-//                   </p>
-//                   <Input
-//                     value={deleteConfirmText}
-//                     onChange={(e) => setDeleteConfirmText(e.target.value)}
-//                     placeholder="Type DELETE"
-//                     className="border-red-200 focus:ring-red-500 bg-white text-black"
-//                   />
-//                 </div>
-//               </div>
-//             </AlertDialogDescription>
-//           </AlertDialogHeader>
-//           <AlertDialogFooter>
-//             <AlertDialogCancel
-//               onClick={() => {
-//                 setUserToDelete(null);
-//                 setDeleteConfirmText("");
-//               }}
-//             >
-//               Cancel
-//             </AlertDialogCancel>
-//             <Button
-//               variant="destructive"
-//               disabled={deleteConfirmText !== "DELETE" || isDeleting}
-//               onClick={confirmDelete}
-//               className="bg-red-600 hover:bg-red-700"
-//             >
-//               {isDeleting ? (
-//                 <Loader2 className="animate-spin mr-2 h-4 w-4" />
-//               ) : (
-//                 "Permanently Delete"
-//               )}
-//             </Button>
-//           </AlertDialogFooter>
-//         </AlertDialogContent>
-//       </AlertDialog>
-//     </div>
-//   );
-// }
-
-// "use client";
-
 // import React, { useEffect, useState, useCallback, useMemo } from "react";
 // import { createClient } from "@/lib/superbase/clientUtils";
 // import {
@@ -3336,6 +2867,813 @@
 
 
 
+
+
+
+
+
+// "use client";
+
+// import React, { useEffect, useState, useCallback, useMemo } from "react";
+// import { createClient } from "@/lib/superbase/clientUtils";
+// import {
+//   Edit,
+//   Trash2,
+//   Eye,
+//   Search,
+//   Loader2,
+//   Plus,
+//   UserCircle,
+//   UserPlus,
+//   LayoutGrid,
+//   List,
+//   Folder,
+//   MoreVertical,
+//   FileText,
+//   ArrowLeft,
+// } from "lucide-react";
+// import { Button } from "@/components/ui/button";
+// import { Input } from "@/components/ui/input";
+// import {
+//   Table,
+//   TableBody,
+//   TableCell,
+//   TableHead,
+//   TableHeader,
+//   TableRow,
+// } from "@/components/ui/table";
+// import {
+//   AlertDialog,
+//   AlertDialogCancel,
+//   AlertDialogContent,
+//   AlertDialogDescription,
+//   AlertDialogFooter,
+//   AlertDialogHeader,
+//   AlertDialogTitle,
+// } from "@/components/ui/alert-dialog";
+// import {
+//   Popover,
+//   PopoverContent,
+//   PopoverTrigger,
+// } from "@/components/ui/popover";
+// import { Badge } from "@/components/ui/badge";
+// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import { toast } from "sonner";
+// import Link from "next/link";
+// import { useRouter } from "next/navigation";
+// import PageBanner from "@/components/dashboard/PageBanner";
+
+// const supabase = createClient();
+
+// export default function ServiceUserList() {
+//   const router = useRouter();
+
+//   // --- State Management ---
+//   const [serviceUsers, setServiceUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [userToDelete, setUserToDelete] = useState(null);
+//   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+//   const [isDeleting, setIsDeleting] = useState(false);
+
+//   // --- Multi-Tier Folder Navigation State ---
+//   // const [viewMode, setViewMode] = useState("folder");
+//   // const [currentGovBody, setCurrentGovBody] = useState(null);
+//   // const [currentProperty, setCurrentProperty] = useState(null);
+
+//   // --- Pagination State ---
+//   const [currentPage, setCurrentPage] = useState(1);
+//   const [totalCount, setTotalCount] = useState(0);
+//   const itemsPerPage = 10;
+
+//   // Change your initial states at the top of ServiceUserList to check search params:
+// const [viewMode, setViewMode] = useState(() => {
+//   if (typeof window !== "undefined") {
+//     return new URLSearchParams(window.location.search).get("fromMode") || "folder";
+//   }
+//   return "folder";
+// });
+
+// const [currentGovBody, setCurrentGovBody] = useState(() => {
+//   if (typeof window !== "undefined") {
+//     return new URLSearchParams(window.location.search).get("fromGov") || null;
+//   }
+//   return null;
+// });
+
+// const [currentProperty, setCurrentProperty] = useState(() => {
+//   if (typeof window !== "undefined") {
+//     return new URLSearchParams(window.location.search).get("fromProp") || null;
+//   }
+//   return null;
+// });
+
+//   // Place this inside your ServiceUserList component body right after state definitions:
+// useEffect(() => {
+//   if (typeof window !== "undefined") {
+//     const params = new URLSearchParams(window.location.search);
+    
+//     // Manage viewMode parameter
+//     if (viewMode) params.set("fromMode", viewMode);
+//     else params.delete("fromMode");
+    
+//     // Manage currentGovBody parameter
+//     if (currentGovBody) params.set("fromGov", currentGovBody);
+//     else params.delete("fromGov");
+    
+//     // Manage currentProperty parameter
+//     if (currentProperty) params.set("fromProp", currentProperty);
+//     else params.delete("fromProp");
+
+//     // Formulate new path safely without triggering full component reload loops
+//     const currentQuery = params.toString();
+//     const newUrl = currentQuery ? `${window.location.pathname}?${currentQuery}` : window.location.pathname;
+    
+//     window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, "", newUrl);
+//   }
+// }, [viewMode, currentGovBody, currentProperty]);
+
+//   // --- Deep Nested Grouping Hierarchy for Folder View ---
+//   const groupedHierarchy = useMemo(() => {
+//     const hierarchy = {};
+
+//     serviceUsers.forEach((user) => {
+//       const govBody = user.governing_body || "UNASSIGNED GOVERNING BODY";
+//       const propName = user.property_name || "Unassigned Property";
+
+//       if (!hierarchy[govBody]) {
+//         hierarchy[govBody] = {};
+//       }
+//       if (!hierarchy[govBody][propName]) {
+//         hierarchy[govBody][propName] = [];
+//       }
+//       hierarchy[govBody][propName].push(user);
+//     });
+
+//     return hierarchy;
+//   }, [serviceUsers]);
+
+//   // --- Fetch Logic ---
+//   const fetchServiceUsers = useCallback(async () => {
+//     setLoading(true);
+//     try {
+//       const isFolder = viewMode === "folder" || viewMode === "grid";
+//       const from = isFolder ? 0 : (currentPage - 1) * itemsPerPage;
+//       const to = isFolder ? 2000 : from + itemsPerPage - 1;
+
+//       let query = supabase
+//         .from("service_user_intake")
+//         .select("*", { count: "exact" });
+
+//       if (searchTerm) {
+//         query = query.ilike("service_user_name", `%${searchTerm}%`);
+//       }
+
+//       const { data, error, count } = await query
+//         .order("created_at", { ascending: false })
+//         .range(from, to);
+
+//       if (error) throw error;
+
+//       setServiceUsers(data || []);
+//       setTotalCount(count || 0);
+//     } catch (error) {
+//       console.error("Error fetching service users:", error.message);
+//       toast.error("Failed to load service users");
+//     } finally {
+//       setLoading(false);
+//     }
+//   }, [currentPage, searchTerm, viewMode]);
+
+//   useEffect(() => {
+//     fetchServiceUsers();
+//   }, [fetchServiceUsers]);
+
+//   useEffect(() => {
+//     setCurrentPage(1);
+//   }, [searchTerm]);
+
+//   // --- Delete Logic ---
+//   const confirmDelete = async () => {
+//     if (deleteConfirmText !== "DELETE") {
+//       return toast.error("Please type DELETE to confirm");
+//     }
+
+//     setIsDeleting(true);
+//     try {
+//       const pathsToDelete = [];
+//       const bucketName = "service-user-intake-docs";
+
+//       const extractPath = (pathOrUrl) => {
+//         if (!pathOrUrl || typeof pathOrUrl !== "string") return null;
+//         if (pathOrUrl.includes(`/storage/v1/object/public/${bucketName}/`)) {
+//           return pathOrUrl.split(`${bucketName}/`)[1];
+//         }
+//         return pathOrUrl;
+//       };
+
+//       const profilePath = userToDelete.profile_image || userToDelete.profile_image_path;
+//       if (profilePath) pathsToDelete.push(extractPath(profilePath));
+
+//       if (userToDelete.about_file_path) {
+//         pathsToDelete.push(extractPath(userToDelete.about_file_path));
+//       }
+
+//       [
+//         ...(userToDelete.onboarding_documents || []),
+//         ...(userToDelete.additional_documents || []),
+//       ].forEach((doc) => {
+//         if (doc.file_path) pathsToDelete.push(extractPath(doc.file_path));
+//       });
+
+//       const cleanPaths = [...new Set(pathsToDelete)].filter(Boolean);
+
+//       if (cleanPaths.length > 0) {
+//         const { error: storageError } = await supabase.storage
+//           .from(bucketName)
+//           .remove(cleanPaths);
+
+//         if (storageError) console.error("Storage cleanup error:", storageError);
+//       }
+
+//       const { error: dbError } = await supabase
+//         .from("service_user_intake")
+//         .delete()
+//         .eq("id", userToDelete.id);
+
+//       if (dbError) throw dbError;
+
+//       toast.success(`${userToDelete.service_user_name} and files deleted.`);
+//       setUserToDelete(null);
+//       setDeleteConfirmText("");
+//       fetchServiceUsers();
+//     } catch (err) {
+//       console.error(err);
+//       toast.error("Deletion failed");
+//     } finally {
+//       setIsDeleting(false);
+//     }
+//   };
+
+//   const getInitials = (name) => {
+//     if (!name) return "??";
+//     const parts = name.split(" ");
+//     if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+//     return parts[0][0].toUpperCase();
+//   };
+
+//   const getFileCount = (user) => {
+//     return (user.about_file_path ? 1 : 0) +
+//       (user.onboarding_documents?.length || 0) +
+//       (user.additional_documents?.length || 0) +
+//       (user.Independence_passport?.length || 0);
+//   };
+
+//   // --- Grid Item Layout ---
+//   const UserCard = ({ user }) => (
+//     <Card className="border-black/10 bg-[#FFFDD0] hover:border-black/30 transition-all group relative overflow-hidden shadow-sm">
+//       <CardContent className="p-4">
+//         <div className="flex items-start justify-between">
+//           <div className="flex items-center gap-3">
+//             <div className="h-10 w-10 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden border border-black/10">
+//               {user.profile_image_url ? (
+//                 <img src={user.profile_image_url} alt="" className="h-full w-full object-cover" />
+//               ) : (
+//                 getInitials(user.service_user_name)
+//               )}
+//             </div>
+//             <div>
+//               <p className="text-sm font-black uppercase tracking-tight text-black line-clamp-1">
+//                 {user.service_user_name}
+//               </p>
+//               <p className="text-[10px] text-black/50 font-bold uppercase flex items-center gap-1">
+//                 <FileText size={10} /> {getFileCount(user)} Files
+//               </p>
+//             </div>
+//           </div>
+
+//           <Popover>
+//             <PopoverTrigger asChild>
+//               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-black hover:bg-black/5">
+//                 <MoreVertical size={16} />
+//               </Button>
+//             </PopoverTrigger>
+//             <PopoverContent className="w-40 p-1 bg-white border-black/10 shadow-xl" align="end">
+//               <div className="flex flex-col">
+//                 <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2
+//                  text-black hover:bg-black/5" 
+//                 //  onClick={() => router.push(`/service-users/${user.id}`)}
+//                 onClick={() => {
+//   const params = new URLSearchParams();
+//   if (viewMode) params.append("fromMode", viewMode);
+//   if (currentGovBody) params.append("fromGov", currentGovBody);
+//   if (currentProperty) params.append("fromProp", currentProperty);
+  
+//   router.push(`/service-users/${user.id}?${params.toString()}`);
+// }}
+//                  >
+//                   <Eye size={14} /> View
+//                 </Button>
+//                 <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
+//                   <Edit size={14} /> Edit
+//                 </Button>
+//                 <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => setUserToDelete(user)}>
+//                   <Trash2 size={14} /> Delete
+//                 </Button>
+//               </div>
+//             </PopoverContent>
+//           </Popover>
+//         </div>
+//         <div className="mt-3 flex gap-2">
+//            <Badge className="text-[9px] font-black uppercase bg-black text-[#FFFDD0] border-none rounded-none">
+//              {user.status || "Active"}
+//            </Badge>
+//         </div>
+//       </CardContent>
+//     </Card>
+//   );
+
+//   return (
+//     <div className="space-y-6 mx-auto py-10 px-7 min-h-screen">
+//       <PageBanner title="Service Users" subtitle="Manage resident profiles and documents" category="people" />
+
+//       {/* --- TOOLBAR --- */}
+//       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+//         <div className="flex items-center gap-2 w-full md:w-auto">
+//           <div className="relative flex-1 md:w-80">
+//             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
+//             <Input
+//               placeholder="Search users..."
+//               value={searchTerm}
+//               onChange={(e) => setSearchTerm(e.target.value)}
+//               className="pl-10 border-black/10 bg-white focus:ring-black"
+//             />
+//           </div>
+
+//           <div className="flex border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
+//             <Button
+//               variant="ghost"
+//               size="icon"
+//               onClick={() => setViewMode("folder")}
+//               className={`rounded-none h-10 w-10 ${viewMode === "folder" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
+//             >
+//               <Folder size={18} />
+//             </Button>
+//             <Button
+//               variant="ghost"
+//               size="icon"
+//               onClick={() => setViewMode("grid")}
+//               className={`rounded-none h-10 w-10 border-x border-black/5 ${viewMode === "grid" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
+//             >
+//               <LayoutGrid size={18} />
+//             </Button>
+//             <Button
+//               variant="ghost"
+//               size="icon"
+//               onClick={() => setViewMode("list")}
+//               className={`rounded-none h-10 w-10 ${viewMode === "list" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
+//             >
+//               <List size={18} />
+//             </Button>
+//           </div>
+//         </div>
+
+//         <Link href="/addServiceUser" className="w-full md:w-auto">
+//           <Button className="bg-black text-[#FFFDD0] hover:bg-black/80 w-full font-black uppercase tracking-widest text-xs h-10">
+//             <UserPlus className="mr-2 h-4 w-4" /> Add New User
+//           </Button>
+//         </Link>
+//       </div>
+
+//       {loading ? (
+//         <div className="flex justify-center py-20">
+//           <Loader2 className="animate-spin h-8 w-8 text-black" />
+//         </div>
+//       ) : serviceUsers.length === 0 ? (
+//         <Card className="border-dashed border-black/20 bg-transparent py-20 text-center text-black/40 font-bold uppercase tracking-wider text-xs">
+//           No records found.
+//         </Card>
+//       ) : (
+//         <>
+//           {/* --- NESTED 3-TIER FOLDER VIEW --- */}
+//           {viewMode === "folder" && (
+//             <div className="space-y-6">
+              
+//               {/* Folder Breadcrumb Toolbar */}
+//               <div className="flex items-center gap-2">
+//                 {currentGovBody && (
+//                   <Button
+//                     variant="outline"
+//                     size="sm"
+//                     onClick={() => {
+//                       if (currentProperty) {
+//                         setCurrentProperty(null);
+//                       } else {
+//                         setCurrentGovBody(null);
+//                       }
+//                     }}
+//                     className="flex items-center gap-2 border-black/20 text-black font-black text-xs uppercase hover:bg-black hover:text-[#FFFDD0] transition-colors"
+//                   >
+//                     <ArrowLeft size={14} /> Back
+//                   </Button>
+//                 )}
+                
+//                 <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-black/40 ml-2">
+//                   <span className={!currentGovBody ? "text-black font-extrabold" : ""}>Root</span>
+//                   {currentGovBody && (
+//                     <>
+//                       <span>/</span>
+//                       <span className={!currentProperty ? "text-black font-extrabold" : ""}>{currentGovBody}</span>
+//                     </>
+//                   )}
+//                   {currentProperty && (
+//                     <>
+//                       <span>/</span>
+//                       <span className="text-black font-extrabold">{currentProperty}</span>
+//                     </>
+//                   )}
+//                 </div>
+//               </div>
+
+//               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 pt-2">
+                
+//                 {/* LEVEL 1: Render Governing Bodies Folders */}
+//                 {!currentGovBody && !currentProperty && (
+//                   Object.entries(groupedHierarchy).map(([govBody, propertiesObj]) => (
+//                     <div
+//                       key={govBody}
+//                       onClick={() => setCurrentGovBody(govBody)}
+//                       className="group cursor-pointer flex flex-col items-center gap-3 transition-transform hover:scale-105"
+//                     >
+//                       <div className="relative">
+//                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
+//                         {/* <div className="absolute inset-0 flex items-center justify-center pt-2">
+//                           <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border-black/20 shadow-sm">
+//                             {Object.keys(propertiesObj).length} Props
+//                           </span>
+//                         </div> */}
+//                       </div>
+//                       <p className="text-[11px] font-black uppercase text-center max-w-32.5 line-clamp-2 tracking-tight text-black">
+//                         {govBody}
+//                       </p>
+//                     </div>
+//                   ))
+//                 )}
+
+//                 {/* LEVEL 2: Render Properties Folders */}
+//                 {currentGovBody && !currentProperty && (
+//                   Object.entries(groupedHierarchy[currentGovBody] || {}).map(([property, users]) => (
+//                     <div
+//                       key={property}
+//                       onClick={() => setCurrentProperty(property)}
+//                       className="group cursor-pointer flex flex-col items-center gap-3 transition-transform hover:scale-105"
+//                     >
+//                       <div className="relative">
+//                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
+//                         <div className="absolute inset-0 flex items-center justify-center pt-2">
+//                           <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border-black/20 shadow-sm">
+//                             {users.length} Users
+//                           </span>
+//                         </div>
+//                       </div>
+//                       <p className="text-[11px] font-black uppercase text-center 
+//                       max-w-32.5 line-clamp-2 text-black">
+//                         {property}
+//                       </p>
+//                     </div>
+//                   ))
+//                 )}
+
+//                 {/* LEVEL 3: Render Specific Service Users */}
+//                 {currentGovBody && currentProperty && (
+//                   (groupedHierarchy[currentGovBody]?.[currentProperty] || []).map((user) => (
+//                     <div
+//                       key={user.id}
+//                       className="group relative flex flex-col items-center gap-3 transition-transform hover:scale-105"
+//                     >
+//                       <div className="absolute top-0 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+//                         <Popover>
+//                           <PopoverTrigger asChild>
+//                             <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full border border-black/20 shadow-sm bg-white hover:bg-gray-50">
+//                               <MoreVertical size={14} />
+//                             </Button>
+//                           </PopoverTrigger>
+//                           <PopoverContent className="w-36 p-1 bg-white border-black/10 shadow-xl" align="start">
+//                             <div className="flex flex-col">
+//                               <Button variant="ghost" className="justify-start text-[10px] font-black 
+//                               uppercase h-9 gap-2 text-black hover:bg-black/5" 
+//                               // onClick={() => router.push(`/service-users/${user.id}`)}
+//                               onClick={() => {
+//   const params = new URLSearchParams();
+//   if (viewMode) params.append("fromMode", viewMode);
+//   if (currentGovBody) params.append("fromGov", currentGovBody);
+//   if (currentProperty) params.append("fromProp", currentProperty);
+  
+//   router.push(`/service-users/${user.id}?${params.toString()}`);
+// }}
+//                               >
+//                                 <Eye size={14} /> View Profile
+//                               </Button>
+//                               <Button variant="ghost" className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
+//                                 <Edit size={14} /> Edit Details
+//                               </Button>
+//                               <Button
+//                                 variant="ghost"
+//                                 className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5"
+//                                 onClick={(e) => {
+//                                   e.stopPropagation();
+//                                   setUserToDelete(user);
+//                                 }}
+//                               >
+//                                 <Trash2 size={14} /> Delete
+//                               </Button>
+//                             </div>
+//                           </PopoverContent>
+//                         </Popover>
+//                       </div>
+
+//                       {/* Folder Avatar UI Unit */}
+//                       <div
+//                         // onClick={() => router.push(`/service-users/${user.id}`)}
+//                         onClick={() => {
+//   const params = new URLSearchParams();
+//   if (viewMode) params.append("fromMode", viewMode);
+//   if (currentGovBody) params.append("fromGov", currentGovBody);
+//   if (currentProperty) params.append("fromProp", currentProperty);
+  
+//   router.push(`/service-users/${user.id}?${params.toString()}`);
+// }}
+//                         className="cursor-pointer flex flex-col items-center gap-3 w-full"
+//                       >
+//                         <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border-black/20 group-hover:border-black transition-all shadow-sm">
+//                           <div className="absolute -top-1.25 left-0 w-8 h-1.5 bg-[#FFFDD0] border-t border-l border-r border-black/20 group-hover:border-black" />
+//                           {user.profile_image_url ? (
+//                             <img src={user.profile_image_url} className="h-12 w-12 rounded-full object-cover border border-black/10 shadow-sm" alt="" />
+//                           ) : (
+//                             <div className="h-12 w-12 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center font-bold text-xs shadow-sm border border-black/10">
+//                               {getInitials(user.service_user_name)}
+//                             </div>
+//                           )}
+//                         </div>
+//                         <p className="text-[10px] font-black uppercase text-center line-clamp-1 px-1 text-black">
+//                           {user.service_user_name}
+//                         </p>
+//                       </div>
+//                     </div>
+//                   ))
+//                 )}
+
+//               </div>
+//             </div>
+//           )}
+
+//           {/* --- GRID VIEW --- */}
+//           {viewMode === "grid" && (
+//             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+//               {serviceUsers.map(u => <UserCard key={u.id} user={u} />)}
+//             </div>
+//           )}
+
+//           {/* --- LIST VIEW --- */}
+//           {viewMode === "list" && (
+//             <Card className="border-black/10 bg-[#FFFDD0] shadow-sm overflow-hidden rounded-none">
+//               <CardHeader className="border-b border-black/5">
+//                  <CardTitle className="text-sm font-black uppercase tracking-[0.2em] flex items-center gap-2">
+//                    <UserCircle size={18} /> Service Directory
+//                  </CardTitle>
+//               </CardHeader>
+//               <CardContent className="p-0">
+//            <Table>
+//              <TableHeader>
+//                <TableRow className="border-black/5 text-lg">
+//                  {/* <TableHead>P</TableHead> */}
+//                  <TableHead className="text-black font-black  ">
+//                    Name
+//                  </TableHead>
+//                  <TableHead className="text-black font-black ">
+//                    Total Documents
+//                  </TableHead>
+//                  <TableHead className="text-black font-black ">
+//                    Property
+//                  </TableHead>
+//                  <TableHead className="text-black font-black  ">
+//                    Status
+//                  </TableHead>
+//                  <TableHead className="text-right text-black font-black ">
+//                    Actions
+//                  </TableHead>
+//                </TableRow>
+//              </TableHeader>
+//              <TableBody>
+//                {loading ? (
+//                 <TableRow>
+//                   <TableCell colSpan={5} className="text-center py-20">
+//                     <Loader2 className="animate-spin mx-auto mb-2" />
+//                     <span className="text-xs text-gray-400">
+//                       Loading data...
+//                     </span>
+//                   </TableCell>
+//                 </TableRow>
+//               ) : serviceUsers.length === 0 ? (
+//                 <TableRow>
+//                   <TableCell
+//                     colSpan={5}
+//                     className="text-center py-10 text-black/40 italic"
+//                   >
+//                     No records found.
+//                   </TableCell>
+//                 </TableRow>
+//               ) : (
+//                 serviceUsers.map((user) => (
+//                   <TableRow
+//                     key={user.id}
+//                     className="border-black/5 hover:bg-[#fdfbf7] transition-colors"
+//                   >
+//                     <TableCell
+//                       className="py-4 cursor-pointer group"
+//                       // onClick={() => router.push(`/service-users/${user.id}`)}
+//                       onClick={() => {
+//   const params = new URLSearchParams();
+//   if (viewMode) params.append("fromMode", viewMode);
+//   if (currentGovBody) params.append("fromGov", currentGovBody);
+//   if (currentProperty) params.append("fromProp", currentProperty);
+  
+//   router.push(`/service-users/${user.id}?${params.toString()}`);
+// }}
+//                     >
+//                       <div className="flex items-center gap-3">
+//                         {/* Avatar / Initials Circle */}
+//                         <div className="h-10 w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
+//                           {user.profile_image_url ? (
+//                             <img
+//                               src={user.profile_image_url}
+//                               alt={user.service_user_name}
+//                               className="h-full w-full object-cover"
+//                               onError={(e) => {
+//                                 // Fallback if the URL is broken/invalid
+//                                 e.target.style.display = "none";
+//                                 e.target.nextSibling.style.display = "flex";
+//                               }}
+//                             />
+//                           ) : null}
+
+//                           {/* Fallback Initials (Visible if no image or if image fails) */}
+//                           <div
+//                             className={`${user.profile_image_url ? "hidden" : "flex"} h-full w-full items-center
+//                             justify-center bg-black text-[#FFFDD0] text-xs font-bold`}
+//                           >
+//                             {getInitials(user.service_user_name)}
+//                           </div>
+//                         </div>
+
+//                         {/* Name and Meta */}
+//                         <div className="flex flex-col">
+//                           <span className="font-bold text-black uppercase tracking-tight leading-none mb-1">
+//                             {user.service_user_name}
+//                           </span>
+//                         </div>
+//                       </div>
+//                     </TableCell>
+//                     <TableCell>
+//                       <span className="bg-gray-100 px-2.5 py-0.5 rounded-full text-xs font-medium text-gray-600">
+//                         {(user.about_file_path ? 1 : 0) +
+//                           (user.onboarding_documents?.length || 0) +
+//                           (user.additional_documents?.length || 0) +
+//                           (user.Independence_passport?.length || 0)}{" "}
+//                         files
+//                       </span>
+//                     </TableCell>
+//                     <TableCell>
+//                       <Badge
+//                         variant="outline"
+//                         className="bg-slate-50 font-medium"
+//                       >
+//                         {user.property_name || "Unassigned"}
+//                       </Badge>
+//                     </TableCell>
+//                     <TableCell>
+//                       <span className="px-3 py-1 bg-black/5 rounded-full text-[10px] font-black uppercase text-black">
+//                         {user.status || "Unassigned" }
+//                       </span>
+//                     </TableCell>
+//                     <TableCell className="text-right">
+//                       <div className="flex justify-end gap-1">
+//                         <Button
+//                           variant="ghost"
+//                           size="icon"
+//                           onClick={() =>
+//                             router.push(`/service-users/${user.id}`)
+//                           }
+//                           className="hover:bg-black hover:text-[#fdfbf7]"
+//                         >
+//                           <Eye className="h-4 w-4" />
+//                         </Button>
+//                         <Link href={`/service-users/${user.id}/edit`}>
+//                           <Button
+//                             variant="ghost"
+//                             size="icon"
+//                             className="hover:bg-black hover:text-[#fdfbf7]"
+//                           >
+//                             <Edit className="h-4 w-4" />
+//                           </Button>
+//                         </Link>
+//                         <Button
+//                           variant="ghost"
+//                           size="icon"
+//                           className="hover:bg-red-50"
+//                           onClick={() => setUserToDelete(user)}
+//                         >
+//                           <Trash2 className="h-4 w-4 text-red-600" />
+//                         </Button>
+//                       </div>
+//                     </TableCell>
+//                   </TableRow>
+//                 ))
+//               )}
+//             </TableBody>
+//           </Table>
+
+//                 {/* Pagination Toolbar */}
+//                 <div className="flex items-center justify-between px-6 py-4 border-t border-black/10 bg-white">
+//                   <div className="text-xs font-bold text-black/50 uppercase tracking-wider">
+//                     Showing <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> to{" "}
+//                     <strong>{Math.min(currentPage * itemsPerPage, totalCount)}</strong> of <strong>{totalCount}</strong> users
+//                   </div>
+//                   <div className="flex items-center gap-4">
+//                     <Button
+//                       variant="outline"
+//                       size="sm"
+//                       onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+//                       disabled={currentPage === 1 || loading}
+//                       className="h-8 text-xs border-black/20 font-black uppercase tracking-widest text-black rounded-none"
+//                     >
+//                       Previous
+//                     </Button>
+//                     <span className="text-xs font-black text-black uppercase tracking-widest">
+//                       Page {currentPage} of {Math.ceil(totalCount / itemsPerPage) || 1}
+//                     </span>
+//                     <Button
+//                       variant="outline"
+//                       size="sm"
+//                       onClick={() => setCurrentPage((prev) => prev + 1)}
+//                       disabled={currentPage >= Math.ceil(totalCount / itemsPerPage) || loading}
+//                       className="h-8 text-xs border-black/20 font-black uppercase tracking-widest text-black rounded-none"
+//                     >
+//                       Next
+//                     </Button>
+//                   </div>
+//                 </div>
+//               </CardContent>
+//             </Card>
+//           )}
+//         </>
+//       )}
+
+//       {/* Delete Confirmation Dialog */}
+//       <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
+//         <AlertDialogContent className="bg-[#FFFDD0] border-black/20 rounded-none">
+//           <AlertDialogHeader>
+//             <AlertDialogTitle className="text-black font-black uppercase tracking-wider text-sm flex items-center gap-2">
+//               <Trash2 size={18} /> Confirm Permanent Deletion
+//             </AlertDialogTitle>
+//             <AlertDialogDescription asChild>
+//               <div className="text-black/70 space-y-4">
+//                 <p className="text-xs font-medium">This operation will permanently delete profile data for <strong>{userToDelete?.service_user_name}</strong> along with all system documentation attachments.</p>
+//                 <div className="p-4 bg-white border border-black/10 rounded-none">
+//                   <p className="text-black text-xs font-black uppercase tracking-wider mb-2">
+//                     Type <span className="underline font-black">DELETE</span> to authorize:
+//                   </p>
+//                   <Input
+//                     value={deleteConfirmText}
+//                     onChange={(e) => setDeleteConfirmText(e.target.value)}
+//                     placeholder="Type DELETE"
+//                     className="border-black/20 focus:ring-black bg-white text-black font-black rounded-none text-center tracking-widest uppercase"
+//                   />
+//                 </div>
+//               </div>
+//             </AlertDialogDescription>
+//           </AlertDialogHeader>
+//           <AlertDialogFooter className="gap-2">
+//             <AlertDialogCancel className="rounded-none font-black uppercase tracking-widest text-xs border-black/20" onClick={() => { setUserToDelete(null); setDeleteConfirmText(""); }}>
+//               Cancel
+//             </AlertDialogCancel>
+//             <Button variant="destructive" disabled={deleteConfirmText !== "DELETE" || isDeleting} onClick={confirmDelete} className="bg-black text-[#FFFDD0] hover:bg-black/80 rounded-none font-black uppercase tracking-widest text-xs">
+//               {isDeleting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : "Confirm Action"}
+//             </Button>
+//           </AlertDialogFooter>
+//         </AlertDialogContent>
+//       </AlertDialog>
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
+
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -3355,6 +3693,7 @@ import {
   MoreVertical,
   FileText,
   ArrowLeft,
+  Filter,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -3387,6 +3726,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageBanner from "@/components/dashboard/PageBanner";
 
+// Importing Select components for the new dropdown filter
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 const supabase = createClient();
 
 export default function ServiceUserList() {
@@ -3396,14 +3744,10 @@ export default function ServiceUserList() {
   const [serviceUsers, setServiceUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("Active"); // Defaults to "Active"
   const [userToDelete, setUserToDelete] = useState(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
-
-  // --- Multi-Tier Folder Navigation State ---
-  // const [viewMode, setViewMode] = useState("folder");
-  // const [currentGovBody, setCurrentGovBody] = useState(null);
-  // const [currentProperty, setCurrentProperty] = useState(null);
 
   // --- Pagination State ---
   const [currentPage, setCurrentPage] = useState(1);
@@ -3411,51 +3755,51 @@ export default function ServiceUserList() {
   const itemsPerPage = 10;
 
   // Change your initial states at the top of ServiceUserList to check search params:
-const [viewMode, setViewMode] = useState(() => {
-  if (typeof window !== "undefined") {
-    return new URLSearchParams(window.location.search).get("fromMode") || "folder";
-  }
-  return "folder";
-});
+  const [viewMode, setViewMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("fromMode") || "folder";
+    }
+    return "folder";
+  });
 
-const [currentGovBody, setCurrentGovBody] = useState(() => {
-  if (typeof window !== "undefined") {
-    return new URLSearchParams(window.location.search).get("fromGov") || null;
-  }
-  return null;
-});
+  const [currentGovBody, setCurrentGovBody] = useState(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("fromGov") || null;
+    }
+    return null;
+  });
 
-const [currentProperty, setCurrentProperty] = useState(() => {
-  if (typeof window !== "undefined") {
-    return new URLSearchParams(window.location.search).get("fromProp") || null;
-  }
-  return null;
-});
+  const [currentProperty, setCurrentProperty] = useState(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("fromProp") || null;
+    }
+    return null;
+  });
 
   // Place this inside your ServiceUserList component body right after state definitions:
-useEffect(() => {
-  if (typeof window !== "undefined") {
-    const params = new URLSearchParams(window.location.search);
-    
-    // Manage viewMode parameter
-    if (viewMode) params.set("fromMode", viewMode);
-    else params.delete("fromMode");
-    
-    // Manage currentGovBody parameter
-    if (currentGovBody) params.set("fromGov", currentGovBody);
-    else params.delete("fromGov");
-    
-    // Manage currentProperty parameter
-    if (currentProperty) params.set("fromProp", currentProperty);
-    else params.delete("fromProp");
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      
+      // Manage viewMode parameter
+      if (viewMode) params.set("fromMode", viewMode);
+      else params.delete("fromMode");
+      
+      // Manage currentGovBody parameter
+      if (currentGovBody) params.set("fromGov", currentGovBody);
+      else params.delete("fromGov");
+      
+      // Manage currentProperty parameter
+      if (currentProperty) params.set("fromProp", currentProperty);
+      else params.delete("fromProp");
 
-    // Formulate new path safely without triggering full component reload loops
-    const currentQuery = params.toString();
-    const newUrl = currentQuery ? `${window.location.pathname}?${currentQuery}` : window.location.pathname;
-    
-    window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, "", newUrl);
-  }
-}, [viewMode, currentGovBody, currentProperty]);
+      // Formulate new path safely without triggering full component reload loops
+      const currentQuery = params.toString();
+      const newUrl = currentQuery ? `${window.location.pathname}?${currentQuery}` : window.location.pathname;
+      
+      window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, "", newUrl);
+    }
+  }, [viewMode, currentGovBody, currentProperty]);
 
   // --- Deep Nested Grouping Hierarchy for Folder View ---
   const groupedHierarchy = useMemo(() => {
@@ -3493,6 +3837,15 @@ useEffect(() => {
         query = query.ilike("service_user_name", `%${searchTerm}%`);
       }
 
+      // Apply DB logic filter for Status dropdown selection
+      if (statusFilter !== "All") {
+        if (statusFilter === "Active") {
+          query = query.eq("status", "Active");
+        } else if (statusFilter === "Inactive") {
+          query = query.eq("status", "Inactive");
+        }
+      }
+
       const { data, error, count } = await query
         .order("created_at", { ascending: false })
         .range(from, to);
@@ -3507,7 +3860,7 @@ useEffect(() => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchTerm, viewMode]);
+  }, [currentPage, searchTerm, viewMode, statusFilter]);
 
   useEffect(() => {
     fetchServiceUsers();
@@ -3515,7 +3868,7 @@ useEffect(() => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+  }, [searchTerm, statusFilter]);
 
   // --- Delete Logic ---
   const confirmDelete = async () => {
@@ -3626,15 +3979,14 @@ useEffect(() => {
               <div className="flex flex-col">
                 <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2
                  text-black hover:bg-black/5" 
-                //  onClick={() => router.push(`/service-users/${user.id}`)}
                 onClick={() => {
-  const params = new URLSearchParams();
-  if (viewMode) params.append("fromMode", viewMode);
-  if (currentGovBody) params.append("fromGov", currentGovBody);
-  if (currentProperty) params.append("fromProp", currentProperty);
-  
-  router.push(`/service-users/${user.id}?${params.toString()}`);
-}}
+                  const params = new URLSearchParams();
+                  if (viewMode) params.append("fromMode", viewMode);
+                  if (currentGovBody) params.append("fromGov", currentGovBody);
+                  if (currentProperty) params.append("fromProp", currentProperty);
+                  
+                  router.push(`/service-users/${user.id}?${params.toString()}`);
+                }}
                  >
                   <Eye size={14} /> View
                 </Button>
@@ -3663,8 +4015,8 @@ useEffect(() => {
 
       {/* --- TOOLBAR --- */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-80">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="relative flex-1 min-w-[200px] md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
             <Input
               placeholder="Search users..."
@@ -3674,7 +4026,24 @@ useEffect(() => {
             />
           </div>
 
-          <div className="flex border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
+          {/* New Status Filter Dropdown */}
+          <div className="w-full sm:w-auto min-w-[140px]">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full bg-white border-black/10 text-black font-bold text-xs uppercase h-10 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <Filter size={14} className="text-black/50" />
+                  <SelectValue placeholder="Filter Status" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="bg-white border-black/10">
+                <SelectItem value="Active" className="text-xs font-bold uppercase">Active Users</SelectItem>
+                <SelectItem value="Inactive" className="text-xs font-bold uppercase">Inactive Users</SelectItem>
+                <SelectItem value="All" className="text-xs font-bold uppercase">All Users</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex border border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
             <Button
               variant="ghost"
               size="icon"
@@ -3771,11 +4140,6 @@ useEffect(() => {
                     >
                       <div className="relative">
                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
-                        {/* <div className="absolute inset-0 flex items-center justify-center pt-2">
-                          <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border-black/20 shadow-sm">
-                            {Object.keys(propertiesObj).length} Props
-                          </span>
-                        </div> */}
                       </div>
                       <p className="text-[11px] font-black uppercase text-center max-w-32.5 line-clamp-2 tracking-tight text-black">
                         {govBody}
@@ -3826,15 +4190,14 @@ useEffect(() => {
                             <div className="flex flex-col">
                               <Button variant="ghost" className="justify-start text-[10px] font-black 
                               uppercase h-9 gap-2 text-black hover:bg-black/5" 
-                              // onClick={() => router.push(`/service-users/${user.id}`)}
                               onClick={() => {
-  const params = new URLSearchParams();
-  if (viewMode) params.append("fromMode", viewMode);
-  if (currentGovBody) params.append("fromGov", currentGovBody);
-  if (currentProperty) params.append("fromProp", currentProperty);
-  
-  router.push(`/service-users/${user.id}?${params.toString()}`);
-}}
+                                const params = new URLSearchParams();
+                                if (viewMode) params.append("fromMode", viewMode);
+                                if (currentGovBody) params.append("fromGov", currentGovBody);
+                                if (currentProperty) params.append("fromProp", currentProperty);
+                                
+                                router.push(`/service-users/${user.id}?${params.toString()}`);
+                              }}
                               >
                                 <Eye size={14} /> View Profile
                               </Button>
@@ -3858,15 +4221,14 @@ useEffect(() => {
 
                       {/* Folder Avatar UI Unit */}
                       <div
-                        // onClick={() => router.push(`/service-users/${user.id}`)}
                         onClick={() => {
-  const params = new URLSearchParams();
-  if (viewMode) params.append("fromMode", viewMode);
-  if (currentGovBody) params.append("fromGov", currentGovBody);
-  if (currentProperty) params.append("fromProp", currentProperty);
-  
-  router.push(`/service-users/${user.id}?${params.toString()}`);
-}}
+                          const params = new URLSearchParams();
+                          if (viewMode) params.append("fromMode", viewMode);
+                          if (currentGovBody) params.append("fromGov", currentGovBody);
+                          if (currentProperty) params.append("fromProp", currentProperty);
+                          
+                          router.push(`/service-users/${user.id}?${params.toString()}`);
+                        }}
                         className="cursor-pointer flex flex-col items-center gap-3 w-full"
                       >
                         <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border-black/20 group-hover:border-black transition-all shadow-sm">
@@ -3910,20 +4272,19 @@ useEffect(() => {
            <Table>
              <TableHeader>
                <TableRow className="border-black/5 text-lg">
-                 {/* <TableHead>P</TableHead> */}
-                 <TableHead className="text-black font-black  ">
+                 <TableHead className="text-black font-black">
                    Name
                  </TableHead>
-                 <TableHead className="text-black font-black ">
+                 <TableHead className="text-black font-black">
                    Total Documents
                  </TableHead>
-                 <TableHead className="text-black font-black ">
+                 <TableHead className="text-black font-black">
                    Property
                  </TableHead>
-                 <TableHead className="text-black font-black  ">
+                 <TableHead className="text-black font-black">
                    Status
                  </TableHead>
-                 <TableHead className="text-right text-black font-black ">
+                 <TableHead className="text-right text-black font-black">
                    Actions
                  </TableHead>
                </TableRow>
@@ -3955,18 +4316,16 @@ useEffect(() => {
                   >
                     <TableCell
                       className="py-4 cursor-pointer group"
-                      // onClick={() => router.push(`/service-users/${user.id}`)}
                       onClick={() => {
-  const params = new URLSearchParams();
-  if (viewMode) params.append("fromMode", viewMode);
-  if (currentGovBody) params.append("fromGov", currentGovBody);
-  if (currentProperty) params.append("fromProp", currentProperty);
-  
-  router.push(`/service-users/${user.id}?${params.toString()}`);
-}}
+                        const params = new URLSearchParams();
+                        if (viewMode) params.append("fromMode", viewMode);
+                        if (currentGovBody) params.append("fromGov", currentGovBody);
+                        if (currentProperty) params.append("fromProp", currentProperty);
+                        
+                        router.push(`/service-users/${user.id}?${params.toString()}`);
+                      }}
                     >
                       <div className="flex items-center gap-3">
-                        {/* Avatar / Initials Circle */}
                         <div className="h-10 w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
                           {user.profile_image_url ? (
                             <img
@@ -3974,14 +4333,12 @@ useEffect(() => {
                               alt={user.service_user_name}
                               className="h-full w-full object-cover"
                               onError={(e) => {
-                                // Fallback if the URL is broken/invalid
                                 e.target.style.display = "none";
                                 e.target.nextSibling.style.display = "flex";
                               }}
                             />
                           ) : null}
 
-                          {/* Fallback Initials (Visible if no image or if image fails) */}
                           <div
                             className={`${user.profile_image_url ? "hidden" : "flex"} h-full w-full items-center
                             justify-center bg-black text-[#FFFDD0] text-xs font-bold`}
@@ -3990,7 +4347,6 @@ useEffect(() => {
                           </div>
                         </div>
 
-                        {/* Name and Meta */}
                         <div className="flex flex-col">
                           <span className="font-bold text-black uppercase tracking-tight leading-none mb-1">
                             {user.service_user_name}
@@ -4054,8 +4410,8 @@ useEffect(() => {
                   </TableRow>
                 ))
               )}
-            </TableBody>
-          </Table>
+             </TableBody>
+           </Table>
 
                 {/* Pagination Toolbar */}
                 <div className="flex items-center justify-between px-6 py-4 border-t border-black/10 bg-white">

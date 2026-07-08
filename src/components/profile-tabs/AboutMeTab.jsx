@@ -315,7 +315,7 @@ export default function AboutMeTab({
 
   return (
     <>
-      <Card className="bg-[#FFFDD0] border border-[#e1dbd2] shadow-sm rounded-xl">
+      <Card className="bg-[#FFFDD0] border border-[#e1dbd2] shadow-sm rounded-xl mt-20 sm:mt-16">
         <CardContent className="pt-6 px-4 sm:px-6">
           
           {/* Profile & Demographic Information Grid */}

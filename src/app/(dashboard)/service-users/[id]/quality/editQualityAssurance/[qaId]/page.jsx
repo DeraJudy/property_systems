@@ -6,7 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { 
-  ArrowLeft, ShieldCheck, UserCircle, Paperclip, Loader2, X, FileText, CheckCircle2, AlertCircle
+  ArrowLeft, ShieldCheck, UserCircle, Paperclip, Loader2, X, FileText, CheckCircle2, AlertCircle,
+  Trash2
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -302,7 +303,7 @@ const QualityAssuranceEditPage = () => {
             </div>
 
             <div>
-              <Label>Assigned Auditor / Support Worker</Label>
+              <Label>Support Worker</Label>
               <Select 
                 value={formData.support_worker_name}
                 onValueChange={(val) => setFormData({...formData, support_worker_name: val})}
@@ -374,7 +375,12 @@ const QualityAssuranceEditPage = () => {
                         {file.status === "success" && <span className="text-xs text-green-600 flex items-center gap-1 font-medium ml-2 bg-green-50 px-1.5 py-0.5 rounded border border-green-200"><CheckCircle2 className="w-3 h-3" /> Ready {file.isExisting && "(Saved)"}</span>}
                         {file.status === "error" && <span className="text-xs text-destructive flex items-center gap-1 font-medium ml-2 bg-red-50 px-1.5 py-0.5 rounded border border-red-200"><AlertCircle className="w-3 h-3" /> Failed</span>}
                       </div>
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => removeFile(file)}><X className="w-4 h-4" /></Button>
+                      <Button 
+                        type="button" variant="ghost" size="icon" 
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive" 
+                        onClick={() => removeFile(file)}>
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
                     </motion.div>
                   ))}
                 </div>

@@ -259,7 +259,7 @@ const QualityAssuranceNewPage = () => {
             </div>
 
             <div>
-              <Label>Assigned Auditor / Support Worker</Label>
+              <Label>Support Worker</Label>
               <Select 
                 value={formData.support_worker_name}
                 onValueChange={(val) => setFormData({...formData, support_worker_name: val})}

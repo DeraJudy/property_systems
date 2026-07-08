@@ -145,7 +145,7 @@ const SeriousIncidentsList = ({ setSelectedLog }) => {
 
   return (
     <>
-      <Card className="w-full bg-white border border-[#e1dbd2] rounded-xl shadow-sm">
+      <Card className="w-full bg-white border border-[#e1dbd2] rounded-xl shadow-sm mt-20 sm:mt-16">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-lg font-bold text-black">Serious Incident Logs</CardTitle>
           <Button

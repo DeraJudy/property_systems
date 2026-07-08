@@ -3143,6 +3143,17 @@
 //   );
 // }
 
+
+
+
+
+
+
+
+
+
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -4835,7 +4846,7 @@ if (typeof window !== "undefined") {
           </TabsList> */}
 
           <div className="w-full bg-[#e8e1d6] p-1.5 border border-[#e1dbd2] rounded-lg mb-28 max-[420px]:mb-52 sm:mb-20 md:mb-12 lg:mb-8 xl:mb-6">
-            <TabsList className="h-auto w-full flex flex-wrap gap-1.5 justify-start bg-transparent p-0 border-0">
+            {/* <TabsList className="h-auto w-full flex flex-wrap gap-1.5 justify-start bg-transparent p-0 border-0">
               <TabsTrigger
                 value="about"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
@@ -4876,7 +4887,7 @@ if (typeof window !== "undefined") {
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
                 text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
               >
-                QualityAssurance
+                Quality Assurance
               </TabsTrigger>
               <TabsTrigger
                 value="documents"
@@ -4899,13 +4910,7 @@ if (typeof window !== "undefined") {
               >
                 Onboarding
               </TabsTrigger>
-              {/* <TabsTrigger
-                value="personal_independence"
-                className="data-[state=active]:bg-black data-[state=active]:text-white 
-                text-xs sm:text-sm px-3 py-1.5 sm:px-1 sm:py-0 rounded-md"
-              >
-                Independence Journey
-              </TabsTrigger> */}
+             
               <TabsTrigger
                 value="kws"
                 className="data-[state=active]:bg-black data-[state=active]:text-white 
@@ -4913,7 +4918,70 @@ if (typeof window !== "undefined") {
               >
                 Key Working Session
               </TabsTrigger>
-            </TabsList>
+            </TabsList> */}
+
+            <TabsList className="h-auto w-full grid grid-cols-2 sm:grid-cols-5 gap-2 bg-transparent p-0 border-0">
+  <TabsTrigger
+    value="about"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    About Me
+  </TabsTrigger>
+  <TabsTrigger
+    value="logs"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Support Logs
+  </TabsTrigger>
+  <TabsTrigger
+    value="voice"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    My Voice
+  </TabsTrigger>    
+  <TabsTrigger
+    value="incidents"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Serious Incidents
+  </TabsTrigger>
+  <TabsTrigger
+    value="correspondence"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Correspondence
+  </TabsTrigger>
+  <TabsTrigger
+    value="qualityAssurance"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Quality Assurance
+  </TabsTrigger>
+  <TabsTrigger
+    value="documents"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Documents
+  </TabsTrigger>
+  <TabsTrigger
+    value="Independence_passport"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Independence Passport
+  </TabsTrigger>
+  <TabsTrigger
+    value="onboarding"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Onboarding
+  </TabsTrigger>
+  <TabsTrigger
+    value="kws"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    Key Working Session
+  </TabsTrigger>
+</TabsList>
           </div>
 
           {/* CLEAN REDIRECTED TABS CONTENT */}
