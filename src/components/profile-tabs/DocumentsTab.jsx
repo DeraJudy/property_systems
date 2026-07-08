@@ -122,7 +122,7 @@ export default function DocumentsTab({
     // </div>
 
       // Responsive grid layout with improved mobile handling and better empty state design
-    <div className="space-y-6 w-full px-2 sm:px-4">
+    <div className="space-y-6 w-full px-2 sm:px-4 mt-20 sm:mt-16">
   <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
     <CardHeader className="p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2">

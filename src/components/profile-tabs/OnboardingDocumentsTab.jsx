@@ -78,7 +78,7 @@ export default function OnboardingDocumentsTab({
 }) {
   return (
     // Paste ONLY the content that was inside your <TabsContent value="onboarding">
-    <div className="space-y-6 w-full px-2 sm:px-4">
+    <div className="space-y-6 w-full px-2 sm:px-4 mt-20 sm:mt-16">
       {/* ... your onboarding layout ... */}
       <Card className="border border-black shadow-sm bg-[#FFFDD0] w-full overflow-hidden">
         <CardHeader className="p-4 sm:p-6">
