@@ -3307,8 +3307,17 @@ export default function ViewServiceUserProfile() {
   const [copiedId, setCopiedId] = useState(null);
 
   // State for controlling the document preview modal
-  const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
+  const [previewCtx, setPreviewCtx] = useState({ /*isOpen: false,*/ url: "" });
   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
+
+
+  const [isMediaLoading, setIsMediaLoading] = useState(true);
+
+  useEffect(() => {
+    if (viewingMedia) {
+      setIsMediaLoading(true);
+    }
+  }, [viewingMedia]);
 
   const handleCopy = (log) => {
     const textToCopy = `${log.session_date} - ${log.session_type}: ${log.notes}`;
@@ -4500,23 +4509,53 @@ if (typeof window !== "undefined") {
     }
   };
 
+  // const openDocument = (url) => {
+  //   if (!url) return;
+
+  //   setIsIframeLoading(true); // 1. Trigger loading spinner state
+
+  //   const extension = url.split(".").pop().toLowerCase();
+  //   const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+  //   let processedUrl = url;
+
+  //   if (
+  //     !nativeBrowsers.includes(extension) &&
+  //     ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+  //   ) {
+  //     processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+  //   }
+
+  //   setPreviewCtx({ isOpen: true, url: processedUrl });
+  // };
+
   const openDocument = (url) => {
     if (!url) return;
 
-    setIsIframeLoading(true); // 1. Trigger loading spinner state
+    setIsIframeLoading(true);
 
     const extension = url.split(".").pop().toLowerCase();
+
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+
     let processedUrl = url;
 
     if (
       !nativeBrowsers.includes(extension) &&
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
-      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
+        url
+      )}`;
     }
 
-    setPreviewCtx({ isOpen: true, url: processedUrl });
+    setPreviewCtx({
+      url: processedUrl,
+    });
+  };
+
+  const closePreview = () => {
+    setPreviewCtx({ url: "" });
+    setIsIframeLoading(false);
   };
 
   // --- Helper: Document Link Card ---
@@ -5109,6 +5148,77 @@ if (typeof window !== "undefined") {
           </TabsContent>
         </Tabs>
 
+        {/* =======================
+            DOCUMENT PREVIEW
+        ======================= */}
+
+        {previewCtx.url && (
+          // <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center">
+
+          //   <div className="relative w-[95vw] h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
+          <div
+            className="fixed inset-0 z-50 bg-[#111b21] backdrop-blur-sm flex items-center justify-center"
+            onClick={closePreview}
+          >
+            <div
+              className="relative w-full h-full bg-[#202c33] rounded-xl overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="h-14 px-5 border-b flex items-center justify-between bg-dark-50 text-white">
+
+                <div>
+                  {/* <h3 className="font-semibold text-sm text-white/80">
+                    Document Preview
+                  </h3> */}
+
+                  {/* <p className="text-xs text-white/80">
+                    Secure document viewer
+                  </p> */}
+                </div>
+
+                <div className="flex items-center gap-2">
+
+                  <button
+                    onClick={closePreview}
+                    className="h-10 w-10 rounded-full hover:bg-dark-100 flex items-center justify-center text-white"
+                  >
+                    ✕
+                  </button>
+
+                </div>
+
+              </div>
+
+              {/* Body */}
+              <div className="relative h-[calc(95vh-56px)] bg-zinc-100">
+
+                {isIframeLoading && (
+                  <div className="absolute inset-0 z-20 bg-white/80 flex flex-col items-center justify-center gap-4">
+
+                    <Loader2 className="w-10 h-10 animate-spin" />
+
+                    <p className="text-xs uppercase tracking-wider text-gray-600">
+                      Loading document...
+                    </p>
+
+                  </div>
+                )}
+
+                <iframe
+                  src={previewCtx.url}
+                  title="Document Preview"
+                  className="w-full h-full border-0"
+                  onLoad={() => setIsIframeLoading(false)}
+                />
+
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
         {/* MODALS - EXACTLY AS IN COMMENTED PART */}
         {/* <Dialog open={isUploadModalOpen} onOpenChange={(open) => !open && handleCloseModal()}> */}
         <Dialog
@@ -5267,13 +5377,13 @@ if (typeof window !== "undefined") {
         </Dialog>
 
         {/* MEDIA VIEWER */}
-        <Dialog
+        {/* <Dialog
           open={!!viewingMedia}
           onOpenChange={() => setViewingMedia(null)}
         >
           <DialogContent className="max-w-3xl">
             {/* Add these two lines to fix the error */}
-            <DialogHeader>
+            {/* <DialogHeader>
               <DialogTitle className="sr-only">Media Preview</DialogTitle>
               <DialogDescription className="sr-only">
                 Viewing uploaded session evidence media.
@@ -5295,8 +5405,62 @@ if (typeof window !== "undefined") {
               </div>
             )}
           </DialogContent>
-        </Dialog>
+        </Dialog> */} */
+        {/* =======================
+              MEDIA PREVIEW
+        ======================= */}
 
+        {viewingMedia && (
+          <div
+            className="fixed inset-0 z-50 bg-[#111b21] backdrop-blur-sm flex items-center justify-center"
+            onClick={() => setViewingMedia(null)}
+          >
+            <div
+              className="relative w-full h-full bg-[#202c33] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="h-14 px-5 border-b border-white/10 flex items-center justify-between bg-[#202c33] text-white">
+                <h3 className="text-sm font-medium">Media Preview</h3>
+
+                <button
+                  onClick={() => setViewingMedia(null)}
+                  className="h-10 w-10 rounded-full hover:bg-white/10 flex items-center justify-center transition"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="relative h-[calc(100vh-56px)] flex items-center justify-center bg-[#111b21]">
+
+                {isMediaLoading && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">
+                    <Loader2 className="w-10 h-10 animate-spin text-white" />
+                  </div>
+                )}
+
+                {viewingMedia.match(/\.(mp4|webm|mov)$/i) ? (
+                  <video
+                    src={viewingMedia}
+                    controls
+                    autoPlay
+                    className="max-w-full max-h-full rounded-lg"
+                    onLoadedData={() => setIsMediaLoading(false)}
+                  />
+                ) : (
+                  <img
+                    src={viewingMedia}
+                    alt="Evidence"
+                    className="max-w-full max-h-full object-contain"
+                    onLoad={() => setIsMediaLoading(false)}
+                  />
+                )}
+
+              </div>
+            </div>
+          </div>
+        )}
         <Dialog open={isUploadModalsOpen} onOpenChange={setIsUploadModalsOpen}>
           <DialogContent className="fixed left-[50%] top-[50%] z-100 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] border-[#e1dbd2] bg-[#fdfbf7] p-6 shadow-2xl duration-200">
             <DialogHeader>
@@ -5846,7 +6010,7 @@ if (typeof window !== "undefined") {
         </Dialog>
 
         {/* Document View Modal */}
-        <Dialog
+        {/* <Dialog
           open={previewCtx.isOpen}
           onOpenChange={(open) => {
             if (!open) {
@@ -5863,7 +6027,7 @@ if (typeof window !== "undefined") {
             </DialogHeader>
             <div className="flex-1 w-full h-full bg-zinc-100 relative">
               {/* Loading Indicator Overlay */}
-              {isIframeLoading && (
+              {/* {isIframeLoading && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
                   <Loader2 className="h-8 w-8 animate-spin text-black" />
                   <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
@@ -5885,8 +6049,8 @@ if (typeof window !== "undefined") {
                 </div>
               )}
             </div>
-          </DialogContent>
-        </Dialog>
+          </DialogContent> */}
+        {/* </Dialog>} */}
       </div>
     </div>
   );
