@@ -3306,6 +3306,8 @@ export default function ViewServiceUserProfile() {
 
   const [copiedId, setCopiedId] = useState(null);
 
+  const [isUploadingProfile, setIsUploadingProfile] = useState(false);
+
   // State for controlling the document preview modal
   const [previewCtx, setPreviewCtx] = useState({ /*isOpen: false,*/ url: "" });
   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
@@ -3646,7 +3648,7 @@ if (typeof window !== "undefined") {
 
     // Loading states
     if (isDoc) setIsUploadingDoc(true);
-    if (isProfile) setLoading(true); // Or use a specific profile loading state
+    if (isProfile) setIsUploadingProfile(true); // Or use a specific profile loading state
 
     try {
       // 1. Generate Path: UUID / category / timestamp_filename
@@ -3687,7 +3689,7 @@ if (typeof window !== "undefined") {
       toast.error("Upload failed: " + error.message);
     } finally {
       setIsUploadingDoc(false);
-      setLoading(false);
+      setIsUploadingProfile(false);
     }
   };
 
@@ -3704,6 +3706,7 @@ if (typeof window !== "undefined") {
     if (type === "doc") setIsUploadingDoc(true);
     if (type === "media") setIsUploadingMedia(true);
     if (isProfile || isAbout) setLoading(true);
+    if (isProfile) setIsUploadingProfile(true);
 
     try {
       // 2. Select the correct bucket and path
@@ -3753,6 +3756,7 @@ if (typeof window !== "undefined") {
       setIsUploadingDoc(false);
       setIsUploadingMedia(false);
       setLoading(false);
+      setIsUploadingProfile(false);
     }
   };
 
@@ -4404,18 +4408,22 @@ if (typeof window !== "undefined") {
   };
 
   const handleDeleteItem = async (field, docToDelete) => {
-    // 1. Physical Confirmation
-    const confirm = window.confirm(
-      `Are you sure you want to delete "${docToDelete.name || "this document"}"?`,
-    );
+    const documentName = docToDelete?.name || (field === "profile_image_url" ? "your profile photo" : "this document");
+    const confirm = window.confirm(`Are you sure you want to delete "${documentName}"?`);
     if (!confirm) return;
 
     try {
       const bucketName = "service-user-intake-docs";
 
+      // const filePath = docToDelete.file_path || docToDelete.path;
+
       // 2. Extract the correct path for Supabase Storage
-      // Ensure docToDelete.file_path is the relative path (e.g., "folder/file.pdf")
-      const filePath = docToDelete.file_path || docToDelete.path;
+      let filePath = docToDelete?.file_path || docToDelete?.path;
+
+      if (field === "profile_image_url" && userData?.profile_image_url) {
+        const parts = userData.profile_image_url.split(`/${bucketName}/`);
+        if (parts.length > 1) filePath = parts[1];
+      }
 
       if (filePath) {
         const { error: storageError } = await supabase.storage
@@ -4430,12 +4438,23 @@ if (typeof window !== "undefined") {
       }
 
       // 3. Update the Database
+      // let updatedData;
+      // if (field === "independence_passport") {
+      //   updatedData = null; // Reset single object
+      // } else {
+      //   // Filter out the item from the array (Onboarding/Additional)
+      //   updatedData = userData[field].filter(
+      //     (item) => item.file_path !== filePath,
+      //   );
+      // }
+
+      // 3. Update the Database safely based on field type
       let updatedData;
-      if (field === "independence_passport") {
-        updatedData = null; // Reset single object
+      if (field === "independence_passport" || field === "profile_image_url") {
+        updatedData = null; // Reset single string or object fields to null
       } else {
-        // Filter out the item from the array (Onboarding/Additional)
-        updatedData = userData[field].filter(
+        // Filter out the item from arrays (Onboarding/Additional Docs)
+        updatedData = (userData[field] || []).filter(
           (item) => item.file_path !== filePath,
         );
       }
@@ -4747,40 +4766,44 @@ if (typeof window !== "undefined") {
           </div>
 
           {/* Profile Image Section */}
-          <div className="shrink-0">
-            <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center group">
-              {userData?.profile_image_url ? (
-                <>
-                  <img
-                    src={userData.profile_image_url}
-                    alt="Profile"
-                    className="h-full w-full object-cover"
-                  />
-                  <button
-                    onClick={() => handleDeleteItem("profile_image_url")}
-                    className="absolute top-1.5 right-1.5 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-md z-10 transition-colors"
-                    aria-label="Delete profile image"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative p-2 text-center">
-                  <ImageIcon className="h-7 w-7 sm:h-8 sm:w-8 mb-1" />
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-tighter line-clamp-1">
-                    No Photo
-                  </span>
-                  {/* Hidden Input for fancy upload triggering */}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                    onChange={(e) => handleFileUpload(e, "profile_image")}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+<div className="relative group">
+  <div className="h-32 w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center relative">
+    {isUploadingProfile ? (
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400">
+        <Loader2 className="animate-spin text-black" size={24} />
+        <span className="text-[9px] font-black uppercase mt-1">Uploading...</span>
+      </div>
+    ) : userData?.profile_image_url ? (
+      <>
+        <img
+          src={userData.profile_image_url}
+          alt="Profile"
+          className="h-full w-full object-cover"
+        />
+        <button
+          onClick={() => handleDeleteItem("profile_image_url")}
+          className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <Trash2 size={12} />
+        </button>
+      </>
+    ) : (
+      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative">
+        <ImageIcon className="h-8 w-8 mb-1" />
+        <span className="text-[10px] font-bold uppercase tracking-tighter">
+          No Photo
+        </span>
+        {/* Hidden Input for fancy upload triggering */}
+        <input
+          type="file"
+          accept="image/*"
+          className="absolute inset-0 opacity-0 cursor-pointer"
+          onChange={(e) => handleFileUpload(e, "profile_image")}
+        />
+      </div>
+    )}
+  </div>
+</div>
         </div>
 
         <Tabs
