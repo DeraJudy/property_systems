@@ -3087,7 +3087,14 @@ This session was taken by ${supportWorkerName} on ${sessionDate}.`;
                         </td>
                         <td className="py-4 px-4 text-black font-bold border-r border-[#e1dbd2] whitespace-nowrap">{log.support_worker_name}</td>
                         <td className="py-4 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:bg-red-50" disabled={loading} onClick={() => handleDeleteLog(log)}>
+                          <Button variant="ghost" size="icon" 
+                          className="h-8 w-8 text-red-600 hover:bg-red-50" 
+                          disabled={loading} 
+                          onClick={(e) => {
+                            e.stopPropagation(); 
+                            handleDeleteLog(log);
+                          }}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </td>

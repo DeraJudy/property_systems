@@ -3744,7 +3744,7 @@ export default function ServiceUserList() {
   const [serviceUsers, setServiceUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Active"); // Defaults to "Active"
+  const [statusFilter, setStatusFilter] = useState("All"); // Defaults to "All"
   const [userToDelete, setUserToDelete] = useState(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -3838,12 +3838,16 @@ export default function ServiceUserList() {
       }
 
       // Apply DB logic filter for Status dropdown selection
+      // if (statusFilter !== "All") {
+      //   if (statusFilter === "Active") {
+      //     query = query.eq("status", "Active");
+      //   } else if (statusFilter === "Inactive") {
+      //     query = query.eq("status", "Inactive");
+      //   }
+      // }
+
       if (statusFilter !== "All") {
-        if (statusFilter === "Active") {
-          query = query.eq("status", "Active");
-        } else if (statusFilter === "Inactive") {
-          query = query.eq("status", "Inactive");
-        }
+        query = query.eq("status", statusFilter);
       }
 
       const { data, error, count } = await query
@@ -3946,13 +3950,28 @@ export default function ServiceUserList() {
       (user.Independence_passport?.length || 0);
   };
 
-  // --- Grid Item Layout ---
+  // 1) Status style badge generator mapping background and text variations
+  const getStatusBadgeClass = (status) => {
+    const normalStatus = status ? status.toLowerCase() : "unassigned";
+    switch (normalStatus) {
+      case "active":
+        return "bg-emerald-600 text-white hover:bg-emerald-700 border-none";
+      case "inactive":
+        return "bg-rose-600 text-white hover:bg-rose-700 border-none";
+      case "pending":
+        return "bg-amber-500 text-black hover:bg-amber-600 border-none";
+      default:
+        return "bg-gray-500 text-white hover:bg-gray-600 border-none";
+    }
+  };
+
+ // --- Grid Item Layout ---
   const UserCard = ({ user }) => (
     <Card className="border-black/10 bg-[#FFFDD0] hover:border-black/30 transition-all group relative overflow-hidden shadow-sm">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden border border-black/10">
+            <div className="h-10 w-10 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden border border border-black/10">
               {user.profile_image_url ? (
                 <img src={user.profile_image_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -4001,8 +4020,8 @@ export default function ServiceUserList() {
           </Popover>
         </div>
         <div className="mt-3 flex gap-2">
-           <Badge className="text-[9px] font-black uppercase bg-black text-[#FFFDD0] border-none rounded-none">
-             {user.status || "Active"}
+           <Badge className={`text-[9px] font-black uppercase rounded-none tracking-wider ${getStatusBadgeClass(user.status)}`}>
+             {user.status || "Unassigned"}
            </Badge>
         </div>
       </CardContent>
@@ -4036,9 +4055,10 @@ export default function ServiceUserList() {
                 </div>
               </SelectTrigger>
               <SelectContent className="bg-white border-black/10">
+                <SelectItem value="All" className="text-xs font-bold uppercase">All Users</SelectItem>
                 <SelectItem value="Active" className="text-xs font-bold uppercase">Active Users</SelectItem>
                 <SelectItem value="Inactive" className="text-xs font-bold uppercase">Inactive Users</SelectItem>
-                <SelectItem value="All" className="text-xs font-bold uppercase">All Users</SelectItem>
+                <SelectItem value="Pending" className="text-xs font-bold uppercase">Pending Users</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -4076,6 +4096,23 @@ export default function ServiceUserList() {
             <UserPlus className="mr-2 h-4 w-4" /> Add New User
           </Button>
         </Link>
+      </div>
+
+      {/* --- STATUS COLOR LEGEND KEY --- */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 bg-white/60 border border-black/5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-black/60">
+        <span className="text-black/40 font-black">Status Indicator Key:</span>
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-sm" />
+          <span>Active</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-500 shadow-sm" />
+          <span>Inactive</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-sm" />
+          <span>Pending</span>
+        </div>
       </div>
 
       {loading ? (
@@ -4159,7 +4196,7 @@ export default function ServiceUserList() {
                       <div className="relative">
                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
                         <div className="absolute inset-0 flex items-center justify-center pt-2">
-                          <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border-black/20 shadow-sm">
+                          <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border border-black/20 shadow-sm">
                             {users.length} Users
                           </span>
                         </div>
@@ -4182,7 +4219,7 @@ export default function ServiceUserList() {
                       <div className="absolute top-0 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Popover>
                           <PopoverTrigger asChild>
-                            <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full border border-black/20 shadow-sm bg-white hover:bg-gray-50">
+                            <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full border border border-black/20 shadow-sm bg-white hover:bg-gray-50">
                               <MoreVertical size={14} />
                             </Button>
                           </PopoverTrigger>
@@ -4231,15 +4268,21 @@ export default function ServiceUserList() {
                         }}
                         className="cursor-pointer flex flex-col items-center gap-3 w-full"
                       >
-                        <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border-black/20 group-hover:border-black transition-all shadow-sm">
+                        <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border border-black/20 group-hover:border-black transition-all shadow-sm">
                           <div className="absolute -top-1.25 left-0 w-8 h-1.5 bg-[#FFFDD0] border-t border-l border-r border-black/20 group-hover:border-black" />
                           {user.profile_image_url ? (
-                            <img src={user.profile_image_url} className="h-12 w-12 rounded-full object-cover border border-black/10 shadow-sm" alt="" />
+                            <img src={user.profile_image_url} className="h-12 w-12 rounded-full object-cover border border border-black/10 shadow-sm" alt="" />
                           ) : (
-                            <div className="h-12 w-12 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center font-bold text-xs shadow-sm border border-black/10">
+                            <div className="h-12 w-12 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center font-bold text-xs shadow-sm border border border-black/10">
                               {getInitials(user.service_user_name)}
                             </div>
                           )}
+                          
+                          {/* Mini dynamic colored indicator badge on folders */}
+                          <div className={`absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full border border-white shadow-sm ${
+                            user.status?.toLowerCase() === 'active' ? 'bg-emerald-500' : 
+                            user.status?.toLowerCase() === 'inactive' ? 'bg-rose-500' : 'bg-amber-400'
+                          }`} title={`Status: ${user.status || 'Active'}`} />
                         </div>
                         <p className="text-[10px] font-black uppercase text-center line-clamp-1 px-1 text-black">
                           {user.service_user_name}
@@ -4326,7 +4369,7 @@ export default function ServiceUserList() {
                       }}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
+                        <div className="h-10 w-10 rounded-full border border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
                           {user.profile_image_url ? (
                             <img
                               src={user.profile_image_url}
@@ -4372,9 +4415,9 @@ export default function ServiceUserList() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <span className="px-3 py-1 bg-black/5 rounded-full text-[10px] font-black uppercase text-black">
+                      <Badge className={`text-[10px] font-black uppercase px-3 py-1 rounded-full border-none tracking-wider ${getStatusBadgeClass(user.status)}`}>
                         {user.status || "Unassigned" }
-                      </span>
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -4414,7 +4457,7 @@ export default function ServiceUserList() {
            </Table>
 
                 {/* Pagination Toolbar */}
-                <div className="flex items-center justify-between px-6 py-4 border-t border-black/10 bg-white">
+                <div className="flex items-center justify-between px-6 py-4 border-t border border-black/10 bg-white">
                   <div className="text-xs font-bold text-black/50 uppercase tracking-wider">
                     Showing <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> to{" "}
                     <strong>{Math.min(currentPage * itemsPerPage, totalCount)}</strong> of <strong>{totalCount}</strong> users
@@ -4425,7 +4468,7 @@ export default function ServiceUserList() {
                       size="sm"
                       onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                       disabled={currentPage === 1 || loading}
-                      className="h-8 text-xs border-black/20 font-black uppercase tracking-widest text-black rounded-none"
+                      className="h-8 text-xs border border-black/20 font-black uppercase tracking-widest text-black rounded-none"
                     >
                       Previous
                     </Button>
@@ -4437,7 +4480,7 @@ export default function ServiceUserList() {
                       size="sm"
                       onClick={() => setCurrentPage((prev) => prev + 1)}
                       disabled={currentPage >= Math.ceil(totalCount / itemsPerPage) || loading}
-                      className="h-8 text-xs border-black/20 font-black uppercase tracking-widest text-black rounded-none"
+                      className="h-8 text-xs border border-black/20 font-black uppercase tracking-widest text-black rounded-none"
                     >
                       Next
                     </Button>
@@ -4459,7 +4502,7 @@ export default function ServiceUserList() {
             <AlertDialogDescription asChild>
               <div className="text-black/70 space-y-4">
                 <p className="text-xs font-medium">This operation will permanently delete profile data for <strong>{userToDelete?.service_user_name}</strong> along with all system documentation attachments.</p>
-                <div className="p-4 bg-white border border-black/10 rounded-none">
+                <div className="p-4 bg-white border border border-black/10 rounded-none">
                   <p className="text-black text-xs font-black uppercase tracking-wider mb-2">
                     Type <span className="underline font-black">DELETE</span> to authorize:
                   </p>
