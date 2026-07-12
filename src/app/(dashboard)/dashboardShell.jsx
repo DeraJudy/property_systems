@@ -171,7 +171,7 @@ import {
   Mailbox,
   FileArchiveIcon,
   HardDriveUpload,
-  DownloadCloud,
+  DownloadCloud, Clipboard,
   ClipboardCheck, BellIcon,
 } from "lucide-react";
 // 1. Import your custom hook
@@ -200,6 +200,7 @@ const navSections = [
         icon: ClipboardCheck,
       },
       { title: "Service Desk", url: "/service-desk", icon: BellIcon },
+      { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
     ],
   },
 ];

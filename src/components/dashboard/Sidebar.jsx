@@ -176,7 +176,7 @@ import {
   Inbox,
   HardDriveUpload,
   DownloadCloud,
-  ClipboardCheck,
+  ClipboardCheck, Clipboard,
   FileArchiveIcon,
   BellIcon
 } from "lucide-react";
@@ -200,6 +200,7 @@ const navSections = [
       { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },
       { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck},
       { title: "Service Desk", url: "/service-desk", icon: BellIcon },
+      { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
     ],
   },
 ];
