@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { Loader2, Trash2, ArrowLeft, Upload, FileText } from "lucide-react";
+import { Loader2, Trash2, ArrowLeft, Upload, FileText, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 export default function EditQAPage() {
   const router = useRouter();
@@ -12,8 +12,8 @@ export default function EditQAPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [users, setUsers] = useState([]);
-  const [newFiles, setNewFiles] = useState([]); // Temporary list for new files
-  const [existingUrls, setExistingUrls] = useState([]); // Track files already saved in DB
+  const [attachments, setAttachments] = useState([]);
+
   const [formData, setFormData] = useState({
     issue: '',
     action_plan: '',
@@ -38,9 +38,17 @@ export default function EditQAPage() {
           owner_id: qaData.owner_id || '',
           target_date: qaData.target_date,
         });
-        setExistingUrls(qaData.evidence_urls || []);
+        
+        const structuralAttachments = (qaData.evidence_urls || []).map(path => ({
+          id: crypto.randomUUID(),
+          name: path.split('/').pop().substring(36), 
+          path: path,
+          progress: 100,
+          status: 'success'
+        }));
+        setAttachments(structuralAttachments);
       } else {
-        alert('Error parsing requested QA row information.');
+        toast.error('Error loading current QA entry configurations.');
       }
       setLoading(false);
     }
@@ -57,86 +65,107 @@ export default function EditQAPage() {
     });
   };
 
-  const handleNewFileChange = (e) => {
+  // Immediate Background Uploading for New Items
+  const handleFileChange = async (e) => {
     const selectedFiles = Array.from(e.target.files || []);
     const nonVideoFiles = selectedFiles.filter(file => !file.type.startsWith('video/'));
-    setNewFiles(prev => [...prev, ...nonVideoFiles]);
+
+    if (nonVideoFiles.length === 0) return;
+
+    nonVideoFiles.forEach(async (file) => {
+      const fileId = crypto.randomUUID();
+      const fileExt = file.name.split('.').pop();
+      const filePath = `evidence/${id}/${crypto.randomUUID()}.${fileExt}`;
+
+      const newAttachment = {
+        id: fileId,
+        name: file.name,
+        path: filePath,
+        progress: 15,
+        status: 'uploading'
+      };
+      setAttachments(prev => [...prev, newAttachment]);
+
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from('qaEvidence-attachments')
+          .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+        if (uploadError) throw uploadError;
+
+        setAttachments(prev => prev.map(item => 
+          item.id === fileId ? { ...item, progress: 100, status: 'success' } : item
+        ));
+        toast.success(`"${file.name}" uploaded successfully.`);
+      } catch (err) {
+        setAttachments(prev => prev.map(item => 
+          item.id === fileId ? { ...item, status: 'error', progress: 0 } : item
+        ));
+        toast.error(`Failed background upload for "${file.name}".`);
+      }
+    });
   };
 
-  // Immediate cloud deletion mechanism for existing saved documents
-  const deleteExistingFile = async (urlPathToDelete) => {
-    if (!confirm("Are you sure you want to permanently delete this attached document from storage?")) return;
+  // Live Storage Deletion Action
+  const handleDeleteAttachment = async (target) => {
+    if (!confirm(`Permanently drop "${target.name}" from live audit store?`)) return;
 
-    try {
-      // 1. Drop asset reference tracking inside storage
-      const { error: storageError } = await supabase.storage
-        .from('qaEvidence-attachments')
-        .remove([urlPathToDelete]);
+    const remainingAttachments = attachments.filter(item => item.id !== target.id);
+    setAttachments(remainingAttachments);
 
-      if (storageError) throw storageError;
+    if (target.status === 'success') {
+      const { error: storageError } = await supabase.storage.from('qaEvidence-attachments').remove([target.path]);
 
-      // 2. Clear from local state array
-      const updatedUrls = existingUrls.filter(path => path !== urlPathToDelete);
-      setExistingUrls(updatedUrls);
+      if (storageError) {
+        toast.error("Failed to delete file from cloud bucket.");
+        return;
+      }
 
-      // 3. Keep DB entry actively in sync
+      // Sync database array field directly so layout remains perfectly updated
+      const currentSuccessPaths = remainingAttachments.filter(a => a.status === 'success').map(a => a.path);
       const { error: dbError } = await supabase
         .from('qa_issues')
-        .update({ evidence_urls: updatedUrls })
+        .update({ evidence_urls: currentSuccessPaths })
         .eq('id', id);
 
-      if (dbError) throw dbError;
-    } catch (err) {
-      alert("Asset deletion failed: " + err.message);
+      if (!dbError) {
+        toast.success(`Permanently deleted "${target.name}".`);
+      } else {
+        toast.error("Database tracking sync error encountered.");
+      }
     }
   };
 
-  const handleUpdate = async (e) => {
+  const handleUpdateSubmit = async (e) => {
     e.preventDefault();
+    if (attachments.some(a => a.status === 'uploading')) {
+      toast.error("Please wait for background file uploads to complete.");
+      return;
+    }
+
     setSaving(true);
+    const validSuccessPaths = attachments.filter(a => a.status === 'success').map(a => a.path);
 
     try {
-      let uploadedUrls = [...existingUrls];
-
-      // Upload newly added files
-      if (newFiles.length > 0) {
-        for (const file of newFiles) {
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${crypto.randomUUID()}.${fileExt}`;
-          const filePath = `evidence/${fileName}`;
-
-          const { error: uploadError } = await supabase.storage
-            .from('qaEvidence-attachments')
-            .upload(filePath, file);
-
-          if (uploadError) throw uploadError;
-          uploadedUrls.push(filePath);
-        }
-      }
-
       const { error } = await supabase
         .from('qa_issues')
         .update({
-          issue: formData.issue,
-          action_plan: formData.action_plan,
-          rag_status: formData.rag_status,
-          owner: formData.owner,
-          owner_id: formData.owner_id,
-          target_date: formData.target_date,
-          evidence_urls: uploadedUrls,
+          ...formData,
+          evidence_urls: validSuccessPaths
         })
         .eq('id', id);
 
       if (error) throw error;
+      toast.success("QA action record updated successfully.");
       router.push('/quality-assurance');
-    } catch (error) {
-      alert(error.message);
+    } catch (err) {
+      toast.error("System update failure: " + err.message);
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="text-center mt-20 text-gray-500 flex items-center justify-center gap-2"><Loader2 className="animate-spin w-5 h-5" /> Reading Audit Matrix...</div>;
+  if (loading) return <div className="text-center mt-20 text-gray-500"><Loader2 className="animate-spin w-6 h-6 mx-auto mb-2" /> Parsing System Layout...</div>;
 
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md mt-10">
@@ -153,23 +182,23 @@ export default function EditQAPage() {
         </Button>
       </div>
 
-      <form onSubmit={handleUpdate} className="space-y-4">
+      <form onSubmit={handleUpdateSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700">Issue</label>
           <textarea
             required
             value={formData.issue}
-            className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 focus:outline-none text-sm"
+            className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 text-sm"
             onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">What are we doing about it</label>
+          <label className="block text-sm font-medium text-gray-700">Action Plan</label>
           <textarea
             required
             value={formData.action_plan}
-            className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 focus:outline-none text-sm"
+            className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 text-sm"
             onChange={(e) => setFormData({ ...formData, action_plan: e.target.value })}
           />
         </div>
@@ -178,13 +207,13 @@ export default function EditQAPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700">RAG Status</label>
             <select
-              className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 text-sm"
+              className="mt-1 block w-full p-2 border border-gray-300 rounded text-sm"
               value={formData.rag_status}
               onChange={(e) => setFormData({ ...formData, rag_status: e.target.value })}
             >
-              <option value="Red">Red</option>
-              <option value="Amber">Amber</option>
-              <option value="Green">Green</option>
+              <option value="Red">🔴 Red (High Priority)</option>
+              <option value="Amber">🟡 Amber (Medium Priority)</option>
+              <option value="Green">🟢 Green (On Track)</option>
             </select>
           </div>
 
@@ -192,7 +221,7 @@ export default function EditQAPage() {
             <label className="block text-sm font-medium text-gray-700">Owner</label>
             <select
               required
-              className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 text-sm"
+              className="mt-1 block w-full p-2 border border-gray-300 rounded text-sm"
               value={formData.owner_id}
               onChange={handleOwnerChange}
             >
@@ -211,60 +240,50 @@ export default function EditQAPage() {
             type="date"
             required
             value={formData.target_date}
-            className="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-gray-900 text-sm"
+            className="mt-1 block w-full p-2 border border-gray-300 rounded text-sm"
             onChange={(e) => setFormData({ ...formData, target_date: e.target.value })}
           />
         </div>
 
-        {/* Existing file management dashboard layout view */}
-        {existingUrls.length > 0 && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Currently Attached Evidence</label>
-            <div className="space-y-1 bg-gray-50 border border-gray-200 rounded p-2.5">
-              {existingUrls.map((path, index) => {
-                const { data } = supabase.storage.from('qaEvidence-attachments').getPublicUrl(path);
-                return (
-                  <div key={index} className="flex items-center justify-between p-1.5 bg-white border border-gray-100 rounded text-xs shadow-sm">
-                    <a href={data.publicUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline flex items-center gap-1.5 font-medium truncate max-w-[80%] hover:text-blue-800">
-                      <FileText className="w-3.5 h-3.5 text-gray-400" /> Document {index + 1}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => deleteExistingFile(path)}
-                      className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Upload Additional Evidence</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Attached Evidence Store</label>
           <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 bg-gray-50 text-center relative hover:bg-gray-100 transition">
             <input
               type="file"
               multiple
               accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              onChange={handleNewFileChange}
+              onChange={handleFileChange}
             />
             <Upload className="w-8 h-8 text-gray-400 mx-auto mb-1" />
-            <span className="text-xs text-gray-500 font-medium">Click to append more documents (No videos)</span>
+            <span className="text-xs text-gray-500 font-medium">Click or drop to immediately append new files</span>
           </div>
 
-          {newFiles.length > 0 && (
-            <div className="mt-2 space-y-1 bg-white border border-gray-100 rounded p-2">
-              <p className="text-xs font-semibold text-gray-500 mb-1">Newly Selected Files:</p>
-              {newFiles.map((f, i) => (
-                <div key={i} className="flex items-center justify-between p-1 bg-gray-50 rounded text-xs">
-                  <span className="truncate max-w-[85%] text-gray-600">{f.name}</span>
-                  <button type="button" onClick={() => setNewFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-red-500">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+          {attachments.length > 0 && (
+            <div className="mt-3 space-y-2 bg-white border border-gray-100 rounded p-2">
+              {attachments.map((item) => (
+                <div key={item.id} className="p-2 bg-gray-50 border rounded text-xs flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="truncate max-w-[70%] font-medium text-gray-700 flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-gray-400 shrink-0" /> {item.name}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {item.status === 'success' && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                      <button 
+                        type="button" 
+                        onClick={() => handleDeleteAttachment(item)} 
+                        className="text-gray-400 hover:text-red-600 transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full transition-all duration-300 ${item.status === 'error' ? 'bg-red-500' : 'bg-black'}`}
+                      style={{ width: `${item.progress}%` }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -274,12 +293,12 @@ export default function EditQAPage() {
         <Button
           type="submit"
           disabled={saving}
-          className="w-full bg-black text-white hover:bg-gray-900 h-10 font-medium tracking-wide shadow-sm"
+          className="w-full bg-black text-white hover:bg-gray-900 h-10 font-medium shadow-sm"
         >
           {saving ? (
-            <span className="flex items-center gap-2 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Saving System Updates...</span>
+            <span className="flex items-center gap-2 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Saving Entries...</span>
           ) : (
-            'Update System Action'
+            'Update QA Action Record'
           )}
         </Button>
       </form>
