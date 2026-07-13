@@ -223,6 +223,7 @@ const pages = [
   { id: "/compliance-audit", label: "Compliance Audit", category: "Executive" },
   { id: "/quality-assurance", label: "Quality Assurance", category: "Documents" },
   { id: "/serious-incidents", label: "Serious Incidents", category: "Documents"},
+  { id: "/features", label: "Features", category: "Documents"},
 ];
 
 export default function PermissionsPage() {

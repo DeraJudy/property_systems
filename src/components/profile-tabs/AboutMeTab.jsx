@@ -455,10 +455,10 @@ export default function AboutMeTab({
               
               {/* Desktop Data Grid View */}
               <div className="w-full overflow-x-auto border border-[#e1dbd2] rounded-xl bg-white shadow-sm hidden min-[701px]:block">
-                <table className="w-full text-left text-sm border-collapse table-fixed min-w-[600px]">
+                <table className="w-full text-left text-sm border-collapse table-fixed min-w-150">
                   <thead>
                     <tr className="bg-[#f9f7f4] border-b border-[#e1dbd2] text-black uppercase text-[10px] font-black tracking-widest">
-                      <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-[200px]">Name of Document</th>
+                      <th className="py-4 px-4 border-r border-[#e1dbd2] min-w-50">Name of Document</th>
                       <th className="py-4 px-4 border-r border-[#e1dbd2] w-48">Attachment</th>
                       <th className="py-4 px-4 text-center w-36">Action</th>
                     </tr>
@@ -478,8 +478,8 @@ export default function AboutMeTab({
                           onClick={() => openDocument && openDocument(userData.about_file_url)} 
                           className="flex items-center gap-1 text-[10px] font-black uppercase bg-[#ece6de] px-2 py-1 rounded w-fit hover:bg-black hover:text-white transition-colors cursor-pointer max-w-full"
                         >
-                          <FileText className="w-3 h-3 flex-shrink-0" />
-                          <span className="truncate max-w-[120px]">About File</span>
+                          <FileText className="w-3 h-3 shrink-0" />
+                          <span className="truncate max-w-30">About File</span>
                         </div>
                       </td>
                       <td className="py-4 px-4 text-center">
