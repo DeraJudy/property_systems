@@ -3214,12 +3214,12 @@ import SupportLogsTab from "@/components/profile-tabs/SupportLogsTab";
 import DocumentsTab from "@/components/profile-tabs/DocumentsTab";
 import IndependencePassportTab from "@/components/profile-tabs/IndependencePassportTab";
 import OnboardingDocumentsTab from "@/components/profile-tabs/OnboardingDocumentsTab";
-import IndependenceJourneyTab from "@/components/profile-tabs/IndependenceJourneyTab";
 import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
 import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
 import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 import MyVoiceTab from "@/components/profile-tabs/MyVoice";
+import YPGuideTab from "@/components/profile-tabs/ypguide";
 
 const supabase = createClient();
 
@@ -5043,6 +5043,12 @@ if (typeof window !== "undefined") {
   >
     Key Working Session
   </TabsTrigger>
+  <TabsTrigger
+    value="ypguide"
+    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+  >
+    YP Guide
+  </TabsTrigger>
 </TabsList>
           </div>
 
@@ -5166,6 +5172,15 @@ if (typeof window !== "undefined") {
               setDocToDelete={setDocToDelete}
               setDeleteAllTarget={setDeleteAllTarget}
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
+              openDocument={openDocument}
+            />
+          </TabsContent>
+          <TabsContent value="ypguide">
+            <YPGuideTab
+              userData={userData}
+              handleFileUpload={handleFileUpload}
+              isUploadingDoc={isUploadingDoc}
+              handleDeleteItem={handleDeleteItem}
               openDocument={openDocument}
             />
           </TabsContent>
