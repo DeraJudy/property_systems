@@ -1,9 +1,478 @@
+// 'use client';
+// import { useEffect, useState } from 'react';
+// import { useRouter } from "next/navigation";
+// import { Button } from "@/components/ui/button";
+// import { 
+//   Edit, Trash2, Plus, Loader2, FileText, AlertTriangle, Eye, EyeOff, Download
+// } from "lucide-react";
+// import { supabase } from "@/lib/supabase";
+// import { toast } from "sonner";
+// import jsPDF from "jspdf";
+// import autoTable from "jspdf-autotable";
+
+// export default function ViewQAPage() {
+//   const router = useRouter();
+//   const [issues, setIssues] = useState([]);
+//   const [loading, setLoading] = useState(true);
+
+//   // --- Document Preview States ---
+//   const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: "" });
+//   const [isIframeLoading, setIsIframeLoading] = useState(false);
+
+//   // --- Secure Delete Modal States ---
+//   const [deleteModal, setDeleteModal] = useState({ isOpen: false, targetId: null, targetFilePaths: [] });
+//   const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
+//   const [isDeleting, setIsDeleting] = useState(false);
+
+//   const fetchIssues = async () => {
+//     const { data, error } = await supabase
+//       .from('qa_issues')
+//       .select('*')
+//       .order('target_date', { ascending: true });
+//     if (!error) setIssues(data);
+//     setLoading(false);
+//   };
+
+//   useEffect(() => {
+//     fetchIssues();
+//   }, []);
+
+//   // --- Inline Edit Change Handler ---
+//   const handleInlineUpdate = async (id, fieldName, updatedValue) => {
+//     try {
+//       const { error } = await supabase
+//         .from('qa_issues')
+//         .update({ [fieldName]: updatedValue })
+//         .eq('id', id);
+
+//       if (error) throw error;
+
+//       // Update local state matrix dynamically without triggering a heavy layout re-fetch
+//       setIssues(prev => 
+//         prev.map(item => item.id === id ? { ...item, [fieldName]: updatedValue } : item)
+//       );
+//       toast.success("Audit property updated successfully.");
+//     } catch (error) {
+//       toast.error("Failed to update field entry: " + error.message);
+//     }
+//   };
+
+//   const openDeleteModal = (id, filePaths) => {
+//     setDeleteModal({ isOpen: true, targetId: id, targetFilePaths: filePaths || [] });
+//     setDeleteConfirmationText("");
+//   };
+
+//   const closeDeleteModal = () => {
+//     setDeleteModal({ isOpen: false, targetId: null, targetFilePaths: [] });
+//     setDeleteConfirmationText("");
+//   };
+
+//   const handleSecureDelete = async () => {
+//     if (deleteConfirmationText.trim().toUpperCase() !== "DELETE") return;
+//     setIsDeleting(true);
+
+//     try {
+//       if (deleteModal.targetFilePaths && deleteModal.targetFilePaths.length > 0) {
+//         await supabase.storage.from('qaEvidence-attachments').remove(deleteModal.targetFilePaths);
+//       }
+
+//       const { error } = await supabase.from('qa_issues').delete().eq('id', deleteModal.targetId);
+//       if (error) throw error;
+
+//       toast.success("Audit entry permanently purged.");
+//       await fetchIssues();
+//       closeDeleteModal();
+//     } catch (error) {
+//       toast.error('Error purging item: ' + error.message);
+//     } finally {
+//       setIsDeleting(false);
+//     }
+//   };
+
+//   const openDocument = (url) => {
+//     if (!url) return;
+//     setIsIframeLoading(true);
+//     const extension = url.split(".").pop().toLowerCase();
+//     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+//     let processedUrl = url;
+
+//     if (
+//       !nativeBrowsers.includes(extension) &&
+//       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+//     ) {
+//       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+//     }
+//     setPreviewCtx({ isOpen: true, url: processedUrl });
+//   };
+
+//   const closePreview = () => {
+//     setPreviewCtx({ isOpen: false, url: "" });
+//     setIsIframeLoading(false);
+//   };
+
+//   const exportToPDF = () => {
+//     try {
+//       const doc = new jsPDF({ orientation: "landscape" });
+
+//       // Core Corporate Brand Headers
+//       doc.setFont("helvetica", "bold");
+//       doc.setFontSize(22);
+//       doc.setTextColor(24, 24, 27);
+//       doc.text("Kenley Group", 14, 18);
+
+//       doc.setFont("helvetica", "italic");
+//       doc.setFontSize(11);
+//       doc.setTextColor(115, 115, 115);
+//       doc.text("HOMES WITH A HEARTBEAT", 14, 24);
+
+//       // Section Context Lines
+//       doc.setFont("helvetica", "bold");
+//       doc.setFontSize(12);
+//       doc.setTextColor(63, 63, 70);
+//       doc.text("Audit-Grade QA Framework Matrix", 14, 34);
+
+//       doc.setFont("helvetica", "normal");
+//       doc.setFontSize(9);
+//       doc.setTextColor(163, 163, 163);
+//       doc.text(`Generated: ${new Date().toLocaleDateString()} | Metrics Tracked: ${issues.length}`, 14, 39);
+
+//       // Table mapping configuration
+//     //   const tableHeaders = [["RAG", "Issue Description", "Action Plan / Mitigation Strategy", "Owner", "Target Date", "Proofs attached"]];
+//       const tableHeaders = [["RAG", "Issue Description", "Action Plan / Mitigation Strategy", "Owner", "Target Date"]];
+//       const tableRows = issues.map((item) => [
+//         item.rag_status ? item.rag_status.toUpperCase() : "N/A",
+//         item.issue || "",
+//         item.action_plan || "",
+//         item.owner || "",
+//         item.target_date || "",
+//         // item.evidence_urls?.length ? `${item.evidence_urls.length} files attached` : "No proof"
+//       ]);
+
+//       autoTable(doc, {
+//         head: tableHeaders,
+//         body: tableRows,
+//         startY: 44,
+//         theme: "striped",
+//         headStyles: {
+//           fillColor: [24, 24, 27],
+//           textColor: [244, 244, 245],
+//           fontSize: 9,
+//           fontStyle: "bold",
+//         },
+//         bodyStyles: {
+//           fontSize: 9,
+//           textColor: [63, 63, 70],
+//         },
+//         columnStyles: {
+//           0: { fontStyle: "bold", width: 20 },
+//           1: { cellWidth: 70 },
+//           2: { cellWidth: 90 },
+//           3: { fontStyle: "bold", cellWidth: 35 },
+//           4: { cellWidth: 30 },
+//         },
+//         didParseCell: (data) => {
+//           if (data.column.index === 0 && data.cell.section === "body") {
+//             const val = data.cell.text[0];
+//             if (val === "RED") data.cell.styles.textColor = [185, 28, 28];
+//             if (val === "AMBER") data.cell.styles.textColor = [217, 119, 6];
+//             if (val === "GREEN") data.cell.styles.textColor = [4, 120, 87];
+//           }
+//         }
+//       });
+
+//       doc.save(`KenleyGroup-QA-Audit-Export-${new Date().toISOString().split('T')[0]}.pdf`);
+//       toast.success("Audit ledger downloaded successfully.");
+//     } catch (err) {
+//       toast.error("Failed to generate PDF snapshot: " + err.message);
+//     }
+//   };
+
+//   const getRagBadge = (status) => {
+//     const styles = {
+//       Red: 'bg-red-950/40 text-red-400 border border-red-900/50',
+//       Amber: 'bg-amber-950/40 text-amber-400 border border-amber-900/50',
+//       Green: 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/50',
+//     };
+//     return <span className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ${styles[status]}`}>{status}</span>;
+//   };
+
+//   if (loading) {
+//     return (
+//       <div className="text-center mt-20 text-zinc-400 flex items-center justify-center gap-2">
+//         <Loader2 className="animate-spin w-5 h-5 text-white" /> Reading Audit Framework...
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <div className="p-8 max-w-7xl mx-auto min-h-screen">
+//       <div className="flex justify-between items-center mb-6">
+//         <div>
+//           <h1 className="text-3xl font-extrabold text-black tracking-tight">
+//             Audit-Grade QA Framework
+//           </h1>
+//           <p className="text-sm text-zinc-400 mt-1">Manage continuous quality metrics and verification evidence assets.</p>
+//         </div>
+
+//         <div className="flex items-center gap-3">
+//           <Button
+//             onClick={exportToPDF}
+//             disabled={issues.length === 0}
+//             className="bg-zinc-900 hover:bg-zinc-800 text-white font-bold 
+//             text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
+//             gap-1.5 transition-all shadow-md"
+//           >
+//             <Download className="h-4 w-4" />
+//             <span>Export PDF</span>
+//           </Button>
+
+//           <Button
+//             onClick={() => router.push(`/quality-assurance/addQA`)}
+//             className="bg-white hover:bg-zinc-200 text-black font-bold 
+//             text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
+//             gap-1.5 transition-all shadow-md"
+//           >
+//             <Plus className="h-4 w-4 stroke-3" />
+//             <span>Add QA Entry</span>
+//           </Button>
+//         </div>
+//       </div>
+
+//       {/* --- Premium Charcoal/Black Embedded Matrix Container --- */}
+//       <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+//         <table className="w-full text-sm text-left text-zinc-300">
+//           <thead className="text-xs text-zinc-400 uppercase bg-zinc-900/80 border-b border-zinc-800 tracking-wider">
+//             <tr>
+//               <th className="px-5 py-3">RAG</th>
+//               <th className="px-5 py-3">Issue</th>
+//               <th className="px-5 py-3">What are we doing about it</th>
+//               <th className="px-5 py-3">Owner</th>
+//               <th className="px-5 py-3">Target Date</th>
+//               <th className="px-5 py-3">Evidence</th>
+//               <th className="px-5 py-3 text-center">Actions</th>
+//             </tr>
+//           </thead>
+//           <tbody className="divide-y divide-zinc-900">
+//             {issues.length === 0 ? (
+//               <tr>
+//                 <td colSpan="7" className="text-center py-12 text-zinc-500 italic bg-zinc-950/50">
+//                   No quality assurance entries logged yet.
+//                 </td>
+//               </tr>
+//             ) : (
+//               issues.map((item) => (
+//                 <tr key={item.id} className="hover:bg-zinc-900/40 transition-colors duration-150">
+//                   <td className="px-5 py-5 align-top whitespace-nowrap">{getRagBadge(item.rag_status)}</td>
+                  
+//                   {/* Inline Editable Fields */}
+//                   <td className="px-5 py-4 align-top max-w-xs">
+//                     <textarea
+//                       defaultValue={item.issue}
+//                       onBlur={(e) => handleInlineUpdate(item.id, 'issue', e.target.value)}
+//                       className="w-full bg-transparent text-white font-medium focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm resize-y leading-relaxed"
+//                       rows={2}
+//                     />
+//                   </td>
+//                   <td className="px-5 py-4 align-top max-w-sm">
+//                     <textarea
+//                       defaultValue={item.action_plan}
+//                       onBlur={(e) => handleInlineUpdate(item.id, 'action_plan', e.target.value)}
+//                       className="w-full bg-transparent text-zinc-400 focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm resize-y leading-relaxed"
+//                       rows={2}
+//                     />
+//                   </td>
+//                   {/* <td className="px-5 py-4 align-top">
+//                     <input
+//                       type="text"
+//                       defaultValue={item.owner}
+//                       onBlur={(e) => handleInlineUpdate(item.id, 'owner', e.target.value)}
+//                       className="w-full bg-transparent text-zinc-300 font-medium focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm"
+//                     />
+//                   </td> */}
+
+//                   <td className="px-5 py-5 align-top font-medium text-zinc-300">{item.owner}</td>
+//                   <td className="px-5 py-4 align-top whitespace-nowrap">
+//                     <input
+//                       type="date"
+//                       defaultValue={item.target_date}
+//                       onBlur={(e) => handleInlineUpdate(item.id, 'target_date', e.target.value)}
+//                       className="bg-transparent text-rose-400 font-semibold focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm uppercase tracking-wide cursor-pointer"
+//                     />
+//                   </td>
+                  
+//                   {/* --- Styled Fine Evidence Micro-Badges --- */}
+//                   <td className="px-5 py-5 align-top">
+//                     {item.evidence_urls?.length > 0 ? (
+//                       <div className="flex flex-wrap gap-1.5 max-w-50">
+//                         {item.evidence_urls.map((path, index) => {
+//                           const { data } = supabase.storage.from('qaEvidence-attachments').getPublicUrl(path);
+//                           return (
+//                             <button
+//                               key={index}
+//                               onClick={() => openDocument(data.publicUrl)}
+//                               className="inline-flex items-center gap-1 text-[11px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-2 py-1 hover:bg-zinc-800 hover:text-white transition group shrink-0"
+//                             >
+//                               <FileText className="w-3 h-3 text-zinc-500 group-hover:text-zinc-400" />
+//                               <span>Proof {index + 1}</span>
+//                               <Eye className="w-2.5 h-2.5 ml-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+//                             </button>
+//                           );
+//                         })}
+//                       </div>
+//                     ) : (
+//                       <span className="text-xs text-zinc-600 italic whitespace-nowrap flex items-center gap-1">
+//                         <EyeOff className="w-3 h-3" /> No Proof Attached
+//                       </span>
+//                     )}
+//                   </td>
+
+//                   <td className="px-5 py-5 align-top">
+//                     <div className="flex items-center justify-center gap-2">
+//                       <Button
+//                         variant="outline"
+//                         size="icon"
+//                         title="Edit entry"
+//                         onClick={() => router.push(`/quality-assurance/${item.id}/editQA`)}
+//                         className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 hover:text-white transition"
+//                       >
+//                         <Edit className="h-3.5 w-3.5" />
+//                       </Button>
+
+//                       <Button
+//                         variant="outline"
+//                         size="icon"
+//                         title="Delete entry"
+//                         onClick={() => openDeleteModal(item.id, item.evidence_urls)}
+//                         className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-red-950/60 hover:text-red-400 hover:border-red-900/50 transition"
+//                       >
+//                         <Trash2 className="h-3.5 w-3.5" />
+//                       </Button>
+//                     </div>
+//                   </td>
+//                 </tr>
+//               ))
+//             )}
+//           </tbody>
+//         </table>
+//       </div>
+
+//       {/* ======================= CRITICAL DELETE MODAL ======================= */}
+//       {deleteModal.isOpen && (
+//         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+//           <div className="bg-zinc-950 rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-zinc-800 animate-in fade-in zoom-in-95 duration-150">
+//             <div className="p-6">
+//               <div className="flex items-center gap-3 text-red-400 mb-3">
+//                 <div className="p-2 bg-red-950/50 rounded-lg border border-red-900/50">
+//                   <AlertTriangle className="w-5 h-5" />
+//                 </div>
+//                 <h3 className="text-lg font-bold text-white">Critical Action Required</h3>
+//               </div>
+              
+//               <p className="text-sm text-zinc-400 mb-4 leading-relaxed">
+//                 This action permanently purges this audit record along with all hosted file evidence from storage buckets. This cannot be undone.
+//               </p>
+              
+//               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+//                 Type <span className="text-red-400 font-black px-1.5 py-0.5 bg-red-950/60 border border-red-900/40 rounded">DELETE</span> to authorize:
+//               </label>
+              
+//               <input
+//                 type="text"
+//                 autoFocus
+//                 placeholder="DELETE"
+//                 value={deleteConfirmationText}
+//                 onChange={(e) => setDeleteConfirmationText(e.target.value)}
+//                 className="w-full p-2.5 bg-zinc-900 border border-zinc-800 rounded-lg text-sm tracking-widest uppercase font-mono font-bold text-white focus:ring-1 focus:ring-red-500 focus:outline-none mb-6"
+//               />
+
+//               <div className="flex items-center gap-3">
+//                 <Button
+//                   type="button"
+//                   variant="outline"
+//                   onClick={closeDeleteModal}
+//                   disabled={isDeleting}
+//                   className="flex-1 text-zinc-300 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 h-10 text-sm font-medium"
+//                 >
+//                   Cancel
+//                 </Button>
+//                 <Button
+//                   type="button"
+//                   onClick={handleSecureDelete}
+//                   disabled={deleteConfirmationText.trim().toUpperCase() !== "DELETE" || isDeleting}
+//                   className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 h-10 text-sm font-medium flex items-center justify-center gap-2 shadow-sm"
+//                 >
+//                   {isDeleting ? (
+//                     <>
+//                       <Loader2 className="w-4 h-4 animate-spin" />
+//                       Purging...
+//                     </>
+//                   ) : (
+//                     "Confirm Purge"
+//                   )}
+//                 </Button>
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+//       )}
+
+//       {/* ======================= DOCUMENT PREVIEW MODAL FRAME ======================= */}
+//       {previewCtx.url && (
+//         <div 
+//           className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen" 
+//           onClick={closePreview}
+//         >
+//           {/* Top Bar Control Panel */}
+//           <div 
+//             className="h-14 w-full px-6 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0"
+//             onClick={(e) => e.stopPropagation()}
+//           >
+//             <h3 className="font-semibold text-sm uppercase tracking-wider text-zinc-300">
+//               Evidence Viewer Matrix
+//             </h3>
+//             <button 
+//               onClick={closePreview} 
+//               className="h-9 px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider"
+//             >
+//               Close Window
+//             </button>
+//           </div>
+
+//           {/* Expanded Window View Container */}
+//           <div 
+//             className="flex-1 w-full bg-zinc-900 relative"
+//             onClick={(e) => e.stopPropagation()}
+//           >
+//             {isIframeLoading && (
+//               <div className="absolute inset-0 z-20 bg-zinc-950/90 flex flex-col items-center justify-center gap-3">
+//                 <Loader2 className="w-8 h-8 animate-spin text-white" />
+//                 <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">
+//                   Rendering Document Source...
+//                 </p>
+//               </div>
+//             )}
+//             <iframe 
+//               src={previewCtx.url} 
+//               title="Document Preview Content Canvas" 
+//               className="w-full h-full border-0 bg-white" 
+//               onLoad={() => setIsIframeLoading(false)}
+//             />
+//           </div>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+
+
+
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { 
-  Edit, Trash2, Plus, Loader2, FileText, AlertTriangle, Eye, EyeOff, Download
+  Edit, Trash2, Plus, Loader2, FileText, AlertTriangle, Eye, EyeOff, Download, X, Calendar, User, ClipboardList
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -23,6 +492,9 @@ export default function ViewQAPage() {
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, targetId: null, targetFilePaths: [] });
   const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // --- RAG Details View Modal State ---
+  const [selectedIssue, setSelectedIssue] = useState(null);
 
   const fetchIssues = async () => {
     const { data, error } = await supabase
@@ -136,8 +608,6 @@ export default function ViewQAPage() {
       doc.setTextColor(163, 163, 163);
       doc.text(`Generated: ${new Date().toLocaleDateString()} | Metrics Tracked: ${issues.length}`, 14, 39);
 
-      // Table mapping configuration
-    //   const tableHeaders = [["RAG", "Issue Description", "Action Plan / Mitigation Strategy", "Owner", "Target Date", "Proofs attached"]];
       const tableHeaders = [["RAG", "Issue Description", "Action Plan / Mitigation Strategy", "Owner", "Target Date"]];
       const tableRows = issues.map((item) => [
         item.rag_status ? item.rag_status.toUpperCase() : "N/A",
@@ -145,7 +615,6 @@ export default function ViewQAPage() {
         item.action_plan || "",
         item.owner || "",
         item.target_date || "",
-        // item.evidence_urls?.length ? `${item.evidence_urls.length} files attached` : "No proof"
       ]);
 
       autoTable(doc, {
@@ -187,13 +656,25 @@ export default function ViewQAPage() {
     }
   };
 
-  const getRagBadge = (status) => {
+  const getRagBadge = (item) => {
+    const status = item?.rag_status;
     const styles = {
-      Red: 'bg-red-950/40 text-red-400 border border-red-900/50',
-      Amber: 'bg-amber-950/40 text-amber-400 border border-amber-900/50',
-      Green: 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/50',
+      Red: 'bg-red-950/40 text-red-400 border border-red-900/50 hover:bg-red-900/40',
+      Amber: 'bg-amber-950/40 text-amber-400 border border-amber-900/50 hover:bg-amber-900/40',
+      Green: 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/50 hover:bg-emerald-900/40',
     };
-    return <span className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ${styles[status]}`}>{status}</span>;
+    return (
+      <button 
+        type="button"
+        onClick={(e) => { 
+          e.stopPropagation(); 
+          setSelectedIssue(item); 
+        }}
+        className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase transition-all cursor-pointer shadow-sm ${styles[status] || 'bg-zinc-800 text-zinc-300'}`}
+      >
+        {status || 'N/A'}
+      </button>
+    );
   };
 
   if (loading) {
@@ -205,22 +686,23 @@ export default function ViewQAPage() {
   }
 
   return (
-    <div className="p-8 max-w-7xl mx-auto min-h-screen">
-      <div className="flex justify-between items-center mb-6">
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto min-h-screen">
+      {/* Header Matrix */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-black tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
             Audit-Grade QA Framework
           </h1>
           <p className="text-sm text-zinc-400 mt-1">Manage continuous quality metrics and verification evidence assets.</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <Button
             onClick={exportToPDF}
             disabled={issues.length === 0}
-            className="bg-zinc-900 hover:bg-zinc-800 text-white font-bold 
+            className="flex-1 sm:flex-none bg-zinc-900 hover:bg-zinc-800 text-white font-bold 
             text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
-            gap-1.5 transition-all shadow-md"
+            justify-center gap-1.5 transition-all shadow-md"
           >
             <Download className="h-4 w-4" />
             <span>Export PDF</span>
@@ -228,18 +710,18 @@ export default function ViewQAPage() {
 
           <Button
             onClick={() => router.push(`/quality-assurance/addQA`)}
-            className="bg-white hover:bg-zinc-200 text-black font-bold 
+            className="flex-1 sm:flex-none bg-white hover:bg-zinc-200 text-black font-bold 
             text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
-            gap-1.5 transition-all shadow-md"
+            justify-center gap-1.5 transition-all shadow-md"
           >
             <Plus className="h-4 w-4 stroke-3" />
-            <span>Add QA Entry</span>
+            <span>Add Entry</span>
           </Button>
         </div>
       </div>
 
-      {/* --- Premium Charcoal/Black Embedded Matrix Container --- */}
-      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+      {/* --- Responsive Desktop Table View --- */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl">
         <table className="w-full text-sm text-left text-zinc-300">
           <thead className="text-xs text-zinc-400 uppercase bg-zinc-900/80 border-b border-zinc-800 tracking-wider">
             <tr>
@@ -261,10 +743,12 @@ export default function ViewQAPage() {
               </tr>
             ) : (
               issues.map((item) => (
-                <tr key={item.id} className="hover:bg-zinc-900/40 transition-colors duration-150">
-                  <td className="px-5 py-5 align-top whitespace-nowrap">{getRagBadge(item.rag_status)}</td>
+                <tr key={item.id} className="hover:bg-zinc-900/40 transition-colors duration-150 group">
+                  <td className="px-5 py-5 align-top whitespace-nowrap">
+                    {/* Fixed: Wrappers removed. Component manages its own DOM click interaction handler */}
+                    {getRagBadge(item)}
+                  </td>
                   
-                  {/* Inline Editable Fields */}
                   <td className="px-5 py-4 align-top max-w-xs">
                     <textarea
                       defaultValue={item.issue}
@@ -281,14 +765,6 @@ export default function ViewQAPage() {
                       rows={2}
                     />
                   </td>
-                  {/* <td className="px-5 py-4 align-top">
-                    <input
-                      type="text"
-                      defaultValue={item.owner}
-                      onBlur={(e) => handleInlineUpdate(item.id, 'owner', e.target.value)}
-                      className="w-full bg-transparent text-zinc-300 font-medium focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm"
-                    />
-                  </td> */}
 
                   <td className="px-5 py-5 align-top font-medium text-zinc-300">{item.owner}</td>
                   <td className="px-5 py-4 align-top whitespace-nowrap">
@@ -300,7 +776,6 @@ export default function ViewQAPage() {
                     />
                   </td>
                   
-                  {/* --- Styled Fine Evidence Micro-Badges --- */}
                   <td className="px-5 py-5 align-top">
                     {item.evidence_urls?.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5 max-w-50">
@@ -309,6 +784,7 @@ export default function ViewQAPage() {
                           return (
                             <button
                               key={index}
+                              type="button"
                               onClick={() => openDocument(data.publicUrl)}
                               className="inline-flex items-center gap-1 text-[11px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-2 py-1 hover:bg-zinc-800 hover:text-white transition group shrink-0"
                             >
@@ -355,6 +831,187 @@ export default function ViewQAPage() {
           </tbody>
         </table>
       </div>
+
+      {/* --- Responsive Mobile & Tablet Cards View --- */}
+      <div className="grid grid-cols-1 gap-4 md:hidden">
+        {issues.length === 0 ? (
+          <div className="text-center py-12 text-zinc-500 italic bg-zinc-950 rounded-xl border border-zinc-800">
+            No quality assurance entries logged yet.
+          </div>
+        ) : (
+          issues.map((item) => (
+            <div key={item.id} className="bg-zinc-950 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 shadow-xl">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-900">
+                {/* Fixed: Nesting elements completely isolated */}
+                {getRagBadge(item)}
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => router.push(`/quality-assurance/${item.id}/editQA`)}
+                    className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => openDeleteModal(item.id, item.evidence_urls)}
+                    className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:text-red-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Issue Entry</span>
+                  <p className="text-sm text-white font-medium leading-relaxed line-clamp-3">{item.issue || "No description provided."}</p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Mitigation Plan</span>
+                  <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">{item.action_plan || "No action strategy established."}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-zinc-900 text-xs text-zinc-400">
+                <div className="flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                  <span className="truncate font-medium">{item.owner || "Unassigned"}</span>
+                </div>
+                <div className="flex items-center gap-1.5 justify-end">
+                  <Calendar className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                  <span className="text-rose-400 font-semibold">{item.target_date || "No Date"}</span>
+                </div>
+              </div>
+
+              {item.evidence_urls?.length > 0 && (
+                <div className="pt-2 flex flex-wrap gap-1">
+                  {item.evidence_urls.map((path, index) => {
+                    const { data } = supabase.storage.from('qaEvidence-attachments').getPublicUrl(path);
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => openDocument(data.publicUrl)}
+                        className="inline-flex items-center gap-1 text-[10px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-2 py-1"
+                      >
+                        <FileText className="w-3 h-3 text-zinc-500" />
+                        <span>Proof {index + 1}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* ======================= RAG POPUP: FULL METRIC DETAILS MODAL ======================= */}
+      {selectedIssue && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedIssue(null)}>
+          <div 
+            className="bg-zinc-950 rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-zinc-800 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 border-b border-zinc-900 flex items-center justify-between bg-zinc-900/50">
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-5 w-5 text-zinc-400" />
+                <h3 className="text-base font-bold text-white tracking-tight">Audit Matrix Entry Logs</h3>
+              </div>
+              <button 
+                type="button"
+                onClick={() => setSelectedIssue(null)}
+                className="p-1 rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Content Field Canvas */}
+            <div className="p-6 overflow-y-auto space-y-5 custom-scrollbar text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/30 p-3 rounded-lg border border-zinc-900">
+                <div>
+                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">RAG Status Matrix</span>
+                  <div>{getRagBadge(selectedIssue)}</div>
+                </div>
+                <div>
+                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Target Action Date</span>
+                  <p className="font-semibold text-rose-400 flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-rose-500" />
+                    {selectedIssue.target_date || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Process Owner</span>
+                  <p className="font-semibold text-zinc-200 flex items-center gap-1.5">
+                    <User className="w-4 h-4 text-zinc-400" />
+                    {selectedIssue.owner || "Unassigned"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Identified System Issue</span>
+                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-3 text-white font-medium leading-relaxed whitespace-pre-wrap">
+                  {selectedIssue.issue || "No issue description logged."}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Action Plan / Mitigation Strategy</span>
+                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-3 text-zinc-300 leading-relaxed whitespace-pre-wrap">
+                  {selectedIssue.action_plan || "No action strategy set for this item."}
+                </div>
+              </div>
+
+              {/* Evidence Panel inside details popup */}
+              <div className="space-y-2 pt-2">
+                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Verification Evidence Assets</span>
+                {selectedIssue.evidence_urls?.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {selectedIssue.evidence_urls.map((path, index) => {
+                      const { data } = supabase.storage.from('qaEvidence-attachments').getPublicUrl(path);
+                      return (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            setSelectedIssue(null); // Close popup first
+                            openDocument(data.publicUrl);
+                          }}
+                          className="flex items-center gap-2 p-2.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 hover:bg-zinc-800 hover:text-white transition text-left text-xs font-medium"
+                        >
+                          <FileText className="w-4 h-4 text-zinc-500 shrink-0" />
+                          <span className="truncate flex-1">Proof Asset #{index + 1}</span>
+                          <Eye className="w-3.5 h-3.5 text-zinc-500 opacity-60" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-zinc-600 italic bg-zinc-900/20 border border-dashed border-zinc-900 rounded-lg p-4 text-center flex items-center justify-center gap-1.5">
+                    <EyeOff className="w-4 h-4" /> No proof assets attached to this log entry.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Control */}
+            <div className="p-4 border-t border-zinc-900 bg-zinc-900/30 flex justify-end">
+              <Button
+                onClick={() => setSelectedIssue(null)}
+                className="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold uppercase tracking-wider h-9 px-4"
+              >
+                Close View
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ======================= CRITICAL DELETE MODAL ======================= */}
       {deleteModal.isOpen && (
@@ -419,7 +1076,7 @@ export default function ViewQAPage() {
       {/* ======================= DOCUMENT PREVIEW MODAL FRAME ======================= */}
       {previewCtx.url && (
         <div 
-          className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen" 
+          className="fixed inset-0 z-[9999] bg-black/90 flex flex-col w-screen h-screen" 
           onClick={closePreview}
         >
           {/* Top Bar Control Panel */}
@@ -431,6 +1088,7 @@ export default function ViewQAPage() {
               Evidence Viewer Matrix
             </h3>
             <button 
+              type="button"
               onClick={closePreview} 
               className="h-9 px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider"
             >
