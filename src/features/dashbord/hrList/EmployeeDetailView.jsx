@@ -885,7 +885,7 @@ const EmployeeDetailView = () => {
                 <tbody className="divide-y divide-[#e1dbd2] text-sm text-gray-700 bg-white">
                   {employee.policies.map((doc, i) => (
                     <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="py-4 px-4 font-medium text-gray-900 max-w-[220px] truncate">
+                      <td className="py-4 px-4 font-medium text-gray-900 max-w-55 truncate">
                         {doc.name}
                       </td>
                       <td className="py-4 px-4">
@@ -902,7 +902,7 @@ const EmployeeDetailView = () => {
                         {doc.signature ? (
                           <div className="flex items-center gap-3">
                             <div className="bg-gray-50 border border-gray-200 rounded p-1 inline-block">
-                              <img src={doc.signature} alt="Signature path" className="h-8 max-w-[120px] object-contain" />
+                              <img src={doc.signature} alt="Signature path" className="h-8 max-w-30 object-contain" />
                             </div>
                             <Button
                               size="sm"
@@ -949,7 +949,7 @@ const EmployeeDetailView = () => {
                       {doc.signature ? (
                         <div className="flex items-center gap-2">
                           <div className="bg-gray-50 border border-gray-200 rounded p-1 inline-block">
-                            <img src={doc.signature} alt="Signature path" className="h-7 max-w-[100px] object-contain" />
+                            <img src={doc.signature} alt="Signature path" className="h-7 max-w-25 object-contain" />
                           </div>
                           <Button
                             size="sm"
@@ -1053,7 +1053,7 @@ const EmployeeDetailView = () => {
               </div>
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-black break-words">{employee?.full_name}</h1>
+              <h1 className="text-2xl md:text-3xl font-bold text-black wrap-break-word">{employee?.full_name}</h1>
             </div>
           </div>
         </div>
@@ -1168,7 +1168,7 @@ const EmployeeDetailView = () => {
                 {uploadData.file ? (
                   <div className="flex items-center justify-center gap-2 text-[#1f6b4a] font-semibold">
                     <FileCheck className="h-5 w-5 shrink-0" />
-                    <span className="text-sm truncate max-w-[200px]">{uploadData.file.name}</span>
+                    <span className="text-sm truncate max-w-50">{uploadData.file.name}</span>
                   </div>
                 ) : (
                   <div className="text-gray-400">
@@ -1200,7 +1200,7 @@ const EmployeeDetailView = () => {
 
       {/* EVIDENCE VIEWER IFRAME MATRIX */}
       {previewCtx.isOpen && previewCtx.url && (
-        <div className="fixed inset-0 z-[9999] bg-black/90 flex flex-col w-screen h-screen" onClick={closePreview}>
+        <div className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen" onClick={closePreview}>
           <div className="h-14 w-full px-6 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-semibold text-sm uppercase tracking-wider text-zinc-300">Evidence Viewer Matrix</h3>
             <button type="button" onClick={closePreview} className="h-9 px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider">
