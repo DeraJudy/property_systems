@@ -324,6 +324,15 @@ import {
   Upload,
   X
 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 
 // Helper: Sanitize file names to stay consistent across platforms
@@ -353,6 +362,21 @@ export default function PropertyDetails() {
   const [certificates, setCertificates] = useState([]);
   const [riskAssessments, setRiskAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [propertyConditions, setPropertyConditions] = useState([]);
+
+  const [supportWorkers, setSupportWorkers] = useState([]);
+
+  const [selectedSupportWorker, setSelectedSupportWorker] = useState("");
+
+  const [conditionDate, setConditionDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
+
+  const [conditionNotes, setConditionNotes] = useState("");
+
+  const [conditionVideo, setConditionVideo] = useState(null);
+
+  const [savingCondition, setSavingCondition] = useState(false);
 
   // Form states for inline risk assessment addition
   const [newRiskName, setNewRiskName] = useState("");
@@ -408,14 +432,115 @@ export default function PropertyDetails() {
 
       if (riskError) throw riskError;
 
+      const { data: workers, error: workerError } = await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .order("full_name");
+
+      if (workerError) throw workerError;
+
+      const { data: conditions, error: conditionError } = await supabase
+        .from("property_conditions")
+        .select("*")
+        .eq("property_id", id)
+        .order("condition_date", { ascending: false });
+
+      if (conditionError) throw conditionError;
+
       setProperty(propData);
       setCertificates(certs || []);
       setRiskAssessments(risks || []);
+      setSupportWorkers(workers || []);
+      setPropertyConditions(conditions || []);
     } catch (error) {
       console.error("Error fetching property details:", error.message);
       toast.error("Failed to load property details.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSavePropertyCondition() {
+    try {
+      setSavingCondition(true);
+
+      let attachments = [];
+
+      if (conditionVideo) {
+        const { data: userData } = await supabase.auth.getUser();
+
+        const fileName = `${userData.user.id}/property-conditions/${sanitizeFileName(
+          conditionVideo
+        )}`;
+
+        const { data, error } = await supabase.storage
+          .from("property-documents")
+          .upload(fileName, conditionVideo);
+
+        if (error) throw error;
+
+        attachments.push({
+          name: conditionVideo.name,
+          path: data.path,
+          url: getFileUrl(data.path),
+        });
+      }
+
+      const worker = supportWorkers.find(
+        (w) => w.id === selectedSupportWorker
+      );
+
+      const { error } = await supabase
+        .from("property_conditions")
+        .insert({
+          property_id: id,
+          support_worker_id: selectedSupportWorker,
+          support_worker_name: worker?.full_name || "",
+          condition_date: conditionDate,
+          notes: conditionNotes,
+          attachments,
+        });
+
+      if (error) throw error;
+
+      toast.success("Property condition saved.");
+
+      setConditionNotes("");
+      setConditionVideo(null);
+
+      fetchPropertyData();
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message);
+    } finally {
+      setSavingCondition(false);
+    }
+  }
+
+  async function deletePropertyCondition(record) {
+    try {
+      if (record.attachments?.length) {
+        const paths = record.attachments.map((a) => a.path);
+
+        await supabase.storage
+          .from("property-documents")
+          .remove(paths);
+      }
+
+      const { error } = await supabase
+        .from("property_conditions")
+        .delete()
+        .eq("id", record.id);
+
+      if (error) throw error;
+
+      setPropertyConditions((prev) =>
+        prev.filter((x) => x.id !== record.id)
+      );
+
+      toast.success("Deleted successfully.");
+    } catch (err) {
+      toast.error(err.message);
     }
   }
 
@@ -651,6 +776,9 @@ export default function PropertyDetails() {
           <TabsTrigger value="locationRisk" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
             Location Risk
           </TabsTrigger>
+          <TabsTrigger value="propertyCondition" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+            Property Condition
+          </TabsTrigger>
         </TabsList>
 
         {/* OVERVIEW TAB */}
@@ -842,6 +970,209 @@ export default function PropertyDetails() {
             ) : (
               <EmptyState message="No location risk assessments have been uploaded yet." />
             )}
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="propertyCondition" className="mt-4 text-foreground">
+          <Card className="p-6 space-y-6 border-border bg-card">
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <h3 className="font-bold text-foreground flex items-center gap-2">
+                  <Home className="h-5 w-5" />
+                  Property Condition
+                </h3>
+
+                <p className="text-xs text-muted-foreground mt-1">
+                  Record property inspections, notes and supporting videos.
+                </p>
+              </div>
+            </div>
+
+            {/* Add New Record */}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <div className="space-y-2">
+                <Label>Support Worker</Label>
+
+                <Select
+                  value={selectedSupportWorker}
+                  onValueChange={setSelectedSupportWorker}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select support worker" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {supportWorkers.map(worker => (
+                      <SelectItem
+                        key={worker.id}
+                        value={worker.id}
+                      >
+                        {worker.full_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Date</Label>
+
+                <Input
+                  type="date"
+                  value={conditionDate}
+                  onChange={(e) => setConditionDate(e.target.value)}
+                />
+              </div>
+
+              <div className="md:col-span-2 space-y-2">
+                <Label>Condition Notes</Label>
+
+                <Textarea
+                  rows={5}
+                  placeholder="Describe the current condition of the property..."
+                  value={conditionNotes}
+                  onChange={(e) => setConditionNotes(e.target.value)}
+                />
+              </div>
+
+              <div className="md:col-span-2 space-y-2">
+
+                <Label>Video Attachment</Label>
+
+                <Input
+                  type="file"
+                  accept="video/*"
+                  onChange={(e) =>
+                    setConditionVideo(e.target.files?.[0] || null)
+                  }
+                />
+
+              </div>
+
+            </div>
+
+            <div className="flex justify-end">
+
+              <Button
+                onClick={handleSavePropertyCondition}
+                disabled={savingCondition}
+              >
+                {savingCondition ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Property Condition"
+                )}
+              </Button>
+
+            </div>
+
+            <Separator />
+
+            {/* History */}
+
+            {propertyConditions.length ? (
+
+              <div className="space-y-4">
+
+                {propertyConditions.map((condition) => (
+
+                  <Card
+                    key={condition.id}
+                    className="p-5 border-border"
+                  >
+
+                    <div className="flex justify-between items-start gap-6">
+
+                      <div className="space-y-2 flex-1">
+
+                        <div className="flex gap-2 flex-wrap">
+
+                          <Badge variant="secondary">
+                            {condition.support_worker_name}
+                          </Badge>
+
+                          <Badge variant="outline">
+                            {condition.condition_date}
+                          </Badge>
+
+                        </div>
+
+                        <p className="text-sm whitespace-pre-wrap">
+                          {condition.notes}
+                        </p>
+
+                      </div>
+
+                      <div className="flex gap-2">
+
+                        {condition.attachments?.length > 0 && (
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              openDocument(
+                                getFileUrl(condition.attachments[0].path)
+                              )
+                            }
+                          >
+                            <ExternalLink className="mr-2 h-4 w-4" />
+                            View
+                          </Button>
+
+                        )}
+
+                        {condition.attachments?.length > 0 && (
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              handleDownloadFile(
+                                condition.attachments[0].path,
+                                condition.attachments[0].name
+                              )
+                            }
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            Download
+                          </Button>
+
+                        )}
+
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() =>
+                            deletePropertyCondition(condition)
+                          }
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </Button>
+
+                      </div>
+
+                    </div>
+
+                  </Card>
+
+                ))}
+
+              </div>
+
+            ) : (
+
+              <EmptyState message="No property condition records have been added." />
+
+            )}
+
           </Card>
         </TabsContent>
       </Tabs>
