@@ -1424,7 +1424,7 @@ const AllEmployees = () => {
     // 1. Collect all storage paths
     const pathsToDelete = [];
 
-    // Fields that contain URLs
+    // Fields that contain single string URLs
     const storageFields = [
       "evidence_address_url",
       "photo_id_url",
@@ -1436,7 +1436,9 @@ const AllEmployees = () => {
       "ref2_doc_url",
       "induction_checklist_url",
       "training_record_url",
-      "appraisal_doc_url"
+      "appraisal_doc_url",
+      "profile_picture_url",     // Added from DB schema
+      "dbs_trace_notes_url"      // Added from DB schema
     ];
 
     // Function to extract relative path from a full Supabase URL
@@ -1461,15 +1463,28 @@ const AllEmployees = () => {
       if (path) pathsToDelete.push(path);
     });
 
-    // Process Array Fields (Qualifications, Supervisions, etc.)
+    // Process JSONB Object Array Fields
     [
       ...(employeeToDelete.qualifications || []),
       ...(employeeToDelete.supervisions || []),
-      ...(employeeToDelete.other_documents || [])
+      ...(employeeToDelete.other_documents || []),
+      ...(employeeToDelete.personal_records || []),          
+      ...(employeeToDelete.staff_documents || []),           
+      ...(employeeToDelete.references_attachments || []),    
+      ...(employeeToDelete.training_induction_records || []), 
+      ...(employeeToDelete.policies || [])                   
     ].forEach(doc => {
       const path = getCleanPath(doc.file_path || doc.url);
       if (path) pathsToDelete.push(path);
     });
+
+    // Process Native Text Array Fields (sickness_disciplinary_urls)
+    if (Array.isArray(employeeToDelete.sickness_disciplinary_urls)) {
+      employeeToDelete.sickness_disciplinary_urls.forEach((urlStr) => {
+        const path = getCleanPath(urlStr);
+        if (path) pathsToDelete.push(path);
+      });
+    }
 
     // 2. Storage Cleanup (Must happen before DB delete)
     if (pathsToDelete.length > 0) {
