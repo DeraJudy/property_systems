@@ -1620,7 +1620,10 @@ const EmployeeDetailView = () => {
               
               {uploadData.linkedUrl ? (
                 /* Enhanced Responsive Linked Document Container */
-                <div className="border-2 border-dashed border-emerald-100 rounded-lg p-4 sm:p-6 bg-emerald-50/50 text-center relative flex flex-col items-center justify-center gap-2 text-[#1f6b4a] font-semibold w-full min-h-[120px]">
+                <div className="border-2 border-dashed border-emerald-100 
+                rounded-lg p-4 sm:p-6 bg-emerald-50/50 text-center relative 
+                flex flex-col items-center justify-center gap-2 text-[#1f6b4a] 
+                font-semibold w-full min-h-30">
                   <LinkIcon className="h-6 w-6 text-emerald-600 animate-pulse shrink-0" />
                   <span className="text-xs sm:text-sm">Linked Existing Policy File</span>
                   {/* Word-Break classes added to prevent container spill-over on small mobile viewport dimensions */}
@@ -1631,7 +1634,10 @@ const EmployeeDetailView = () => {
                   )}
                 </div>
               ) : (
-                <div className="border-2 border-dashed border-[#e1dbd2] rounded-lg p-6 text-center relative hover:bg-gray-50 transition-colors w-full min-h-[120px] flex flex-col items-center justify-center">
+                <div className="border-2 border-dashed border-[#e1dbd2] 
+                rounded-lg p-6 text-center relative hover:bg-gray-50 
+                transition-colors w-full min-h-30 flex flex-col 
+                items-center justify-center">
                   <input
                     type="file"
                     accept=".pdf,.doc,.docx,.xlsx,image/*"
@@ -1641,7 +1647,8 @@ const EmployeeDetailView = () => {
                   {uploadData.file ? (
                     <div className="flex items-center justify-center gap-2 text-[#1f6b4a] font-semibold w-full px-2">
                       <FileCheck className="h-5 w-5 shrink-0" />
-                      <span className="text-xs sm:text-sm truncate max-w-[200px] sm:max-w-xs">{uploadData.file.name}</span>
+                      <span className="text-xs sm:text-sm truncate max-w-50 
+                      sm:max-w-xs">{uploadData.file.name}</span>
                     </div>
                   ) : (
                     <div className="text-gray-400 flex flex-col items-center">
