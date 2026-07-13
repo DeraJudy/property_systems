@@ -221,6 +221,8 @@ const pages = [
   
   { id: "/ceoTab", label: "CEO Inbox", category: "Executive" },
   { id: "/compliance-audit", label: "Compliance Audit", category: "Executive" },
+  { id: "/quality-assurance", label: "Quality Assurance", category: "Documents" },
+  { id: "/serious-incidents", label: "Serious Incidents", category: "Documents"},
 ];
 
 export default function PermissionsPage() {

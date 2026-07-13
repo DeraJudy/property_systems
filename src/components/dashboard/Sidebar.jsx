@@ -178,7 +178,7 @@ import {
   DownloadCloud,
   ClipboardCheck, Clipboard,
   FileArchiveIcon,
-  BellIcon
+  BellIcon, Ambulance
 } from "lucide-react";
 import { usePermissions } from "@/context/PermissionsContext";
 
@@ -199,8 +199,9 @@ const navSections = [
       { title: "Compliance", url: "/compliance", icon: Shield },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },
       { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck},
-      { title: "Service Desk", url: "/service-desk", icon: BellIcon },
+      { title: "Live Maintainance Tracker", url: "/service-desk", icon: BellIcon },
       { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
+      { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance}
     ],
   },
 ];

@@ -467,6 +467,7 @@
 
 
 
+
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from "next/navigation";
@@ -686,7 +687,7 @@ export default function ViewQAPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto min-h-screen">
+    <div className="p-4 sm:p-8  mx-auto min-h-screen">
       {/* Header Matrix */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
@@ -745,28 +746,30 @@ export default function ViewQAPage() {
               issues.map((item) => (
                 <tr key={item.id} className="hover:bg-zinc-900/40 transition-colors duration-150 group">
                   <td className="px-5 py-5 align-top whitespace-nowrap">
-                    {/* Fixed: Wrappers removed. Component manages its own DOM click interaction handler */}
                     {getRagBadge(item)}
                   </td>
                   
-                  <td className="px-5 py-4 align-top max-w-xs">
+                  {/* --- Extended Issue Canvas Column Box --- */}
+                  <td className="px-5 py-4 align-top max-w-md min-w-[320px]">
                     <textarea
                       defaultValue={item.issue}
                       onBlur={(e) => handleInlineUpdate(item.id, 'issue', e.target.value)}
-                      className="w-full bg-transparent text-white font-medium focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm resize-y leading-relaxed"
-                      rows={2}
-                    />
-                  </td>
-                  <td className="px-5 py-4 align-top max-w-sm">
-                    <textarea
-                      defaultValue={item.action_plan}
-                      onBlur={(e) => handleInlineUpdate(item.id, 'action_plan', e.target.value)}
-                      className="w-full bg-transparent text-zinc-400 focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm resize-y leading-relaxed"
-                      rows={2}
+                      className="w-full bg-zinc-900/30 text-white font-medium focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-2.5 border border-zinc-900 rounded-lg transition text-sm resize-y leading-relaxed"
+                      rows={5}
                     />
                   </td>
 
-                  <td className="px-5 py-5 align-top font-medium text-zinc-300">{item.owner}</td>
+                  {/* --- Extended Mitigation/Action Strategy Canvas Column Box --- */}
+                  <td className="px-5 py-4 align-top max-w-xl min-w-95">
+                    <textarea
+                      defaultValue={item.action_plan}
+                      onBlur={(e) => handleInlineUpdate(item.id, 'action_plan', e.target.value)}
+                      className="w-full bg-zinc-900/30 text-zinc-300 focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-2.5 border border-zinc-900 rounded-lg transition text-sm resize-y leading-relaxed"
+                      rows={5}
+                    />
+                  </td>
+
+                  <td className="px-5 py-5 align-top font-medium text-zinc-300 whitespace-nowrap">{item.owner}</td>
                   <td className="px-5 py-4 align-top whitespace-nowrap">
                     <input
                       type="date"
@@ -842,7 +845,6 @@ export default function ViewQAPage() {
           issues.map((item) => (
             <div key={item.id} className="bg-zinc-950 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 shadow-xl">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-900">
-                {/* Fixed: Nesting elements completely isolated */}
                 {getRagBadge(item)}
                 <div className="flex items-center gap-1.5">
                   <Button
