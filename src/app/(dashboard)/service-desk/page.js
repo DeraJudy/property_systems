@@ -1694,7 +1694,48 @@ const NewTaskDialog = ({
           relatedProperty: "",
           relatedServiceUser: "",
         });
+
+        if (targetStaff?.phone_number) {
+          try {
+            const message = `Regwell
+
+            Hello ${staffLabel},
+
+            A new task has been assigned to you.
+
+            Task:
+            ${data.title}
+
+            Priority:
+            ${data.priority}
+
+            Due:
+            ${data.due_date} ${data.due_time ?? ""}
+
+            Please log in to the system to view the complete task details.`;
+
+            const response = await fetch("/api/send-sms", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                phone: targetStaff.phone_number,
+                message,
+              }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+              console.error("SMS failed:", result.error);
+            }
+          } catch (smsError) {
+            console.error("SMS failed:", smsError);
+          }
+        }
       }
+
     } catch (err) {
       console.error(err);
       toast.error(
