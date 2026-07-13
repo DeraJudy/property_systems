@@ -13,7 +13,7 @@ export default function WelcomePortal() {
       <nav className="flex justify-between items-center px-6 py-5 md:px-12 border-b border-[#262626] backdrop-blur-md sticky top-0 z-50 bg-[#0D0D0D]/90">
         <div className="text-lg font-serif font-bold tracking-wide cursor-pointer flex items-center gap-2" onClick={() => setView('landing')}>
           <span className="h-2 w-2 rounded-full bg-[#EFEADF] animate-pulse"></span>
-          Service<span className="text-[#EFEADF] font-normal italic">Portal</span>
+          My<span className="text-[#EFEADF] font-normal italic">Regwell</span>
         </div>
         <div className="flex gap-4">
           <button 
