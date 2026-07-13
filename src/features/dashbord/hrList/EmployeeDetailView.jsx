@@ -851,6 +851,7 @@ const EmployeeDetailView = () => {
     docName: "",
     file: null,
     linkedUrl: "", 
+    signature: null, // Added signature field to track initial/modified states
   });
   const [isUploading, setIsUploading] = useState(false);
 
@@ -891,7 +892,6 @@ const EmployeeDetailView = () => {
     }
   };
 
-  // Fetch KWS Documents sorted by upload/creation date (newest first)
   const fetchKWSDocuments = async () => {
     try {
       const { data, error } = await supabase
@@ -1047,7 +1047,7 @@ const EmployeeDetailView = () => {
   const openUploadModal = (fieldName, title) => {
     setEditIndex(null);
     setSelectedKWSId("new");
-    setUploadData({ fieldName, title, docName: "", file: null, linkedUrl: "" });
+    setUploadData({ fieldName, title, docName: "", file: null, linkedUrl: "", signature: null });
     setIsModalOpen(true);
   };
 
@@ -1060,17 +1060,17 @@ const EmployeeDetailView = () => {
       docName: targetDoc.name,
       file: null,
       linkedUrl: targetDoc.url || "",
+      signature: targetDoc.signature || null, // Capture current signature status
     });
     setIsModalOpen(true);
   };
 
-  // Dropdown handler when linking existing document
   const handleKWSSelect = (e) => {
     const value = e.target.value;
     setSelectedKWSId(value);
 
     if (value === "new") {
-      setUploadData(prev => ({ ...prev, docName: "", file: null, linkedUrl: "" }));
+      setUploadData(prev => ({ ...prev, docName: "", file: null, linkedUrl: "", signature: null }));
     } else {
       const selectedDoc = existingKWSList.find(item => item.id.toString() === value.toString());
       if (selectedDoc) {
@@ -1078,7 +1078,8 @@ const EmployeeDetailView = () => {
           ...prev,
           docName: selectedDoc.kws_name,
           file: null, 
-          linkedUrl: selectedDoc.doc_url
+          linkedUrl: selectedDoc.doc_url,
+          signature: null
         }));
       }
     }
@@ -1112,7 +1113,7 @@ const EmployeeDetailView = () => {
   };
 
   const handleFileUpload = async () => {
-    const { fieldName, docName, file, linkedUrl } = uploadData;
+    const { fieldName, docName, file, linkedUrl, signature } = uploadData;
     
     if (editIndex === null && (!docName || (!file && !linkedUrl))) {
       return toast.error("Please provide a name and select a file or link an existing policy.");
@@ -1151,10 +1152,15 @@ const EmployeeDetailView = () => {
           updatedUrl = linkedUrl;
         }
 
+        // Determine final signature: 
+        // 1. Prioritize any newly drawn canvas input.
+        // 2. Otherwise use modified `signature` state (which goes blank/null if cleared).
+        let finalSignature = signatureDataUrl || signature;
+
         finalDocList[editIndex] = {
           name: docName,
           url: updatedUrl,
-          signature: signatureDataUrl || existingDoc.signature
+          signature: finalSignature
         };
 
       } else {
@@ -1600,9 +1606,31 @@ const EmployeeDetailView = () => {
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-bold text-gray-500 uppercase">Draw E-Signature (Optional)</Label>
                   <Button variant="ghost" size="sm" onClick={clearSignature} className="h-6 text-[11px] font-medium text-gray-500 gap-1 px-2">
-                    <RotateCcw className="h-3 w-3" /> Clear
+                    <RotateCcw className="h-3 w-3" /> Clear Canvas
                   </Button>
                 </div>
+
+                {/* Show existing signature with option to fully remove and make empty */}
+                {uploadData.signature && (
+                  <div className="flex flex-row items-center justify-between p-2.5 bg-gray-50 border border-dashed border-gray-200 rounded-lg mb-1 gap-2">
+                    <div className="flex items-center gap-2 overflow-hidden">
+                      <span className="text-[10px] font-bold text-gray-400 uppercase shrink-0">Signed:</span>
+                      <img src={uploadData.signature} alt="Initial signature" 
+                      className="h-8 max-w-25 sm:max-w-35 
+                      object-contain bg-white border rounded p-0.5 shrink-0" />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setUploadData(prev => ({ ...prev, signature: null }))}
+                      className="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 h-7 px-2"
+                    >
+                      Remove Signature
+                    </Button>
+                  </div>
+                )}
+
                 <div className="border border-[#e1dbd2] rounded-lg bg-white overflow-hidden touch-none w-full">
                   <SignatureCanvas
                     ref={sigCanvasRef}
@@ -1619,14 +1647,12 @@ const EmployeeDetailView = () => {
               </Label>
               
               {uploadData.linkedUrl ? (
-                /* Enhanced Responsive Linked Document Container */
                 <div className="border-2 border-dashed border-emerald-100 
                 rounded-lg p-4 sm:p-6 bg-emerald-50/50 text-center relative 
                 flex flex-col items-center justify-center gap-2 text-[#1f6b4a] 
                 font-semibold w-full min-h-30">
                   <LinkIcon className="h-6 w-6 text-emerald-600 animate-pulse shrink-0" />
                   <span className="text-xs sm:text-sm">Linked Existing Policy File</span>
-                  {/* Word-Break classes added to prevent container spill-over on small mobile viewport dimensions */}
                   {selectedKWSId !== "new" && (
                     <p className="text-[10px] font-normal text-gray-500 mt-1 italic leading-tight">
                       To upload custom local files, revert the dropdown back to Manual Entry.
@@ -1647,8 +1673,7 @@ const EmployeeDetailView = () => {
                   {uploadData.file ? (
                     <div className="flex items-center justify-center gap-2 text-[#1f6b4a] font-semibold w-full px-2">
                       <FileCheck className="h-5 w-5 shrink-0" />
-                      <span className="text-xs sm:text-sm truncate max-w-50 
-                      sm:max-w-xs">{uploadData.file.name}</span>
+                      <span className="text-xs sm:text-sm truncate max-w-50 sm:max-w-xs">{uploadData.file.name}</span>
                     </div>
                   ) : (
                     <div className="text-gray-400 flex flex-col items-center">
