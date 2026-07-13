@@ -3143,16 +3143,6 @@
 //   );
 // }
 
-
-
-
-
-
-
-
-
-
-
 // Just to push
 "use client";
 
@@ -3312,7 +3302,6 @@ export default function ViewServiceUserProfile() {
   const [previewCtx, setPreviewCtx] = useState({ /*isOpen: false,*/ url: "" });
   const [isIframeLoading, setIsIframeLoading] = useState(false); // Add this line
 
-
   const [isMediaLoading, setIsMediaLoading] = useState(true);
 
   useEffect(() => {
@@ -3333,24 +3322,23 @@ export default function ViewServiceUserProfile() {
   };
 
   // 1. At the top of your function, extract the parent parameters from window location
-let backUrl = "/service-users";
-if (typeof window !== "undefined") {
-  const currentParams = new URLSearchParams(window.location.search);
-  const fromMode = currentParams.get("fromMode");
-  const fromGov = currentParams.get("fromGov");
-  const fromProp = currentParams.get("fromProp");
+  let backUrl = "/service-users";
+  if (typeof window !== "undefined") {
+    const currentParams = new URLSearchParams(window.location.search);
+    const fromMode = currentParams.get("fromMode");
+    const fromGov = currentParams.get("fromGov");
+    const fromProp = currentParams.get("fromProp");
 
-  const returnParams = new URLSearchParams();
-  if (fromMode) returnParams.append("fromMode", fromMode);
-  if (fromGov) returnParams.append("fromGov", fromGov);
-  if (fromProp) returnParams.append("fromProp", fromProp);
+    const returnParams = new URLSearchParams();
+    if (fromMode) returnParams.append("fromMode", fromMode);
+    if (fromGov) returnParams.append("fromGov", fromGov);
+    if (fromProp) returnParams.append("fromProp", fromProp);
 
-  const queryStr = returnParams.toString();
-  if (queryStr) {
-    backUrl = `/service-users?${queryStr}`;
+    const queryStr = returnParams.toString();
+    if (queryStr) {
+      backUrl = `/service-users?${queryStr}`;
+    }
   }
-}
-
 
   // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
@@ -3465,7 +3453,6 @@ if (typeof window !== "undefined") {
   });
 
   const [activeTab, setActiveTab] = useState("about");
-  
 
   // 2. Read the initial tab parameter from URL on load
   useEffect(() => {
@@ -3480,21 +3467,23 @@ if (typeof window !== "undefined") {
 
   // 3. Helper handler to change the tab and update the URL cleanly without reloading
   const handleTabChange = (value) => {
-  setActiveTab(value);
-  
-  if (typeof window !== "undefined") {
-    // 1. Capture the existing URL search params
-    const currentParams = new URLSearchParams(window.location.search);
-    
-    // 2. Simply update or append the active tab
-    currentParams.set("tab", value);
-    
-    // 3. Push the complete combined query string back to the router
-    router.push(`/service-users/${id}?${currentParams.toString()}`, { scroll: false });
-  } else {
-    router.push(`/service-users/${id}?tab=${value}`, { scroll: false });
-  }
-};
+    setActiveTab(value);
+
+    if (typeof window !== "undefined") {
+      // 1. Capture the existing URL search params
+      const currentParams = new URLSearchParams(window.location.search);
+
+      // 2. Simply update or append the active tab
+      currentParams.set("tab", value);
+
+      // 3. Push the complete combined query string back to the router
+      router.push(`/service-users/${id}?${currentParams.toString()}`, {
+        scroll: false,
+      });
+    } else {
+      router.push(`/service-users/${id}?tab=${value}`, { scroll: false });
+    }
+  };
 
   const fetchAllData = async () => {
     try {
@@ -4408,8 +4397,12 @@ if (typeof window !== "undefined") {
   };
 
   const handleDeleteItem = async (field, docToDelete) => {
-    const documentName = docToDelete?.name || (field === "profile_image_url" ? "your profile photo" : "this document");
-    const confirm = window.confirm(`Are you sure you want to delete "${documentName}"?`);
+    const documentName =
+      docToDelete?.name ||
+      (field === "profile_image_url" ? "your profile photo" : "this document");
+    const confirm = window.confirm(
+      `Are you sure you want to delete "${documentName}"?`,
+    );
     if (!confirm) return;
 
     try {
@@ -4563,7 +4556,7 @@ if (typeof window !== "undefined") {
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
-        url
+        url,
       )}`;
     }
 
@@ -4676,7 +4669,7 @@ if (typeof window !== "undefined") {
               </div>
 
               {/* Edit Milestone Call to Action */}
-              <div 
+              <div
                 className="w-full sm:w-auto pt-1 sm:pt-0 shrink-0"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -4766,44 +4759,46 @@ if (typeof window !== "undefined") {
           </div>
 
           {/* Profile Image Section */}
-<div className="relative group">
-  <div className="h-32 w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center relative">
-    {isUploadingProfile ? (
-      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400">
-        <Loader2 className="animate-spin text-black" size={24} />
-        <span className="text-[9px] font-black uppercase mt-1">Uploading...</span>
-      </div>
-    ) : userData?.profile_image_url ? (
-      <>
-        <img
-          src={userData.profile_image_url}
-          alt="Profile"
-          className="h-full w-full object-cover"
-        />
-        <button
-          onClick={() => handleDeleteItem("profile_image_url")}
-          className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-        >
-          <Trash2 size={12} />
-        </button>
-      </>
-    ) : (
-      <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative">
-        <ImageIcon className="h-8 w-8 mb-1" />
-        <span className="text-[10px] font-bold uppercase tracking-tighter">
-          No Photo
-        </span>
-        {/* Hidden Input for fancy upload triggering */}
-        <input
-          type="file"
-          accept="image/*"
-          className="absolute inset-0 opacity-0 cursor-pointer"
-          onChange={(e) => handleFileUpload(e, "profile_image")}
-        />
-      </div>
-    )}
-  </div>
-</div>
+          <div className="relative group">
+            <div className="h-32 w-32 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white flex items-center justify-center relative">
+              {isUploadingProfile ? (
+                <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400">
+                  <Loader2 className="animate-spin text-black" size={24} />
+                  <span className="text-[9px] font-black uppercase mt-1">
+                    Uploading...
+                  </span>
+                </div>
+              ) : userData?.profile_image_url ? (
+                <>
+                  <img
+                    src={userData.profile_image_url}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    onClick={() => handleDeleteItem("profile_image_url")}
+                    className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full shadow-lg z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center w-full h-full bg-slate-50 text-slate-400 group-hover:bg-slate-100 transition-colors cursor-pointer relative">
+                  <ImageIcon className="h-8 w-8 mb-1" />
+                  <span className="text-[10px] font-bold uppercase tracking-tighter">
+                    No Photo
+                  </span>
+                  {/* Hidden Input for fancy upload triggering */}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                    onChange={(e) => handleFileUpload(e, "profile_image")}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <Tabs
@@ -4983,19 +4978,19 @@ if (typeof window !== "undefined") {
             </TabsList> */}
 
             <TabsList className="h-auto w-full grid grid-cols-2 sm:grid-cols-5 gap-2 bg-transparent p-0 border-0">
-  <TabsTrigger
-    value="about"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    About Me
-  </TabsTrigger>
-  <TabsTrigger
-    value="logs"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    Support Logs
-  </TabsTrigger>
-  <TabsTrigger
+              <TabsTrigger
+                value="about"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                About Me
+              </TabsTrigger>
+              <TabsTrigger
+                value="logs"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Support Logs
+              </TabsTrigger>
+              {/* <TabsTrigger
     value="voice"
     className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
   >
@@ -5018,38 +5013,38 @@ if (typeof window !== "undefined") {
     className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
   >
     Quality Assurance
-  </TabsTrigger>
-  <TabsTrigger
-    value="documents"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    Documents
-  </TabsTrigger>
-  <TabsTrigger
-    value="Independence_passport"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    Independence Passport
-  </TabsTrigger>
-  <TabsTrigger
-    value="onboarding"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    Onboarding
-  </TabsTrigger>
-  <TabsTrigger
-    value="kws"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    Key Working Session
-  </TabsTrigger>
-  <TabsTrigger
-    value="ypguide"
-    className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
-  >
-    YP Guide
-  </TabsTrigger>
-</TabsList>
+  </TabsTrigger> */}
+              <TabsTrigger
+                value="documents"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Documents
+              </TabsTrigger>
+              <TabsTrigger
+                value="Independence_passport"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Independence Passport
+              </TabsTrigger>
+              <TabsTrigger
+                value="onboarding"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Onboarding
+              </TabsTrigger>
+              <TabsTrigger
+                value="kws"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Key Working Session
+              </TabsTrigger>
+              <TabsTrigger
+                value="ypguide"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                YP Guide
+              </TabsTrigger>
+            </TabsList>
           </div>
 
           {/* CLEAN REDIRECTED TABS CONTENT */}
@@ -5084,7 +5079,7 @@ if (typeof window !== "undefined") {
             />
           </TabsContent>
 
-          <TabsContent value="voice">
+          {/* <TabsContent value="voice">
             <MyVoiceTab
               logs={logs} // <-- Added
               id={id} // <-- Added
@@ -5103,9 +5098,9 @@ if (typeof window !== "undefined") {
               setSortConfig={setSortConfig}
               openDocument={openDocument}
             />
-          </TabsContent>
+          </TabsContent> */}
 
-          <TabsContent value="incidents">
+          {/* <TabsContent value="incidents">
             <SeriousIncidentsList
             />
           </TabsContent>
@@ -5116,7 +5111,7 @@ if (typeof window !== "undefined") {
 
           <TabsContent value="qualityAssurance">
             <QualityAssuranceTab />
-          </TabsContent>
+          </TabsContent> */}
 
           <TabsContent value="documents">
             <DocumentsTab
@@ -5178,8 +5173,8 @@ if (typeof window !== "undefined") {
           <TabsContent value="ypguide">
             <YPGuideTab
               userData={userData}
-              handleFileUpload={handleFileUpload}
-              isUploadingDoc={isUploadingDoc}
+              setUploadTargetField={setUploadTargetField}
+              setIsUploadModalsOpen={setIsUploadModalsOpen}
               handleDeleteItem={handleDeleteItem}
               openDocument={openDocument}
             />
@@ -5204,7 +5199,6 @@ if (typeof window !== "undefined") {
             >
               {/* Header */}
               <div className="h-14 px-5 border-b flex items-center justify-between bg-dark-50 text-white">
-
                 <div>
                   {/* <h3 className="font-semibold text-sm text-white/80">
                     Document Preview
@@ -5216,30 +5210,24 @@ if (typeof window !== "undefined") {
                 </div>
 
                 <div className="flex items-center gap-2">
-
                   <button
                     onClick={closePreview}
                     className="h-10 w-10 rounded-full hover:bg-dark-100 flex items-center justify-center text-white"
                   >
                     ✕
                   </button>
-
                 </div>
-
               </div>
 
               {/* Body */}
               <div className="relative h-[calc(95vh-56px)] bg-zinc-100">
-
                 {isIframeLoading && (
                   <div className="absolute inset-0 z-20 bg-white/80 flex flex-col items-center justify-center gap-4">
-
                     <Loader2 className="w-10 h-10 animate-spin" />
 
                     <p className="text-xs uppercase tracking-wider text-gray-600">
                       Loading document...
                     </p>
-
                   </div>
                 )}
 
@@ -5249,11 +5237,8 @@ if (typeof window !== "undefined") {
                   className="w-full h-full border-0"
                   onLoad={() => setIsIframeLoading(false)}
                 />
-
               </div>
-
             </div>
-
           </div>
         )}
 
@@ -5421,7 +5406,7 @@ if (typeof window !== "undefined") {
         >
           <DialogContent className="max-w-3xl">
             {/* Add these two lines to fix the error */}
-            {/* <DialogHeader>
+        {/* <DialogHeader>
               <DialogTitle className="sr-only">Media Preview</DialogTitle>
               <DialogDescription className="sr-only">
                 Viewing uploaded session evidence media.
@@ -5471,7 +5456,6 @@ if (typeof window !== "undefined") {
 
               {/* Body */}
               <div className="relative h-[calc(100vh-56px)] flex items-center justify-center bg-[#111b21]">
-
                 {isMediaLoading && (
                   <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">
                     <Loader2 className="w-10 h-10 animate-spin text-white" />
@@ -5494,7 +5478,6 @@ if (typeof window !== "undefined") {
                     onLoad={() => setIsMediaLoading(false)}
                   />
                 )}
-
               </div>
             </div>
           </div>
@@ -6065,7 +6048,7 @@ if (typeof window !== "undefined") {
             </DialogHeader>
             <div className="flex-1 w-full h-full bg-zinc-100 relative">
               {/* Loading Indicator Overlay */}
-              {/* {isIframeLoading && (
+        {/* {isIframeLoading && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 gap-3">
                   <Loader2 className="h-8 w-8 animate-spin text-black" />
                   <p className="text-xs font-bold text-gray-500 tracking-wide uppercase">
