@@ -178,7 +178,9 @@ import {
   DownloadCloud,
   ClipboardCheck, Clipboard,
   FileArchiveIcon,
-  BellIcon, Ambulance
+  BellIcon, Ambulance,
+  AlertTriangle,
+  ShieldAlert
 } from "lucide-react";
 import { usePermissions } from "@/context/PermissionsContext";
 
@@ -203,6 +205,7 @@ const navSections = [
       { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
       { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
       { title: "Features", url:"/features", icon: ClipboardCheck},
+      { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
     ],
   },
 ];
