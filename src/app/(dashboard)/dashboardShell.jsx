@@ -172,7 +172,7 @@ import {
   FileArchiveIcon,
   HardDriveUpload,
   DownloadCloud, Clipboard,
-  ClipboardCheck, BellIcon, Ambulance
+  ClipboardCheck, BellIcon, Ambulance, ShieldAlert,
 } from "lucide-react";
 // 1. Import your custom hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -203,6 +203,7 @@ const navSections = [
       { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
       { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
       // { title: "Features", url:"/features", icon: ClipboardCheck},
+      { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
     ],
   },
 ];

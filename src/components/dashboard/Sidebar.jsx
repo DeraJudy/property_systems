@@ -204,7 +204,7 @@ const navSections = [
       { title: "Live Maintainance Tracker", url: "/service-desk", icon: BellIcon },
       { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
       { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
-      { title: "Features", url:"/features", icon: ClipboardCheck},
+      // { title: "Features", url:"/features", icon: ClipboardCheck},
       { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
     ],
   },
