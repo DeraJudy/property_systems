@@ -31,15 +31,16 @@ export default function WelcomePortal() {
         </div>
       </nav>
 
-      {/* Main Container */}
-      <main className="transition-all duration-500 ease-in-out max-w-6xl mx-auto px-6 py-12 md:py-24">
+      {/* Main Container  */}
+      <main className="transition-all duration-500 ease-in-out max-w-6xl mx-auto 
+      px-6 py-12 md:py-24">
         
         {/* LANDING VIEW */}
         {view === 'landing' && (
           <div className="animate-fadeIn space-y-16">
             
             {/* Hero Section */}
-            <div className="max-w-3xl space-y-6">
+            <div className="max-w-3xl space-y-7">
               <div className="inline-flex items-center gap-2 bg-[#1A1A1A] px-3 py-1.5 rounded-full border border-[#262626] text-xs text-[#C4C4C4]">
                 🛡️ Secure Service User Space
               </div>
