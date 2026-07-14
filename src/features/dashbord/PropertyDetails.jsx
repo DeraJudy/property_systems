@@ -322,8 +322,12 @@ import {
   ShieldAlert,
   Trash2,
   Upload,
+  X,
+  Image,
   Video,
-  X
+  FileSpreadsheet,
+  FileArchive,
+  File
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -336,10 +340,31 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 
+function AttachmentIcon({ name }) {
+  const extension = name.split(".").pop()?.toLowerCase();
+
+  if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension))
+    return <Image className="h-4 w-4" />;
+
+  if (["mp4", "mov", "avi", "mkv", "webm"].includes(extension))
+    return <Video className="h-4 w-4" />;
+
+  if (["xls", "xlsx", "csv"].includes(extension))
+    return <FileSpreadsheet className="h-4 w-4" />;
+
+  if (["zip", "rar", "7z"].includes(extension))
+    return <FileArchive className="h-4 w-4" />;
+
+  if (["pdf", "doc", "docx", "txt"].includes(extension))
+    return <FileText className="h-4 w-4" />;
+
+  return <File className="h-4 w-4" />;
+}
+
 // Helper: Sanitize file names to stay consistent across platforms
 const sanitizeFileName = (file) => {
-  if (!(file instanceof File)) {
-    throw new Error("Expected a File object.");
+  if (!file || !file.name) {
+    throw new Error("Invalid file.");
   }
 
   const parts = file.name.split(".");
@@ -379,8 +404,8 @@ export default function PropertyDetails() {
   );
 
   const [conditionNotes, setConditionNotes] = useState("");
-  const [uploadedVideos, setUploadedVideos] = useState([]);
-  const [uploadingVideos, setUploadingVideos] = useState(false);
+  const [uploadedAttachments, setUploadedAttachments] = useState([]);
+  const [uploadingAttachments, setUploadingAttachments] = useState(false);
   
 
   const [savingCondition, setSavingCondition] = useState(false);
@@ -499,7 +524,7 @@ export default function PropertyDetails() {
         support_worker_name: worker?.full_name || "",
         notes: conditionNotes,
         condition_date: conditionDate,
-        attachments: uploadedVideos,
+        attachments: uploadedAttachments,
       });
 
       if (error) throw error;
@@ -507,7 +532,7 @@ export default function PropertyDetails() {
       toast.success("Property condition saved.");
 
       setConditionNotes("");
-      setUploadedVideos([]);
+      setUploadedAttachments([]);
 
       fetchPropertyData();
     } catch (err) {
@@ -518,13 +543,13 @@ export default function PropertyDetails() {
     }
   }
 
-  async function handleVideoUpload(e) {
+  async function handleAttachmentUpload(e) {
     try {
       const files = Array.from(e.target.files || []);
 
       if (!files.length) return;
 
-      setUploadingVideos(true);
+      setUploadingAttachments(true);
 
       const {
         data: { user },
@@ -538,10 +563,6 @@ export default function PropertyDetails() {
       const uploads = [];
 
       for (const file of files) {
-        if (!file.type.startsWith("video/")) {
-          toast.error("Only video files are allowed.");
-          continue;
-        }
 
         const MAX_SIZE = 100 * 1024 * 1024;
 
@@ -550,7 +571,7 @@ export default function PropertyDetails() {
           continue;
         }
 
-        const filePath = `${user.id}/property-conditions/${sanitizeFileName(file)}`;
+        const filePath = `${user.id}/property-condition-attachments/${sanitizeFileName(file)}`;
 
         const { data, error } = await supabase.storage
           .from("property-documents")
@@ -570,13 +591,13 @@ export default function PropertyDetails() {
 
       e.target.value = "";
 
-      setUploadedVideos((prev) => [...prev, ...uploads]);
+      setUploadedAttachments((prev) => [...prev, ...uploads]);
 
-      toast.success(`${uploads.length} video(s) uploaded.`);
+      toast.success(`${uploads.length} attachment(s) uploaded.`);
     } catch (err) {
       toast.error(err.message);
     } finally {
-      setUploadingVideos(false);
+      setUploadingAttachments(false);
     }
   }
   
@@ -670,18 +691,32 @@ export default function PropertyDetails() {
   // Handle Document Preview Canvas Triggering
   const openDocument = (url) => {
     if (!url) return;
+
     setIsIframeLoading(true);
-    const extension = url.split(".").pop().toLowerCase();
+
+    const extension = new URL(url)
+      .pathname
+      .split(".")
+      .pop()
+      .toLowerCase();
+
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+
     let processedUrl = url;
 
     if (
       !nativeBrowsers.includes(extension) &&
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
-      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
+        url
+      )}`;
     }
-    setPreviewCtx({ isOpen: true, url: processedUrl });
+
+    setPreviewCtx({
+      isOpen: true,
+      url: processedUrl,
+    });
   };
 
   const closePreview = () => {
@@ -1161,33 +1196,31 @@ export default function PropertyDetails() {
               </div>
 
               <div className="md:col-span-2 space-y-2">
-
-                <Label>Video Attachment</Label>
+                <Label>Property Attachment</Label>
 
                 <Input
                   type="file"
-                  accept="video/*"
                   multiple={true}
-                  onChange={handleVideoUpload}
+                  onChange={handleAttachmentUpload}
                 />
 
-                {uploadingVideos && (
+                {uploadingAttachments && (
                   <p className="text-sm text-muted-foreground">
-                    Uploading video(s)...
+                    Uploading attachment(s)...
                   </p>
                 )}
 
-                {uploadedVideos.length > 0 && (
+                {uploadedAttachments.length > 0 && (
 
                     <div className="space-y-2">
 
-                        {uploadedVideos.map(video => (
+                        {uploadedAttachments.map(attachment => (
 
                             <div
-                                key={video.path}
+                                key={attachment.path}
                                 className="text-sm border rounded p-2"
                             >
-                                ✅ {video.name}
+                                ✅ {attachment.name}
                             </div>
 
                         ))}
@@ -1206,7 +1239,7 @@ export default function PropertyDetails() {
                 onClick={handleSavePropertyCondition}
                 disabled={
                   savingCondition ||
-                  uploadingVideos
+                  uploadingAttachments
                 }
               >
                 {savingCondition ? (
@@ -1276,7 +1309,7 @@ export default function PropertyDetails() {
 
                                 <div className="flex items-center gap-2">
 
-                                  <Video className="h-4 w-4" />
+                                  <AttachmentIcon name={attachment.name} />
 
                                   <span className="text-sm">
                                     {attachment.name}
@@ -1412,9 +1445,8 @@ export default function PropertyDetails() {
             <h3 className="text-lg font-bold">
               Delete Property Condition?
             </h3>
-
             <p className="text-sm text-muted-foreground mt-2">
-              This will permanently delete this property condition and all attached videos.
+              This will permanently delete this property condition and all attached attachments.
             </p>
 
             <div className="flex justify-end gap-3 mt-6">
@@ -1444,9 +1476,8 @@ export default function PropertyDetails() {
             <h3 className="text-lg font-bold">
               Delete Attachment?
             </h3>
-
             <p className="text-sm text-muted-foreground mt-2">
-              This video will be permanently removed from storage.
+              This attachment will be permanently removed from storage.
             </p>
 
             <div className="flex justify-end gap-3 mt-6">
