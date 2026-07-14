@@ -3709,7 +3709,7 @@ const NewTaskDialog = ({
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8">
         <DialogHeader className="mb-4">
-          <DialogTitle>Create Service Desk Task</DialogTitle>
+          <DialogTitle>Create Live Maintenance Tracker</DialogTitle>
           <DialogDescription>
             Assign work to a colleague. This records down into the cloud
             dashboard system database.
@@ -4920,7 +4920,7 @@ const ServiceDeskPage = () => {
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
               <Headphones className="h-6 w-6" />
-              Service Desk
+              Live Maintenance Tracker
             </h1>
             <p className="text-sm text-muted-foreground">
               Internal task management for staff
