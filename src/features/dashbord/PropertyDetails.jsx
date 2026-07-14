@@ -322,6 +322,7 @@ import {
   ShieldAlert,
   Trash2,
   Upload,
+  Video,
   X
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
@@ -337,13 +338,18 @@ import { toast } from "sonner";
 
 // Helper: Sanitize file names to stay consistent across platforms
 const sanitizeFileName = (file) => {
-  const extension = file.name.split(".").pop();
-  const name = file.name
-    .split(".")
-    .shift()
+  if (!(file instanceof File)) {
+    throw new Error("Expected a File object.");
+  }
+
+  const parts = file.name.split(".");
+  const extension = parts.pop();
+  const baseName = parts
+    .join(".")
     .replace(/[^a-z0-9]/gi, "_")
     .toLowerCase();
-  return `${Date.now()}_${name}.${extension}`;
+
+  return `${Date.now()}_${crypto.randomUUID()}_${baseName}.${extension}`;
 };
 
 /**
@@ -373,10 +379,17 @@ export default function PropertyDetails() {
   );
 
   const [conditionNotes, setConditionNotes] = useState("");
-
-  const [conditionVideo, setConditionVideo] = useState(null);
+  const [uploadedVideos, setUploadedVideos] = useState([]);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
+  
 
   const [savingCondition, setSavingCondition] = useState(false);
+
+  const [conditionToDelete, setConditionToDelete] = useState(null);
+
+  const [attachmentToDelete, setAttachmentToDelete] = useState(null);
+
+  const [conditionForAttachment, setConditionForAttachment] = useState(null);
 
   // Form states for inline risk assessment addition
   const [newRiskName, setNewRiskName] = useState("");
@@ -461,52 +474,40 @@ export default function PropertyDetails() {
   }
 
   async function handleSavePropertyCondition() {
+    if (!selectedSupportWorker) {
+      toast.error("Please select a support worker.");
+      return;
+    }
+
+    if (!conditionNotes.trim()) {
+      toast.error("Please enter condition notes.");
+      return;
+    }
+    setSavingCondition(true);
     try {
-      setSavingCondition(true);
-
-      let attachments = [];
-
-      if (conditionVideo) {
-        const { data: userData } = await supabase.auth.getUser();
-
-        const fileName = `${userData.user.id}/property-conditions/${sanitizeFileName(
-          conditionVideo
-        )}`;
-
-        const { data, error } = await supabase.storage
-          .from("property-documents")
-          .upload(fileName, conditionVideo);
-
-        if (error) throw error;
-
-        attachments.push({
-          name: conditionVideo.name,
-          path: data.path,
-          url: getFileUrl(data.path),
-        });
-      }
 
       const worker = supportWorkers.find(
         (w) => w.id === selectedSupportWorker
       );
 
+
       const { error } = await supabase
-        .from("property_conditions")
-        .insert({
-          property_id: id,
-          support_worker_id: selectedSupportWorker,
-          support_worker_name: worker?.full_name || "",
-          condition_date: conditionDate,
-          notes: conditionNotes,
-          attachments,
-        });
+      .from("property_conditions")
+      .insert({
+        property_id: id,
+        support_worker_id: selectedSupportWorker,
+        support_worker_name: worker?.full_name || "",
+        notes: conditionNotes,
+        condition_date: conditionDate,
+        attachments: uploadedVideos,
+      });
 
       if (error) throw error;
 
       toast.success("Property condition saved.");
 
       setConditionNotes("");
-      setConditionVideo(null);
+      setUploadedVideos([]);
 
       fetchPropertyData();
     } catch (err) {
@@ -517,31 +518,153 @@ export default function PropertyDetails() {
     }
   }
 
-  async function deletePropertyCondition(record) {
+  async function handleVideoUpload(e) {
     try {
-      if (record.attachments?.length) {
-        const paths = record.attachments.map((a) => a.path);
+      const files = Array.from(e.target.files || []);
 
-        await supabase.storage
+      if (!files.length) return;
+
+      setUploadingVideos(true);
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        throw new Error("Please log in again.");
+      }
+
+      const uploads = [];
+
+      for (const file of files) {
+        if (!file.type.startsWith("video/")) {
+          toast.error("Only video files are allowed.");
+          continue;
+        }
+
+        const MAX_SIZE = 100 * 1024 * 1024;
+
+        if (file.size > MAX_SIZE) {
+          toast.error(`${file.name} exceeds 100MB.`);
+          continue;
+        }
+
+        const filePath = `${user.id}/property-conditions/${sanitizeFileName(file)}`;
+
+        const { data, error } = await supabase.storage
           .from("property-documents")
-          .remove(paths);
+          .upload(filePath, file);
+
+        if (error) {
+          toast.error(error.message);
+          continue;
+        }
+
+        uploads.push({
+          name: file.name,
+          path: data.path,
+          url: getFileUrl(data.path),
+        });
+      }
+
+      e.target.value = "";
+
+      setUploadedVideos((prev) => [...prev, ...uploads]);
+
+      toast.success(`${uploads.length} video(s) uploaded.`);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setUploadingVideos(false);
+    }
+  }
+  
+  
+  async function deletePropertyCondition() {
+    try {
+      if (!conditionToDelete) return;
+      const condition = conditionToDelete;
+      if (condition.attachments?.length) {
+        const paths = condition.attachments.map((a) => a.path);
+
+        const { error } = await supabase.storage
+        .from("property-documents")
+        .remove(paths);
+
+        if (error) throw error;
       }
 
       const { error } = await supabase
         .from("property_conditions")
         .delete()
-        .eq("id", record.id);
+        .eq("id", condition.id);
 
       if (error) throw error;
 
       setPropertyConditions((prev) =>
-        prev.filter((x) => x.id !== record.id)
+        prev.filter((x) => x.id !== condition.id)
       );
 
       toast.success("Deleted successfully.");
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setConditionToDelete(null);
     }
+  }
+
+  async function deleteAttachment() {
+    try {
+      if (!conditionForAttachment || !attachmentToDelete) return;
+
+      const updatedAttachments =
+        conditionForAttachment.attachments.filter(
+          (a) => a.path !== attachmentToDelete.path
+        );
+
+      const { error: storageError } = await supabase.storage
+        .from("property-documents")
+        .remove([attachmentToDelete.path]);
+
+      if (storageError) throw storageError;
+
+      const { error } = await supabase
+        .from("property_conditions")
+        .update({
+          attachments: updatedAttachments,
+        })
+        .eq("id", conditionForAttachment.id);
+
+      if (error) throw error;
+
+      setPropertyConditions((prev) =>
+        prev.map((item) =>
+          item.id === conditionForAttachment.id
+            ? {
+                ...item,
+                attachments: updatedAttachments,
+              }
+            : item
+        )
+      );
+
+      toast.success("Attachment deleted.");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setAttachmentToDelete(null);
+      setConditionForAttachment(null);
+    }
+  }
+
+  function openDeleteConditionDialog(condition) {
+    setConditionToDelete(condition);
+  }
+
+  function openDeleteAttachmentDialog(condition, attachment) {
+    setConditionForAttachment(condition);
+    setAttachmentToDelete(attachment);
   }
 
   // Handle Document Preview Canvas Triggering
@@ -644,7 +767,7 @@ export default function PropertyDetails() {
 
       if (dbError) throw dbError;
 
-      setRiskAssessments([newRecord, ...riskAssessments]);
+      setRiskAssessments(prev => [newRecord, ...prev]);
       setNewRiskName("");
       toast.success("Location risk assessment added successfully!", { id: toastId });
     } catch (err) {
@@ -685,7 +808,7 @@ export default function PropertyDetails() {
         await supabase.storage.from("property-documents").remove([fileUrl]);
       }
 
-      setRiskAssessments(riskAssessments.filter(item => item.id !== assessmentId));
+      setRiskAssessments(prev => prev.filter(item => item.id !== assessmentId));
       toast.success("Assessment deleted successfully.", { id: toastId });
     } catch (err) {
       console.error(err);
@@ -1045,10 +1168,34 @@ export default function PropertyDetails() {
                 <Input
                   type="file"
                   accept="video/*"
-                  onChange={(e) =>
-                    setConditionVideo(e.target.files?.[0] || null)
-                  }
+                  multiple={true}
+                  onChange={handleVideoUpload}
                 />
+
+                {uploadingVideos && (
+                  <p className="text-sm text-muted-foreground">
+                    Uploading video(s)...
+                  </p>
+                )}
+
+                {uploadedVideos.length > 0 && (
+
+                    <div className="space-y-2">
+
+                        {uploadedVideos.map(video => (
+
+                            <div
+                                key={video.path}
+                                className="text-sm border rounded p-2"
+                            >
+                                ✅ {video.name}
+                            </div>
+
+                        ))}
+
+                    </div>
+
+                )}
 
               </div>
 
@@ -1058,7 +1205,10 @@ export default function PropertyDetails() {
 
               <Button
                 onClick={handleSavePropertyCondition}
-                disabled={savingCondition}
+                disabled={
+                  savingCondition ||
+                  uploadingVideos
+                }
               >
                 {savingCondition ? (
                   <>
@@ -1109,53 +1259,91 @@ export default function PropertyDetails() {
 
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="w-full mt-4 space-y-3">
 
                         {condition.attachments?.length > 0 && (
 
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              openDocument(
-                                getFileUrl(condition.attachments[0].path)
-                              )
-                            }
-                          >
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            View
-                          </Button>
+                          <>
+                            <Label>
+                              Attachments ({condition.attachments.length})
+                            </Label>
+
+                            {condition.attachments.map((attachment) => (
+
+                              <div
+                                key={attachment.path}
+                                className="flex items-center justify-between rounded-md border p-3"
+                              >
+
+                                <div className="flex items-center gap-2">
+
+                                  <Video className="h-4 w-4" />
+
+                                  <span className="text-sm">
+                                    {attachment.name}
+                                  </span>
+
+                                </div>
+
+                                <div className="flex gap-2">
+
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                      openDocument(getFileUrl(attachment.path))
+                                    }
+                                  >
+                                    <ExternalLink className="h-4 w-4 mr-2" />
+                                    View
+                                  </Button>
+
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                      handleDownloadFile(
+                                        attachment.path,
+                                        attachment.name
+                                      )
+                                    }
+                                  >
+                                    <Download className="h-4 w-4 mr-2" />
+                                    Download
+                                  </Button>
+
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() =>
+                                      openDeleteAttachmentDialog(condition, attachment)
+                                    }
+                                  >
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Delete
+                                  </Button>
+
+                                </div>
+
+                              </div>
+
+                            ))}
+
+                          </>
 
                         )}
 
-                        {condition.attachments?.length > 0 && (
+                        <div className="flex justify-end">
 
                           <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              handleDownloadFile(
-                                condition.attachments[0].path,
-                                condition.attachments[0].name
-                              )
-                            }
+                            variant="destructive"
+                            onClick={() => openDeleteConditionDialog(condition)}
                           >
-                            <Download className="mr-2 h-4 w-4" />
-                            Download
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete Property Condition
                           </Button>
 
-                        )}
-
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() =>
-                            deletePropertyCondition(condition)
-                          }
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </Button>
+                        </div>
 
                       </div>
 
@@ -1214,6 +1402,75 @@ export default function PropertyDetails() {
                 Delete File Record
               </Button>
             </div>
+          </Card>
+        </div>
+      )}
+
+      {conditionToDelete && (
+        <div className="fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center">
+          <Card className="max-w-md w-full p-6">
+
+            <h3 className="text-lg font-bold">
+              Delete Property Condition?
+            </h3>
+
+            <p className="text-sm text-muted-foreground mt-2">
+              This will permanently delete this property condition and all attached videos.
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <Button
+                variant="outline"
+                onClick={() => setConditionToDelete(null)}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                variant="destructive"
+                onClick={deletePropertyCondition}
+              >
+                Delete
+              </Button>
+            </div>
+
+          </Card>
+        </div>
+      )}
+
+      {attachmentToDelete && (
+        <div className="fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center">
+          <Card className="max-w-md w-full p-6">
+
+            <h3 className="text-lg font-bold">
+              Delete Attachment?
+            </h3>
+
+            <p className="text-sm text-muted-foreground mt-2">
+              This video will be permanently removed from storage.
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setAttachmentToDelete(null);
+                  setConditionForAttachment(null);
+                }}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                variant="destructive"
+                onClick={deleteAttachment}
+              >
+                Delete
+              </Button>
+
+            </div>
+
           </Card>
         </div>
       )}
