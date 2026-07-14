@@ -1020,7 +1020,6 @@ export default function PropertyDetails() {
                 <Input
                   type="file"
                   id="riskFileInput"
-                  accept=".pdf,.doc,.docx"
                   className="hidden"
                   onChange={handleAddRiskAssessment}
                   disabled={uploadingRisk || !newRiskName.trim()}
@@ -1036,7 +1035,7 @@ export default function PropertyDetails() {
                     ) : (
                       <Upload className="h-4 w-4" />
                     )}
-                    Upload Document
+                    Upload Attachment
                   </label>
                 </Button>
               </div>
@@ -1367,7 +1366,7 @@ export default function PropertyDetails() {
 
       {/* ======================= DELIBERATE CONFIRMATION MODAL ======================= */}
       {deleteModal.isOpen && (
-        <div className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-10000 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <Card className="w-full max-w-md bg-card border border-border p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
             <button 
               onClick={() => setDeleteModal(prev => ({ ...prev, isOpen: false }))} 
@@ -1407,7 +1406,7 @@ export default function PropertyDetails() {
       )}
 
       {conditionToDelete && (
-        <div className="fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center">
+        <div className="fixed inset-0 z-10000 bg-black/60 flex items-center justify-center">
           <Card className="max-w-md w-full p-6">
 
             <h3 className="text-lg font-bold">
@@ -1439,7 +1438,7 @@ export default function PropertyDetails() {
       )}
 
       {attachmentToDelete && (
-        <div className="fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center">
+        <div className="fixed inset-0 z-10000 bg-black/60 flex items-center justify-center">
           <Card className="max-w-md w-full p-6">
 
             <h3 className="text-lg font-bold">
@@ -1478,7 +1477,7 @@ export default function PropertyDetails() {
       {/* ======================= FULL VIEW DOCUMENT WINDOW ======================= */}
       {previewCtx.url && (
         <div 
-          className="fixed inset-0 z-[9999] bg-black/90 flex flex-col w-screen h-screen" 
+          className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen" 
           onClick={closePreview}
         >
           <div 
