@@ -6,7 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { 
-  ArrowLeft, FileText, Download, Edit2, Loader2, Calendar, User, ClipboardList, ShieldAlert
+  ArrowLeft, FileText, Download, Edit2, Loader2, Calendar, User, Eye,
+  ClipboardList, ShieldAlert
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,10 @@ const ViewIncidentPage = () => {
   const { id } = useParams();
   const [incident, setIncident] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Preview State
+  const [previewCtx, setPreviewCtx] = useState({ isOpen: false, url: null });
+  const [isIframeLoading, setIsIframeLoading] = useState(false);
 
   useEffect(() => {
     const fetchIncident = async () => {
@@ -39,6 +44,24 @@ const ViewIncidentPage = () => {
     };
     fetchIncident();
   }, [id, router]);
+
+  const openDocument = (url) => {
+    if (!url) return;
+    setIsIframeLoading(true);
+    const extension = url.split(".").pop().toLowerCase();
+    const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
+    let processedUrl = url;
+
+    if (
+      !nativeBrowsers.includes(extension) &&
+      ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
+    ) {
+      processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`;
+    }
+    setPreviewCtx({ isOpen: true, url: processedUrl });
+  };
+
+  const closePreview = () => setPreviewCtx({ isOpen: false, url: null });
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin h-8 w-8" /></div>;
 
@@ -83,17 +106,34 @@ const ViewIncidentPage = () => {
               {incident.attachments.map((file, idx) => (
                 <div key={idx} className="flex items-center justify-between p-3 border rounded-lg hover:border-primary transition-colors">
                   <div className="flex items-center gap-3"><FileText className="text-primary" /> {file.name}</div>
-                  <a href={file.url} target="_blank" rel="noreferrer">
-                    <Button variant="outline" size="sm">
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  </a>
+                  <Button variant="outline" size="sm" onClick={() => openDocument(file.url)}>
+                    <Eye className="mr-2 h-4 w-4" /> View Document
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </Card>
       </motion.div>
+
+      {/* Document Viewer Modal */}
+      {previewCtx.isOpen && previewCtx.url && (
+        <div className="fixed inset-0 z-50 bg-black/90 flex flex-col w-screen h-screen" onClick={closePreview}>
+          <div className="h-14 w-full px-6 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold text-sm uppercase tracking-wider text-zinc-300">Evidence Viewer Matrix</h3>
+            <button type="button" onClick={closePreview} className="h-9 px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider">Close Window</button>
+          </div>
+          <div className="flex-1 w-full bg-zinc-900 relative" onClick={(e) => e.stopPropagation()}>
+            {isIframeLoading && (
+              <div className="absolute inset-0 z-20 bg-zinc-950/90 flex flex-col items-center justify-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-white" />
+                <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Rendering Document Source...</p>
+              </div>
+            )}
+            <iframe src={previewCtx.url} title="Document Preview" className="w-full h-full border-0 bg-white" onLoad={() => setIsIframeLoading(false)} />
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };
