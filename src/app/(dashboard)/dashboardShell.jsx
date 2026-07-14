@@ -204,6 +204,7 @@ const navSections = [
       { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
       // { title: "Features", url:"/features", icon: ClipboardCheck},
       { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
+      {title: "YP Central", url:"/yp-central", icon: ClipboardCheck}
     ],
   },
 ];
