@@ -1669,7 +1669,7 @@ const AllEmployees = () => {
             {/* Responsive Action Bar Overlay */}
             <div className="absolute -top-4 right-1 sm:right-2 z-30 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-0 sm:translate-y-2 sm:group-hover:translate-y-0">
               <div className="flex gap-1 bg-white border border-[#123d2b]/10 rounded-full p-1 shadow-lg ring-1 ring-black/5">
-                <Button
+                {/* <Button
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 rounded-full hover:text-white"
@@ -1679,7 +1679,7 @@ const AllEmployees = () => {
                   }}
                 >
                   <Download size={12} />
-                </Button>
+                </Button> */}
                 <Button
                   variant="ghost"
                   size="icon"
@@ -1787,7 +1787,7 @@ const AllEmployees = () => {
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              <Button
+              {/* <Button
                 variant="outline"
                 size="sm"
                 className="h-9 text-[10px] sm:text-[11px] font-bold border-b-[3px] border-black text-black 
@@ -1798,7 +1798,7 @@ const AllEmployees = () => {
                 }}
               >
                 <Download className="h-3.5 w-3.5 mr-1" /> DOWNLOAD
-              </Button>
+              </Button> */}
             </div>
           </Card>
         ))}
@@ -1842,7 +1842,7 @@ const AllEmployees = () => {
                     onClick={(ev) => ev.stopPropagation()}
                   >
                     <div className="flex justify-end gap-1.5">
-                      <Button
+                      {/* <Button
                         variant="outline"
                         size="sm"
                         onClick={(ev) => {
@@ -1852,7 +1852,7 @@ const AllEmployees = () => {
                         className="flex items-center gap-2 border-black text-black hover:text-white h-8 px-2 sm:px-3"
                       >
                         <Download className="h-3.5 w-3.5" />
-                      </Button>
+                      </Button> */}
                       <Button
                         variant="ghost"
                         size="sm"

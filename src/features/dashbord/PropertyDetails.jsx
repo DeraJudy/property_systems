@@ -912,9 +912,9 @@ export default function PropertyDetails() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-border">
             <StatBox label="Rooms" value={property.rooms || "0"} />
-            <StatBox label="Rent" value={property.rent ? `£${property.rent}` : "—"} />
+            {/* <StatBox label="Rent" value={property.rent ? `£${property.rent}` : "—"} /> */}
             <StatBox label="Organisation" value={property.organisation || "N/A"} />
-            <StatBox label="Manager" value={property.manager?.full_name || "Unassigned"} />
+            {/* <StatBox label="Manager" value={property.manager?.full_name || "Unassigned"} /> */}
           </div>
         </div>
       </Card>
@@ -951,7 +951,7 @@ export default function PropertyDetails() {
               </div>
               <div className="space-y-4">
                 <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Management</h3>
-                <DetailItem label="Property Manager" value={property.manager?.full_name} />
+                {/* <DetailItem label="Property Manager" value={property.manager?.full_name} /> */}
                 <DetailItem label="Organisation" value={property.organisation} />
                 <DetailItem label="Current Status" value={property.status} />
               </div>
