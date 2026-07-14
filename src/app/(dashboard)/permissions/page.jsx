@@ -218,12 +218,13 @@ const pages = [
   { id: "/pre-migration", label: "Pre-Migration Data", category: "Documents" },
   { id: "/core-documents", label: "Core Documents", category: "Documents" },
   { id: "/links", label: "Shared Links", category: "Documents" },
+  { id: "/compliance", label: "Compliance", category: "Documents"},
   
   { id: "/ceoTab", label: "CEO Inbox", category: "Executive" },
   { id: "/compliance-audit", label: "Compliance Audit", category: "Executive" },
   { id: "/quality-assurance", label: "Quality Assurance", category: "Documents" },
   { id: "/serious-incidents", label: "Serious Incidents", category: "Documents"},
-  { id: "/features", label: "Features", category: "Documents"},
+  // { id: "/features", label: "Features", category: "Documents"},
 ];
 
 export default function PermissionsPage() {
