@@ -1385,7 +1385,7 @@ export default function ViewQAPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 mx-auto min-h-screen max-w-7xl">
+    <div className="p-4 sm:p-8 mx-auto min-h-screen max-w-5xl">
       {/* Header Matrix */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
