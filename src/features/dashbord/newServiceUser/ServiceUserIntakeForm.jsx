@@ -1245,6 +1245,7 @@ export default function ServiceUserIntakeForm() {
                     <SelectValue placeholder="Select Status" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem></SelectItem>
                     <SelectItem value="Active">Active</SelectItem>
                     <SelectItem value="Inactive">Inactive</SelectItem>
                     <SelectItem value="Pending">Pending</SelectItem>
@@ -1286,7 +1287,8 @@ export default function ServiceUserIntakeForm() {
               <SelectTrigger className="border-2 focus:ring-black bg-white w-full">
                 <SelectValue placeholder="Select Governing Body" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent> 
+                <SelectItem></SelectItem>
                 <SelectItem value="GCH">GCH</SelectItem>
                 <SelectItem value="OFSTED">OFSTED</SelectItem>
                 <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
