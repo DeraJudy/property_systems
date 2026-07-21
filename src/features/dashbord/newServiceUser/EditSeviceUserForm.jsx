@@ -1767,6 +1767,7 @@ export default function EditServiceUserForm() {
     </SelectTrigger>
     <SelectContent>
       {/* Make sure the 'value' props match your exact SQL uppercase configuration */}
+      <SelectItem></SelectItem>
       <SelectItem value="GCH">GCH</SelectItem>
       <SelectItem value="OFSTED">Ofsted</SelectItem>
       <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
