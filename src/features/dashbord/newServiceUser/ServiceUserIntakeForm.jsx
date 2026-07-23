@@ -1289,6 +1289,7 @@ export default function ServiceUserIntakeForm() {
               </SelectTrigger>
               <SelectContent> 
                 <SelectItem></SelectItem>
+                <SelectItem value="Unassigned">Unassigned</SelectItem>
                 <SelectItem value="GCH">GCH</SelectItem>
                 <SelectItem value="OFSTED">OFSTED</SelectItem>
                 <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
