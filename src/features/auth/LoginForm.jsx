@@ -946,12 +946,12 @@ focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-[340m
           </button>
 
           <div className="text-center">
-            <a
+            <Link
+              href="/forget-password"
               className={`inline-block mt-5 font-['Spline_Sans_Mono',_monospace] text-[11px] tracking-[1.5px] uppercase text-[rgba(244,239,224,0.52)] no-underline transition-colors duration-150 hover:text-[#A3C1AD] ${getRiseClass("delay-[340ms]")}`}
-              href="#"
             >
-              Forgot password?
-            </a>
+              Forgot Password?
+            </Link>
           </div>
         </form>
 
