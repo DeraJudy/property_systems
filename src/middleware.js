@@ -155,8 +155,8 @@ export async function middleware(request) {
     "/permissions",
     "/links",
     "/ceoTab",
-    "/compliance-audit",
-    "/service-desk",
+    "/compliance-audit", "/yp-central",
+    "/service-desk", "/quality-assurance", "/serious-incidents", "/risk-assessment"
   ];
 
   function isProtectedRoute(currentPath) {
