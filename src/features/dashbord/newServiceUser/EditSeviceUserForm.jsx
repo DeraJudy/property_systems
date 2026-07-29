@@ -464,7 +464,6 @@
 //           }}
 //         />
 
-
 //         <div className="mt-10 pt-8 border-t border-black/10 flex justify-center">
 //           <Button
 //             onClick={handleSave}
@@ -483,7 +482,6 @@
 //     </div>
 //   );
 // }
-
 
 // "use client";
 
@@ -626,7 +624,7 @@
 
 // export default function EditServiceUserForm() {
 //   const router = useRouter();
-//   const { id } = useParams(); 
+//   const { id } = useParams();
 //   const [loading, setLoading] = useState(false);
 //   const [fetching, setFetching] = useState(true);
 //   const [uploadingFields, setUploadingFields] = useState({});
@@ -637,7 +635,7 @@
 //     status: "",
 //     about_file_url: "",
 //     about_file_path: "",
-//     profile_image_url: "", 
+//     profile_image_url: "",
 //     profile_image_path: "",
 
 //     // Form inputs matching state
@@ -1020,8 +1018,8 @@
 //               <Label className="font-black uppercase text-[10px] tracking-widest text-black/60">
 //                 Gender {!formData.about_file_url && <span className="text-red-500">*</span>}
 //               </Label>
-//               <Select 
-//                 value={formData.gender} 
+//               <Select
+//                 value={formData.gender}
 //                 onValueChange={(val) => handleSelectChange("gender", val)}
 //               >
 //                 <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white">
@@ -1252,7 +1250,6 @@
 //   );
 // }
 
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -1394,7 +1391,7 @@ const DocumentSection = ({
 
 export default function EditServiceUserForm() {
   const router = useRouter();
-  const { id } = useParams(); 
+  const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [uploadingFields, setUploadingFields] = useState({});
@@ -1409,7 +1406,7 @@ export default function EditServiceUserForm() {
     governing_body: "", // Added state field
     about_file_url: "",
     about_file_path: "",
-    profile_image_url: "", 
+    profile_image_url: "",
     profile_image_path: "",
 
     ni_number: "",
@@ -1472,22 +1469,21 @@ export default function EditServiceUserForm() {
     fetchUserData();
   }, [id, router]);
 
-
   useEffect(() => {
-  const fetchProperties = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("properties") // Replace with your actual properties table name if different
-        .select("id, property_name");
-      if (!error && data) setProperties(data);
-    } catch (err) {
-      console.error("Error loading properties:", err);
-    } finally {
-      setLoadingProperties(false);
-    }
-  };
-  fetchProperties();
-}, []);
+    const fetchProperties = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("properties") // Replace with your actual properties table name if different
+          .select("id, property_name");
+        if (!error && data) setProperties(data);
+      } catch (err) {
+        console.error("Error loading properties:", err);
+      } finally {
+        setLoadingProperties(false);
+      }
+    };
+    fetchProperties();
+  }, []);
 
   const handleSelectChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -1606,10 +1602,13 @@ export default function EditServiceUserForm() {
       const { id: profileId, created_at, ...payload } = formData;
 
       // Clean empty strings to null for database stability (fixes the Date "" error)
-      const cleanedPayload = Object.entries(payload).reduce((acc, [key, value]) => {
-        acc[key] = value === "" ? null : value;
-        return acc;
-      }, {});
+      const cleanedPayload = Object.entries(payload).reduce(
+        (acc, [key, value]) => {
+          acc[key] = value === "" ? null : value;
+          return acc;
+        },
+        {},
+      );
 
       const { error } = await supabase
         .from("service_user_intake")
@@ -1701,34 +1700,37 @@ export default function EditServiceUserForm() {
             </div>
 
             <div className="space-y-2">
-  <Label className="font-black uppercase tracking-widest text-[10px]">
-    Assigned Property
-  </Label>
-  <Select
-    onValueChange={(val) =>
-      setFormData({ ...formData, property_name: val })
-    }
-    value={formData.property_name}
-    disabled={loadingProperties}
-  >
-    <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white w-full">
-      <SelectValue
-        placeholder={
-          loadingProperties
-            ? "Loading properties..."
-            : "Select Property"
-        }
-      />
-    </SelectTrigger>
-    <SelectContent>
-      {properties.map((property) => (
-        <SelectItem key={property.id} value={property.property_name}>
-          {property.property_name}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-</div>
+              <Label className="font-black uppercase tracking-widest text-[10px]">
+                Assigned Property
+              </Label>
+              <Select
+                onValueChange={(val) =>
+                  setFormData({ ...formData, property_name: val })
+                }
+                value={formData.property_name}
+                disabled={loadingProperties}
+              >
+                <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white w-full">
+                  <SelectValue
+                    placeholder={
+                      loadingProperties
+                        ? "Loading properties..."
+                        : "Select Property"
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {properties.map((property) => (
+                    <SelectItem
+                      key={property.id}
+                      value={property.property_name}
+                    >
+                      {property.property_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="space-y-2">
               <Label className="font-black uppercase tracking-widest text-[10px]">
@@ -1752,28 +1754,27 @@ export default function EditServiceUserForm() {
             </div>
 
             {/* --- GOVERNING BODY DROPDOWN --- */}
-<div className="space-y-2 md:col-span-2">
-  <Label className="font-black uppercase tracking-widest text-[10px]">
-    Governing Body
-  </Label>
-  <Select
-    value={formData.governing_body}
-    onValueChange={(val) =>
-      setFormData({ ...formData, governing_body: val })
-    }
-  >
-    <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white">
-      <SelectValue placeholder="Select Governing Body" />
-    </SelectTrigger>
-    <SelectContent>
-      {/* Make sure the 'value' props match your exact SQL uppercase configuration */}
-      <SelectItem></SelectItem>
-      <SelectItem value="GCH">GCH</SelectItem>
-      <SelectItem value="OFSTED">Ofsted</SelectItem>
-      <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
-    </SelectContent>
-  </Select>
-</div>
+            <div className="space-y-2 md:col-span-2">
+              <Label className="font-black uppercase tracking-widest text-[10px]">
+                Governing Body
+              </Label>
+              <Select
+                value={formData.governing_body || "Unassigned"}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, governing_body: val })
+                }
+              >
+                <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white">
+                  <SelectValue placeholder="Select Governing Body" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Unassigned">Unassigned</SelectItem>
+                  <SelectItem value="GCH">GCH</SelectItem>
+                  <SelectItem value="OFSTED">Ofsted</SelectItem>
+                  <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="space-y-2">
               <Label className="font-black uppercase text-[10px] tracking-widest text-black/60">
@@ -1817,7 +1818,9 @@ export default function EditServiceUserForm() {
               <Input
                 type="date"
                 value={formData.dob}
-                onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, dob: e.target.value })
+                }
                 className="border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1826,8 +1829,8 @@ export default function EditServiceUserForm() {
               <Label className="font-black uppercase text-[10px] tracking-widest text-black/60">
                 Gender
               </Label>
-              <Select 
-                value={formData.gender} 
+              <Select
+                value={formData.gender}
                 onValueChange={(val) => handleSelectChange("gender", val)}
               >
                 <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white">
@@ -1837,7 +1840,9 @@ export default function EditServiceUserForm() {
                   <SelectItem value="male">Male</SelectItem>
                   <SelectItem value="female">Female</SelectItem>
                   <SelectItem value="non-binary">Non-binary</SelectItem>
-                  <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                  <SelectItem value="prefer-not-to-say">
+                    Prefer not to say
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1849,7 +1854,12 @@ export default function EditServiceUserForm() {
               <Input
                 placeholder="e.g. QQ 12 34 56 A"
                 value={formData.ni_number}
-                onChange={(e) => setFormData({ ...formData, ni_number: e.target.value.toUpperCase() })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    ni_number: e.target.value.toUpperCase(),
+                  })
+                }
                 className="border-black/10 focus:ring-black h-12 uppercase"
               />
             </div>
@@ -1862,7 +1872,9 @@ export default function EditServiceUserForm() {
                 type="tel"
                 placeholder="e.g. 07123456789"
                 value={formData.contact_number}
-                onChange={(e) => setFormData({ ...formData, contact_number: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, contact_number: e.target.value })
+                }
                 className="border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1875,7 +1887,9 @@ export default function EditServiceUserForm() {
                 type="email"
                 placeholder="user@example.com"
                 value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
                 className="border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1911,12 +1925,22 @@ export default function EditServiceUserForm() {
                 Ethnic Origin
               </Label>
               <Select
-                disabled={!formData.ethnic_group || getEthnicOrigins().length === 0}
+                disabled={
+                  !formData.ethnic_group || getEthnicOrigins().length === 0
+                }
                 value={formData.ethnic_origin}
-                onValueChange={(val) => handleSelectChange("ethnic_origin", val)}
+                onValueChange={(val) =>
+                  handleSelectChange("ethnic_origin", val)
+                }
               >
                 <SelectTrigger className="bg-[#e1dbd2] border-none h-12">
-                  <SelectValue placeholder={formData.ethnic_group ? "Select origin" : "Select group first"} />
+                  <SelectValue
+                    placeholder={
+                      formData.ethnic_group
+                        ? "Select origin"
+                        : "Select group first"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {getEthnicOrigins().map((origin) => (
@@ -1945,7 +1969,9 @@ export default function EditServiceUserForm() {
               <Input
                 placeholder="Next of kin full name"
                 value={formData.nok_name}
-                onChange={(e) => setFormData({ ...formData, nok_name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, nok_name: e.target.value })
+                }
                 className="bg-white border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1956,7 +1982,9 @@ export default function EditServiceUserForm() {
               <Input
                 placeholder="e.g. Parent, Spouse, Sibling"
                 value={formData.nok_relationship}
-                onChange={(e) => setFormData({ ...formData, nok_relationship: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, nok_relationship: e.target.value })
+                }
                 className="bg-white border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1968,7 +1996,9 @@ export default function EditServiceUserForm() {
                 type="tel"
                 placeholder="Emergency contact number"
                 value={formData.nok_phone}
-                onChange={(e) => setFormData({ ...formData, nok_phone: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, nok_phone: e.target.value })
+                }
                 className="bg-white border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1980,7 +2010,9 @@ export default function EditServiceUserForm() {
                 type="email"
                 placeholder="nok@example.com"
                 value={formData.nok_email}
-                onChange={(e) => setFormData({ ...formData, nok_email: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, nok_email: e.target.value })
+                }
                 className="bg-white border-black/10 focus:ring-black h-12"
               />
             </div>
@@ -1991,7 +2023,9 @@ export default function EditServiceUserForm() {
               <Input
                 placeholder="Full physical address"
                 value={formData.nok_address}
-                onChange={(e) => setFormData({ ...formData, nok_address: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, nok_address: e.target.value })
+                }
                 className="bg-white border-black/10 focus:ring-black h-12"
               />
             </div>

@@ -3802,12 +3802,24 @@ export default function ServiceUserList() {
   }, [viewMode, currentGovBody, currentProperty]);
 
   // --- Deep Nested Grouping Hierarchy for Folder View ---
+  // --- Deep Nested Grouping Hierarchy for Folder View ---
   const groupedHierarchy = useMemo(() => {
     const hierarchy = {};
 
     serviceUsers.forEach((user) => {
-      const govBody = user.governing_body || "UNASSIGNED GOVERNING BODY";
-      const propName = user.property_name || "Unassigned Property";
+      const rawGov = user.governing_body ? String(user.governing_body).trim() : "";
+      const isUnassignedGov =
+        !rawGov ||
+        rawGov.toLowerCase() === "unassigned" ||
+        rawGov.toLowerCase() === "null";
+      const govBody = isUnassignedGov ? "UNASSIGNED GOVERNING BODY" : user.governing_body;
+
+      const rawProp = user.property_name ? String(user.property_name).trim() : "";
+      const isUnassignedProp =
+        !rawProp ||
+        rawProp.toLowerCase() === "unassigned" ||
+        rawProp.toLowerCase() === "null";
+      const propName = isUnassignedProp ? "Unassigned Property" : user.property_name;
 
       if (!hierarchy[govBody]) {
         hierarchy[govBody] = {};
