@@ -48,7 +48,7 @@
 // export default function Sidebar() {
 //   const pathname = usePathname();
 //   const [sidebarOpen, setSidebarOpen] = useState(false);
-//   const [isCollapsed, setIsCollapsed] = useState(false); 
+//   const [isCollapsed, setIsCollapsed] = useState(false);
 //   const [isMounted, setIsMounted] = useState(false);
 
 //   const { hasAccess, loading: permissionsLoading } = usePermissions();
@@ -74,7 +74,7 @@
 //   }
 
 //   return (
-//     <aside 
+//     <aside
 //       className={`hidden lg:flex flex-col bg-sidebar border-r border-sidebar-border h-screen sticky top-0 overflow-hidden transition-all duration-300 ease-in-out ${
 //         isCollapsed ? "w-16" : "w-64"
 //       }`}
@@ -91,7 +91,7 @@
 //             </Link>
 //           )}
 //         </div>
-        
+
 //         {/* Collapse Button */}
 //         <button
 //           onClick={handleToggleCollapse}
@@ -150,15 +150,6 @@
 //   );
 // }
 
-
-
-
-
-
-
-
-
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -176,11 +167,13 @@ import {
   Inbox,
   HardDriveUpload,
   DownloadCloud,
-  ClipboardCheck, Clipboard,
+  ClipboardCheck,
+  Clipboard,
   FileArchiveIcon,
-  BellIcon, Ambulance,
+  BellIcon,
+  Ambulance,
   AlertTriangle,
-  ShieldAlert
+  ShieldAlert,
 } from "lucide-react";
 import { usePermissions } from "@/context/PermissionsContext";
 
@@ -200,13 +193,34 @@ const navSections = [
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },
-      { title: "Compliance Audit", url: "/compliance-audit", icon: ClipboardCheck},
-      { title: "Live Maintainance Tracker", url: "/service-desk", icon: BellIcon },
-      { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
-      { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
+      {
+        title: "Compliance Audit",
+        url: "/compliance-audit",
+        icon: ClipboardCheck,
+      },
+      {
+        title: "Live Maintainance Tracker",
+        url: "/service-desk",
+        icon: BellIcon,
+      },
+      {
+        title: "Quality Assurance",
+        url: "/quality-assurance",
+        icon: Clipboard,
+      },
+      {
+        title: "Serious incidents",
+        url: "/serious-incidents",
+        icon: Ambulance,
+      },
       // { title: "Features", url:"/features", icon: ClipboardCheck},
-      { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
-      {title: "YP Central", url:"/yp-central", icon: ClipboardCheck}
+      { title: "Risk Assessment", url: "/risk-assessment", icon: ShieldAlert },
+      { title: "YP Central", url: "/yp-central", icon: ClipboardCheck },
+      {
+        title: "Expense Management",
+        url: "/expenses",
+        icon: ClipboardCheck,
+      },
     ],
   },
 ];
@@ -224,11 +238,13 @@ export default function Sidebar() {
   }, []);
 
   if (!isMounted || permissionsLoading) {
-    return <div className="w-16 bg-sidebar animate-pulse h-screen border-r border-sidebar-border" />;
+    return (
+      <div className="w-16 bg-sidebar animate-pulse h-screen border-r border-sidebar-border" />
+    );
   }
 
   return (
-    <aside 
+    <aside
       onMouseEnter={() => setIsCollapsed(false)}
       onMouseLeave={() => setIsCollapsed(true)}
       className={`hidden lg:flex flex-col bg-sidebar border-r border-sidebar-border h-screen sticky top-0 overflow-hidden transition-all duration-300 ease-in-out z-50 ${
@@ -277,16 +293,16 @@ export default function Sidebar() {
                     title={isCollapsed ? item.title : undefined}
                     className={`flex items-center gap-3 rounded-lg py-2 text-xs font-medium 
                       transition-all ${
-                      isCollapsed ? "justify-center px-0 h-9" : "px-3"
-                    } ${
-                      isActive
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-                    }`}
+                        isCollapsed ? "justify-center px-0 h-9" : "px-3"
+                      } ${
+                        isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+                      }`}
                   >
                     {/* Icon utilizing custom global.css green color */}
-                    <item.icon 
-                      className="h-4 w-4 shrink-0" 
+                    <item.icon
+                      className="h-4 w-4 shrink-0"
                       style={{ color: "var(--new-green)" }}
                     />
                     {!isCollapsed && (
