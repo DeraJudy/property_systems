@@ -255,6 +255,8 @@ const fetchLogData = async () => {
                   <SelectItem value="welfare">Welfare Check</SelectItem>
                   <SelectItem value="support">Support</SelectItem>
                   <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="room-check">Room Check</SelectItem>
+                  <SelectItem value="hb">HB</SelectItem>
                 </SelectContent>
               </Select>
             </div>
