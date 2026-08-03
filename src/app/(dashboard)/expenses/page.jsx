@@ -5,6 +5,8 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { toast, Toaster } from "sonner"; // Imported both the utility and toaster wrapper
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
 import {
   Edit,
   Trash2,
@@ -24,17 +26,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 
 import {
   DropdownMenu,
@@ -46,17 +38,20 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import PageBanner from "@/components/dashboard/PageBanner";
-import ExpenseCard from "@/components/expenses/ExpenseCard";
+import ExpenseCard from "./components/ExpenseCard";
 import CreateExpense from "./components/CreateExpense";
+import ListExpenses from "./components/ListExpenses";
+import FolderView from "./components/FolderView";
+import Toolbar from "./components/Toolbar";
+import DeleteExpenseDialog from "./components/DeleteExpenseDialog";
 
 export default function Expenses() {
+  const router = useRouter();
   const supabase = createClient();
 
   const [expenses, setExpenses] = useState([]);
 
   const [search, setSearch] = useState("");
-
-  const [dialogOpen, setDialogOpen] = useState(false);
 
   const [properties, setProperties] = useState([]);
 
@@ -71,6 +66,12 @@ export default function Expenses() {
   const [stream, setStream] = useState(null);
 
   const [expandedProperty, setExpandedProperty] = useState(null);
+
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  const [deleting, setDeleting] = useState(false);
 
   // Navigation Routing States: 'selection' | 'camera_stream' | 'camera_preview' | 'form'
   const [view, setView] = useState("selection");
@@ -113,6 +114,56 @@ export default function Expenses() {
     }
     return "folder";
   });
+
+  const handleDeleteExpense = async () => {
+    if (!expenseToDelete) return;
+
+    setDeleting(true);
+
+    try {
+      // Remove uploaded files
+      if (expenseToDelete.attachments?.length) {
+        try {
+          const paths = expenseToDelete.attachments
+            .map((file) => file.path)
+            .filter(Boolean);
+
+          if (paths.length) {
+            await supabase.storage.from("expense-files").remove(paths);
+          }
+        } catch (storageError) {
+          console.error("Storage cleanup failed:", storageError);
+        }
+      }
+
+      // Delete database record
+      const { error } = await supabase
+        .from("expenses")
+        .delete()
+        .eq("id", expenseToDelete.id);
+
+      if (error) throw error;
+
+      toast.success("Expense deleted successfully.");
+
+      setDeleteDialogOpen(false);
+      setExpenseToDelete(null);
+      setExpandedProperty(null);
+
+      await loadExpenses();
+    } catch (err) {
+      console.error(err);
+
+      toast.error(err?.message || "Unable to delete expense.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteClick = (expense) => {
+    setExpenseToDelete(expense);
+    setDeleteDialogOpen(true);
+  };
 
   const groupedExpenses = useMemo(() => {
     const groups = {};
@@ -335,8 +386,7 @@ export default function Expenses() {
 
     if (editor) {
       editor.commands.setContent(`
-        <h3>Automated Expense Scan Content Block</h3>
-        <p>Please type summary details here...</p>
+        <p></p>
       `);
     }
   };
@@ -458,221 +508,30 @@ export default function Expenses() {
 
       {/* --- TOOLBAR --- */}
       {view === "selection" && (
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <div className="relative flex-1 min-w-[200px] md:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
-              <Input
-                placeholder="Search expenses..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 border-black/10 bg-white focus:ring-black"
-              />
-            </div>
-
-            <div className="flex border border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setViewMode("folder")}
-                className={`rounded-none h-10 w-10 ${viewMode === "folder" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
-              >
-                <Folder size={18} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setViewMode("grid")}
-                className={`rounded-none h-10 w-10 border-x border-black/5 ${viewMode === "grid" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
-              >
-                <LayoutGrid size={18} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setViewMode("list")}
-                className={`rounded-none h-10 w-10 ${viewMode === "list" ? "bg-black text-[#FFFDD0]" : "text-black hover:bg-black/5"}`}
-              >
-                <List size={18} />
-              </Button>
-            </div>
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                New Expense
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setView("form")}>
-                Manual Entry
-              </DropdownMenuItem>
-
-              <DropdownMenuItem onClick={startCamera}>
-                Scan Receipt
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <Toolbar
+          search={search}
+          setSearch={setSearch}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          setView={setView}
+          startCamera={startCamera}
+        />
       )}
 
       {view === "selection" && viewMode === "folder" && (
-        <div className="space-y-8">
-          {expandedProperty && (
-            <Button
-              variant="ghost"
-              onClick={() => setExpandedProperty(null)}
-              className="flex items-center gap-2 font-semibold"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Properties
-            </Button>
-          )}
-
-          {!expandedProperty ? (
-            /* ===========================
-              LEVEL 1 - PROPERTY FOLDERS
-            ============================ */
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8">
-              {Object.entries(groupedExpenses).map(([property, expenses]) => {
-                const total = expenses.reduce(
-                  (sum, item) => sum + Number(item.amount || 0),
-                  0,
-                );
-
-                return (
-                  <div
-                    key={property}
-                    onClick={() => setExpandedProperty(property)}
-                    className="group cursor-pointer flex flex-col items-center gap-3 transition-transform hover:scale-105"
-                  >
-                    <div className="relative">
-                      <Folder
-                        size={90}
-                        className="text-amber-400 fill-amber-400 group-hover:text-amber-500 group-hover:fill-amber-500 transition-colors"
-                      />
-
-                      <div className="absolute inset-0 flex items-center justify-center pt-2">
-                        <span className="text-[10px] font-black text-amber-900 bg-white/80 px-2 py-0.5 rounded-full">
-                          {expenses.length}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-center space-y-1">
-                      <p className="text-xs font-bold uppercase line-clamp-2">
-                        {property}
-                      </p>
-
-                      <p className="text-[10px] text-gray-500">
-                        £{total.toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            /* ===========================
-              LEVEL 2 - EXPENSES
-            ============================ */
-
-            <div>
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold">{expandedProperty}</h2>
-
-                <p className="text-sm text-muted-foreground">
-                  {groupedExpenses[expandedProperty]?.length || 0} Expenses
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {groupedExpenses[expandedProperty]?.map((expense) => (
-                  <div
-                    key={expense.id}
-                    className="group rounded-xl border bg-white p-5 shadow-sm hover:shadow-md transition"
-                  >
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-semibold text-lg">
-                          {expense.supplier || "Unknown Supplier"}
-                        </h3>
-
-                        <p className="text-sm text-gray-500 mt-1">
-                          {expense.category}
-                        </p>
-                      </div>
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedExpense(expense);
-                              setDrawerOpen(true);
-                            }}
-                          >
-                            <Eye className="mr-2 h-4 w-4" />
-                            View
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem>
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem className="text-red-600">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    <div className="mt-6">
-                      <div className="text-3xl font-bold">
-                        £{Number(expense.amount || 0).toFixed(2)}
-                      </div>
-
-                      <div className="mt-4 flex justify-between text-sm text-gray-500">
-                        <span>
-                          {expense.expense_date
-                            ? new Date(
-                                expense.expense_date,
-                              ).toLocaleDateString()
-                            : "-"}
-                        </span>
-
-                        <span>
-                          {expense.attachments?.length || 0} Receipt
-                          {(expense.attachments?.length || 0) !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-
-                      {expense.notes && (
-                        <div
-                          className="mt-4 text-sm text-gray-600 line-clamp-3"
-                          dangerouslySetInnerHTML={{
-                            __html: expense.notes,
-                          }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <FolderView
+          groupedExpenses={groupedExpenses}
+          expandedProperty={expandedProperty}
+          setExpandedProperty={setExpandedProperty}
+          setSelectedExpense={setSelectedExpense}
+          setDrawerOpen={setDrawerOpen}
+          setExpenseToDelete={setExpenseToDelete}
+          setDeleteDialogOpen={setDeleteDialogOpen}
+          router={router}
+          onDelete={handleDeleteClick}
+          setView={setView}
+          startCamera={startCamera}
+        />
       )}
 
       {view === "selection" && viewMode === "grid" && (
@@ -687,11 +546,11 @@ export default function Expenses() {
                 key={expense.id}
                 expense={expense}
                 onView={() => {
-                  setSelectedExpense(expense);
-                  setDrawerOpen(true);
+                  const params = new URLSearchParams();
+                  router.push(`/expenses/${expense.id}?${params.toString()}`);
                 }}
                 onEdit={() => router.push(`/expenses/${expense.id}/edit`)}
-                onDelete={() => setExpenseToDelete(expense)}
+                onDelete={() => handleDeleteClick(expense)}
               />
             ))
           )}
@@ -699,175 +558,19 @@ export default function Expenses() {
       )}
 
       {view === "selection" && viewMode === "list" && (
-        <Card className="border-black/10 bg-white shadow-sm overflow-hidden">
-          <CardHeader className="border-b border-black/10">
-            <CardTitle className="text-sm font-black uppercase tracking-[0.2em] flex items-center gap-2">
-              <ReceiptText className="h-5 w-5" />
-              Expense Directory
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-black/5">
-                  <TableHead className="font-black">Supplier</TableHead>
-                  <TableHead className="font-black">Property</TableHead>
-                  <TableHead className="font-black">Category</TableHead>
-                  <TableHead className="font-black">Amount</TableHead>
-                  <TableHead className="font-black">Date</TableHead>
-                  <TableHead className="font-black">Receipts</TableHead>
-                  <TableHead className="text-right font-black">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {filteredExpenses.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="text-center py-16 text-muted-foreground"
-                    >
-                      No expenses found.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedExpenses.map((expense) => (
-                    <TableRow
-                      key={expense.id}
-                      className="hover:bg-muted/40 transition-colors"
-                    >
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-semibold">
-                            {expense.supplier || "Unknown Supplier"}
-                          </span>
-
-                          <span className="text-xs text-muted-foreground">
-                            {expense.reference || expense.invoice_number || ""}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        <Badge variant="outline">
-                          {expense.properties?.property_name || "Unassigned"}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell>{expense.category || "-"}</TableCell>
-
-                      <TableCell>
-                        <span className="font-bold">
-                          £{Number(expense.amount || 0).toFixed(2)}
-                        </span>
-                      </TableCell>
-
-                      <TableCell>
-                        {expense.expense_date
-                          ? new Date(expense.expense_date).toLocaleDateString()
-                          : "-"}
-                      </TableCell>
-
-                      <TableCell>
-                        <Badge variant="secondary">
-                          {expense.attachments?.length || 0}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedExpense(expense);
-                                setDrawerOpen(true);
-                              }}
-                            >
-                              <Eye className="mr-2 h-4 w-4" />
-                              View
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem
-                              onClick={() =>
-                                router.push(`/expenses/${expense.id}/edit`)
-                              }
-                            >
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-
-                            <DropdownMenuSeparator />
-
-                            <DropdownMenuItem
-                              className="text-red-600"
-                              onClick={() => setExpenseToDelete(expense)}
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-
-            {/* Pagination */}
-            <div className="flex items-center justify-between px-6 py-4 border-t bg-white">
-              <div className="text-xs text-muted-foreground">
-                Showing{" "}
-                <strong>
-                  {filteredExpenses.length === 0
-                    ? 0
-                    : (currentPage - 1) * itemsPerPage + 1}
-                </strong>{" "}
-                to{" "}
-                <strong>
-                  {Math.min(currentPage * itemsPerPage, totalCount)}
-                </strong>{" "}
-                of <strong>{totalCount}</strong> expenses
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={currentPage === 1}
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(prev - 1, 1))
-                  }
-                >
-                  Previous
-                </Button>
-
-                <span className="text-sm font-medium">
-                  Page {currentPage} of{" "}
-                  {Math.max(1, Math.ceil(totalCount / itemsPerPage))}
-                </span>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={currentPage >= Math.ceil(totalCount / itemsPerPage)}
-                  onClick={() => setCurrentPage((prev) => prev + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <ListExpenses
+          filteredExpenses={filteredExpenses}
+          paginatedExpenses={paginatedExpenses}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          itemsPerPage={itemsPerPage}
+          totalCount={totalCount}
+          setSelectedExpense={setSelectedExpense}
+          setDrawerOpen={setDrawerOpen}
+          setExpenseToDelete={setExpenseToDelete}
+          onDelete={handleDeleteClick}
+          router={router}
+        />
       )}
 
       <div className="flex-1 w-full px-4 py-8 md:px-8">
@@ -972,6 +675,14 @@ export default function Expenses() {
           {/* End of EXPENSE FORM */}
         </div>
       </div>
+
+      <DeleteExpenseDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        expense={expenseToDelete}
+        deleting={deleting}
+        onDelete={handleDeleteExpense}
+      />
     </main>
   );
 }
