@@ -9,6 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import EmptyExpenses from "./EmptyExpenses";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +36,8 @@ export default function ListExpenses({
   totalCount,
   onDelete,
   router,
+  setView,
+  startCamera,
 }) {
   return (
     <Card className="border-black/10 bg-white shadow-sm overflow-hidden">
@@ -65,7 +69,7 @@ export default function ListExpenses({
                   colSpan={7}
                   className="text-center py-16 text-muted-foreground"
                 >
-                  No expenses found.
+                  <EmptyExpenses setView={setView} startCamera={startCamera} />
                 </TableCell>
               </TableRow>
             ) : (

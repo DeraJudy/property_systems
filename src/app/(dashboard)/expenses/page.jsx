@@ -1,42 +1,17 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { createClient } from "@/lib/superbase/clientUtils";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { toast, Toaster } from "sonner"; // Imported both the utility and toaster wrapper
+import { toast } from "sonner"; // Imported both the utility and toaster wrapper
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { Card, CardContent } from "@/components/ui/card";
 
-import {
-  Edit,
-  Trash2,
-  Eye,
-  Search,
-  Loader2,
-  Plus,
-  UserCircle,
-  UserPlus,
-  LayoutGrid,
-  List,
-  Folder,
-  MoreVertical,
-  FileText,
-  ArrowLeft,
-  Filter,
-  ReceiptText,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
+import EmptyExpenses from "./components/EmptyExpenses";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import PageBanner from "@/components/dashboard/PageBanner";
 import ExpenseCard from "./components/ExpenseCard";
 import CreateExpense from "./components/CreateExpense";
@@ -83,8 +58,9 @@ export default function Expenses() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
-  const [capturedImage, setCapturedImage] = useState(null);
+  const [newAttachments, setNewAttachments] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [loadingExpenses, setLoadingExpenses] = useState(true);
 
   const itemsPerPage = 20;
 
@@ -114,6 +90,22 @@ export default function Expenses() {
     }
     return "folder";
   });
+
+  const handleUploadFiles = (e) => {
+    const files = Array.from(e.target.files);
+
+    const uploaded = files.map((file) => ({
+      id: crypto.randomUUID(),
+      type: "upload",
+      preview: file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : null,
+      file,
+      name: file.name,
+    }));
+
+    setNewAttachments((prev) => [...prev, ...uploaded]);
+  };
 
   const handleDeleteExpense = async () => {
     if (!expenseToDelete) return;
@@ -212,7 +204,7 @@ export default function Expenses() {
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm prose-stone max-w-none focus:outline-none min-h-[180px] p-4 text-zinc-100 bg-zinc-950 outline-none rounded-md border border-zinc-800 focus:border-amber-500/50 transition",
+          "prose prose-sm prose-invert max-w-none min-h-[180px] p-4 rounded-md border border-zinc-400 bg-zinc-500 text-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition",
       },
     },
   });
@@ -271,20 +263,29 @@ export default function Expenses() {
   }, []);
 
   const loadExpenses = async () => {
-    const { data, error } = await supabase
-      .from("expenses")
-      .select(
-        `
-            *,
-            properties(property_name)
-        `,
-      )
-      .order("expense_date", { ascending: false });
+    setLoadingExpenses(true);
 
-    if (error) {
-      toast.error(error.message);
+    try {
+      const { data, error } = await supabase
+        .from("expenses")
+        .select(
+          `*,
+          properties (
+            id,
+            property_name
+          )
+        `,
+        )
+        .order("expense_date", { ascending: false });
+
+      if (error) throw error;
+
+      setExpenses(data ?? []);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoadingExpenses(false);
     }
-    setExpenses(data ?? []);
   };
 
   useEffect(() => {
@@ -293,7 +294,6 @@ export default function Expenses() {
 
   // Activating Device Camera Hardware Layer
   const startCamera = async () => {
-    setCapturedImage(null);
     setView("camera_stream");
 
     try {
@@ -325,6 +325,10 @@ export default function Expenses() {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+  };
+
+  const removeNewAttachment = (id) => {
+    setNewAttachments((prev) => prev.filter((a) => a.id !== id));
   };
 
   // Capturing the Video Frame into a Canvas Asset Matrix
@@ -368,9 +372,15 @@ export default function Expenses() {
 
     const image = canvas.toDataURL("image/jpeg");
 
-    console.log("7. Image generated");
-
-    setCapturedImage(image);
+    setNewAttachments((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        type: "camera",
+        preview: image,
+        file: image,
+      },
+    ]);
 
     stopCamera();
 
@@ -391,37 +401,52 @@ export default function Expenses() {
     }
   };
 
-  const uploadScanToStorage = async (base64Data) => {
-    if (!base64Data) return null;
-
+  const uploadFileToStorage = async (file) => {
     try {
-      const response = await fetch(base64Data);
-      const blob = await response.blob();
-      const fileName = `scan_${Date.now()}.jpg`;
+      let blob;
+      let fileName;
+      let contentType;
+
+      if (typeof file === "string") {
+        const response = await fetch(file);
+        blob = await response.blob();
+
+        fileName = `scan_${Date.now()}.jpg`;
+        contentType = "image/jpeg";
+      } else {
+        blob = file;
+
+        const extension = file.name.split(".").pop();
+
+        fileName = `upload_${Date.now()}.${extension}`;
+
+        contentType = file.type;
+      }
 
       const { data, error } = await supabase.storage
         .from("expense-files")
         .upload(fileName, blob, {
-          contentType: "image/jpeg",
+          contentType,
           cacheControl: "3600",
-          upsert: false,
         });
 
       if (error) throw error;
 
       const { data: publicUrlData } = supabase.storage
         .from("expense-files")
-        .getPublicUrl(fileName);
+        .getPublicUrl(data.path);
 
       return {
-        name: fileName,
+        id: crypto.randomUUID(),
+        name: file.name || fileName,
         path: data.path,
         url: publicUrlData.publicUrl,
-        type: "image/jpeg",
+        type: contentType,
         size: blob.size,
+        uploaded_at: new Date().toISOString(),
       };
     } catch (err) {
-      console.error("Storage upload failure:", err);
+      console.error(err);
       return null;
     }
   };
@@ -439,21 +464,15 @@ export default function Expenses() {
 
       let attachments = [...form.attachments];
 
-      if (capturedImage) {
+      if (newAttachments) {
         setUploading(true);
 
-        const uploadedFile = await uploadScanToStorage(capturedImage);
+        for (const attachment of newAttachments) {
+          const uploaded = await uploadFileToStorage(attachment.file);
 
-        if (!uploadedFile) {
-          toast.warning(
-            "Image asset failed to save. Progressing with text description only.",
-          );
-        } else {
-          attachments.push({
-            id: crypto.randomUUID(),
-            uploaded_at: new Date().toISOString(),
-            ...uploadedFile,
-          });
+          if (uploaded) {
+            attachments.push(uploaded);
+          }
         }
       }
 
@@ -473,7 +492,7 @@ export default function Expenses() {
       toast.success("Expense successfully scanned!");
 
       setView("selection");
-      setCapturedImage(null);
+      setNewAttachments([]);
       editor.commands.setContent("");
 
       setForm({
@@ -515,6 +534,7 @@ export default function Expenses() {
           setViewMode={setViewMode}
           setView={setView}
           startCamera={startCamera}
+          hasExpenses={expenses.length > 0}
         />
       )}
 
@@ -531,14 +551,17 @@ export default function Expenses() {
           onDelete={handleDeleteClick}
           setView={setView}
           startCamera={startCamera}
+          loading={loadingExpenses}
         />
       )}
 
       {view === "selection" && viewMode === "grid" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredExpenses.length === 0 ? (
-            <Card className="col-span-full border-dashed py-20 text-center">
-              No expenses found.
+            <Card className="col-span-full w-full border-dashed shadow-none">
+              <CardContent className="p-0">
+                <EmptyExpenses setView={setView} startCamera={startCamera} />
+              </CardContent>
             </Card>
           ) : (
             filteredExpenses.map((expense) => (
@@ -570,6 +593,9 @@ export default function Expenses() {
           setExpenseToDelete={setExpenseToDelete}
           onDelete={handleDeleteClick}
           router={router}
+          setView={setView}
+          startCamera={startCamera}
+          loading={loadingExpenses}
         />
       )}
 
@@ -627,13 +653,15 @@ export default function Expenses() {
               </p>
 
               <div className="max-w-md mx-auto bg-zinc-950 p-3 rounded-lg border border-zinc-800 shadow-xl">
-                {capturedImage && (
-                  <img
-                    src={capturedImage}
-                    alt="Captured Expense Preview Log"
-                    className="w-full h-auto rounded border border-zinc-800 object-contain max-h-72"
-                  />
-                )}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {newAttachments.map((attachment) => (
+                    <img
+                      key={attachment.id}
+                      src={attachment.preview}
+                      className="rounded-lg border"
+                    />
+                  ))}
+                </div>
               </div>
 
               <div className="flex justify-center gap-3 mt-8">
@@ -664,12 +692,15 @@ export default function Expenses() {
               properties={properties}
               categories={categories}
               editor={editor}
-              capturedImage={capturedImage}
-              setCapturedImage={setCapturedImage}
+              newAttachments={newAttachments}
+              setNewAttachments={setNewAttachments}
               loading={loading}
               handleSubmitExpense={handleSubmitExpense}
+              onAddScan={startCamera}
               stopCamera={stopCamera}
               setView={setView}
+              onUploadFiles={handleUploadFiles}
+              removeNewAttachment={removeNewAttachment}
             />
           )}
           {/* End of EXPENSE FORM */}

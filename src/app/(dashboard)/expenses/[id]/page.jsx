@@ -7,8 +7,6 @@ import { toast } from "sonner";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { Badge } from "@/components/ui/badge";
-
 import { Button } from "@/components/ui/button";
 
 import {
@@ -37,6 +35,7 @@ export default function ExpenseDetail() {
 
   const [previewCtx, setPreviewCtx] = useState({
     url: "",
+    isImage: false,
   });
 
   const [isIframeLoading, setIsIframeLoading] = useState(false);
@@ -46,7 +45,9 @@ export default function ExpenseDetail() {
 
     setIsIframeLoading(true);
 
-    const extension = url.split(".").pop().toLowerCase();
+    const extension = url.split("?")[0].split(".").pop().toLowerCase();
+
+    const isImage = ["jpg", "jpeg", "png", "gif", "webp"].includes(extension);
 
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
 
@@ -63,11 +64,16 @@ export default function ExpenseDetail() {
 
     setPreviewCtx({
       url: processedUrl,
+      isImage,
     });
   };
 
   const closePreview = () => {
-    setPreviewCtx({ url: "" });
+    setPreviewCtx({
+      url: "",
+      isImage: false,
+    });
+
     setIsIframeLoading(false);
   };
 
@@ -78,9 +84,9 @@ export default function ExpenseDetail() {
       .from("expenses")
       .select(
         `
-                    *,
-                    properties(property_name)
-                `,
+          *,
+          properties(property_name)
+      `,
       )
       .eq("id", id)
       .single();
@@ -218,9 +224,6 @@ export default function ExpenseDetail() {
         ======================= */}
 
       {previewCtx.url && (
-        // <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center">
-
-        //   <div className="relative w-[95vw] h-[95vh] bg-white rounded-xl overflow-hidden shadow-2xl">
         <div
           className="fixed inset-0 z-50 bg-[#111b21] backdrop-blur-sm flex items-center justify-center"
           onClick={closePreview}
@@ -232,13 +235,9 @@ export default function ExpenseDetail() {
             {/* Header */}
             <div className="h-14 px-5 border-b flex items-center justify-between bg-dark-50 text-white">
               <div>
-                {/* <h3 className="font-semibold text-sm text-white/80">
-                          Document Preview
-                        </h3> */}
+                {}
 
-                {/* <p className="text-xs text-white/80">
-                          Secure document viewer
-                        </p> */}
+                {}
               </div>
 
               <div className="flex items-center gap-2">
@@ -252,23 +251,31 @@ export default function ExpenseDetail() {
             </div>
 
             {/* Body */}
-            <div className="relative h-[calc(95vh-56px)] bg-zinc-100">
+            <div className="relative h-[calc(95vh-56px)] bg-black flex items-center justify-center">
               {isIframeLoading && (
-                <div className="absolute inset-0 z-20 bg-white/80 flex flex-col items-center justify-center gap-4">
-                  <Loader2 className="w-10 h-10 animate-spin" />
-
-                  <p className="text-xs uppercase tracking-wider text-gray-600">
-                    Loading document...
+                <div className="absolute inset-0 z-20 bg-black/70 flex flex-col items-center justify-center gap-4">
+                  <Loader2 className="w-10 h-10 animate-spin text-white" />
+                  <p className="text-xs uppercase tracking-wider text-white">
+                    Loading...
                   </p>
                 </div>
               )}
 
-              <iframe
-                src={previewCtx.url}
-                title="Document Preview"
-                className="w-full h-full border-0"
-                onLoad={() => setIsIframeLoading(false)}
-              />
+              {previewCtx.isImage ? (
+                <img
+                  src={previewCtx.url}
+                  alt="Preview"
+                  className="max-w-full max-h-full object-contain"
+                  onLoad={() => setIsIframeLoading(false)}
+                />
+              ) : (
+                <iframe
+                  src={previewCtx.url}
+                  title="Document Preview"
+                  className="w-full h-full border-0"
+                  onLoad={() => setIsIframeLoading(false)}
+                />
+              )}
             </div>
           </div>
         </div>

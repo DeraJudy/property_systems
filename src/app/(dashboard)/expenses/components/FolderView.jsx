@@ -7,7 +7,6 @@ import {
   Folder,
   MoreVertical,
   ArrowLeft,
-  Plus,
 } from "lucide-react";
 
 import {
@@ -17,7 +16,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import EmptyExpenses from "./EmptyExpenses";
+
 import { Button } from "@/components/ui/button";
+import FolderSkeleton from "./FolderSkeleton";
 
 export default function FolderView({
   groupedExpenses,
@@ -27,6 +29,7 @@ export default function FolderView({
   onDelete,
   setView,
   startCamera,
+  loading,
 }) {
   return (
     <div className="space-y-8">
@@ -42,37 +45,10 @@ export default function FolderView({
       )}
 
       {!expandedProperty ? (
-        Object.keys(groupedExpenses).length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50">
-            <Folder className="h-16 w-16 text-zinc-300 mb-4" />
-
-            <h3 className="text-xl font-semibold text-zinc-700">
-              No Expenses Found
-            </h3>
-
-            <p className="mt-2 max-w-md text-center text-sm text-zinc-500">
-              There are no recorded expenses yet.
-            </p>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className="mt-6">
-                  <Plus className="mr-2 h-4 w-4" />
-                  New Expense
-                </Button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent align="center">
-                <DropdownMenuItem onClick={() => setView("form")}>
-                  Manual Entry
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => startCamera()}>
-                  Scan Receipt
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+        loading ? (
+          <FolderSkeleton />
+        ) : Object.keys(groupedExpenses).length === 0 ? (
+          <EmptyExpenses setView={setView} startCamera={startCamera} />
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8">
             {Object.entries(groupedExpenses).map(([property, expenses]) => {
@@ -90,7 +66,7 @@ export default function FolderView({
                   <div className="relative">
                     <Folder
                       size={90}
-                      className="text-amber-400 fill-amber-400 group-hover:text-amber-500 group-hover:fill-amber-500 transition-colors"
+                      className="text-zinc-800 fill-zinc-800 group-hover:text-black group-hover:fill-black transition-all duration-200"
                     />
 
                     <div className="absolute inset-0 flex items-center justify-center pt-2">
@@ -130,24 +106,7 @@ export default function FolderView({
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {groupedExpenses[expandedProperty]?.length === 0 ? (
-              <div className="col-span-full flex flex-col items-center justify-center py-20 rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50">
-                <Folder className="h-16 w-16 text-zinc-300 mb-4" />
-
-                <h3 className="text-xl font-semibold">No Expenses</h3>
-
-                <p className="text-sm text-zinc-500 mt-2">
-                  This property has no recorded expenses.
-                </p>
-
-                <Button
-                  variant="outline"
-                  className="mt-6"
-                  onClick={() => setExpandedProperty(null)}
-                >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Properties
-                </Button>
-              </div>
+              <EmptyExpenses setExpandedProperty={setExpandedProperty} />
             ) : (
               groupedExpenses[expandedProperty].map((expense) => (
                 <div
@@ -185,7 +144,11 @@ export default function FolderView({
                           View
                         </DropdownMenuItem>
 
-                        <DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            router.push(`/expenses/${expense.id}/edit`);
+                          }}
+                        >
                           <Edit className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { createClient } from "@/lib/superbase/clientUtils";
@@ -11,6 +11,7 @@ import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 import ExpenseForm from "../../components/ExpenseForm";
+import ReceiptScanner from "../../components/ReceiptScanner";
 
 const CATEGORIES = [
   "Food",
@@ -48,11 +49,19 @@ export default function EditExpense() {
 
   const [properties, setProperties] = useState([]);
 
-  const [capturedImage, setCapturedImage] = useState(null);
+  const [newAttachments, setNewAttachments] = useState([]);
 
   const [loadingExpense, setLoadingExpense] = useState(true);
 
+  const [scannerOpen, setScannerOpen] = useState(false);
+
+  const [view, setView] = useState("selection");
+
   const [saving, setSaving] = useState(false);
+
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -62,7 +71,7 @@ export default function EditExpense() {
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm prose-stone max-w-none focus:outline-none min-h-[180px] p-4 text-zinc-100 bg-zinc-950 rounded-md border border-zinc-800",
+          "prose prose-sm prose-invert max-w-none min-h-[180px] p-4 rounded-md border border-zinc-400 bg-zinc-500 text-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition",
       },
     },
   });
@@ -144,31 +153,60 @@ export default function EditExpense() {
       editor.getHTML() !== originalForm.notes ||
       JSON.stringify(form.attachments) !==
         JSON.stringify(originalForm.attachments) ||
-      capturedImage !== null
+      newAttachments.length > 0
     );
-  }, [form, originalForm, editor, capturedImage]);
+  }, [form, originalForm, editor, newAttachments]);
 
-  const removeAttachment = (attachmentId) => {
+  const removeAttachment = async (attachmentId) => {
+    const attachment = form.attachments.find(
+      (file) => file.id === attachmentId,
+    );
+
+    if (!attachment) return;
+
+    // Delete the actual file from Storage
+    if (attachment.path) {
+      const { error } = await supabase.storage
+        .from("expense-files")
+        .remove([attachment.path]);
+
+      if (error) {
+        toast.error("Unable to delete attachment.");
+        return;
+      }
+    }
+
+    // Remove from the UI
     setForm((prev) => ({
       ...prev,
       attachments: prev.attachments.filter((file) => file.id !== attachmentId),
     }));
+
+    toast.success("Attachment removed.");
   };
 
-  const uploadScanToStorage = async (base64Data) => {
-    if (!base64Data) return null;
-
+  const uploadScanToStorage = async (file) => {
     try {
-      const response = await fetch(base64Data);
+      let blob;
 
-      const blob = await response.blob();
+      if (typeof file === "string") {
+        const response = await fetch(file);
+        blob = await response.blob();
+      } else {
+        blob = file;
+      }
 
-      const fileName = `scan_${Date.now()}.jpg`;
+      const extension =
+        file instanceof File
+          ? file.name.split(".").pop()?.toLowerCase()
+          : "jpg";
+
+      const fileName = `expense_${Date.now()}.${extension}`;
 
       const { data, error } = await supabase.storage
         .from("expense-files")
         .upload(fileName, blob, {
-          contentType: "image/jpeg",
+          contentType: file instanceof File ? file.type : "image/jpeg",
           cacheControl: "3600",
           upsert: false,
         });
@@ -185,7 +223,7 @@ export default function EditExpense() {
         name: fileName,
         path: data.path,
         url: publicUrlData.publicUrl,
-        type: "image/jpeg",
+        type: file instanceof File ? file.type : "image/jpeg",
         size: blob.size,
       };
     } catch (err) {
@@ -194,6 +232,55 @@ export default function EditExpense() {
       toast.error("Failed to upload receipt.");
 
       return null;
+    }
+  };
+
+  const removeNewAttachment = (id) => {
+    setNewAttachments((prev) =>
+      prev.filter((attachment) => attachment.id !== id),
+    );
+  };
+
+  const handleUploadFiles = (e) => {
+    const files = Array.from(e.target.files);
+
+    const uploaded = files.map((file) => ({
+      id: crypto.randomUUID(),
+      type: "upload",
+      preview: file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : null,
+      file,
+      name: file.name,
+    }));
+
+    setNewAttachments((prev) => [...prev, ...uploaded]);
+  };
+
+  // Activating Device Camera Hardware Layer
+  const startCamera = async () => {
+    setView("camera_stream");
+
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "environment",
+        },
+        audio: false,
+      });
+
+      streamRef.current = mediaStream;
+
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+          videoRef.current.play();
+        }
+      });
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message || "Unable to access camera.");
+      setView("selection");
     }
   };
 
@@ -215,8 +302,8 @@ export default function EditExpense() {
 
       let attachments = [...form.attachments];
 
-      if (capturedImage) {
-        const uploaded = await uploadScanToStorage(capturedImage);
+      for (const attachment of newAttachments) {
+        const uploaded = await uploadScanToStorage(attachment.file);
 
         if (uploaded) {
           attachments.push(uploaded);
@@ -239,10 +326,6 @@ export default function EditExpense() {
         .eq("id", id);
 
       if (error) throw error;
-
-      const updatedExpense = {
-        ...updates,
-      };
 
       toast.success("Expense updated successfully.");
       router.push("/expenses");
@@ -288,8 +371,7 @@ export default function EditExpense() {
         categories={CATEGORIES}
         properties={properties}
         editor={editor}
-        capturedImage={capturedImage}
-        setCapturedImage={setCapturedImage}
+        newAttachments={newAttachments}
         loading={saving}
         hasChanges={hasChanges}
         removeAttachment={removeAttachment}
@@ -304,6 +386,18 @@ export default function EditExpense() {
           }
 
           router.back();
+        }}
+        onAddScan={() => setScannerOpen(true)}
+        onUploadFiles={handleUploadFiles}
+        onRemoveNewAttachment={removeNewAttachment}
+      />
+
+      <ReceiptScanner
+        open={scannerOpen}
+        onCancel={() => setScannerOpen(false)}
+        onDone={(photos) => {
+          setNewAttachments((prev) => [...prev, ...photos]);
+          setScannerOpen(false);
         }}
       />
     </div>
