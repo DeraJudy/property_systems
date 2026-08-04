@@ -157,11 +157,32 @@ export default function EditExpense() {
     );
   }, [form, originalForm, editor, newAttachments]);
 
-  const removeAttachment = (attachmentId) => {
+  const removeAttachment = async (attachmentId) => {
+    const attachment = form.attachments.find(
+      (file) => file.id === attachmentId,
+    );
+
+    if (!attachment) return;
+
+    // Delete the actual file from Storage
+    if (attachment.path) {
+      const { error } = await supabase.storage
+        .from("expense-files")
+        .remove([attachment.path]);
+
+      if (error) {
+        toast.error("Unable to delete attachment.");
+        return;
+      }
+    }
+
+    // Remove from the UI
     setForm((prev) => ({
       ...prev,
       attachments: prev.attachments.filter((file) => file.id !== attachmentId),
     }));
+
+    toast.success("Attachment removed.");
   };
 
   const uploadScanToStorage = async (file) => {

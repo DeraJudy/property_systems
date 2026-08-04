@@ -62,15 +62,28 @@ export default function ExpenseForm({
                 className="relative rounded-lg overflow-hidden border border-zinc-700 bg-zinc-800"
               >
                 {attachment.type?.startsWith("image/") ? (
-                  <img
-                    src={attachment.url}
-                    alt={attachment.name}
-                    className="h-32 w-full object-cover"
-                  />
+                  <a
+                    href={attachment.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src={attachment.url}
+                      alt={attachment.name}
+                      className="h-32 w-full object-cover hover:opacity-90"
+                    />
+                  </a>
                 ) : (
                   <div className="h-32 flex flex-col items-center justify-center text-xs text-zinc-300 p-3 text-center">
-                    📄
-                    <span className="mt-2 break-all">{attachment.name}</span>
+                    <a
+                      href={attachment.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-32 flex flex-col items-center justify-center text-xs text-zinc-300 hover:bg-zinc-700 transition"
+                    >
+                      📄
+                      <span className="mt-2 break-all">{attachment.name}</span>
+                    </a>
                   </div>
                 )}
 

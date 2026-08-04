@@ -401,37 +401,52 @@ export default function Expenses() {
     }
   };
 
-  const uploadScanToStorage = async (base64Data) => {
-    if (!base64Data) return null;
-
+  const uploadFileToStorage = async (file) => {
     try {
-      const response = await fetch(base64Data);
-      const blob = await response.blob();
-      const fileName = `scan_${Date.now()}.jpg`;
+      let blob;
+      let fileName;
+      let contentType;
+
+      if (typeof file === "string") {
+        const response = await fetch(file);
+        blob = await response.blob();
+
+        fileName = `scan_${Date.now()}.jpg`;
+        contentType = "image/jpeg";
+      } else {
+        blob = file;
+
+        const extension = file.name.split(".").pop();
+
+        fileName = `upload_${Date.now()}.${extension}`;
+
+        contentType = file.type;
+      }
 
       const { data, error } = await supabase.storage
         .from("expense-files")
         .upload(fileName, blob, {
-          contentType: "image/jpeg",
+          contentType,
           cacheControl: "3600",
-          upsert: false,
         });
 
       if (error) throw error;
 
       const { data: publicUrlData } = supabase.storage
         .from("expense-files")
-        .getPublicUrl(fileName);
+        .getPublicUrl(data.path);
 
       return {
-        name: fileName,
+        id: crypto.randomUUID(),
+        name: file.name || fileName,
         path: data.path,
         url: publicUrlData.publicUrl,
-        type: "image/jpeg",
+        type: contentType,
         size: blob.size,
+        uploaded_at: new Date().toISOString(),
       };
     } catch (err) {
-      console.error("Storage upload failure:", err);
+      console.error(err);
       return null;
     }
   };
@@ -453,18 +468,10 @@ export default function Expenses() {
         setUploading(true);
 
         for (const attachment of newAttachments) {
-          const uploaded = await uploadScanToStorage(attachment.file);
+          const uploaded = await uploadFileToStorage(attachment.file);
 
           if (uploaded) {
-            attachments.push({
-              id: crypto.randomUUID(),
-              uploaded_at: new Date().toISOString(),
-              ...uploaded,
-            });
-          } else {
-            toast.warning(
-              `${attachment.name ?? "Receipt"} could not be uploaded.`,
-            );
+            attachments.push(uploaded);
           }
         }
       }
