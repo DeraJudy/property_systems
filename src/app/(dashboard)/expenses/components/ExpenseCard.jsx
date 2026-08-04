@@ -96,7 +96,7 @@ export default function ExpenseCard({ expense, onView, onEdit, onDelete }) {
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-gray-400" />
 
-            <span>{expense.property_name || "No Property"}</span>
+            <span>{expense.properties?.property_name || "No Property"}</span>
           </div>
 
           <div className="flex items-center gap-2">
