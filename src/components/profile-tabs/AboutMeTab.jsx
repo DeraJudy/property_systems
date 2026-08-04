@@ -656,6 +656,8 @@ export default function AboutMeTab({
     nok_phone: "",
     nok_email: "",
     nok_address: "",
+    pa_name: "",
+    pa_email: "",
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -678,6 +680,8 @@ export default function AboutMeTab({
         nok_phone: userData.nok_phone || "",
         nok_email: userData.nok_email || "",
         nok_address: userData.nok_address || "",
+        pa_name: userData.pa_name || "",
+        pa_email: userData.pa_email || "",
       });
     }
   }, [userData]);
@@ -719,6 +723,8 @@ export default function AboutMeTab({
         nok_phone: userData.nok_phone || "",
         nok_email: userData.nok_email || "",
         nok_address: userData.nok_address || "",
+        pa_name: userData.pa_name || "",
+        pa_email: userData.pa_email || "",
       });
     }
     setIsEditing(!isEditing);
@@ -778,6 +784,8 @@ export default function AboutMeTab({
           nok_phone: formData.nok_phone.trim(),
           nok_email: formData.nok_email,
           nok_address: formData.nok_address,
+          pa_name: formData.pa_name,
+          pa_email: formData.pa_email,
         })
         .eq("id", id);
 
@@ -1077,15 +1085,15 @@ export default function AboutMeTab({
 
           <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
-              PA Name
+              P.A Name
             </label>
             <Input
               type="text"
-              name="contact_number"
-              value={formData.contact_number}
+              name="pa_name"
+              value={formData.pa_name}
               onChange={handleInputChange}
               readOnly={!isEditing}
-              placeholder="e.g. 07123 456789 or +44 7123 456789"
+              placeholder="Personal Advisor Name"
               className={`border-black/20 rounded-lg text-xs ${
                 !isEditing
                   ? "bg-slate-100/70 cursor-not-allowed text-slate-600"
@@ -1093,6 +1101,26 @@ export default function AboutMeTab({
               }`}
             />
           </div>
+
+          <div className="space-y-1 ">
+            <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
+              P.A Email Address
+            </label>
+            <Input
+              type="email"
+              name="pa_email"
+              value={formData.pa_email}
+              onChange={handleInputChange}
+              readOnly={!isEditing}
+              placeholder="personaladvisor@example.com"
+              className={`border-black/20 rounded-lg text-xs lowercase ${
+                !isEditing
+                  ? "bg-slate-100/70 cursor-not-allowed text-slate-600"
+                  : "bg-white focus:ring-black"
+              }`}
+            />
+          </div>
+
         </CardContent>
       </Card>
 
