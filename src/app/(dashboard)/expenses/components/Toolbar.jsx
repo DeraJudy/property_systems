@@ -18,6 +18,7 @@ export default function Toolbar({
   setViewMode,
   setView,
   startCamera,
+  hasExpenses,
 }) {
   return (
     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
@@ -75,24 +76,26 @@ export default function Toolbar({
         </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            New Expense
-          </Button>
-        </DropdownMenuTrigger>
+      {hasExpenses && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              New Expense
+            </Button>
+          </DropdownMenuTrigger>
 
-        <DropdownMenuContent>
-          <DropdownMenuItem onClick={() => setView("form")}>
-            Manual Entry
-          </DropdownMenuItem>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => setView("form")}>
+              Manual Entry
+            </DropdownMenuItem>
 
-          <DropdownMenuItem onClick={startCamera}>
-            Scan Receipt
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuItem onClick={startCamera}>
+              Scan Receipt
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 }

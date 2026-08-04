@@ -20,12 +20,14 @@ export default function ExpenseForm({
   categories,
   properties,
   editor,
-  capturedImage,
-  setCapturedImage,
+  newAttachments,
   loading,
   onSubmit,
   onCancel,
   hasChanges,
+  onAddScan,
+  onUploadFiles,
+  onRemoveNewAttachment,
   removeAttachment,
 }) {
   return (
@@ -47,33 +49,78 @@ export default function ExpenseForm({
         </button>
       </div>
 
-      {capturedImage && (
-        <div className="p-4 bg-zinc-500 rounded-lg border border-zinc-800 flex flex-col md:flex-row gap-4">
-          <div className="w-20 h-20 overflow-hidden rounded">
-            <img
-              src={capturedImage}
-              alt="Receipt"
-              className="w-full h-full object-cover"
-            />
+      {mode === "edit" && form.attachments?.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-amber-200">
+            Existing Attachments ({form.attachments.length})
+          </h3>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {form.attachments.map((attachment) => (
+              <div
+                key={attachment.id}
+                className="relative rounded-lg overflow-hidden border border-zinc-700 bg-zinc-800"
+              >
+                {attachment.type?.startsWith("image/") ? (
+                  <img
+                    src={attachment.url}
+                    alt={attachment.name}
+                    className="h-32 w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-32 flex flex-col items-center justify-center text-xs text-zinc-300 p-3 text-center">
+                    📄
+                    <span className="mt-2 break-all">{attachment.name}</span>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => removeAttachment(attachment.id)}
+                  className="absolute top-2 right-2 rounded-full bg-red-600 p-2 text-white hover:bg-red-700"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
           </div>
+        </div>
+      )}
 
-          <div>
-            <h4 className="text-sm font-medium text-amber-200">
-              Receipt Attached
-            </h4>
+      {newAttachments.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-amber-200">
+            New Attachments ({newAttachments.length})
+          </h3>
 
-            <p className="text-xs mt-1">
-              This image will be uploaded with the expense.
-            </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {newAttachments.map((attachment, index) => (
+              <div
+                key={attachment.id}
+                className="relative rounded-lg overflow-hidden border border-zinc-700 bg-zinc-800"
+              >
+                {attachment.preview ? (
+                  <img
+                    src={attachment.preview}
+                    alt=""
+                    className="h-32 w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-32 flex items-center justify-center text-xs text-zinc-300">
+                    {attachment.name}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onRemoveNewAttachment(attachment.id)}
+                  className="absolute top-2 right-2 rounded-full bg-red-600 p-2 text-white hover:bg-red-700"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setCapturedImage(null)}
-            className="ml-auto"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
         </div>
       )}
 
@@ -113,22 +160,6 @@ export default function ExpenseForm({
         <div>
           <label className="text-amber-200">Category</label>
 
-          {/* <select
-            value={form.category}
-            className="bg-zinc-500 text-amber-200"
-            onChange={(e) =>
-              setForm({
-                ...form,
-                category: e.target.value,
-              })
-            }
-          >
-            <option value="">Select Category</option>
-
-            {categories.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
-          </select> */}
           <Select
             value={form.category}
             onValueChange={(value) =>
@@ -205,6 +236,31 @@ export default function ExpenseForm({
         <label className="text-amber-200">Expense Details</label>
 
         <EditorContent editor={editor} />
+      </div>
+
+      <div className="border-t pt-6 space-y-4">
+        <h3 className="text-sm font-semibold text-amber-200">
+          Add Attachments
+        </h3>
+
+        <div className="flex flex-wrap gap-3">
+          <Button type="button" variant="secondary" onClick={onAddScan}>
+            📷 Scan Receipt
+          </Button>
+
+          <Button type="button" variant="outline" asChild>
+            <label className="cursor-pointer">
+              📎 Upload Files
+              <input
+                hidden
+                multiple
+                type="file"
+                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                onChange={onUploadFiles}
+              />
+            </label>
+          </Button>
+        </div>
       </div>
 
       <div className="flex justify-end gap-3 border-t pt-6">
