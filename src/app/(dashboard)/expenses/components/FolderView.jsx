@@ -146,10 +146,7 @@ export default function FolderView({
 
                         <DropdownMenuItem
                           onClick={() => {
-                            const params = new URLSearchParams();
-                            router.push(
-                              `/expenses/${expense.id}/edit?${params.toString()}`,
-                            );
+                            router.push(`/expenses/${expense.id}/edit`);
                           }}
                         >
                           <Edit className="mr-2 h-4 w-4" />
