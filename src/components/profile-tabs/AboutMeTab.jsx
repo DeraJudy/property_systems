@@ -591,6 +591,12 @@
 //   );
 // }
 
+
+
+
+
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -609,6 +615,7 @@ import {
   UserCheck,
   Edit2,
   XCircle,
+  Download,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -621,6 +628,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { autoTable } from "jspdf-autotable";
+import { jsPDF } from "jspdf";
 
 import {
   ETHNIC_GROUPS,
@@ -734,7 +743,7 @@ export default function AboutMeTab({
   const validateForm = () => {
     if (formData.ni_number && !UK_NI_REGEX.test(formData.ni_number.trim())) {
       toast.error(
-        "Invalid UK National Insurance Number format (e.g. QQ 12 34 56 C).",
+        "Invalid UK National Insurance Number format (e.g. QQ 12 34 56 C)."
       );
       return false;
     }
@@ -744,19 +753,28 @@ export default function AboutMeTab({
       !UK_PHONE_REGEX.test(formData.contact_number.trim())
     ) {
       toast.error(
-        "Invalid UK Contact Phone Number format (e.g. 07123456789 or +44 7123 456789).",
+        "Invalid UK Contact Phone Number format (e.g. 07123456789 or +44 7123 456789)."
       );
       return false;
     }
 
     if (formData.nok_phone && !UK_PHONE_REGEX.test(formData.nok_phone.trim())) {
       toast.error(
-        "Invalid Next of Kin UK Phone Number format (e.g. 07123456789 or +44 7123 456789).",
+        "Invalid Next of Kin UK Phone Number format (e.g. 07123456789 or +44 7123 456789)."
       );
       return false;
     }
 
     return true;
+  };
+
+  // Convert empty string entries to NULL so PostgreSQL constraints don't fail
+  const sanitizeValue = (val) => {
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      return trimmed === "" ? null : trimmed;
+    }
+    return val || null;
   };
 
   const handleSaveChanges = async () => {
@@ -769,24 +787,26 @@ export default function AboutMeTab({
 
     setIsSaving(true);
     try {
+      const payload = {
+        dob: sanitizeValue(formData.dob),
+        gender: sanitizeValue(formData.gender),
+        ni_number: sanitizeValue(formData.ni_number),
+        contact_number: sanitizeValue(formData.contact_number),
+        email: sanitizeValue(formData.email),
+        ethnic_group: sanitizeValue(formData.ethnic_group),
+        ethnic_origin: sanitizeValue(formData.ethnic_origin),
+        nok_name: sanitizeValue(formData.nok_name),
+        nok_relationship: sanitizeValue(formData.nok_relationship),
+        nok_phone: sanitizeValue(formData.nok_phone),
+        nok_email: sanitizeValue(formData.nok_email),
+        nok_address: sanitizeValue(formData.nok_address),
+        pa_name: sanitizeValue(formData.pa_name),
+        pa_email: sanitizeValue(formData.pa_email),
+      };
+
       const { error } = await supabase
         .from("service_user_intake")
-        .update({
-          dob: formData.dob,
-          gender: formData.gender,
-          ni_number: formData.ni_number.trim(),
-          contact_number: formData.contact_number.trim(),
-          email: formData.email,
-          ethnic_group: formData.ethnic_group,
-          ethnic_origin: formData.ethnic_origin,
-          nok_name: formData.nok_name,
-          nok_relationship: formData.nok_relationship,
-          nok_phone: formData.nok_phone.trim(),
-          nok_email: formData.nok_email,
-          nok_address: formData.nok_address,
-          pa_name: formData.pa_name,
-          pa_email: formData.pa_email,
-        })
+        .update(payload)
         .eq("id", id);
 
       if (error) throw error;
@@ -815,7 +835,7 @@ export default function AboutMeTab({
     setIsDeleting(true);
     try {
       const urlParts = userData.about_file_url.split(
-        "/storage/v1/object/public/service-user-intake-docs/",
+        "/storage/v1/object/public/service-user-intake-docs/"
       );
       if (urlParts.length < 2) {
         throw new Error("Invalid storage bucket link structure encountered.");
@@ -844,7 +864,7 @@ export default function AboutMeTab({
     } catch (err) {
       console.error("Deletion failed:", err.message || err);
       toast.error(
-        `Could not complete deletion: ${err.message || "Unknown Error"}`,
+        `Could not complete deletion: ${err.message || "Unknown Error"}`
       );
     } finally {
       setIsDeleting(false);
@@ -859,22 +879,175 @@ export default function AboutMeTab({
   // Derive country/heritage options dynamically based on current selected group
   const availableOrigins = ETHNIC_ORIGINS_BY_GROUP[formData.ethnic_group] || [];
 
+  const handleExportPDF = () => {
+    try {
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      // Kenley Group Brand Colors
+      const GREEN_BG = [27, 94, 58];
+      const CREAM_BG = [253, 251, 247];
+      const TEXT_DARK = [30, 41, 59];
+      const TEXT_MUTED = [100, 116, 139];
+      const BORDER_COLOR = [226, 232, 240];
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // 1. Full Page Background
+      doc.setFillColor(...CREAM_BG);
+      doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+      // 2. Kenley Group Top Header Banner
+      doc.setFillColor(...GREEN_BG);
+      doc.rect(0, 12, pageWidth, 18, "F");
+
+      doc.rect(14, 0, 48, 40, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("serif", "normal");
+      doc.setFontSize(22);
+      doc.text("Kenley", 18, 16);
+      doc.setFontSize(20);
+      doc.text("Group", 18, 24);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(5.5);
+      doc.text("HOMES WITH A HEARTBEAT", 18, 31);
+
+      // 3. Document Title Header
+      let currentY = 52;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(...TEXT_DARK);
+      doc.text("SERVICE USER PROFILE — ABOUT ME RECORD", 14, currentY);
+
+      currentY += 4;
+      doc.setDrawColor(...GREEN_BG);
+      doc.setLineWidth(0.8);
+      doc.line(14, currentY, pageWidth - 14, currentY);
+
+      currentY += 10;
+
+      const renderSection = (title, items) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(...GREEN_BG);
+        doc.text(title.toUpperCase(), 14, currentY);
+
+        currentY += 4;
+
+        autoTable(doc, {
+          startY: currentY,
+          margin: { left: 14, right: 14 },
+          theme: "plain",
+          styles: {
+            fontSize: 8.5,
+            cellPadding: 2.5,
+            textColor: TEXT_DARK,
+          },
+          columnStyles: {
+            0: { fontStyle: "bold", cellWidth: 65, textColor: [50, 50, 50] },
+            1: { fontStyle: "normal", cellWidth: "auto" },
+          },
+          body: items,
+          didDrawCell: (data) => {
+            const { cell } = data;
+            doc.setDrawColor(...BORDER_COLOR);
+            doc.setLineWidth(0.15);
+            doc.line(
+              cell.x,
+              cell.y + cell.height,
+              cell.x + cell.width,
+              cell.y + cell.height
+            );
+          },
+        });
+
+        currentY = doc.lastAutoTable.finalY + 8;
+      };
+
+      renderSection("Personal Details Profile", [
+        ["Date of Birth", formData.dob || "N/A"],
+        ["Gender", formData.gender || "N/A"],
+        ["UK National Insurance Number", formData.ni_number || "N/A"],
+        ["UK Contact Phone Number", formData.contact_number || "N/A"],
+        ["Email Address", formData.email || "N/A"],
+        ["Ethnic Origin Group", formData.ethnic_group || "N/A"],
+        ["Ethnic Origin Country / Background", formData.ethnic_origin || "N/A"],
+        ["P.A Name", formData.pa_name || "N/A"],
+        ["P.A Email Address", formData.pa_email || "N/A"],
+      ]);
+
+      renderSection("Next of Kin Details", [
+        ["Full Name", formData.nok_name || "N/A"],
+        ["Relationship", formData.nok_relationship || "N/A"],
+        ["Emergency Phone (UK)", formData.nok_phone || "N/A"],
+        ["Email Address", formData.nok_email || "N/A"],
+        ["Postal Address", formData.nok_address || "N/A"],
+      ]);
+
+      const footerTop = pageHeight - 22;
+
+      doc.setDrawColor(...GREEN_BG);
+      doc.setLineWidth(0.6);
+      doc.line(14, footerTop, pageWidth - 14, footerTop);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...TEXT_MUTED);
+
+      doc.text(
+        "Kenley Group Service User Intake Management System",
+        14,
+        footerTop + 6
+      );
+      doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 14, footerTop + 10);
+
+      doc.text("01733 567888 | 07429690208", pageWidth - 14, footerTop + 6, {
+        align: "right",
+      });
+      doc.text("kenleygroup.co.uk", pageWidth - 14, footerTop + 10, {
+        align: "right",
+      });
+
+      const fileSlug = formData.email
+        ? formData.email.replace(/[^a-zA-Z0-9]/g, "_")
+        : "Profile";
+      doc.save(`Kenley_Group_About_Me_${fileSlug}.pdf`);
+
+      toast.success("Profile exported in official Kenley Group format!");
+    } catch (err) {
+      console.error("PDF Export Error:", err);
+      toast.error("Failed to generate PDF document.");
+    }
+  };
+
   return (
     <div className="space-y-6 sm:mt-10 bg-[#FFFDD0] py-10 px-9">
       {/* Top Main Section Header: About Me */}
-      <div className=" pb-2">
+      <div className=" pb-2 flex justify-between ">
         <h1 className="text-xl font-black uppercase tracking-wider text-black">
           About Me
         </h1>
+
+        <Button
+          type="button"
+          onClick={handleExportPDF}
+          className="bg-black hover:bg-slate-800 text-white font-bold text-xs rounded-lg px-4 py-2 flex items-center gap-2 shadow-sm"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Export to PDF
+        </Button>
       </div>
 
       {/* SECTION 1: Personal Profile Details Grid */}
       <Card className="shadow-sm bg-[#FFFDD0]">
-        {/* Action Header Banner */}
-        <div
-          className="flex justify-between items-center px-6 py-4
-         shadow-sm"
-        >
+        <div className="flex justify-between items-center px-6 py-4 shadow-sm">
           <div>
             <h2 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-black" /> Personal Details
@@ -1023,7 +1196,6 @@ export default function AboutMeTab({
             />
           </div>
 
-          {/* Ethnic Origin Group Dropdown */}
           <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
               Ethnic Origin Group
@@ -1048,7 +1220,6 @@ export default function AboutMeTab({
             </select>
           </div>
 
-          {/* Ethnic Origin Country Dropdown (Dependent) */}
           <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
               Ethnic Origin Country / Background
@@ -1102,7 +1273,7 @@ export default function AboutMeTab({
             />
           </div>
 
-          <div className="space-y-1 ">
+          <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
               P.A Email Address
             </label>
@@ -1120,17 +1291,13 @@ export default function AboutMeTab({
               }`}
             />
           </div>
-
         </CardContent>
       </Card>
 
       {/* SECTION 2: Next of Kin Profile Information */}
       <Card className="shadow-sm bg-[#FFFDD0]">
         <CardHeader className="pb-2 shadow-sm px-6 pt-4">
-          <CardTitle
-            className="text-xs font-black uppercase tracking-widest flex items-center gap-2
-           text-black"
-          >
+          <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2 text-black">
             <Users className="h-4 w-4" /> Next of Kin Details
           </CardTitle>
         </CardHeader>
