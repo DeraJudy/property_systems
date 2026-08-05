@@ -128,8 +128,8 @@ export async function POST(req) {
       `,
     };
 
-    if (ccEmails.length > 0) emailPayload.cc = ccEmails;
-    if (bccEmails.length > 0) emailPayload.bcc = bccEmails;
+    // if (ccEmails.length > 0) emailPayload.cc = ccEmails;
+    // if (bccEmails.length > 0) emailPayload.bcc = bccEmails;
 
     const resendResponse = await resend.emails.send(emailPayload);
 

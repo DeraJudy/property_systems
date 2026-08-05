@@ -854,7 +854,7 @@ export default function ProfilePage() {
                 <Separator />
 
                 {/* SECTION 3: Password Update */}
-                <div className="space-y-4">
+                {/* <div className="space-y-4">
                   <h3 className="text-lg font-bold">Change Password</h3>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div className="relative">
@@ -919,7 +919,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <Button onClick={updatePassword}>Update Password</Button>
-                </div>
+                </div> */}
               </Card>
             </TabsContent>
           </Tabs>

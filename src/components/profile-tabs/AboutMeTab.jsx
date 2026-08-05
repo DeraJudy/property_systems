@@ -1033,10 +1033,11 @@ export default function AboutMeTab({
   };
 
   return (
-    <div className="space-y-6 sm:mt-10 bg-[#FFFDD0] py-10 px-9">
+    <div className="space-y-6 sm:mt-10 bg-[#FFFDD0] rounded-2xl py-10 px-9">
       {/* Top Main Section Header: About Me */}
       <div className=" pb-2 flex justify-between ">
         <h1 className="text-xl font-black uppercase tracking-wider text-black">
+          <FileText className="w-5 h-5 text-black inline-block mr-2" />
           About Me
         </h1>
 
