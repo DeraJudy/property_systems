@@ -171,8 +171,12 @@ import {
   Mailbox,
   FileArchiveIcon,
   HardDriveUpload,
-  DownloadCloud, Clipboard,
-  ClipboardCheck, BellIcon, Ambulance, ShieldAlert,
+  DownloadCloud,
+  Clipboard,
+  ClipboardCheck,
+  BellIcon,
+  Ambulance,
+  ShieldAlert,
 } from "lucide-react";
 // 1. Import your custom hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -200,11 +204,19 @@ const navSections = [
         icon: ClipboardCheck,
       },
       { title: "Service Desk", url: "/service-desk", icon: BellIcon },
-      { title: "Quality Assurance", url: "/quality-assurance", icon: Clipboard },
-      { title: "Serious incidents", url:"/serious-incidents", icon: Ambulance},
+      {
+        title: "Quality Assurance",
+        url: "/quality-assurance",
+        icon: Clipboard,
+      },
+      {
+        title: "Serious incidents",
+        url: "/serious-incidents",
+        icon: Ambulance,
+      },
       // { title: "Features", url:"/features", icon: ClipboardCheck},
-      { title: "Risk Assessment", url:"/risk-assessment", icon: ShieldAlert},
-      {title: "YP Central", url:"/yp-central", icon: ClipboardCheck}
+      { title: "Risk Assessment", url: "/risk-assessment", icon: ShieldAlert },
+      { title: "YP Central", url: "/yp-central", icon: ClipboardCheck },
     ],
   },
 ];
