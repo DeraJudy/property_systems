@@ -597,6 +597,7 @@
 
 
 
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -649,6 +650,9 @@ export default function AboutMeTab({
   openDocument,
 }) {
   const { id } = useParams();
+
+  // Extract service_user_name from userData
+  const serviceUserName = userData?.service_user_name || userData?.full_name || "N/A";
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -972,6 +976,7 @@ export default function AboutMeTab({
       };
 
       renderSection("Personal Details Profile", [
+        ["Service User Name", serviceUserName],
         ["Date of Birth", formData.dob || "N/A"],
         ["Gender", formData.gender || "N/A"],
         ["UK National Insurance Number", formData.ni_number || "N/A"],
