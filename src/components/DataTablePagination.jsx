@@ -31,7 +31,7 @@ export default function DataTablePagination({
 
   itemName = "records",
 
-  pageSizeOptions = [4, 10, 20, 30, 50, 100],
+  pageSizeOptions = [4, 10, 20, 30],
 
   showRowsPerPage = true,
   showRecordCount = true,

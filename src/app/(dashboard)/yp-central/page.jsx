@@ -719,7 +719,7 @@ export default function YcCentral() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Residents
+                      Service Users
                     </p>
 
                     <h2 className="mt-2 text-3xl font-bold">
@@ -929,7 +929,7 @@ export default function YcCentral() {
                     setPage(1);
                   }}
                   itemName="sessions"
-                  pageSizeOptions={[4, 10, 20, 30, 50, 100]}
+                  pageSizeOptions={[4, 10, 20, 30]}
                   showRowsPerPage
                   showRecordCount
                   isLoading={loadingSessions}
