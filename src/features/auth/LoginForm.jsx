@@ -1131,17 +1131,19 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="bg-black text-[#F4EFE0] antialiased min-h-screen grid place-items-center px-6 py-10 relative font-['Instrument_Sans',_system-ui,_sans-serif]">
+    <div className="bg-black text-[#F4EFE0] antialiased min-h-screen grid place-items-center px-6 py-10 
+    relative font-['Instrument_Sans',system-ui,sans-serif]">
       <div className="fixed inset-0 bg-black z-[-2]" />
-      <div className="fixed inset-0 z-[-1] bg-[radial-gradient(60%_42%_at_50%_30%,_rgba(233,197,111,0.07),_transparent_70%)]" />
+      <div className="fixed inset-0 z-[-1] 
+      bg-[radial-gradient(60%_42%_at_50%_30%,rgba(233,197,111,0.07),transparent_70%)]" />
 
-      <main className="w-full max-w-[380px] text-center z-10">
+      <main className="w-full max-w-95 text-center z-10">
         
         {/* Wrapped Brand Header / Logo Artwork inside a single Homepage Link */}
-        <Link href="/" className="group/logo block no-underline select-none mb-[34px] outline-none">
+        <Link href="/" className="group/logo block no-underline select-none mb-8.5 outline-none">
           
           {/* Sketch House Artwork */}
-          <div className={`w-[168px] mx-auto mb-1 transition-transform duration-300 group-hover/logo:scale-[1.02] ${getRiseClass("delay-0")}`}>
+          <div className={`w-42 mx-auto mb-1 transition-transform duration-300 group-hover/logo:scale-[1.02] ${getRiseClass("delay-0")}`}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 200 170"
@@ -1557,7 +1559,7 @@ export default function LoginForm() {
 
           {/* Typography Header Titles */}
           <div
-            className={`font-['Libre_Baskerville',_Georgia,_serif] font-bold text-[26px] tracking-[0.005em] text-[#F4EFE0] transition-colors duration-200 group-hover/logo:text-[#A3C1AD] ${getRiseClass("delay-[60ms]")}`}
+            className={`font-['Libre_Baskerville',Georgia,serif] font-bold text-[26px] tracking-[0.005em] text-[#F4EFE0] transition-colors duration-200 group-hover/logo:text-[#A3C1AD] ${getRiseClass("delay-60")}`}
           >
             Reg
             <span className="text-[rgba(244,239,224,0.52)] font-normal transition-colors duration-200 group-hover/logo:text-[#A3C1AD]/70">
@@ -1567,12 +1569,12 @@ export default function LoginForm() {
         </Link>
 
         <h1
-          className={`font-['Libre_Baskerville',_Georgia,_serif] font-bold text-[40px] leading-none tracking-[-0.01em] mt-[26px] mb-2.5 text-[#F4EFE0] ${getRiseClass("delay-[130ms]")}`}
+          className={`font-['Libre_Baskerville',Georgia,serif] font-bold text-[40px] leading-none tracking-[-0.01em] mt-6.5 mb-2.5 text-[#F4EFE0] ${getRiseClass("delay-130")}`}
         >
           Welcome
         </h1>
         <p
-          className={`text-[rgba(244,239,224,0.52)] text-[15px] mb-[34px] ${getRiseClass("delay-[130ms]")}`}
+          className={`text-[rgba(244,239,224,0.52)] text-[15px] mb-8.5 ${getRiseClass("delay-130")}`}
         >
           Sign in to continue.
         </p>
@@ -1580,16 +1582,18 @@ export default function LoginForm() {
         {/* Main Action Form */}
         <form onSubmit={handleLogin} className="text-left" noValidate>
           {/* Input: Email Component */}
-          <div className={`mb-4 ${getRiseClass("delay-[200ms]")}`}>
+          <div className={`mb-4 ${getRiseClass("delay-200")}`}>
             <label
               htmlFor="email"
-              className="block text-center font-['Spline_Sans_Mono',_monospace] text-[10.5px] tracking-[3px] uppercase text-[rgba(244,239,224,0.34)] mb-[9px]"
+              className="block text-center font-['Spline_Sans_Mono',monospace] text-[10.5px] tracking-[3px] 
+              uppercase text-[rgba(244,239,224,0.34)] mb-2.25"
             >
               Email
             </label>
             <div className="relative flex items-center">
               <svg
-                className="absolute left-[15px] w-[18px] h-[18px] text-[rgba(244,239,224,0.52)] pointer-events-none"
+                className="absolute left-3.75 w-4.5 h-4.5 text-[rgba(244,239,224,0.52)] 
+                pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -1608,22 +1612,27 @@ export default function LoginForm() {
                 autoComplete="email"
                 required
                 placeholder="name@kenley.com"
-                className="w-full font-['Instrument_Sans',_sans-serif] text-[15px] text-[#F4EFE0] bg-[rgba(244,239,224,0.04)] border-[1.5px] border-[rgba(244,239,224,0.16)] rounded-[13px] py-3.5 px-[46px] transition-all duration-150 placeholder:text-[rgba(244,239,224,0.35)] hover:border-[rgba(244,239,224,0.28)] focus:outline-none focus:border-[#A3C1AD] focus:bg-[rgba(244,239,224,0.06)] focus:ring-4 focus:ring-[rgba(63,122,105,0.22)]"
+                className="w-full font-['Instrument_Sans',sans-serif] text-[15px] text-[#F4EFE0] 
+                bg-[rgba(244,239,224,0.04)] border-[1.5px] border-[rgba(244,239,224,0.16)] rounded-[13px] 
+                py-3.5 px-11.5 transition-all duration-150 placeholder:text-[rgba(244,239,224,0.35)] 
+                hover:border-[rgba(244,239,224,0.28)] focus:outline-none focus:border-[#A3C1AD] 
+                focus:bg-[rgba(244,239,224,0.06)] focus:ring-4 focus:ring-[rgba(63,122,105,0.22)]"
               />
             </div>
           </div>
 
           {/* Input: Password Component */}
-          <div className={`mb-4 ${getRiseClass("delay-[270ms]")}`}>
+          <div className={`mb-4 ${getRiseClass("delay-270")}`}>
             <label
               htmlFor="password"
-              className="block text-center font-['Spline_Sans_Mono',_monospace] text-[10.5px] tracking-[3px] uppercase text-[rgba(244,239,224,0.34)] mb-[9px]"
+              className="block text-center font-['Spline_Sans_Mono',monospace] text-[10.5px] 
+              tracking-[3px] uppercase text-[rgba(244,239,224,0.34)] mb-2.25"
             >
               Password
             </label>
             <div className="relative flex items-center">
               <svg
-                className="absolute left-[15px] w-[18px] h-[18px] text-[rgba(244,239,224,0.52)] pointer-events-none"
+                className="absolute left-3.75 w-4.5 h-4.5 text-[rgba(244,239,224,0.52)] pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -1641,12 +1650,19 @@ export default function LoginForm() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="w-full font-['Instrument_Sans',_sans-serif] text-[15px] text-[#F4EFE0] bg-[rgba(244,239,224,0.04)] border-[1.5px] border-[rgba(244,239,224,0.16)] rounded-[13px] py-3.5 px-[46px] transition-all duration-150 placeholder:text-[rgba(244,239,224,0.35)] hover:border-[rgba(244,239,224,0.28)] focus:outline-none focus:border-[#A3C1AD] focus:bg-[rgba(244,239,224,0.06)] focus:ring-4 focus:ring-[rgba(63,122,105,0.22)]"
+                className="w-full font-['Instrument_Sans',sans-serif] text-[15px] text-[#F4EFE0] 
+                bg-[rgba(244,239,224,0.04)] border-[1.5px] border-[rgba(244,239,224,0.16)] 
+                rounded-[13px] py-3.5 px-11.5 transition-all duration-150 
+                placeholder:text-[rgba(244,239,224,0.35)] hover:border-[rgba(244,239,224,0.28)] 
+                focus:outline-none focus:border-[#A3C1AD] focus:bg-[rgba(244,239,224,0.06)] 
+                focus:ring-4 focus:ring-[rgba(63,122,105,0.22)]"
                 required
               />
 
               <button
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-[34px] h-[34px] border-0 bg-transparent text-[rgba(244,239,224,0.52)] hover:text-[#F4EFE0] hover:bg-[rgba(244,239,224,0.06)] cursor-pointer rounded-lg transition-all"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center 
+                w-8.5 h-8.5 border-0 bg-transparent text-[rgba(244,239,224,0.52)] hover:text-[#F4EFE0] 
+                hover:bg-[rgba(244,239,224,0.06)] cursor-pointer rounded-lg transition-all"
                 type="button"
                 onClick={togglePasswordVisibility}
                 aria-label={showPassword ? "Hide password" : "Show password"}
@@ -1660,7 +1676,7 @@ export default function LoginForm() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  className="w-[18px] h-[18px]"
+                  className="w-4.5 h-4.5"
                 >
                   {showPassword ? (
                     <>
@@ -1684,10 +1700,10 @@ export default function LoginForm() {
             type="submit"
             disabled={loading}
             className={`group mt-6 w-full flex items-center justify-center gap-2.5 
-font-['Instrument_Sans',_sans-serif] font-semibold text-[15.5px] text-[#0c0a07] bg-[#F4EFE0] 
-border-0 rounded-[13px] p-[15px] cursor-pointer transition-all duration-200 hover:brightness-[1.04] 
-hover:-translate-y-[1px] hover:shadow-[0_14px_34px_rgba(244,239,224,0.14)] focus-visible:outline-none 
-focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-[340ms]")}`}
+font-['Instrument_Sans',sans-serif] font-semibold text-[15.5px] text-[#0c0a07] bg-[#F4EFE0] 
+border-0 rounded-[13px] p-3.75 cursor-pointer transition-all duration-200 hover:brightness-[1.04] 
+hover:-translate-y-px hover:shadow-[0_14px_34px_rgba(244,239,224,0.14)] focus-visible:outline-none 
+focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-340")}`}
           >
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -1702,7 +1718,8 @@ focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-[340m
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  className="w-[18px] h-[18px] transition-transform duration-150 group-hover:translate-x-[3px] inline-block"
+                  className="w-4.5 h-4.5 transition-transform duration-150 group-hover:translate-x-0.75 
+                  inline-block"
                 >
                   <path d="M5 12h14" />
                   <path d="m12 5 7 7-7 7" />
@@ -1714,7 +1731,7 @@ focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-[340m
           <div className="text-center">
             <Link
               href="/forget-password"
-              className={`inline-block mt-5 font-['Spline_Sans_Mono',_monospace] text-[11px] tracking-[1.5px] uppercase text-[rgba(244,239,224,0.52)] no-underline transition-colors duration-150 hover:text-[#A3C1AD] ${getRiseClass("delay-[340ms]")}`}
+              className={`inline-block mt-5 font-['Spline_Sans_Mono',monospace] text-[11px] tracking-[1.5px] uppercase text-[rgba(244,239,224,0.52)] no-underline transition-colors duration-150 hover:text-[#A3C1AD] ${getRiseClass("delay-340")}`}
             >
               Forgot Password?
             </Link>
@@ -1722,7 +1739,7 @@ focus-visible:ring-4 focus-visible:ring-[#A3C1AD]/50 ${getRiseClass("delay-[340m
         </form>
 
         <p
-          className={`mt-10 font-['Spline_Sans_Mono',_monospace] text-[10px] tracking-[2.5px] uppercase text-[rgba(244,239,224,0.34)] ${getRiseClass("delay-[340ms]")}`}
+          className={`mt-10 font-['Spline_Sans_Mono',monospace] text-[10px] tracking-[2.5px] uppercase text-[rgba(244,239,224,0.34)] ${getRiseClass("delay-340")}`}
         >
           Regwell · Cambridge
         </p>

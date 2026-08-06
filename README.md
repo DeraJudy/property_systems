@@ -51,7 +51,7 @@ npm install canvas-confetti
 
 hello
 
-Chidera1234%
+Chidera1234% -> for testing
 
 Add this to the form: Employment letter, Fully Document Interview, Valid passport/Driving license, certificate of conduct.
 

@@ -1,4 +1,3 @@
-
 // "use client";
 
 // import React, { useState, useEffect } from "react";
@@ -160,6 +159,13 @@
 //     about_file_url: "",
 //     about_file_path: "",
     
+//     // Personal Advisor (PA) Details
+//     pa_name: "",
+//     pa_email: "",
+
+//     // Governing Body Field
+//     governing_body: "",
+
 //     // Form Inputs
 //     ni_number: "",
 //     dob: "",
@@ -502,6 +508,7 @@
 //                     <SelectValue placeholder="Select Status" />
 //                   </SelectTrigger>
 //                   <SelectContent>
+//                     <SelectItem></SelectItem>
 //                     <SelectItem value="Active">Active</SelectItem>
 //                     <SelectItem value="Inactive">Inactive</SelectItem>
 //                     <SelectItem value="Pending">Pending</SelectItem>
@@ -509,6 +516,48 @@
 //                 </Select>
 //               </div>
 //             </div>
+//           </div>
+
+//           {/* --- PERSONAL ADVISOR DETAILS --- */}
+//           <div className="space-y-2">
+//             <Label className="font-bold">Personal Advisor (PA) Name</Label>
+//             <Input
+//               placeholder="Enter PA full name"
+//               value={formData.pa_name}
+//               onChange={(e) => setFormData({ ...formData, pa_name: e.target.value })}
+//               className="border-2 focus:ring-black"
+//             />
+//           </div>
+
+//           <div className="space-y-2">
+//             <Label className="font-bold">Personal Advisor (PA) Email</Label>
+//             <Input
+//               type="email"
+//               placeholder="pa.name@example.com"
+//               value={formData.pa_email}
+//               onChange={(e) => setFormData({ ...formData, pa_email: e.target.value })}
+//               className="border-2 focus:ring-black"
+//             />
+//           </div>
+
+//           {/* --- GOVERNING BODY DROPDOWN --- */}
+//           <div className="space-y-2 md:col-span-2 border-b pb-6">
+//             <Label className="font-bold">Governing Body</Label>
+//             <Select 
+//               value={formData.governing_body} 
+//               onValueChange={(val) => handleSelectChange("governing_body", val)}
+//             >
+//               <SelectTrigger className="border-2 focus:ring-black bg-white w-full">
+//                 <SelectValue placeholder="Select Governing Body" />
+//               </SelectTrigger>
+//               <SelectContent> 
+//                 <SelectItem></SelectItem>
+//                 <SelectItem value="Unassigned">Unassigned</SelectItem>
+//                 <SelectItem value="GCH">GCH</SelectItem>
+//                 <SelectItem value="OFSTED">OFSTED</SelectItem>
+//                 <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+//               </SelectContent>
+//             </Select>
 //           </div>
 
 //           {/* --- SERVICE USER PERSONAL DETAILS --- */}
@@ -735,6 +784,15 @@
 //   );
 // }
 
+
+
+
+
+
+
+
+
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -767,35 +825,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ETHNIC_GROUPS, ETHNIC_ORIGINS_BY_GROUP } from "@/constants/ethnicityData";
 
 const supabase = createClient();
-
-const AFRICAN_COUNTRIES = [
-  "Nigeria",
-  "Ghana",
-  "Kenya",
-  "Ethiopia",
-  "South Africa",
-  "Uganda",
-  "Other African",
-];
-const ASIAN_COUNTRIES = [
-  "India",
-  "Pakistan",
-  "Bangladesh",
-  "China",
-  "Philippines",
-  "Vietnam",
-  "Other Asian",
-];
-const CARIBBEAN_COUNTRIES = [
-  "Jamaica",
-  "Trinidad and Tobago",
-  "Barbados",
-  "Grenada",
-  "St Lucia",
-  "Other Caribbean",
-];
 
 // Official UK Regex Patterns
 const UK_NI_REGEX = /^[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]\s*\d{2}\s*\d{2}\s*\d{2}\s*[A-D]$/i;
@@ -945,22 +977,8 @@ export default function ServiceUserIntakeForm() {
   };
 
   const getEthnicOrigins = () => {
-    switch (formData.ethnic_group) {
-      case "asian":
-      case "asian-british":
-        return ASIAN_COUNTRIES;
-      case "african":
-      case "black-british":
-        return AFRICAN_COUNTRIES;
-      case "caribbean":
-        return CARIBBEAN_COUNTRIES;
-      case "white":
-        return ["British", "Irish", "European", "Other White"];
-      case "mixed":
-        return ["Mixed White & Black", "Mixed White & Asian", "Other Mixed"];
-      default:
-        return [];
-    }
+    if (!formData.ethnic_group) return [];
+    return ETHNIC_ORIGINS_BY_GROUP[formData.ethnic_group] || [];
   };
 
   useEffect(() => {
@@ -1086,24 +1104,20 @@ export default function ServiceUserIntakeForm() {
   };
 
   const handleSave = async () => {
-    // 1. Mandatory field check
     if (!formData.service_user_name?.trim()) {
       return toast.error("You must enter a Service User Name before saving.");
     }
 
-    // 2. Validate UK National Insurance format if filled
     if (formData.ni_number && !UK_NI_REGEX.test(formData.ni_number.replace(/\s+/g, ""))) {
       return toast.error("Invalid UK National Insurance Number format (e.g., QQ 12 34 56 A)");
     }
 
-    // 3. Validate UK Phone number format if filled
     if (formData.contact_number && !UK_PHONE_REGEX.test(formData.contact_number.replace(/\s+/g, ""))) {
       return toast.error("Invalid UK Contact Number format. Must be an 11-digit UK number (e.g. 07123456789)");
     }
 
     setLoading(true);
     try {
-      // Clean empty strings to null for Supabase stability
       const cleanedFormData = Object.entries(formData).reduce((acc, [key, value]) => {
         acc[key] = value === "" ? null : value;
         return acc;
@@ -1245,7 +1259,6 @@ export default function ServiceUserIntakeForm() {
                     <SelectValue placeholder="Select Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem></SelectItem>
                     <SelectItem value="Active">Active</SelectItem>
                     <SelectItem value="Inactive">Inactive</SelectItem>
                     <SelectItem value="Pending">Pending</SelectItem>
@@ -1255,7 +1268,6 @@ export default function ServiceUserIntakeForm() {
             </div>
           </div>
 
-          {/* --- PERSONAL ADVISOR DETAILS --- */}
           <div className="space-y-2">
             <Label className="font-bold">Personal Advisor (PA) Name</Label>
             <Input
@@ -1277,7 +1289,6 @@ export default function ServiceUserIntakeForm() {
             />
           </div>
 
-          {/* --- GOVERNING BODY DROPDOWN --- */}
           <div className="space-y-2 md:col-span-2 border-b pb-6">
             <Label className="font-bold">Governing Body</Label>
             <Select 
@@ -1288,7 +1299,6 @@ export default function ServiceUserIntakeForm() {
                 <SelectValue placeholder="Select Governing Body" />
               </SelectTrigger>
               <SelectContent> 
-                <SelectItem></SelectItem>
                 <SelectItem value="Unassigned">Unassigned</SelectItem>
                 <SelectItem value="GCH">GCH</SelectItem>
                 <SelectItem value="OFSTED">OFSTED</SelectItem>
@@ -1297,7 +1307,6 @@ export default function ServiceUserIntakeForm() {
             </Select>
           </div>
 
-          {/* --- SERVICE USER PERSONAL DETAILS --- */}
           <div className="space-y-2">
             <Label className="font-bold">Date of Birth</Label>
             <Input
@@ -1331,7 +1340,7 @@ export default function ServiceUserIntakeForm() {
             <Input
               placeholder="e.g. QQ 12 34 56 A"
               value={formData.ni_number}
-              maxLength={13} // Max characters accounting for clean spacing formatting
+              maxLength={13}
               onChange={(e) => setFormData({ ...formData, ni_number: formatNiNumber(e.target.value) })}
               className="border-2 focus:ring-black uppercase"
             />
@@ -1372,13 +1381,11 @@ export default function ServiceUserIntakeForm() {
                 <SelectValue placeholder="Select group" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="asian">Asian</SelectItem>
-                <SelectItem value="asian-british">Asian British</SelectItem>
-                <SelectItem value="african">African</SelectItem>
-                <SelectItem value="black-british">Black British</SelectItem>
-                <SelectItem value="caribbean">Caribbean</SelectItem>
-                <SelectItem value="mixed">Mixed</SelectItem>
-                <SelectItem value="white">White</SelectItem>
+                {ETHNIC_GROUPS.map((group) => (
+                  <SelectItem key={group} value={group}>
+                    {group}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -1395,7 +1402,7 @@ export default function ServiceUserIntakeForm() {
               </SelectTrigger>
               <SelectContent>
                 {getEthnicOrigins().map((origin) => (
-                  <SelectItem key={origin} value={origin.toLowerCase()}>
+                  <SelectItem key={origin} value={origin}>
                     {origin}
                   </SelectItem>
                 ))}
@@ -1405,7 +1412,6 @@ export default function ServiceUserIntakeForm() {
         </CardContent>
       </Card>
 
-      {/* --- NEXT OF KIN CARD SECTION --- */}
       <Card className="bg-[#fbf8f2] border-[#e1dbd2] shadow-sm mb-6">
         <CardHeader className="border-b border-[#e1dbd2]">
           <CardTitle className="text-black text-lg flex items-center gap-2">

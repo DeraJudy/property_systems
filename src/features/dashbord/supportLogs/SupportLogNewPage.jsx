@@ -2,7 +2,7 @@
 
 // import { useState, useEffect } from "react";
 // import { useParams, useRouter } from "next/navigation";
-// import { createClient } from "@/lib/superbase/clientUtils"; 
+// import { createClient } from "@/lib/superbase/clientUtils";
 // import { Card } from "@/components/ui/card";
 // import { Button } from "@/components/ui/button";
 // import { Input } from "@/components/ui/input";
@@ -30,19 +30,19 @@
 // };
 
 // const SupportLogNewPage = () => {
-//   // const { id } = useParams(); 
+//   // const { id } = useParams();
 //   const router = useRouter();
 //   const supabase = createClient();
 
 //   const [loading, setLoading] = useState(false);
 //   const [fetchingUser, setFetchingUser] = useState(true);
 //   const [showFollowUpDate, setShowFollowUpDate] = useState(false);
-//   const [serviceUserName, setServiceUserName] = useState(""); 
+//   const [serviceUserName, setServiceUserName] = useState("");
 //   const [selectedFile, setSelectedFile] = useState(null);
 
 //   const params = useParams();
 // const id = params?.id;
-  
+
 //   const [formData, setFormData] = useState({
 //     session_type: "",
 //     session_mode: "",
@@ -51,8 +51,8 @@
 //     duration: "",
 //     notes: "",
 //     follow_up_date: "",
-//     support_worker_name: "", 
-//     support_worker_id: "",   
+//     support_worker_name: "",
+//     support_worker_id: "",
 //   });
 
 //   const formatName = (name) => {
@@ -70,7 +70,7 @@
 //     const getInitialData = async () => {
 //       try {
 //         const { data: { user }, error: authError } = await supabase.auth.getUser();
-        
+
 //         if (authError || !user) {
 //           toast.error("Session expired. Please login again.");
 //           return;
@@ -122,7 +122,7 @@
 //       const fileExtension = file.name.split('.').pop().toLowerCase();
 //       if (!['pdf', 'doc', 'docx'].includes(fileExtension)) {
 //         toast.error("Only PDF, DOC, and DOCX files are allowed");
-//         e.target.value = null; 
+//         e.target.value = null;
 //         return;
 //       }
 //       setSelectedFile(file);
@@ -145,7 +145,7 @@
 //         const filePath = `${id}/${fileName}`;
 
 //         const { error: uploadError } = await supabase.storage
-//           .from("support_documents") 
+//           .from("support_documents")
 //           .upload(filePath, selectedFile);
 
 //         if (uploadError) throw uploadError;
@@ -153,7 +153,7 @@
 //         const { data: publicUrlData } = supabase.storage
 //           .from("support_documents")
 //           .getPublicUrl(filePath);
-        
+
 //         attachmentUrl = publicUrlData.publicUrl;
 //       }
 
@@ -172,7 +172,7 @@
 //           staff_id: formData.support_worker_id,
 //           follow_up_required: showFollowUpDate,
 //           follow_up_date: showFollowUpDate ? formData.follow_up_date : null,
-//           attachment_url: attachmentUrl, 
+//           attachment_url: attachmentUrl,
 //         },
 //       ]);
 
@@ -262,11 +262,11 @@
 
 //             <div>
 //               <Label>Session Time</Label>
-//               <Input 
-//                 className="mt-1" 
-//                 type="time" 
-//                 value={formData.session_time} 
-//                 onChange={(e) => setFormData({...formData, session_time: e.target.value})} 
+//               <Input
+//                 className="mt-1"
+//                 type="time"
+//                 value={formData.session_time}
+//                 onChange={(e) => setFormData({...formData, session_time: e.target.value})}
 //               />
 //             </div>
 
@@ -291,7 +291,7 @@
 
 //             <AnimatePresence>
 //               {showFollowUpDate && (
-//                 <motion.div 
+//                 <motion.div
 //                   initial={{ opacity: 0, height: 0 }}
 //                   animate={{ opacity: 1, height: "auto" }}
 //                   exit={{ opacity: 0, height: 0 }}
@@ -299,10 +299,10 @@
 //                 >
 //                   <div className="pt-2">
 //                     <Label className="text-amber-600 font-semibold">Follow-up Date</Label>
-//                     <Input 
-//                       className="mt-1 border-amber-200 focus:ring-amber-500" 
-//                       type="date" 
-//                       onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})} 
+//                     <Input
+//                       className="mt-1 border-amber-200 focus:ring-amber-500"
+//                       type="date"
+//                       onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})}
 //                     />
 //                   </div>
 //                 </motion.div>
@@ -341,8 +341,6 @@
 
 // export default SupportLogNewPage;
 
-
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -350,8 +348,13 @@ import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase"; // Adjust path to your supabase client
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { 
-  ArrowLeft, FileText, UserCircle, User, Paperclip, Loader2 
+import {
+  ArrowLeft,
+  FileText,
+  UserCircle,
+  User,
+  Paperclip,
+  Loader2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -378,7 +381,7 @@ const item = {
   show: { opacity: 1, y: 0 },
 };
 
-const  SupportLogNewPage = () => {
+const SupportLogNewPage = () => {
   const router = useRouter();
   const { id } = useParams(); // Assuming the Service User ID comes from the URL
 
@@ -428,14 +431,17 @@ const  SupportLogNewPage = () => {
   const getInitialData = async () => {
     try {
       // 1. Get Logged in Worker Info
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
       if (authError || !user) {
         toast.error("Session expired. Please login again.");
         return;
       }
 
-      const rawName = user.user_metadata?.full_name || user.email.split('@')[0];
-      
+      const rawName = user.user_metadata?.full_name || user.email.split("@")[0];
+
       // 2. Get Service User Details from service_user_intake (as per your image)
       const { data: serviceUser, error: sError } = await supabase
         .from("service_user_intake")
@@ -447,11 +453,11 @@ const  SupportLogNewPage = () => {
 
       if (serviceUser) {
         setServiceUserName(serviceUser.service_user_name);
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
           service_user_name: serviceUser.service_user_name,
           support_worker_name: rawName,
-          support_worker_id: user.id
+          support_worker_id: user.id,
         }));
       }
     } catch (err) {
@@ -465,8 +471,8 @@ const  SupportLogNewPage = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const fileExt = file.name.split('.').pop();
-      const allowed = ['pdf', 'doc', 'docx'];
+      const fileExt = file.name.split(".").pop();
+      const allowed = ["pdf", "doc", "docx"];
       if (!allowed.includes(fileExt.toLowerCase())) {
         toast.error("Invalid file type. Please upload PDF or Word docs.");
         return;
@@ -480,7 +486,9 @@ const  SupportLogNewPage = () => {
     for (let i = 15; i <= 240; i += 15) {
       const hrs = Math.floor(i / 60);
       const mins = i % 60;
-      times.push(`${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`);
+      times.push(
+        `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}`,
+      );
     }
     return times;
   };
@@ -504,19 +512,23 @@ const  SupportLogNewPage = () => {
         if (uploadError) throw uploadError;
 
         uploadedFilePath = filePath;
-        const { data: urlData } = supabase.storage.from("support_documents").getPublicUrl(filePath);
+        const { data: urlData } = supabase.storage
+          .from("support_documents")
+          .getPublicUrl(filePath);
         publicUrl = urlData.publicUrl;
       }
 
       // 2. Save to support_logs table
       const { error: insertError } = await supabase
         .from("support_logs")
-        .insert([{
-          ...formData,
-          file_path: uploadedFilePath, // Storing this makes deletion easy!
-          file_url: publicUrl,
-          created_at: new Date()
-        }]);
+        .insert([
+          {
+            ...formData,
+            file_path: uploadedFilePath, // Storing this makes deletion easy!
+            file_url: publicUrl,
+            created_at: new Date(),
+          },
+        ]);
 
       if (insertError) throw insertError;
 
@@ -531,7 +543,12 @@ const  SupportLogNewPage = () => {
   };
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 max-w-3xl p-4 mx-auto">
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="space-y-6 max-w-3xl p-4 mx-auto"
+    >
       <motion.div variants={item} className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4" />
@@ -540,8 +557,12 @@ const  SupportLogNewPage = () => {
           <FileText className="h-5 w-5 text-accent-foreground" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">New Support Log</h1>
-          <p className="text-sm text-muted-foreground">Record a support session</p>
+          <h1 className="text-2xl font-bold text-foreground">
+            New Support Log
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Record a support session
+          </p>
         </div>
       </motion.div>
 
@@ -551,7 +572,8 @@ const  SupportLogNewPage = () => {
             <div>
               <Label>Service User</Label>
               <div className="mt-1 flex items-center gap-2 px-3 py-2 bg-muted rounded-md border border-input text-sm font-semibold text-black">
-                <UserCircle className="w-4 h-4" /> {fetchingUser ? "Loading..." : serviceUserName}
+                <UserCircle className="w-4 h-4" />{" "}
+                {fetchingUser ? "Loading..." : serviceUserName}
               </div>
             </div>
 
@@ -564,7 +586,11 @@ const  SupportLogNewPage = () => {
 
             <div>
               <Label>Support Worker</Label>
-              <Select onValueChange={(val) => setFormData({...formData, support_worker_name: val})}>
+              <Select
+                onValueChange={(val) =>
+                  setFormData({ ...formData, support_worker_name: val })
+                }
+              >
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="Select worker" />
                 </SelectTrigger>
@@ -578,25 +604,38 @@ const  SupportLogNewPage = () => {
               </Select>
             </div>
 
-
             <div>
               <Label>Session Type</Label>
-              <Select onValueChange={(val) => setFormData({...formData, session_type: val})}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select type" /></SelectTrigger>
+              <Select
+                onValueChange={(val) =>
+                  setFormData({ ...formData, session_type: val })
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="appointment">Appointment</SelectItem>
                   <SelectItem value="1to1">1:1 Session</SelectItem>
                   <SelectItem value="welfare">Welfare Check</SelectItem>
                   <SelectItem value="support">Support</SelectItem>
                   <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="room-check">Room Check</SelectItem>
+                  <SelectItem value="hb">HB</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div>
               <Label>Mode of Support</Label>
-              <Select onValueChange={(val) => setFormData({...formData, session_mode: val})}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select mode" /></SelectTrigger>
+              <Select
+                onValueChange={(val) =>
+                  setFormData({ ...formData, session_mode: val })
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select mode" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="in-person">In-Person</SelectItem>
                   <SelectItem value="phone">By Phone</SelectItem>
@@ -609,11 +648,13 @@ const  SupportLogNewPage = () => {
 
             <div>
               <Label>Session Date</Label>
-              <Input 
-                className="mt-1" 
-                type="date" 
-                value={formData.session_date} 
-                onChange={(e) => setFormData({...formData, session_date: e.target.value})} 
+              <Input
+                className="mt-1"
+                type="date"
+                value={formData.session_date}
+                onChange={(e) =>
+                  setFormData({ ...formData, session_date: e.target.value })
+                }
               />
             </div>
 
@@ -628,11 +669,19 @@ const  SupportLogNewPage = () => {
 
             <div>
               <Label>Duration (HH:MM)</Label>
-              <Select onValueChange={(val) => setFormData({...formData, duration: val})}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select duration" /></SelectTrigger>
+              <Select
+                onValueChange={(val) =>
+                  setFormData({ ...formData, duration: val })
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select duration" />
+                </SelectTrigger>
                 <SelectContent>
                   {generateDurations().map((time) => (
-                    <SelectItem key={time} value={time}>{time}</SelectItem>
+                    <SelectItem key={time} value={time}>
+                      {time}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -640,25 +689,40 @@ const  SupportLogNewPage = () => {
 
             <div className="flex flex-col justify-end pb-1">
               <div className="flex items-center gap-2">
-                <Checkbox id="followup" onCheckedChange={(checked) => setShowFollowUpDate(checked)} />
-                <Label htmlFor="followup" className="text-sm cursor-pointer font-medium">Follow-up required</Label>
+                <Checkbox
+                  id="followup"
+                  onCheckedChange={(checked) => setShowFollowUpDate(checked)}
+                />
+                <Label
+                  htmlFor="followup"
+                  className="text-sm cursor-pointer font-medium"
+                >
+                  Follow-up required
+                </Label>
               </div>
             </div>
 
             <AnimatePresence>
               {showFollowUpDate && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   className="sm:col-span-2"
                 >
                   <div className="pt-2">
-                    <Label className="text-foreground font-medium">Follow-up date</Label>
+                    <Label className="text-foreground font-medium">
+                      Follow-up date
+                    </Label>
                     <Input
                       className="mt-1 border-border focus:ring-ring"
                       type="date"
-                      onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          follow_up_date: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </motion.div>
@@ -668,26 +732,28 @@ const  SupportLogNewPage = () => {
 
           <div>
             <Label>Session Notes</Label>
-            <Textarea 
-              className="mt-1" 
-              rows={5} 
-              placeholder="Record session details..." 
-              onChange={(e) => setFormData({...formData, notes: e.target.value})} 
+            <Textarea
+              className="mt-1"
+              rows={5}
+              placeholder="Record session details..."
+              onChange={(e) =>
+                setFormData({ ...formData, notes: e.target.value })
+              }
             />
           </div>
 
           <div>
             <Label>Attachments (PDF, DOC, DOCX only)</Label>
             <div className="mt-1 relative">
-              <input 
-                type="file" 
-                accept=".pdf,.doc,.docx" 
-                onChange={handleFileChange} 
-                className="hidden" 
-                id="file-upload" 
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                className="hidden"
+                id="file-upload"
               />
-              <label 
-                htmlFor="file-upload" 
+              <label
+                htmlFor="file-upload"
                 className="flex items-center gap-2 rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground cursor-pointer hover:bg-accent/30 transition-colors"
               >
                 <Paperclip className="h-4 w-4" />
@@ -697,15 +763,17 @@ const  SupportLogNewPage = () => {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button 
-              onClick={handleSave} 
-              disabled={loading} 
+            <Button
+              onClick={handleSave}
+              disabled={loading}
               className="bg-black hover:bg-[#1f6b4a] text-white"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Save Log
             </Button>
-            <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
+            <Button variant="outline" onClick={() => router.back()}>
+              Cancel
+            </Button>
           </div>
         </Card>
       </motion.div>

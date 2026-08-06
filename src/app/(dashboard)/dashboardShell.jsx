@@ -217,6 +217,11 @@ const navSections = [
       // { title: "Features", url:"/features", icon: ClipboardCheck},
       { title: "Risk Assessment", url: "/risk-assessment", icon: ShieldAlert },
       { title: "YP Central", url: "/yp-central", icon: ClipboardCheck },
+      {
+        title: "Expenses",
+        url: "/expenses",
+        icon: ClipboardCheck,
+      },
     ],
   },
 ];
