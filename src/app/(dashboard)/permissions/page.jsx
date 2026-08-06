@@ -424,11 +424,6 @@ const pages = [
   { id: "/links", label: "Shared Links", category: "Documents" },
   { id: "/compliance", label: "Compliance", category: "Documents" },
   { id: "/risk-assessment", label: "Risk Assessment", category: "Documents" },
-  {
-    id: "/expenses",
-    label: "Expenses",
-    category: "Documents",
-  },
 
   { id: "/ceoTab", label: "CEO Inbox", category: "Executive" },
   { id: "/compliance-audit", label: "Compliance Audit", category: "Executive" },
