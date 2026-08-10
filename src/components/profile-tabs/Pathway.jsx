@@ -159,11 +159,11 @@ export default function JaydonsPathway() {
     <div className="bg-[#EFE9DC] mt-30 text-[#15130F] min-h-screen font-sans antialiased">
       {/* Sticky Top Bar */}
       <div className="sticky top-0 z-20 bg-[#15130F] text-[#EFE9DC]">
-        <div className="max-w-[660px] mx-auto px-[22px] py-[11px] flex items-center gap-[14px]">
+        <div className="max-w-165 mx-auto px-5.5 py-2.75 flex items-center gap-3.5">
           <span className="font-semibold text-[14.5px] whitespace-nowrap">
             Jaydon's pathway
           </span>
-          <div className="flex-1 h-[5px] bg-[#EFE9DC]/22 rounded-full overflow-hidden min-w-[60px]">
+          <div className="flex-1 h-1.25 bg-[#EFE9DC]/22 rounded-full overflow-hidden min-w-15">
             <div className="h-full bg-[#EFE9DC] rounded-full w-[56%]" />
           </div>
           <span className="text-[13px] text-[#EFE9DC]/70 tabular-nums whitespace-nowrap">
@@ -172,16 +172,16 @@ export default function JaydonsPathway() {
         </div>
       </div>
 
-      <div className="max-w-[660px] mx-auto px-4 sm:px-[22px] pt-[24px] pb-[110px]">
+      <div className="max-w-165 mx-auto px-4 sm:px-5.5 pt-6 pb-27.5">
         {/* Hero Section */}
-        <div className="bg-[#15130F] text-[#EFE9DC] rounded-[16px] p-5 sm:p-[26px]">
+        <div className="bg-[#15130F] text-[#EFE9DC] rounded-2xl p-5 sm:p-6.5">
           <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight">
             Jaydon's pathway
           </h1>
-          <div className="text-[#EFE9DC]/60 text-[13.5px] mt-[7px]">
+          <div className="text-[#EFE9DC]/60 text-[13.5px] mt-1.75">
             Eastfield House, Peterborough · Key worker Sam Ademola
           </div>
-          <div className="flex items-baseline gap-[9px] my-5 sm:my-[22px]">
+          <div className="flex items-baseline gap-2.25 my-5 sm:my-5.5">
             <span className="text-3xl sm:text-[40px] font-bold leading-none">
               19<span className="text-[21px] text-[#EFE9DC]/45 font-semibold">/34</span>
             </span>
@@ -191,14 +191,14 @@ export default function JaydonsPathway() {
           </div>
 
           {/* Progress Segments */}
-          <div className="flex gap-[4px]">
+          <div className="flex gap-1">
             {initialAreas.map((a, i) => {
               const pct = (getDoneCount(a.s) / a.s.length) * 100;
               return (
                 <div
                   key={i}
                   title={a.n}
-                  className="flex-1 h-[9px] rounded-[3px] bg-[#EFE9DC]/18 overflow-hidden"
+                  className="flex-1 h-2.25 rounded-[3px] bg-[#EFE9DC]/18 overflow-hidden"
                 >
                   <div
                     className="h-full rounded-[3px] bg-[#EFE9DC]"
@@ -208,14 +208,14 @@ export default function JaydonsPathway() {
               );
             })}
           </div>
-          <div className="flex justify-between mt-[10px] text-[11.5px] text-[#EFE9DC]/50">
+          <div className="flex justify-between mt-2.5 text-[11.5px] text-[#EFE9DC]/50">
             <span>Moved in · Mar 2026</span>
             <span>Move-on review · Oct 2026</span>
           </div>
         </div>
 
         {/* Next Up Section */}
-        <div className="mt-[16px] bg-[#FAF6EC] border border-[#DCD3C0] rounded-[16px] p-5 sm:p-[19px_22px] shadow-[0_1px_2px_rgba(21,19,15,.05),0_10px_26px_rgba(21,19,15,.05)]">
+        <div className="mt-4 bg-[#FAF6EC] border border-[#DCD3C0] rounded-2xl p-5 sm:p-[19px_22px] shadow-[0_1px_2px_rgba(21,19,15,.05),0_10px_26px_rgba(21,19,15,.05)]">
           <h2 className="text-[11px] uppercase tracking-[.11em] text-[#948C7B] font-semibold">
             Next up
           </h2>
@@ -224,16 +224,16 @@ export default function JaydonsPathway() {
               <button
                 key={idx}
                 onClick={() => scrollToAreaAndOpen(todo.ai)}
-                className="flex gap-[12px] items-center py-[13px] border-b border-[#E7E0D0] last:border-b-0 w-full text-left hover:opacity-80 transition-opacity"
+                className="flex gap-3 items-center py-3.25 border-b border-[#E7E0D0] last:border-b-0 w-full text-left hover:opacity-80 transition-opacity"
               >
                 <div
-                  className={`w-[28px] h-[28px] rounded-[9px] flex items-center justify-center flex-shrink-0 ${todo.bg}`}
+                  className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${todo.bg}`}
                 >
                   {todo.icon}
                 </div>
                 <div className="flex-1 text-[14px] font-medium leading-[1.35]">
                   {todo.t}
-                  <small className="block font-normal text-[#948C7B] text-[12px] mt-[1px]">
+                  <small className="block font-normal text-[#948C7B] text-[12px] mt-px">
                     {todo.sub}
                   </small>
                 </div>
@@ -246,12 +246,12 @@ export default function JaydonsPathway() {
         </div>
 
         {/* Timeline */}
-        <div className="mt-[32px] relative">
+        <div className="mt-8 relative">
           {/* Moved In Flag */}
-          <div className="relative pl-[52px] sm:pl-[64px] pb-[8px]">
-            <div className="absolute left-[24px] sm:left-[30px] top-0 bottom-0 w-[3px] -translate-x-1/2 bg-[#15130F]" />
-            <span className="absolute left-[24px] sm:left-[30px] top-[5px] -translate-x-1/2 w-[13px] h-[13px] rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC] z-10" />
-            <div className="text-[11px] uppercase tracking-[.1em] text-[#948C7B] font-semibold">
+          <div className="relative pl-13 sm:pl-16 pb-2">
+            <div className="absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 bg-[#15130F]" />
+            <span className="absolute left-6 sm:left-7.5 top-1.25 -translate-x-1/2 w-3.25 h-3.25 rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC] z-10" />
+            <div className="text-[11px] uppercase tracking-widest text-[#948C7B] font-semibold">
               Moved in · March 2026
             </div>
           </div>
@@ -273,10 +273,12 @@ export default function JaydonsPathway() {
               <React.Fragment key={i}>
                 {/* "Jaydon is here" Marker */}
                 {a.here && (
-                  <div className="relative pl-[52px] sm:pl-[64px] pt-[16px] pb-[6px]">
-                    <div className="absolute left-[24px] sm:left-[30px] top-0 bottom-0 w-[3px] -translate-x-1/2 bg-[#15130F]" />
-                    <span className="absolute left-[24px] sm:left-[30px] top-[22px] -translate-x-1/2 w-[13px] h-[13px] rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC,0_0_0_7px_#15130F] z-10" />
-                    <span className="inline-block bg-[#15130F] text-[#EFE9DC] text-[12.5px] font-semibold px-[14px] py-[5px] rounded-full">
+                  <div className="relative pl-13 sm:pl-16 pt-4 pb-1.5">
+                    <div className="absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 bg-[#15130F]" />
+                    <span className="absolute left-6 sm:left-7.5 top-5.5 -translate-x-1/2 w-3.25 h-3.25 
+                    rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC,0_0_0_7px_#15130F] z-10" />
+                    <span className="inline-block bg-[#15130F] text-[#EFE9DC] text-[12.5px] font-semibold 
+                    px-3.5 py-1.25 rounded-full">
                       Jaydon is here
                     </span>
                   </div>
@@ -284,17 +286,17 @@ export default function JaydonsPathway() {
 
                 <div
                   id={`area-${i}`}
-                  className="relative pl-[52px] sm:pl-[64px] pb-[12px]"
+                  className="relative pl-13 sm:pl-16 pb-3"
                 >
                   {/* Timeline Bar Segment */}
                   <div
-                    className={`absolute left-[24px] sm:left-[30px] top-0 bottom-0 w-[3px] -translate-x-1/2 ${
+                    className={`absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 ${
                       currentPast ? "bg-[#15130F]" : "bg-[#DCD3C0]"
                     }`}
                   />
 
                   {/* Circle SVG Node */}
-                  <div className="absolute left-[24px] sm:left-[30px] top-[20px] -translate-x-1/2 w-[44px] h-[44px] z-10">
+                  <div className="absolute left-6 sm:left-7.5 top-5 -translate-x-1/2 w-11 h-11 z-10">
                     <svg width="44" height="44" viewBox="0 0 44 44">
                       <circle
                         cx="22"
@@ -324,7 +326,7 @@ export default function JaydonsPathway() {
 
                   {/* Card Container */}
                   <Card
-                    className={`mt-[14px] rounded-[14px] overflow-hidden bg-[#FAF6EC] border-[#DCD3C0] ${
+                    className={`mt-3.5 rounded-[14px] overflow-hidden bg-[#FAF6EC] border-[#DCD3C0] ${
                       isOpen && a.here
                         ? "border-2 border-[#15130F] shadow-[0_1px_2px_rgba(21,19,15,.05),0_10px_26px_rgba(21,19,15,.05)]"
                         : ""
@@ -332,18 +334,20 @@ export default function JaydonsPathway() {
                   >
                     <button
                       onClick={() => toggleCard(i)}
-                      className="flex items-center gap-[11px] w-full p-[15px_17px] hover:bg-[#F5F0E3] transition-colors text-left"
+                      className="flex items-center gap-2.75 w-full p-[15px_17px] hover:bg-[#F5F0E3] 
+                      transition-colors text-left"
                     >
-                      <span className="font-semibold text-[17px] leading-[1.25] flex-1">
+                      <span className="font-semibold text-[17px] leading-tight flex-1">
                         {a.n}
                       </span>
                       {a.here && (
-                        <span className="bg-[#15130F] text-[#EFE9DC] text-[10.5px] font-bold tracking-[.06em] uppercase px-[8px] py-[3px] rounded-[5px]">
+                        <span className="bg-[#15130F] text-[#EFE9DC] text-[10.5px] font-bold 
+                        tracking-[.06em] uppercase px-2 py-0.75 rounded-[5px]">
                           Now
                         </span>
                       )}
                       <span
-                        className={`text-[12px] font-semibold px-[10px] py-[3px] rounded-full whitespace-nowrap ${
+                        className={`text-[12px] font-semibold px-2.5 py-0.75 rounded-full whitespace-nowrap ${
                           a.rag === "R"
                             ? "bg-[#F2E2DE] text-[#96332A]"
                             : a.rag === "A"
@@ -354,7 +358,7 @@ export default function JaydonsPathway() {
                         {word[a.rag]}
                       </span>
                       <ChevronRight
-                        className={`w-4 h-4 text-[#948C7B] transition-transform duration-200 flex-shrink-0 ${
+                        className={`w-4 h-4 text-[#948C7B] transition-transform duration-200 shrink-0 ${
                           isOpen ? "rotate-90" : ""
                         }`}
                       />
@@ -362,8 +366,8 @@ export default function JaydonsPathway() {
 
                     {/* Card Content Body */}
                     {isOpen && (
-                      <CardContent className="px-[17px] pb-[6px] pt-0">
-                        <div className="text-[13.5px] text-[#6B6353] pb-[12px] border-b border-[#E7E0D0]">
+                      <CardContent className="px-4.25 pb-1.5 pt-0">
+                        <div className="text-[13.5px] text-[#6B6353] pb-3 border-b border-[#E7E0D0]">
                           {a.txt}
                         </div>
                         <div>
@@ -387,12 +391,12 @@ export default function JaydonsPathway() {
                             return (
                               <div
                                 key={idx}
-                                className="flex items-center gap-[11px] py-[11px] border-b border-[#E7E0D0] last:border-b-0"
+                                className="flex items-center gap-2.75 py-2.75 border-b border-[#E7E0D0] last:border-b-0"
                               >
                                 <span
-                                  className={`w-[18px] h-[18px] rounded-full flex-shrink-0 flex items-center justify-center text-[9px] font-bold ${dotStyle}`}
+                                  className={`w-4.5 h-4.5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-bold ${dotStyle}`}
                                 >
-                                  {st === "done" && <Check className="w-3 h-3 stroke-[3]" />}
+                                  {st === "done" && <Check className="w-3 h-3 stroke-3" />}
                                   {st === "late" && "!"}
                                 </span>
                                 <span className={`flex-1 text-[14px] leading-[1.35] ${textColor}`}>
@@ -414,27 +418,28 @@ export default function JaydonsPathway() {
           })}
 
           {/* End Flag */}
-          <div className="relative pl-[52px] sm:pl-[64px] pt-[22px]">
-            <span className="absolute left-[24px] sm:left-[30px] top-[22px] -translate-x-1/2 w-[13px] h-[13px] rounded-full bg-[#EFE9DC] shadow-[0_0_0_3px_#DCD3C0,0_0_0_7px_#EFE9DC] z-10" />
-            <div className="text-[11px] uppercase tracking-[.1em] text-[#6B6353] font-semibold">
+          <div className="relative pl-13 sm:pl-16 pt-5.5">
+            <span className="absolute left-6 sm:left-7.5 top-5.5 -translate-x-1/2 w-3.25 h-3.25 
+            rounded-full bg-[#EFE9DC] shadow-[0_0_0_3px_#DCD3C0,0_0_0_7px_#EFE9DC] z-10" />
+            <div className="text-[11px] uppercase tracking-widest text-[#6B6353] font-semibold">
               Ready to move on
             </div>
           </div>
         </div>
 
         {/* Legend */}
-        <div className="flex gap-[16px] flex-wrap mt-[30px] sm:pl-[64px] text-[12px] text-[#948C7B]">
-          <span className="flex items-center gap-[7px]">
-            <i className="w-[9px] h-[9px] rounded-full bg-[#15130F]" /> Done
+        <div className="flex gap-4 flex-wrap mt-7.5 sm:pl-16 text-[12px] text-[#948C7B]">
+          <span className="flex items-center gap-1.75">
+            <i className="w-2.25 h-2.25 rounded-full bg-[#15130F]" /> Done
           </span>
-          <span className="flex items-center gap-[7px]">
-            <i className="w-[9px] h-[9px] rounded-full bg-[#A97B15]" /> Needs signing
+          <span className="flex items-center gap-1.75">
+            <i className="w-2.25 h-2.25 rounded-full bg-[#A97B15]" /> Needs signing
           </span>
-          <span className="flex items-center gap-[7px]">
-            <i className="w-[9px] h-[9px] rounded-full shadow-[inset_0_0_0_2px_#96332A]" /> Overdue
+          <span className="flex items-center gap-1.75">
+            <i className="w-2.25 h-2.25 rounded-full shadow-[inset_0_0_0_2px_#96332A]" /> Overdue
           </span>
-          <span className="flex items-center gap-[7px]">
-            <i className="w-[9px] h-[9px] rounded-full shadow-[inset_0_0_0_2px_#DCD3C0]" /> To come
+          <span className="flex items-center gap-1.75">
+            <i className="w-2.25 h-2.25 rounded-full shadow-[inset_0_0_0_2px_#DCD3C0]" /> To come
           </span>
         </div>
       </div>
