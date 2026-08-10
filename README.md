@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 $ npm install framer-motion
 $ npx shadcn@latest add button
 npm install tailwindcss-animate
-$ npx shadcn@latest init
+$ npx shadcn@latest init --> For Shadn
 
  npm install sonner
 $ npm install lucide-react
