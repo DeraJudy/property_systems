@@ -3210,6 +3210,7 @@ import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 import YPGuideTab from "@/components/profile-tabs/ypguide";
+import PathwayTab from "@/components/profile-tabs/Pathway"
 
 const supabase = createClient();
 
@@ -5039,6 +5040,12 @@ export default function ViewServiceUserProfile() {
                 Key Working Session
               </TabsTrigger>
               <TabsTrigger
+                value="pathway"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Pathway
+              </TabsTrigger>
+              <TabsTrigger
                 value="ypguide"
                 className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
               >
@@ -5169,6 +5176,9 @@ export default function ViewServiceUserProfile() {
               setIsDeleteAllModalOpen={setIsDeleteAllModalOpen}
               openDocument={openDocument}
             />
+          </TabsContent>
+          <TabsContent value="pathway">
+            <PathwayTab />
           </TabsContent>
           <TabsContent value="ypguide">
             <YPGuideTab
