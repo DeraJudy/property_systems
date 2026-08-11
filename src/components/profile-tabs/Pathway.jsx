@@ -92,6 +92,7 @@ export default function YusufPathway() {
 
         <div className="mt-11 mb-15 px-20 py-10 bg-sidebar">
             <div className="flex justify-between items-baseline mb-3">
+                
               <div className="font-serif text-[1.5rem] text-[#F4EFE0] print:text-[#141414]">
                 {doneCount}{" "}
                 <span className="text-[#F4EFE0]/42 text-[1rem]">
