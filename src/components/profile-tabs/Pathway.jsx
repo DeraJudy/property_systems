@@ -1,448 +1,217 @@
 "use client";
 
 import React, { useState } from "react";
+import { Check, Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Clock, AlertCircle, ChevronRight, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const initialAreas = [
+const initialTasks = [
+  { id: 1, txt: "UKVI account accessed · eVisa checked", done: true },
+  { id: 2, txt: "Share codes explained (work & rent)", done: true },
+  { id: 3, txt: "National Insurance number confirmed", done: true },
+  { id: 4, txt: "Status letter explained with interpreter", done: true },
+  { id: 5, txt: "Bank account opened", done: true },
+  { id: 6, txt: "Universal Credit claim made with PA", done: true },
+  { id: 7, txt: "Asylum support end date confirmed — no gap", done: true },
   {
-    n: "Settling in",
-    rag: "G",
-    txt: "Settled in quickly and meets Sam every week without being chased.",
-    s: [
-      ["Welcome and house agreement", "done", "4 Mar"],
-      ["Meet your key worker", "done", "6 Mar"],
-      ["Your rights", "done", "13 Mar"],
-      ["Agreeing your plan", "done", "20 Mar"],
-    ],
+    id: 8,
+    txt: "File Home Office documents & store copies",
+    done: false,
+    tag: "Overdue · 04 Aug",
+    late: true,
+  },
+  { id: 9, txt: "College informed · fee status reviewed", done: true },
+  { id: 10, txt: "CV updated · right to work in place", done: true },
+  { id: 11, txt: "Solicitor confirmed case closure", done: true },
+  {
+    id: 12,
+    txt: "Family reunion referral — discuss & action",
+    done: false,
+    tag: "Overdue · 08 Aug",
+    late: true,
   },
   {
-    n: "Cooking",
-    rag: "G",
-    txt: "Cooks four meals confidently, shops to a list and batch-freezes.",
-    s: [
-      ["Kitchen safety", "done", "15 Apr"],
-      ["Shopping on a budget", "done", "29 Apr"],
-      ["Three simple meals", "done", "20 May"],
-      ["Batch cooking", "done", "17 Jun"],
-    ],
+    id: 13,
+    txt: "Discuss travel document & home-country risk",
+    done: false,
+    tag: "Due 15 Aug",
   },
   {
-    n: "Health",
-    rag: "A",
-    txt: "Registered with a GP and dentist. Still needs reminders before appointments.",
-    s: [
-      ["Registering with a GP", "done", "2 Apr"],
-      ["Booking appointments", "done", "16 Apr"],
-      ["Dentist and optician", "done", "7 May"],
-      ["Looking after your mental health", "done", "4 Jun"],
-      ["Sexual health and consent", "none", "to come"],
-    ],
+    id: 14,
+    txt: "Explore part-time work or apprenticeship",
+    done: false,
+    tag: "Due 29 Aug",
   },
   {
-    n: "Getting around",
-    rag: "A",
-    here: true,
-    defaultOpen: true,
-    txt: "Travels around Peterborough on his own in the daytime. Evenings are the gap.",
-    s: [
-      ["Planning a route", "done", "12 May"],
-      ["Buying a ticket", "done", "19 May"],
-      ["Journey to college", "wait", "needs signing"],
-      ["Journey on your own", "none", "11 Aug"],
-      ["Missing the last bus", "late", "overdue"],
-      ["Travelling at night", "none", "to come"],
-    ],
+    id: 15,
+    txt: "Set settlement (ILR) reminder for 2031",
+    done: false,
+    tag: "Due 31 Aug",
+  },
+  { id: 16, txt: "Pathway plan updated with PA", done: true },
+  {
+    id: 17,
+    txt: "Review housing move-on options",
+    done: false,
+    tag: "Due 30 Sep",
   },
   {
-    n: "College & work",
-    rag: "A",
-    txt: "At college three days a week. Attendance dipped in July.",
-    s: [
-      ["Enrolling at college", "done", "28 Apr"],
-      ["Writing a CV", "done", "2 Jun"],
-      ["Applying for work", "wait", "needs signing"],
-      ["Interview practice", "none", "to come"],
-    ],
+    id: 18,
+    txt: "Sign off Independence Passport — legal & documents",
+    done: false,
+    tag: "Due 30 Sep",
   },
-  {
-    n: "Money",
-    rag: "R",
-    txt: "Runs out of money by mid-week. This is the priority for August.",
-    s: [
-      ["Opening a bank account", "done", "9 Apr"],
-      ["Making a weekly budget", "late", "overdue"],
-      ["Understanding benefits", "none", "to come"],
-      ["Loans and buy-now-pay-later", "none", "to come"],
-      ["Saving a deposit", "none", "to come"],
-    ],
-  },
-  {
-    n: "Your own place",
-    rag: "R",
-    txt: "Barely started. Needs to begin before the move-on review in October.",
-    s: [
-      ["Your licence agreement", "done", "11 Mar"],
-      ["Rent and bills", "none", "to come"],
-      ["Reporting repairs", "none", "to come"],
-      ["Fire safety", "late", "overdue"],
-      ["Keeping it clean", "none", "to come"],
-      ["Emergencies", "none", "to come"],
-    ],
-  },
+  { id: 19, txt: "Log all sessions to QA", done: false, tag: "Ongoing" },
 ];
 
-const word = {
-  R: "Needs support",
-  A: "Getting there",
-  G: "Doing it on my own",
-};
+export default function YusufPathway() {
+  const [tasks, setTasks] = useState(initialTasks);
+  const [imgError, setImgError] = useState(false);
 
-export default function JaydonsPathway() {
-  const [openCards, setOpenCards] = useState(() => {
-    const initial = {};
-    initialAreas.forEach((area, index) => {
-      if (area.defaultOpen) initial[index] = true;
-    });
-    return initial;
-  });
-
-  const getDoneCount = (s) => s.filter((x) => x[1] === "done").length;
-
-  const toggleCard = (index) => {
-    setOpenCards((prev) => ({ ...prev, [index]: !prev[index] }));
+  const toggleTask = (id) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t))
+    );
   };
 
-  const scrollToAreaAndOpen = (index) => {
-    setOpenCards((prev) => ({ ...prev, [index]: true }));
-    const element = document.getElementById(`area-${index}`);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+  const handleExport = () => {
+    window.print();
   };
 
-  const todos = [];
-  initialAreas.forEach((a, ai) =>
-    a.s.forEach(([t, st]) => {
-      if (st === "late")
-        todos.push({
-          key: "late",
-          icon: <AlertCircle className="w-4 h-4 text-[#96332A]" />,
-          bg: "bg-[#F2E2DE]",
-          t,
-          sub: `Overdue · ${a.n}`,
-          ai,
-        });
-      if (st === "wait")
-        todos.push({
-          key: "wait",
-          icon: <Clock className="w-4 h-4 text-[#A97B15]" />,
-          bg: "bg-[#F6ECD6]",
-          t,
-          sub: `Waiting for Jaydon to sign · ${a.n}`,
-          ai,
-        });
-    })
-  );
-  todos.push({
-    key: "plan",
-    icon: <ArrowRight className="w-4 h-4 text-[#EFE9DC]" />,
-    bg: "bg-[#15130F]",
-    t: "Journey on your own",
-    sub: "Booked for 11 Aug · Getting around",
-    ai: 3,
-  });
-
-  let isPast = true;
+  const doneCount = tasks.filter((t) => t.done).length;
+  const totalCount = tasks.length;
+  const percentage = Math.round((doneCount / totalCount) * 100);
+  const remainingCount = totalCount - doneCount;
 
   return (
-    <div className="bg-[#EFE9DC] mt-30 text-[#15130F] min-h-screen font-sans antialiased">
-      {/* Sticky Top Bar */}
-      <div className="sticky top-0 z-20 bg-[#15130F] text-[#EFE9DC]">
-        <div className="max-w-165 mx-auto px-5.5 py-2.75 flex items-center gap-3.5">
-          <span className="font-semibold text-[14.5px] whitespace-nowrap">
-            Jaydon's pathway
-          </span>
-          <div className="flex-1 h-1.25 bg-[#EFE9DC]/22 rounded-full overflow-hidden min-w-15">
-            <div className="h-full bg-[#EFE9DC] rounded-full w-[56%]" />
-          </div>
-          <span className="text-[13px] text-[#EFE9DC]/70 tabular-nums whitespace-nowrap">
-            19/34
-          </span>
-        </div>
-      </div>
+    <div className=" mt-20 bg-[#FFFDD0] rounded-2xl border border-[#E1DBD2] text-[#F4EFE0] min-h-screen 
+    font-sans antialiased print:bg-white print:text-[#141414]">
 
-      <div className="max-w-165 mx-auto px-4 sm:px-5.5 pt-6 pb-27.5">
-        {/* Hero Section */}
-        <div className="bg-[#15130F] text-[#EFE9DC] rounded-2xl p-5 sm:p-6.5">
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight">
-            Jaydon's pathway
-          </h1>
-          <div className="text-[#EFE9DC]/60 text-[13.5px] mt-1.75">
-            Eastfield House, Peterborough · Key worker Sam Ademola
-          </div>
-          <div className="flex items-baseline gap-2.25 my-5 sm:my-5.5">
-            <span className="text-3xl sm:text-[40px] font-bold leading-none">
-              19<span className="text-[21px] text-[#EFE9DC]/45 font-semibold">/34</span>
-            </span>
-            <span className="text-[13.5px] text-[#EFE9DC]/65">
-              sessions done since March
-            </span>
-          </div>
+      {/* Cream Task Band */}
+      <div className="bg-[#FFFDD0] text-[#141414] print:bg-white px-10">
 
-          {/* Progress Segments */}
-          <div className="flex gap-1">
-            {initialAreas.map((a, i) => {
-              const pct = (getDoneCount(a.s) / a.s.length) * 100;
-              return (
-                <div
-                  key={i}
-                  title={a.n}
-                  className="flex-1 h-2.25 rounded-[3px] bg-[#EFE9DC]/18 overflow-hidden"
-                >
-                  <div
-                    className="h-full rounded-[3px] bg-[#EFE9DC]"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex justify-between mt-2.5 text-[11.5px] text-[#EFE9DC]/50">
-            <span>Moved in · Mar 2026</span>
-            <span>Move-on review · Oct 2026</span>
-          </div>
-        </div>
-
-        {/* Next Up Section */}
-        <div className="mt-4 bg-[#FAF6EC] border border-[#DCD3C0] rounded-2xl p-5 sm:p-[19px_22px] shadow-[0_1px_2px_rgba(21,19,15,.05),0_10px_26px_rgba(21,19,15,.05)]">
-          <h2 className="text-[11px] uppercase tracking-[.11em] text-[#948C7B] font-semibold">
-            Next up
-          </h2>
-          <div>
-            {todos.slice(0, 4).map((todo, idx) => (
-              <button
-                key={idx}
-                onClick={() => scrollToAreaAndOpen(todo.ai)}
-                className="flex gap-3 items-center py-3.25 border-b border-[#E7E0D0] last:border-b-0 w-full text-left hover:opacity-80 transition-opacity"
-              >
-                <div
-                  className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${todo.bg}`}
-                >
-                  {todo.icon}
-                </div>
-                <div className="flex-1 text-[14px] font-medium leading-[1.35]">
-                  {todo.t}
-                  <small className="block font-normal text-[#948C7B] text-[12px] mt-px">
-                    {todo.sub}
-                  </small>
-                </div>
-                <span className="text-[12.5px] font-semibold whitespace-nowrap underline underline-offset-[3px]">
-                  Open
+        <div className="mt-11 mb-15 px-20 py-10 bg-sidebar">
+            <div className="flex justify-between items-baseline mb-3">
+              <div className="font-serif text-[1.5rem] text-[#F4EFE0] print:text-[#141414]">
+                {doneCount}{" "}
+                <span className="text-[#F4EFE0]/42 text-[1rem]">
+                  of {totalCount} steps
                 </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Timeline */}
-        <div className="mt-8 relative">
-          {/* Moved In Flag */}
-          <div className="relative pl-13 sm:pl-16 pb-2">
-            <div className="absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 bg-[#15130F]" />
-            <span className="absolute left-6 sm:left-7.5 top-1.25 -translate-x-1/2 w-3.25 h-3.25 rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC] z-10" />
-            <div className="text-[11px] uppercase tracking-widest text-[#948C7B] font-semibold">
-              Moved in · March 2026
+              </div>
+              <div className="text-[#A3C1AD] font-mono text-[0.7rem] tracking-[0.14em]">
+                {percentage}% complete
+              </div>
+            </div>
+            <div className="h-0.5 bg-[#F4EFE0]/12 w-full overflow-hidden">
+              <div
+                className="h-full bg-[#3F7A69] transition-all duration-300"
+                style={{ width: `${percentage}%` }}
+              />
             </div>
           </div>
 
-          {/* Timeline Cards */}
-          {initialAreas.map((a, i) => {
-            if (a.here) isPast = false;
-            const currentPast = isPast || a.here;
-            const doneCount = getDoneCount(a.s);
-            const totalCount = a.s.length;
-            const isOpen = !!openCards[i];
+        <div className="max-w-155 mx-auto px-6 pt-11 pb-14">
+          <div className="mb-14">
+            {/* Group Label */}
+            <div className="text-[#3F7A69] flex items-baseline gap-3.5 mb-2 after:content-[''] after:flex-1 
+            after:h-px after:bg-[#141414]/16">
+              <span className="font-mono uppercase tracking-[0.18em] text-[0.66rem] font-medium">
+                Pathway
+              </span>
+              <span className="font-mono uppercase tracking-[0.18em] text-[0.66rem] font-medium text-[#141414]/50">
+                {remainingCount} to go
+              </span>
+            </div>
 
-            // SVG Circle Progress Math
-            const radius = 18;
-            const circumference = 2 * Math.PI * radius;
-            const strokeDashoffset = circumference * (1 - doneCount / totalCount);
-
-            return (
-              <React.Fragment key={i}>
-                {/* "Jaydon is here" Marker */}
-                {a.here && (
-                  <div className="relative pl-13 sm:pl-16 pt-4 pb-1.5">
-                    <div className="absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 bg-[#15130F]" />
-                    <span className="absolute left-6 sm:left-7.5 top-5.5 -translate-x-1/2 w-3.25 h-3.25 
-                    rounded-full bg-[#15130F] shadow-[0_0_0_4px_#EFE9DC,0_0_0_7px_#15130F] z-10" />
-                    <span className="inline-block bg-[#15130F] text-[#EFE9DC] text-[12.5px] font-semibold 
-                    px-3.5 py-1.25 rounded-full">
-                      Jaydon is here
-                    </span>
-                  </div>
-                )}
-
+            {/* Timeline */}
+            <div className="relative pl-0.5 before:content-[''] before:absolute before:left-2.5 before:top-2 
+            before:bottom-2 before:w-[1.5px] before:bg-[#141414]/20 print:before:bg-[#141414]/25">
+              {tasks.map((task) => (
                 <div
-                  id={`area-${i}`}
-                  className="relative pl-13 sm:pl-16 pb-3"
+                  key={task.id}
+                  onClick={() => toggleTask(task.id)}
+                  className="group relative flex gap-5 items-start py-3.25 cursor-pointer select-none"
                 >
-                  {/* Timeline Bar Segment */}
+                  {/* Ring / Check Circle */}
                   <div
-                    className={`absolute left-6 sm:left-7.5 top-0 bottom-0 w-0.75 -translate-x-1/2 ${
-                      currentPast ? "bg-[#15130F]" : "bg-[#DCD3C0]"
-                    }`}
-                  />
-
-                  {/* Circle SVG Node */}
-                  <div className="absolute left-6 sm:left-7.5 top-5 -translate-x-1/2 w-11 h-11 z-10">
-                    <svg width="44" height="44" viewBox="0 0 44 44">
-                      <circle
-                        cx="22"
-                        cy="22"
-                        r={radius}
-                        fill="#FAF6EC"
-                        stroke="#DCD3C0"
-                        strokeWidth="5"
-                      />
-                      <circle
-                        cx="22"
-                        cy="22"
-                        r={radius}
-                        fill="none"
-                        stroke="#15130F"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                        strokeDasharray={circumference}
-                        strokeDashoffset={strokeDashoffset}
-                        transform="rotate(-90 22 22)"
-                      />
-                    </svg>
-                    <span className="absolute inset-0 flex items-center justify-center font-bold text-[11px]">
-                      {doneCount}/{totalCount}
-                    </span>
-                  </div>
-
-                  {/* Card Container */}
-                  <Card
-                    className={`mt-3.5 rounded-[14px] overflow-hidden bg-[#FAF6EC] border-[#DCD3C0] ${
-                      isOpen && a.here
-                        ? "border-2 border-[#15130F] shadow-[0_1px_2px_rgba(21,19,15,.05),0_10px_26px_rgba(21,19,15,.05)]"
-                        : ""
+                    className={`w-4.25 h-4.25 rounded-full border-[1.5px] shrink-0 mt-0.75 flex 
+                        items-center justify-center text-[9px] relative z-10 transition-colors duration-200 ${
+                      task.done
+                        ? "bg-[#3F7A69] border-[#3F7A69] text-[#F4EFE0] print:text-white"
+                        : "border-[#141414]/40 bg-[#F4EFE0] group-hover:border-[#3F7A69] print:bg-white"
                     }`}
                   >
-                    <button
-                      onClick={() => toggleCard(i)}
-                      className="flex items-center gap-2.75 w-full p-[15px_17px] hover:bg-[#F5F0E3] 
-                      transition-colors text-left"
+                    {task.done && <Check className="w-3 h-3 stroke-3" />}
+                  </div>
+
+                  {/* Task Description */}
+                  <div className="flex-1">
+                    <div
+                      className={`text-[16px] leading-[1.6] transition-colors ${
+                        task.done
+                          ? "text-[#141414]/45 print:text-[#141414]/50"
+                          : "text-[#141414]"
+                      }`}
                     >
-                      <span className="font-semibold text-[17px] leading-tight flex-1">
-                        {a.n}
-                      </span>
-                      {a.here && (
-                        <span className="bg-[#15130F] text-[#EFE9DC] text-[10.5px] font-bold 
-                        tracking-[.06em] uppercase px-2 py-0.75 rounded-[5px]">
-                          Now
-                        </span>
-                      )}
-                      <span
-                        className={`text-[12px] font-semibold px-2.5 py-0.75 rounded-full whitespace-nowrap ${
-                          a.rag === "R"
-                            ? "bg-[#F2E2DE] text-[#96332A]"
-                            : a.rag === "A"
-                            ? "bg-[#F6ECD6] text-[#A97B15]"
-                            : "bg-[#E5EBDE] text-[#4A6B3E]"
+                      {task.txt}
+                    </div>
+                    {task.tag && (
+                      <div
+                        className={`font-mono text-[0.58rem] tracking-[0.14em] uppercase mt-1.25 
+                            whitespace-nowrap ${
+                          task.late
+                            ? "text-[#C00000]"
+                            : "text-[#141414]/50"
                         }`}
                       >
-                        {word[a.rag]}
-                      </span>
-                      <ChevronRight
-                        className={`w-4 h-4 text-[#948C7B] transition-transform duration-200 shrink-0 ${
-                          isOpen ? "rotate-90" : ""
-                        }`}
-                      />
-                    </button>
-
-                    {/* Card Content Body */}
-                    {isOpen && (
-                      <CardContent className="px-4.25 pb-1.5 pt-0">
-                        <div className="text-[13.5px] text-[#6B6353] pb-3 border-b border-[#E7E0D0]">
-                          {a.txt}
-                        </div>
-                        <div>
-                          {a.s.map(([t, st, dd], idx) => {
-                            let dotStyle = "border-2 border-[#DCD3C0] bg-transparent";
-                            let textColor = "";
-                            let dateColor = "text-[#948C7B]";
-
-                            if (st === "done") {
-                              dotStyle = "bg-[#15130F] border-[#15130F] text-[#EFE9DC]";
-                            } else if (st === "wait") {
-                              dotStyle = "bg-[#A97B15] border-[#A97B15]";
-                              dateColor = "text-[#A97B15] font-semibold";
-                            } else if (st === "late") {
-                              dotStyle = "border-[#96332A] text-[#96332A]";
-                              dateColor = "text-[#96332A] font-semibold";
-                            } else if (st === "none") {
-                              textColor = "text-[#6B6353]";
-                            }
-
-                            return (
-                              <div
-                                key={idx}
-                                className="flex items-center gap-2.75 py-2.75 border-b border-[#E7E0D0] last:border-b-0"
-                              >
-                                <span
-                                  className={`w-4.5 h-4.5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-bold ${dotStyle}`}
-                                >
-                                  {st === "done" && <Check className="w-3 h-3 stroke-3" />}
-                                  {st === "late" && "!"}
-                                </span>
-                                <span className={`flex-1 text-[14px] leading-[1.35] ${textColor}`}>
-                                  {t}
-                                </span>
-                                <span className={`text-[11.5px] whitespace-nowrap ${dateColor}`}>
-                                  {dd}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </CardContent>
+                        {task.tag}
+                      </div>
                     )}
-                  </Card>
+                  </div>
                 </div>
-              </React.Fragment>
-            );
-          })}
-
-          {/* End Flag */}
-          <div className="relative pl-13 sm:pl-16 pt-5.5">
-            <span className="absolute left-6 sm:left-7.5 top-5.5 -translate-x-1/2 w-3.25 h-3.25 
-            rounded-full bg-[#EFE9DC] shadow-[0_0_0_3px_#DCD3C0,0_0_0_7px_#EFE9DC] z-10" />
-            <div className="text-[11px] uppercase tracking-widest text-[#6B6353] font-semibold">
-              Ready to move on
+              ))}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Legend */}
-        <div className="flex gap-4 flex-wrap mt-7.5 sm:pl-16 text-[12px] text-[#948C7B]">
-          <span className="flex items-center gap-1.75">
-            <i className="w-2.25 h-2.25 rounded-full bg-[#15130F]" /> Done
-          </span>
-          <span className="flex items-center gap-1.75">
-            <i className="w-2.25 h-2.25 rounded-full bg-[#A97B15]" /> Needs signing
-          </span>
-          <span className="flex items-center gap-1.75">
-            <i className="w-2.25 h-2.25 rounded-full shadow-[inset_0_0_0_2px_#96332A]" /> Overdue
-          </span>
-          <span className="flex items-center gap-1.75">
-            <i className="w-2.25 h-2.25 rounded-full shadow-[inset_0_0_0_2px_#DCD3C0]" /> To come
-          </span>
+      {/* Black Bottom Export Band */}
+      <div className="bg-black print:hidden">
+        <div className="max-w-155 mx-auto px-6 pt-10 pb-2">
+          <Card className="border border-[#3F7A69] bg-transparent rounded-none p-[26px_24px] shadow-none">
+            <CardContent className="p-0 flex justify-between items-center gap-5.5 flex-wrap">
+              <div>
+                <span className="font-mono uppercase tracking-[0.18em] text-[0.66rem] font-medium 
+                text-[#A3C1AD] block mb-2.5">
+                  Share with professionals
+                </span>
+                <p className="text-[#F4EFE0]/72 text-[0.85rem] max-w-[40ch]">
+                  Exports this pathway with the full session log and attached
+                  documents — status letter, eVisa confirmation, UC claim — as
+                  one PDF pack for social workers and PAs.
+                </p>
+              </div>
+              <Button
+                onClick={handleExport}
+                className="font-mono uppercase tracking-[0.14em] text-[0.66rem] font-medium bg-[#3F7A69] 
+                text-[#F4EFE0] border border-[#3F7A69] hover:bg-transparent hover:text-[#A3C1AD] 
+                transition-colors rounded-none px-6 py-3.25 h-auto"
+              >
+                <Download className="w-3.5 h-3.5 mr-2" />
+                Export to PDF
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="bg-black text-[#F4EFE0]/42 text-[0.72rem] py-6.5 pb-10 print:bg-white 
+      print:text-[#141414]/50">
+        <div className="max-w-155 mx-auto px-6">
+          Prototype · demo data — tap any step to mark it done or undone.
+        </div>
+      </footer>
     </div>
   );
 }

@@ -176,7 +176,7 @@ import {
   ClipboardCheck,
   BellIcon,
   Ambulance,
-  ShieldAlert,
+  ShieldAlert, Receipt, Grid, Milestone,
 } from "lucide-react";
 // 1. Import your custom hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -216,12 +216,13 @@ const navSections = [
       },
       // { title: "Features", url:"/features", icon: ClipboardCheck},
       { title: "Risk Assessment", url: "/risk-assessment", icon: ShieldAlert },
-      { title: "YP Central", url: "/yp-central", icon: ClipboardCheck },
-      {
-        title: "Expenses",
-        url: "/expenses",
-        icon: ClipboardCheck,
-      },
+      { title: "YP Central", url: "/yp-central", icon: Grid },
+            {
+              title: "Expense Management",
+              url: "/expenses",
+              icon: Receipt,
+            },
+            { title: "YP Pathway", url: "/yp-pathway", icon: Milestone },
     ],
   },
 ];

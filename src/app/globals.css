@@ -7,6 +7,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-abdul: var(--abdul);
+  --color-cream: var(--cream);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -141,6 +142,7 @@
   /* Cream on Night — for dark surfaces (Tahajjud, OOH) */
   --background: #14130F;
   --foreground: #EDE6D6;
+  --cream: #FFFDD0;
 
   --card: #1A1815;
   --card-foreground: #EDE6D6;

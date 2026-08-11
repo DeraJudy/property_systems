@@ -172,8 +172,7 @@ import {
   FileArchiveIcon,
   BellIcon,
   Ambulance,
-  AlertTriangle,
-  ShieldAlert,
+  ShieldAlert, Receipt, Grid, Milestone,
 } from "lucide-react";
 import { usePermissions } from "@/context/PermissionsContext";
 
@@ -215,12 +214,13 @@ const navSections = [
       },
       // { title: "Features", url:"/features", icon: ClipboardCheck},
       { title: "Risk Assessment", url: "/risk-assessment", icon: ShieldAlert },
-      { title: "YP Central", url: "/yp-central", icon: ClipboardCheck },
+      { title: "YP Central", url: "/yp-central", icon: Grid },
       {
         title: "Expense Management",
         url: "/expenses",
-        icon: ClipboardCheck,
+        icon: Receipt,
       },
+      { title: "YP Pathway", url: "/yp-pathway", icon: Milestone },
     ],
   },
 ];
