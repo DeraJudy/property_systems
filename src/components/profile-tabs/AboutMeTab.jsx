@@ -324,154 +324,339 @@ export default function AboutMeTab({
   // Derive country/heritage options dynamically based on current selected group
   const availableOrigins = ETHNIC_ORIGINS_BY_GROUP[formData.ethnic_group] || [];
 
+  // const handleExportPDF = () => {
+  //   try {
+  //     const doc = new jsPDF({
+  //       orientation: "portrait",
+  //       unit: "mm",
+  //       format: "a4",
+  //     });
+
+  //     // Kenley Group Brand Colors
+  //     const GREEN_BG = [27, 94, 58];
+  //     const CREAM_BG = [253, 251, 247];
+  //     const TEXT_DARK = [30, 41, 59];
+  //     const TEXT_MUTED = [100, 116, 139];
+  //     const BORDER_COLOR = [226, 232, 240];
+
+  //     const pageWidth = doc.internal.pageSize.getWidth();
+  //     const pageHeight = doc.internal.pageSize.getHeight();
+
+  //     // 1. Full Page Background
+  //     doc.setFillColor(...CREAM_BG);
+  //     doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+  //     // 2. Kenley Group Top Header Banner
+  //     doc.setFillColor(...GREEN_BG);
+  //     doc.rect(0, 12, pageWidth, 18, "F");
+
+  //     doc.rect(14, 0, 48, 40, "F");
+
+  //     doc.setTextColor(255, 255, 255);
+  //     doc.setFont("serif", "normal");
+  //     doc.setFontSize(22);
+  //     doc.text("Kenley", 18, 16);
+  //     doc.setFontSize(20);
+  //     doc.text("Group", 18, 24);
+
+  //     doc.setFont("helvetica", "normal");
+  //     doc.setFontSize(5.5);
+  //     doc.text("HOMES WITH A HEARTBEAT", 18, 31);
+
+  //     // 3. Document Title Header
+  //     let currentY = 52;
+
+  //     doc.setFont("helvetica", "bold");
+  //     doc.setFontSize(14);
+  //     doc.setTextColor(...TEXT_DARK);
+  //     doc.text("SERVICE USER PROFILE — ABOUT ME RECORD", 14, currentY);
+
+  //     currentY += 4;
+  //     doc.setDrawColor(...GREEN_BG);
+  //     doc.setLineWidth(0.8);
+  //     doc.line(14, currentY, pageWidth - 14, currentY);
+
+  //     currentY += 10;
+
+  //     const renderSection = (title, items) => {
+  //       doc.setFont("helvetica", "bold");
+  //       doc.setFontSize(10);
+  //       doc.setTextColor(...GREEN_BG);
+  //       doc.text(title.toUpperCase(), 14, currentY);
+
+  //       currentY += 4;
+
+  //       autoTable(doc, {
+  //         startY: currentY,
+  //         margin: { left: 14, right: 14 },
+  //         theme: "plain",
+  //         styles: {
+  //           fontSize: 8.5,
+  //           cellPadding: 2.5,
+  //           textColor: TEXT_DARK,
+  //         },
+  //         columnStyles: {
+  //           0: { fontStyle: "bold", cellWidth: 65, textColor: [50, 50, 50] },
+  //           1: { fontStyle: "normal", cellWidth: "auto" },
+  //         },
+  //         body: items,
+  //         didDrawCell: (data) => {
+  //           const { cell } = data;
+  //           doc.setDrawColor(...BORDER_COLOR);
+  //           doc.setLineWidth(0.15);
+  //           doc.line(
+  //             cell.x,
+  //             cell.y + cell.height,
+  //             cell.x + cell.width,
+  //             cell.y + cell.height,
+  //           );
+  //         },
+  //       });
+
+  //       currentY = doc.lastAutoTable.finalY + 8;
+  //     };
+
+  //     renderSection("Personal Details Profile", [
+  //       ["Service User Name", serviceUserName],
+  //       ["Date of Birth", formData.dob || "N/A"],
+  //       ["Gender", formData.gender || "N/A"],
+  //       ["UK National Insurance Number", formData.ni_number || "N/A"],
+  //       ["UK Contact Phone Number", formData.contact_number || "N/A"],
+  //       ["Email Address", formData.email || "N/A"],
+  //       ["Ethnic Origin Group", formData.ethnic_group || "N/A"],
+  //       ["Ethnic Origin Country / Background", formData.ethnic_origin || "N/A"],
+  //       ["P.A Name", formData.pa_name || "N/A"],
+  //       ["P.A Email Address", formData.pa_email || "N/A"],
+  //     ]);
+
+  //     renderSection("Next of Kin Details", [
+  //       ["Full Name", formData.nok_name || "N/A"],
+  //       ["Relationship", formData.nok_relationship || "N/A"],
+  //       ["Emergency Phone (UK)", formData.nok_phone || "N/A"],
+  //       ["Email Address", formData.nok_email || "N/A"],
+  //       ["Postal Address", formData.nok_address || "N/A"],
+  //     ]);
+
+  //     const footerTop = pageHeight - 22;
+
+  //     doc.setDrawColor(...GREEN_BG);
+  //     doc.setLineWidth(0.6);
+  //     doc.line(14, footerTop, pageWidth - 14, footerTop);
+
+  //     doc.setFont("helvetica", "normal");
+  //     doc.setFontSize(7.5);
+  //     doc.setTextColor(...TEXT_MUTED);
+
+  //     doc.text(
+  //       "Kenley Group Service User Intake Management System",
+  //       14,
+  //       footerTop + 6,
+  //     );
+  //     doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 14, footerTop + 10);
+
+  //     doc.text("01733 567888 | 07429690208", pageWidth - 14, footerTop + 6, {
+  //       align: "right",
+  //     });
+  //     doc.text("kenleygroup.co.uk", pageWidth - 14, footerTop + 10, {
+  //       align: "right",
+  //     });
+
+  //     const fileSlug = formData.email
+  //       ? formData.email.replace(/[^a-zA-Z0-9]/g, "_")
+  //       : "Profile";
+  //     doc.save(`Kenley_Group_About_Me_${fileSlug}.pdf`);
+
+  //     toast.success("Profile exported in official Kenley Group format!");
+  //   } catch (err) {
+  //     console.error("PDF Export Error:", err);
+  //     toast.error("Failed to generate PDF document.");
+  //   }
+  // };
+
+
+
   const handleExportPDF = () => {
-    try {
-      const doc = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
+  try {
+    const doc = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
 
-      // Kenley Group Brand Colors
-      const GREEN_BG = [27, 94, 58];
-      const CREAM_BG = [253, 251, 247];
-      const TEXT_DARK = [30, 41, 59];
-      const TEXT_MUTED = [100, 116, 139];
-      const BORDER_COLOR = [226, 232, 240];
+    // Kenley Group Brand Colors
+    const GREEN_BG = [27, 94, 58];
+    const CREAM_BG = [253, 251, 247];
+    const TEXT_DARK = [30, 41, 59];
+    const TEXT_MUTED = [100, 116, 139];
+    const BORDER_COLOR = [226, 232, 240];
 
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
 
-      // 1. Full Page Background
-      doc.setFillColor(...CREAM_BG);
-      doc.rect(0, 0, pageWidth, pageHeight, "F");
+    // 1. Full Page Background
+    doc.setFillColor(...CREAM_BG);
+    doc.rect(0, 0, pageWidth, pageHeight, "F");
 
-      // 2. Kenley Group Top Header Banner
-      doc.setFillColor(...GREEN_BG);
-      doc.rect(0, 12, pageWidth, 18, "F");
+    // 2. Kenley Group Top Header Banner
+    doc.setFillColor(...GREEN_BG);
+    doc.rect(0, 12, pageWidth, 18, "F");
 
-      doc.rect(14, 0, 48, 40, "F");
+    doc.rect(14, 0, 48, 40, "F");
 
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("serif", "normal");
-      doc.setFontSize(22);
-      doc.text("Kenley", 18, 16);
-      doc.setFontSize(20);
-      doc.text("Group", 18, 24);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("serif", "normal");
+    doc.setFontSize(22);
+    doc.text("Kenley", 18, 16);
+    doc.setFontSize(20);
+    doc.text("Group", 18, 24);
 
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(5.5);
-      doc.text("HOMES WITH A HEARTBEAT", 18, 31);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(5.5);
+    doc.text("HOMES WITH A HEARTBEAT", 18, 31);
 
-      // 3. Document Title Header
-      let currentY = 52;
+    // 3. Document Title Header
+    let currentY = 52;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(...TEXT_DARK);
+    doc.text("SERVICE USER PROFILE — ABOUT ME RECORD", 14, currentY);
+
+    currentY += 4;
+    doc.setDrawColor(...GREEN_BG);
+    doc.setLineWidth(0.8);
+    doc.line(14, currentY, pageWidth - 14, currentY);
+
+    currentY += 10;
+
+    const renderSection = (title, items) => {
+      // Add page split check if currentY exceeds printable height
+      if (currentY > pageHeight - 35) {
+        doc.addPage();
+        // Re-apply background on new page
+        doc.setFillColor(...CREAM_BG);
+        doc.rect(0, 0, pageWidth, pageHeight, "F");
+        currentY = 20;
+      }
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.setTextColor(...TEXT_DARK);
-      doc.text("SERVICE USER PROFILE — ABOUT ME RECORD", 14, currentY);
+      doc.setFontSize(10);
+      doc.setTextColor(...GREEN_BG);
+      doc.text(title.toUpperCase(), 14, currentY);
 
       currentY += 4;
-      doc.setDrawColor(...GREEN_BG);
-      doc.setLineWidth(0.8);
-      doc.line(14, currentY, pageWidth - 14, currentY);
 
-      currentY += 10;
-
-      const renderSection = (title, items) => {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(...GREEN_BG);
-        doc.text(title.toUpperCase(), 14, currentY);
-
-        currentY += 4;
-
-        autoTable(doc, {
-          startY: currentY,
-          margin: { left: 14, right: 14 },
-          theme: "plain",
-          styles: {
-            fontSize: 8.5,
-            cellPadding: 2.5,
-            textColor: TEXT_DARK,
-          },
-          columnStyles: {
-            0: { fontStyle: "bold", cellWidth: 65, textColor: [50, 50, 50] },
-            1: { fontStyle: "normal", cellWidth: "auto" },
-          },
-          body: items,
-          didDrawCell: (data) => {
-            const { cell } = data;
-            doc.setDrawColor(...BORDER_COLOR);
-            doc.setLineWidth(0.15);
-            doc.line(
-              cell.x,
-              cell.y + cell.height,
-              cell.x + cell.width,
-              cell.y + cell.height,
-            );
-          },
-        });
-
-        currentY = doc.lastAutoTable.finalY + 8;
-      };
-
-      renderSection("Personal Details Profile", [
-        ["Service User Name", serviceUserName],
-        ["Date of Birth", formData.dob || "N/A"],
-        ["Gender", formData.gender || "N/A"],
-        ["UK National Insurance Number", formData.ni_number || "N/A"],
-        ["UK Contact Phone Number", formData.contact_number || "N/A"],
-        ["Email Address", formData.email || "N/A"],
-        ["Ethnic Origin Group", formData.ethnic_group || "N/A"],
-        ["Ethnic Origin Country / Background", formData.ethnic_origin || "N/A"],
-        ["P.A Name", formData.pa_name || "N/A"],
-        ["P.A Email Address", formData.pa_email || "N/A"],
-      ]);
-
-      renderSection("Next of Kin Details", [
-        ["Full Name", formData.nok_name || "N/A"],
-        ["Relationship", formData.nok_relationship || "N/A"],
-        ["Emergency Phone (UK)", formData.nok_phone || "N/A"],
-        ["Email Address", formData.nok_email || "N/A"],
-        ["Postal Address", formData.nok_address || "N/A"],
-      ]);
-
-      const footerTop = pageHeight - 22;
-
-      doc.setDrawColor(...GREEN_BG);
-      doc.setLineWidth(0.6);
-      doc.line(14, footerTop, pageWidth - 14, footerTop);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...TEXT_MUTED);
-
-      doc.text(
-        "Kenley Group Service User Intake Management System",
-        14,
-        footerTop + 6,
-      );
-      doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 14, footerTop + 10);
-
-      doc.text("01733 567888 | 07429690208", pageWidth - 14, footerTop + 6, {
-        align: "right",
-      });
-      doc.text("kenleygroup.co.uk", pageWidth - 14, footerTop + 10, {
-        align: "right",
+      autoTable(doc, {
+        startY: currentY,
+        margin: { left: 14, right: 14 },
+        theme: "plain",
+        styles: {
+          fontSize: 8.5,
+          cellPadding: 2.5,
+          textColor: TEXT_DARK,
+          overflow: "linebreak",
+        },
+        columnStyles: {
+          0: { fontStyle: "bold", cellWidth: 65, textColor: [50, 50, 50] },
+          1: { fontStyle: "normal", cellWidth: "auto" },
+        },
+        body: items,
+        didDrawCell: (data) => {
+          const { cell } = data;
+          doc.setDrawColor(...BORDER_COLOR);
+          doc.setLineWidth(0.15);
+          doc.line(
+            cell.x,
+            cell.y + cell.height,
+            cell.x + cell.width,
+            cell.y + cell.height
+          );
+        },
       });
 
-      const fileSlug = formData.email
-        ? formData.email.replace(/[^a-zA-Z0-9]/g, "_")
-        : "Profile";
-      doc.save(`Kenley_Group_About_Me_${fileSlug}.pdf`);
+      currentY = doc.lastAutoTable.finalY + 8;
+    };
 
-      toast.success("Profile exported in official Kenley Group format!");
-    } catch (err) {
-      console.error("PDF Export Error:", err);
-      toast.error("Failed to generate PDF document.");
-    }
-  };
+    // Personal Details Profile
+    renderSection("Personal Details Profile", [
+      ["Service User Name", serviceUserName],
+      ["Date of Birth", formData.dob || "N/A"],
+      ["Gender", formData.gender || "N/A"],
+      ["UK National Insurance Number", formData.ni_number || "N/A"],
+      ["NHS Number", formData.nhs_number || "N/A"],
+      ["UK Contact Phone Number", formData.contact_number || "N/A"],
+      ["Email Address", formData.email || "N/A"],
+      ["Ethnic Origin Group", formData.ethnic_group || "N/A"],
+      ["Ethnic Origin Country / Background", formData.ethnic_origin || "N/A"],
+      ["P.A Name", formData.pa_name || "N/A"],
+      ["P.A Email Address", formData.pa_email || "N/A"],
+      ["Social Worker Details", formData.social_worker_details || "N/A"],
+    ]);
+
+    // Next of Kin Details
+    renderSection("Next of Kin Details", [
+      ["Full Name", formData.nok_name || "N/A"],
+      ["Relationship", formData.nok_relationship || "N/A"],
+      ["Emergency Phone (UK)", formData.nok_phone || "N/A"],
+      ["Email Address", formData.nok_email || "N/A"],
+      ["Postal Address", formData.nok_address || "N/A"],
+    ]);
+
+    // Medical & Mental Health Details
+    renderSection("Medical & Health Overview", [
+      ["Mental Health Act Status", formData.mental_health_act_status || "N/A"],
+      ["Mental Health History", formData.mental_health_history || "N/A"],
+      ["Physical Health History", formData.physical_health_history || "N/A"],
+      ["Allergies", formData.allergies || "N/A"],
+      ["Medication & Treatment Details", formData.medication_treatment_details || "N/A"],
+    ]);
+
+    // Risk Assessment & Safety
+    renderSection("Risk & Safety Assessment", [
+      ["Risk of Harm from Others", formData.risk_of_harm_from_others || "N/A"],
+      ["Interview Precautions", formData.interview_precautions || "N/A"],
+      ["Forensic Background", formData.forensic_background || "N/A"],
+    ]);
+
+    // Footer
+    const footerTop = pageHeight - 22;
+
+    doc.setDrawColor(...GREEN_BG);
+    doc.setLineWidth(0.6);
+    doc.line(14, footerTop, pageWidth - 14, footerTop);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...TEXT_MUTED);
+
+    doc.text(
+      "Kenley Group Service User Intake Management System",
+      14,
+      footerTop + 6
+    );
+    doc.text("217 St. Pauls Road, Peterborough, PE1 3EH", 14, footerTop + 10);
+
+    doc.text("01733 567888 | 07429690208", pageWidth - 14, footerTop + 6, {
+      align: "right",
+    });
+    doc.text("kenleygroup.co.uk", pageWidth - 14, footerTop + 10, {
+      align: "right",
+    });
+
+    const fileSlug = formData.email
+      ? formData.email.replace(/[^a-zA-Z0-9]/g, "_")
+      : "Profile";
+    doc.save(`Kenley_Group_About_Me_${fileSlug}.pdf`);
+
+    toast.success("Profile exported in official Kenley Group format!");
+  } catch (err) {
+    console.error("PDF Export Error:", err);
+    toast.error("Failed to generate PDF document.");
+  }
+};
+
+
+  
 
   return (
     <div className="space-y-6 sm:mt-10 bg-[#FFFDD0] rounded-2xl py-10 px-9">

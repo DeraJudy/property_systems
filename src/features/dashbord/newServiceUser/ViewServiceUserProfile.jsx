@@ -3212,6 +3212,7 @@ import SignatureCanvas from "react-signature-canvas";
 import Link from "next/link";
 
 import AboutMeTab from "@/components/profile-tabs/AboutMeTab";
+import MedicalTab from "@/components/profile-tabs/MedicalTab";
 import SupportLogsTab from "@/components/profile-tabs/SupportLogsTab";
 import DocumentsTab from "@/components/profile-tabs/DocumentsTab";
 import IndependencePassportTab from "@/components/profile-tabs/IndependencePassportTab";
@@ -4997,6 +4998,12 @@ export default function ViewServiceUserProfile() {
                 About Me
               </TabsTrigger>
               <TabsTrigger
+                value="medical"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Medical
+              </TabsTrigger>
+              <TabsTrigger
                 value="logs"
                 className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
               >
@@ -5068,6 +5075,13 @@ export default function ViewServiceUserProfile() {
               handleDeleteItem={handleDeleteItem}
               openDocument={openDocument} // <-- Added this line to pass down the viewer logic
               onProfileUpdate={fetchAllData}
+            />
+          </TabsContent>
+
+          <TabsContent value="medical">
+            <MedicalTab 
+              userData={userData} 
+              onProfileUpdate={fetchAllData} 
             />
           </TabsContent>
 
