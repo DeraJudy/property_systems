@@ -817,7 +817,7 @@ const RenderRichText = ({ isEditing, value, onChange, placeholder, name }) => {
   }
 
   return (
-    <div className="w-full min-h-[80px] bg-[#f0eeee] border border-gray-300 rounded-md p-3 text-sm text-gray-800 opacity-90 overflow-y-auto">
+    <div className="w-full min-h-20 bg-[#f0eeee] border border-gray-300 rounded-md p-3 text-sm text-gray-800 opacity-90 overflow-y-auto">
       {value && cleanValue(value) ? (
         <div
           className="prose prose-sm max-w-none"
@@ -1117,7 +1117,7 @@ export default function MedicalTab({ userData, onProfileUpdate }) {
 
           {/* Right Column */}
           <div className="space-y-4">
-            <div>
+            {/* <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
                 Smoker Y/N
               </label>
@@ -1147,7 +1147,7 @@ export default function MedicalTab({ userData, onProfileUpdate }) {
                   No
                 </button>
               </div>
-            </div>
+            </div> */}
 
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
