@@ -3983,7 +3983,8 @@ export default function ServiceUserList() {
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden border border border-black/10">
+            <div className="h-10 w-10 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center 
+            text-xs font-bold shrink-0 overflow-hidden border border-black/10">
               {user.profile_image_url ? (
                 <img src={user.profile_image_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -4047,7 +4048,7 @@ export default function ServiceUserList() {
       {/* --- TOOLBAR --- */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <div className="relative flex-1 min-w-[200px] md:w-80">
+          <div className="relative flex-1 min-w-50 md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
             <Input
               placeholder="Search users..."
@@ -4058,7 +4059,7 @@ export default function ServiceUserList() {
           </div>
 
           {/* New Status Filter Dropdown */}
-          <div className="w-full sm:w-auto min-w-[140px]">
+          <div className="w-full sm:w-auto min-w-35">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-full bg-white border-black/10 text-black font-bold text-xs uppercase h-10 rounded-lg">
                 <div className="flex items-center gap-2">
@@ -4075,7 +4076,7 @@ export default function ServiceUserList() {
             </Select>
           </div>
 
-          <div className="flex border border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
+          <div className="flex border border-black/10 rounded-lg overflow-hidden bg-white shrink-0">
             <Button
               variant="ghost"
               size="icon"
@@ -4208,7 +4209,7 @@ export default function ServiceUserList() {
                       <div className="relative">
                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
                         <div className="absolute inset-0 flex items-center justify-center pt-2">
-                          <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border border-black/20 shadow-sm">
+                          <span className="text-[10px] font-black text-black bg-[#FFFDD0] px-1.5 py-0.5 rounded-none border border-black/20 shadow-sm">
                             {users.length} Users
                           </span>
                         </div>
@@ -4231,7 +4232,7 @@ export default function ServiceUserList() {
                       <div className="absolute top-0 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Popover>
                           <PopoverTrigger asChild>
-                            <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full border border border-black/20 shadow-sm bg-white hover:bg-gray-50">
+                            <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full border border-black/20 shadow-sm bg-white hover:bg-gray-50">
                               <MoreVertical size={14} />
                             </Button>
                           </PopoverTrigger>
@@ -4280,12 +4281,14 @@ export default function ServiceUserList() {
                         }}
                         className="cursor-pointer flex flex-col items-center gap-3 w-full"
                       >
-                        <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border border border-black/20 group-hover:border-black transition-all shadow-sm">
+                        <div className="h-20 w-24 relative bg-[#FFFDD0] rounded-none flex items-center justify-center border 
+                        border-black/20 group-hover:border-black transition-all shadow-sm">
                           <div className="absolute -top-1.25 left-0 w-8 h-1.5 bg-[#FFFDD0] border-t border-l border-r border-black/20 group-hover:border-black" />
                           {user.profile_image_url ? (
-                            <img src={user.profile_image_url} className="h-12 w-12 rounded-full object-cover border border border-black/10 shadow-sm" alt="" />
+                            <img src={user.profile_image_url} className="h-12 w-12 rounded-full object-cover border border-black/10 shadow-sm" alt="" />
                           ) : (
-                            <div className="h-12 w-12 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center font-bold text-xs shadow-sm border border border-black/10">
+                            <div className="h-12 w-12 rounded-full bg-black text-[#FFFDD0] flex items-center justify-center 
+                            font-bold text-xs shadow-sm border border-black/10">
                               {getInitials(user.service_user_name)}
                             </div>
                           )}
@@ -4381,7 +4384,8 @@ export default function ServiceUserList() {
                       }}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full border border border-black/5 overflow-hidden flex items-center justify-center bg-white shrink-0">
+                        <div className="h-10 w-10 rounded-full border border-black/5 overflow-hidden flex items-center 
+                        justify-center bg-white shrink-0">
                           {user.profile_image_url ? (
                             <img
                               src={user.profile_image_url}
@@ -4514,7 +4518,7 @@ export default function ServiceUserList() {
             <AlertDialogDescription asChild>
               <div className="text-black/70 space-y-4">
                 <p className="text-xs font-medium">This operation will permanently delete profile data for <strong>{userToDelete?.service_user_name}</strong> along with all system documentation attachments.</p>
-                <div className="p-4 bg-white border border border-black/10 rounded-none">
+                <div className="p-4 bg-white border border-black/10 rounded-none">
                   <p className="text-black text-xs font-black uppercase tracking-wider mb-2">
                     Type <span className="underline font-black">DELETE</span> to authorize:
                   </p>
