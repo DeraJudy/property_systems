@@ -3143,6 +3143,18 @@
 //   );
 // }
 
+
+
+
+
+
+
+
+
+
+
+
+
 // Just to push
 "use client";
 
@@ -5055,6 +5067,7 @@ export default function ViewServiceUserProfile() {
               isUploadingDoc={isUploadingDoc}
               handleDeleteItem={handleDeleteItem}
               openDocument={openDocument} // <-- Added this line to pass down the viewer logic
+              onProfileUpdate={fetchAllData}
             />
           </TabsContent>
 
