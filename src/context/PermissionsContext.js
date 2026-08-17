@@ -106,63 +106,70 @@ export function PermissionsProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadAuthAndPermissions() {
-      try {
+  async function loadAuthAndPermissions(isInitialLoad = false) {
+    try {
+      // Only show global loading state on initial app mount
+      if (isInitialLoad) {
         setLoading(true);
+      }
 
-        // A. Fetch current logged-in user
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
+      // A. Fetch current logged-in user
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
-        if (user) {
-          // Fetch user role from profiles table
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-          if (profile?.role) {
-            // Always sanitize and normalize role string
-            setUserRole(profile.role.toString().toLowerCase().trim());
-          }
-        } else {
-          setUserRole(null);
-        }
-
-        // B. Load permissions matrix from DB
-        const { data } = await supabase
-          .from("system_permissions")
-          .select("matrix")
-          .eq("id", 1)
+      if (user) {
+        // Fetch user role from profiles table
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
           .maybeSingle();
 
-        if (data?.matrix && typeof data.matrix === "object") {
-          setMatrix(data.matrix);
-        } else {
-          setMatrix({});
+        if (profile?.role) {
+          setUserRole(profile.role.toString().toLowerCase().trim());
         }
-      } catch (err) {
-        console.error("Error loading permissions:", err);
-      } finally {
+      } else {
+        setUserRole(null);
+      }
+
+      // B. Load permissions matrix from DB
+      const { data } = await supabase
+        .from("system_permissions")
+        .select("matrix")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (data?.matrix && typeof data.matrix === "object") {
+        setMatrix(data.matrix);
+      } else {
+        setMatrix({});
+      }
+    } catch (err) {
+      console.error("Error loading permissions:", err);
+    } finally {
+      if (isInitialLoad) {
         setLoading(false);
       }
     }
+  }
 
-    loadAuthAndPermissions();
+  // Initial Load
+  loadAuthAndPermissions(true);
 
-    // Listen for auth changes (login / logout) to keep state fresh
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      loadAuthAndPermissions();
-    });
+  // Listen for explicit auth changes (Ignore focus/token refresh events)
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      loadAuthAndPermissions(false);
+    }
+  });
 
-    return () => {
-      subscription?.unsubscribe();
-    };
-  }, []);
+  return () => {
+    subscription?.unsubscribe();
+  };
+}, []);
 
   // C. Guarded access control function
   const hasAccess = (path) => {
