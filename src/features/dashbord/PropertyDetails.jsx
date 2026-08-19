@@ -299,6 +299,8 @@
 
 
 
+
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -339,6 +341,9 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
+import PropertyRoomsTab from "@/components/property-tabs/PropertyRoomsTab";
+
+
 
 function AttachmentIcon({ name }) {
   const extension = name.split(".").pop()?.toLowerCase();
@@ -925,6 +930,9 @@ export default function PropertyDetails() {
           <TabsTrigger value="overview" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
             Overview
           </TabsTrigger>
+          <TabsTrigger value="rooms" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+            Rooms
+          </TabsTrigger>
           <TabsTrigger value="certificates" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
             Compliance
           </TabsTrigger>
@@ -1394,6 +1402,13 @@ export default function PropertyDetails() {
             )}
 
           </Card>
+        </TabsContent>
+
+        <TabsContent value="rooms" className="mt-4">
+          <PropertyRoomsTab 
+            property={property} 
+            onPropertyUpdate={setProperty} 
+          />
         </TabsContent>
       </Tabs>
 
