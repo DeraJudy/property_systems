@@ -505,7 +505,7 @@ export default function UsersTable() {
       .eq("id", id);
     if (error) {
       await auditEvent({
-        eventType: "ACTION_FAILED",
+        eventType: "CRUD_FAILED",
         action: "UPDATE",
         targetType: "profiles",
         recordId: id,
@@ -523,7 +523,7 @@ export default function UsersTable() {
       .eq("id", id);
     if (error) {
       await auditEvent({
-        eventType: "ACTION_FAILED",
+        eventType: "CRUD_FAILED",
         action: "UPDATE",
         targetType: "profiles",
         recordId: id,
