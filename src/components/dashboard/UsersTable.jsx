@@ -75,7 +75,7 @@
 //         .select("role")
 //         .eq("id", user.id)
 //         .single();
-      
+
 //       setCurrentUserRole(profile?.role);
 //     }
 //   }
@@ -204,12 +204,10 @@
 //                 <TableHead className="hidden sm:table-cell">Created</TableHead>
 
 //                 <TableHead>Status</TableHead>
-                
+
 //                 <TableHead>Action</TableHead>
 
 //                 <TableHead>Assign Role</TableHead>
-
-                
 
 //                 <TableHead className="w-10"></TableHead>
 //               </TableRow>
@@ -347,10 +345,9 @@
 //                     </>
 //                   )}
 
-                  
 //                 </TableRow>
 //               ))}
-              
+
 //             </TableBody>
 
 //             {/* PAGINATION */}
@@ -387,7 +384,6 @@
 //   );
 // }
 
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -405,9 +401,9 @@ import {
   ArrowRight,
   Building,
   Eye,
-  EyeOff, Plus
+  EyeOff,
+  Plus,
 } from "lucide-react";
-
 
 import {
   Table,
@@ -465,14 +461,16 @@ export default function UsersTable() {
   const USERS_PER_PAGE = 8;
 
   async function checkUserPermissions() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (user) {
       const { data: profile, error } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", user.id)
         .single();
-      
+
       if (!error) {
         setCurrentUserRole(profile.role);
       }
@@ -501,26 +499,55 @@ export default function UsersTable() {
   const canManage = currentUserRole === "admin" || currentUserRole === "hr";
 
   async function updateStatus(id, status) {
-    await supabase.from("profiles").update({ status }).eq("id", id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ status })
+      .eq("id", id);
+    if (error) {
+      await auditEvent({
+        eventType: "ACTION_FAILED",
+        action: "UPDATE",
+        targetType: "profiles",
+        recordId: id,
+        failureReason: error.message,
+        metadata: { field: "status", attempted_value: status },
+      });
+    }
     fetchUsers();
   }
 
   async function updateRole(id, role) {
-    await supabase.from("profiles").update({ role }).eq("id", id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ role })
+      .eq("id", id);
+    if (error) {
+      await auditEvent({
+        eventType: "ACTION_FAILED",
+        action: "UPDATE",
+        targetType: "profiles",
+        recordId: id,
+        failureReason: error.message,
+        metadata: { field: "role", attempted_value: role },
+      });
+    }
     fetchUsers();
   }
 
   function initials(name) {
     if (!name) return "";
-    return name.split(" ").map((n) => n[0]).join("");
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("");
   }
 
   // UPDATED: Combined Filter Logic (Search + Role)
   const filteredUsers = users.filter((u) => {
-    const matchesSearch = 
+    const matchesSearch =
       u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
       u.email?.toLowerCase().includes(search.toLowerCase());
-    
+
     const matchesRole = selectedRole === "all" || u.role === selectedRole;
 
     return matchesSearch && matchesRole;
@@ -529,18 +556,29 @@ export default function UsersTable() {
   const totalPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
   const paginatedUsers = filteredUsers.slice(
     (page - 1) * USERS_PER_PAGE,
-    page * USERS_PER_PAGE
+    page * USERS_PER_PAGE,
   );
 
-  if (loading) return <div className="p-8 text-center">Loading permissions...</div>;
+  if (loading)
+    return <div className="p-8 text-center">Loading permissions...</div>;
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="space-y-6"
+    >
       {/* HEADER */}
-      <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <motion.div
+        variants={item}
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <h1 className="text-2xl font-bold text-black">Users</h1>
-          <p className="text-sm text-muted-foreground">Manage system users and permissions</p>
+          <p className="text-sm text-muted-foreground">
+            Manage system users and permissions
+          </p>
         </div>
       </motion.div>
 
@@ -560,8 +598,8 @@ export default function UsersTable() {
         </div>
 
         {/* Updated Role Select with Functionality */}
-        <Select 
-          value={selectedRole} 
+        <Select
+          value={selectedRole}
           onValueChange={(value) => {
             setSelectedRole(value);
             setPage(1); // Reset to page 1 on filter
@@ -604,17 +642,26 @@ export default function UsersTable() {
             <TableBody>
               {paginatedUsers.length > 0 ? (
                 paginatedUsers.map((user) => (
-                  <TableRow key={user.id} className="hover:bg-[#e6f2ec]/30 border-[#e1dbd2]">
+                  <TableRow
+                    key={user.id}
+                    className="hover:bg-[#e6f2ec]/30 border-[#e1dbd2]"
+                  >
                     <TableCell>
                       <div className="flex items-center py-2 px-2 gap-3">
                         {user.avatar_url ? (
-                          <img src={user.avatar_url} className="h-8 w-8 rounded-full object-cover" alt="" />
+                          <img
+                            src={user.avatar_url}
+                            className="h-8 w-8 rounded-full object-cover"
+                            alt=""
+                          />
                         ) : (
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-[#FFFDD0]">
                             {initials(user.full_name)}
                           </div>
                         )}
-                        <span className="font-medium text-black">{user.full_name}</span>
+                        <span className="font-medium text-black">
+                          {user.full_name}
+                        </span>
                       </div>
                     </TableCell>
 
@@ -623,7 +670,9 @@ export default function UsersTable() {
                     </TableCell>
 
                     <TableCell>
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${roleColor(user.role)}`}>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${roleColor(user.role)}`}
+                      >
                         {user.role?.replace("_", " ")}
                       </span>
                     </TableCell>
@@ -634,27 +683,41 @@ export default function UsersTable() {
 
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full ${statusDot(user.status)}`} />
-                        <span className="text-sm capitalize">{user.status}</span>
+                        <span
+                          className={`h-2 w-2 rounded-full ${statusDot(user.status)}`}
+                        />
+                        <span className="text-sm capitalize">
+                          {user.status}
+                        </span>
                       </div>
                     </TableCell>
 
                     {canManage && (
                       <>
                         <TableCell>
-                          <Select onValueChange={(value) => updateStatus(user.id, value)}>
+                          <Select
+                            onValueChange={(value) =>
+                              updateStatus(user.id, value)
+                            }
+                          >
                             <SelectTrigger className="w-28 h-8 text-[10px] border-[#e1dbd2]">
                               <SelectValue placeholder="Status" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="active">Activate</SelectItem>
-                              <SelectItem value="inactive">Deactivate</SelectItem>
+                              <SelectItem value="inactive">
+                                Deactivate
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                         </TableCell>
 
                         <TableCell>
-                          <Select onValueChange={(value) => updateRole(user.id, value)}>
+                          <Select
+                            onValueChange={(value) =>
+                              updateRole(user.id, value)
+                            }
+                          >
                             <SelectTrigger className="w-32 h-8 text-[10px] border-[#e1dbd2]">
                               <SelectValue placeholder="Set Role" />
                             </SelectTrigger>
@@ -662,7 +725,9 @@ export default function UsersTable() {
                               <SelectItem value="admin">Admin</SelectItem>
                               <SelectItem value="hr">HR</SelectItem>
                               <SelectItem value="finance">Finance</SelectItem>
-                              <SelectItem value="support_worker">Support</SelectItem>
+                              <SelectItem value="support_worker">
+                                Support
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                         </TableCell>
@@ -672,7 +737,10 @@ export default function UsersTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={canManage ? 8 : 6} className="h-32 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={canManage ? 8 : 6}
+                    className="h-32 text-center text-muted-foreground"
+                  >
                     No users found matching your criteria.
                   </TableCell>
                 </TableRow>

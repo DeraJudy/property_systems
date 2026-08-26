@@ -36,14 +36,14 @@
 
 //   return (
 //     <div className="flex h-screen flex-col items-center justify-center">
-      
+
 //       {/* Animated Spinner */}
 //       <div className="relative">
 //         <div
 //           className="h-16 w-16 rounded-full border-4 border-t-transparent animate-spin"
 //           style={{ borderColor: "black", borderTopColor: "transparent" }}
-//         /> 
-        
+//         />
+
 //         <div
 //           className="absolute inset-0 m-auto h-4 w-4 rounded-full animate-pulse"
 //           style={{ backgroundColor: "black" }}
@@ -67,6 +67,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { audit } from "@/lib/auditClient";
 
 export default function LogoutPage() {
   const router = useRouter();
@@ -83,7 +84,9 @@ export default function LogoutPage() {
       try {
         // 1. Check if a session exists before trying to sign out
         // This prevents the "Refresh Token Not Found" error
-        const { data: { session } } = await supabase.auth.getSession();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
         if (!session) {
           console.log("No active session found, redirecting...");
@@ -91,25 +94,28 @@ export default function LogoutPage() {
           return;
         }
 
-        // 2. Perform the sign out
+        // 2. Record the logout while the authenticated session still exists.
+        await audit.logout();
+
+        // 3. Perform the sign out
         // { scope: 'local' } can be added if you only want to clear the current tab
         const { error } = await supabase.auth.signOut();
 
         if (error) {
-          // If the error is specifically about a missing refresh token, 
+          // If the error is specifically about a missing refresh token,
           // it means we are already logged out effectively.
           if (error.message.includes("Refresh Token Not Found")) {
             router.push("/login");
             return;
           }
-          
+
           console.error("Logout failed:", error.message);
           toast.error("Logout failed");
           router.push("/dashboard");
         } else {
           console.log("Logout successful");
           toast.success("Logged out successfully");
-          
+
           // Use replace instead of push to prevent users from clicking 'back' to a protected route
           router.replace("/login");
         }
@@ -129,7 +135,7 @@ export default function LogoutPage() {
         <div
           className="h-16 w-16 rounded-full border-4 animate-spin"
           style={{ borderColor: "#123D2B", borderTopColor: "transparent" }}
-        /> 
+        />
         <div
           className="absolute inset-0 m-auto h-4 w-4 rounded-full animate-pulse"
           style={{ backgroundColor: "#123D2B" }}

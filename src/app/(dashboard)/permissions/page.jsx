@@ -369,12 +369,6 @@
 //   );
 // }
 
-
-
-
-
-
-
 // "use client";
 
 // import React, { useState, useEffect } from "react";
@@ -743,15 +737,6 @@
 //   );
 // }
 
-
-
-
-
-
-
-
-
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -789,6 +774,7 @@ const pages = [
   { id: "/dashboard", label: "Dashboard", category: "Core" },
   { id: "/users", label: "Users Management", category: "Core" },
   { id: "/permissions", label: "Permissions Matrix", category: "Core" },
+  { id: "/audit-log", label: "Audit Log", category: "Core" },
 
   { id: "/properties", label: "Properties", category: "Operations" },
   { id: "/service-users", label: "Service Users", category: "Operations" },
@@ -1057,7 +1043,7 @@ export default function PermissionsPage() {
                     <div className="divide-y divide-[#121212]/5">
                       {catPages.map((page) => {
                         const hasAccess = activeRolePermissions.includes(
-                          page.id
+                          page.id,
                         );
                         return (
                           <div
@@ -1118,9 +1104,9 @@ export default function PermissionsPage() {
           <div className="flex items-start gap-2.5 flex-1">
             <Info className="h-4 w-4 text-[#121212]/50 mt-0.5 shrink-0" />
             <p>
-              <strong className="text-[#121212]">Admin Bypass:</strong> Admin and
-              Cys Admin roles utilize an un-bypassable authorization standard
-              to prevent critical administrative lockout occurrences.
+              <strong className="text-[#121212]">Admin Bypass:</strong> Admin
+              and Cys Admin roles utilize an un-bypassable authorization
+              standard to prevent critical administrative lockout occurrences.
             </p>
           </div>
         </div>

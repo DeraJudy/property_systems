@@ -321,6 +321,7 @@ export async function middleware(request) {
     "/quality-assurance",
     "/serious-incidents",
     "/risk-assessment",
+    "/audit-log",
   ];
 
   function isProtectedRoute(currentPath) {

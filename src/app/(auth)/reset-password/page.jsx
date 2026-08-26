@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { audit, auditEvent } from "@/lib/auditClient";
 import {
   Eye,
   EyeOff,
@@ -50,9 +51,12 @@ export default function ResetPasswordPage() {
     setLoading(false);
 
     if (error) {
+      await auditEvent({ eventType: "PASSWORD_CHANGE_FAILED", action: "PASSWORD_CHANGE", success: false, failureReason: error.message });
       toast.error(error.message);
       return;
     }
+
+    await audit.passwordChanged({ source: "reset-password" });
 
     toast.success(
       "Password updated successfully"
