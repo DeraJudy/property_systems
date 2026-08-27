@@ -190,6 +190,7 @@ const navSections = [
       { title: "Pre-Migration", url: "/pre-migration", icon: HardDriveUpload },
       { title: "Core Documents", url: "/core-documents", icon: DownloadCloud },
       { title: "Permissions", url: "/permissions", icon: ShieldCheck },
+      { title: "Audit Log", url: "/audit-log", icon: ClipboardCheck },
       { title: "Shared Links", url: "/links", icon: Link2 },
       { title: "Compliance", url: "/compliance", icon: Shield },
       { title: "Ceo Inbox", url: "/ceoTab", icon: Inbox },

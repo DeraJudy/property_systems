@@ -31,6 +31,7 @@
 //   { title: "Permissions", url: "/permissions", icon: ShieldCheck },
 //   { title: "Shared Links", url: "/links", icon: Link2 },
 //   { title: "Compliance", url: "/compliance", icon: Shield },
+//   { title: "Audit Log", url: "/audit-log", icon: ClipboardCheck },
 //   // { title: "Support Logs", url: "/support-logs", icon: FileText },
 //   // { title: "Cases", url: "/cases", icon: AlertTriangle },
 //   // { title: "Finance", url: "/finance", icon: PoundSterling },
@@ -55,9 +56,6 @@
 //   );
 // }
 
-
-
-
 "use client";
 
 import { useState } from "react";
@@ -75,7 +73,8 @@ import {
   BellIcon,
   ShieldCheck,
   Link2,
-  Shield
+  Shield,
+  ClipboardList,
 } from "lucide-react";
 // 1. Import your custom permissions hook
 import { usePermissions } from "@/context/PermissionsContext";
@@ -93,6 +92,7 @@ const navItems = [
   { title: "Permissions", url: "/permissions", icon: ShieldCheck },
   { title: "Shared Links", url: "/links", icon: Link2 },
   { title: "Compliance", url: "/compliance", icon: Shield },
+  { title: "Audit Log", url: "/audit-log", icon: ClipboardList },
 ];
 
 export default function MobileSidebarWrapper({ children }) {
@@ -101,7 +101,7 @@ export default function MobileSidebarWrapper({ children }) {
   // 2. Extract hasAccess and loading states from context
   const { hasAccess, loading: permissionsLoading } = usePermissions();
 
-  // 3. While permissions are loading from Supabase, show a simple loading state 
+  // 3. While permissions are loading from Supabase, show a simple loading state
   // to prevent standard menus from flashing onto the screen
   if (permissionsLoading) {
     return <div className="h-16 border-b bg-[#FFFDD0] animate-pulse" />;

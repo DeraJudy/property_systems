@@ -1770,6 +1770,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { audit } from "@/lib/auditClient";
 import { Loader2 } from "lucide-react";
 
 export default function LoginForm() {
@@ -1850,6 +1851,10 @@ export default function LoginForm() {
     });
 
     if (error) {
+      await audit.loginFailure(error.message, {
+        email: typeof email === "string" ? email.trim().toLowerCase() : null,
+        status: error.status || null,
+      });
       setLoading(false);
       if (error.status === 400) {
         toast.error("Invalid credentials", {
@@ -1890,6 +1895,11 @@ export default function LoginForm() {
       });
       return;
     }
+
+    await audit.loginSuccess({
+      email: typeof email === "string" ? email.trim().toLowerCase() : null,
+      user_id: authData.user.id,
+    });
 
     toast.success("Welcome back!");
 
