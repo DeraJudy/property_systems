@@ -3223,6 +3223,7 @@ import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 import YPGuideTab from "@/components/profile-tabs/ypguide";
+import PropertyAssignmentTab from "@/components/profile-tabs/PropertyAssignmentTab";
 
 const supabase = createClient();
 
@@ -3336,22 +3337,25 @@ export default function ViewServiceUserProfile() {
 
   // 1. At the top of your function, extract the parent parameters from window location
   let backUrl = "/service-users";
-  if (typeof window !== "undefined") {
+
+  useEffect(() => {
+  if (typeof window !== "undefined" && window.location.search) {
     const currentParams = new URLSearchParams(window.location.search);
+
+    // 1. Read the values (if you need them in state)
     const fromMode = currentParams.get("fromMode");
     const fromGov = currentParams.get("fromGov");
     const fromProp = currentParams.get("fromProp");
 
-    const returnParams = new URLSearchParams();
-    if (fromMode) returnParams.append("fromMode", fromMode);
-    if (fromGov) returnParams.append("fromGov", fromGov);
-    if (fromProp) returnParams.append("fromProp", fromProp);
+    // Optionally save them to sessionStorage so they persist during navigation:
+    if (fromMode) sessionStorage.setItem("fromMode", fromMode);
+    if (fromGov) sessionStorage.setItem("fromGov", fromGov);
+    if (fromProp) sessionStorage.setItem("fromProp", fromProp);
 
-    const queryStr = returnParams.toString();
-    if (queryStr) {
-      backUrl = `/service-users?${queryStr}`;
-    }
+    // 2. Remove query parameters from the browser address bar immediately
+    window.history.replaceState(null, "", window.location.pathname);
   }
+}, []);
 
   // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
@@ -5004,6 +5008,12 @@ export default function ViewServiceUserProfile() {
                 Medical
               </TabsTrigger>
               <TabsTrigger
+  value="accommodation"
+  className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+>
+  Property & Room
+</TabsTrigger>
+              <TabsTrigger
                 value="logs"
                 className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
               >
@@ -5084,6 +5094,13 @@ export default function ViewServiceUserProfile() {
               onProfileUpdate={fetchAllData} 
             />
           </TabsContent>
+
+          {/* <TabsContent value="accommodation">
+            <PropertyAssignmentTab
+              userData={userData}
+              onProfileUpdate={fetchAllData}
+            />
+          </TabsContent> */}
 
           <TabsContent value="logs">
             <SupportLogsTab
