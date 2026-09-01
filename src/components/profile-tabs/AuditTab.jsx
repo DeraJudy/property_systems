@@ -302,7 +302,7 @@ export default function AuditTab({ logs = [], userData = {} }) {
                   <div className="text-[11px] font-semibold mt-1">
                     {isBelowLogTarget ? (
                       <span className="text-amber-700 font-bold">
-                        ⚠️ Target: {targetLogCount} logs per week
+                        ⚠️ Target: {targetLogCount} (2 logs per week)
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-bold">
@@ -325,7 +325,7 @@ export default function AuditTab({ logs = [], userData = {} }) {
                   <div className="text-[11px] font-semibold mt-1">
                     {isBelowF2FTarget ? (
                       <span className="text-orange-700 font-bold">
-                        ⚠️ Target: {targetF2FCount} F2F per week
+                        ⚠️ Target: {targetF2FCount} (1 F2F per week)
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-bold">
@@ -348,7 +348,7 @@ export default function AuditTab({ logs = [], userData = {} }) {
                   <div className="text-[11px] font-semibold mt-1">
                     {isBelowTargetDuration ? (
                       <span className="text-amber-700 font-bold">
-                        ⚠️ Target: {formatMinutesToHours(targetMinutes)} per week
+                        ⚠️ Target: {formatMinutesToHours(targetMinutes)} (2 per week)
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-bold">
