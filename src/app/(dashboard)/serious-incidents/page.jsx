@@ -11,7 +11,9 @@ import {
   Trash2,
   AlertTriangle,
   FileText,
-  Plus, Loader2,
+  Plus,
+  Loader2,
+  ExternalLink,
 } from "lucide-react";
 import {
   Table,
@@ -158,7 +160,10 @@ const AllIncidentsPage = () => {
                 <TableHead className="text-zinc-400 uppercase text-xs tracking-wider">
                   Attachments
                 </TableHead>
-                <TableHead className="text-zinc-400 uppercase text-xs tracking-wider text-right">
+                <TableHead className="text-zinc-400 uppercase text-xs tracking-wider">
+                  Notify Ofsted
+                </TableHead>
+                <TableHead className="text-zinc-400 uppercase text-xs tracking-wider text-center">
                   Actions
                 </TableHead>
               </TableRow>
@@ -178,13 +183,13 @@ const AllIncidentsPage = () => {
                   <TableCell className="max-w-50 truncate text-zinc-400">
                     {inc.actions_taken}
                   </TableCell>
+
                   <TableCell className="text-xs">
                     <div className="flex flex-wrap gap-2">
                       {(inc.attachments || []).map((file, i) => (
                         <button
                           key={i}
                           onClick={() => openDocument(file.url)}
-                          
                           className="flex items-center gap-1 bg-zinc-800 px-2 py-1 rounded text-zinc-300 border border-zinc-700 hover:bg-zinc-700 transition-colors"
                         >
                           <FileText className="h-3 w-3" />
@@ -195,6 +200,23 @@ const AllIncidentsPage = () => {
                         <span className="text-zinc-600 italic">No files</span>
                       )}
                     </div>
+                  </TableCell>
+
+                  <TableCell className="text-zinc-400">
+                    <Button
+                      asChild
+                      size="sm"
+                      className="gap-2 bg-zinc-800 text-zinc-100 hover:bg-zinc-700 hover:text-white"
+                    >
+                      <a
+                        href="https://forms.ofsted.gov.uk/submissions/form/anonymous-report-a-serious-incident/What-type-of-childrens-social-care-service-do-you-want-to-tell-us-about?n=0&se=t"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>Report to Ofsted</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
                   </TableCell>
                   <TableCell className="text-right flex justify-end gap-2">
                     <Button
