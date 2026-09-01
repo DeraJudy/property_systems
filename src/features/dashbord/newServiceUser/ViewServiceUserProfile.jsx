@@ -3223,7 +3223,7 @@ import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 import YPGuideTab from "@/components/profile-tabs/ypguide";
-import PropertyAssignmentTab from "@/components/profile-tabs/PropertyAssignmentTab";
+// import PropertyAssignmentTab from "@/components/profile-tabs/PropertyAssignmentTab";
 
 const supabase = createClient();
 
