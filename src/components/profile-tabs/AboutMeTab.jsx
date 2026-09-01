@@ -1728,6 +1728,19 @@ export default function AboutMeTab({
         ["Postal Address", formData.nok_address || "N/A"],
       ]);
 
+      renderSection("Medical History", [
+        ["NHS Number", formData.nhs_number || "N/A"],
+        ["Social Worker Details", formData.social_worker_details || "N/A"],
+        ["Mental Health Act Status", formData.mental_health_act_status || "N/A"],
+        ["Physical Health History", formData.physical_health_history || "N/A"],
+        ["Risk of Harm from Others", formData.risk_of_harm_from_others || "N/A"],
+        ["Allergies", formData.allergies || "N/A"],
+        ["Interview Precautions", formData.interview_precautions || "N/A"],
+        ["Mental Health History", formData.mental_health_history || "N/A"],
+        ["Medication / Treatment Details", formData.medication_treatment_details || "N/A"],
+        ["Forensic Background", formData.forensic_background || "N/A"],
+      ]);
+
       const footerTop = pageHeight - 22;
 
       doc.setDrawColor(...GREEN_BG);
@@ -1752,8 +1765,9 @@ export default function AboutMeTab({
         align: "right",
       });
 
-      const fileSlug = formData.email
-        ? formData.email.replace(/[^a-zA-Z0-9]/g, "_")
+
+      const fileSlug = serviceUserName
+        ? serviceUserName.replace(/[^a-zA-Z0-9]/g, "_")
         : "Profile";
       doc.save(`Kenley_Group_About_Me_${fileSlug}.pdf`);
 
@@ -1927,7 +1941,7 @@ export default function AboutMeTab({
             />
           </div>
 
-          <div className="space-y-1 md:col-span-2">
+          <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
               Email Address
             </label>
@@ -1945,6 +1959,7 @@ export default function AboutMeTab({
               }`}
             />
           </div>
+
 
           <div className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600">
