@@ -3143,18 +3143,6 @@
 //   );
 // }
 
-
-
-
-
-
-
-
-
-
-
-
-
 // Just to push
 "use client";
 
@@ -3223,6 +3211,7 @@ import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
 import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
 import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 import YPGuideTab from "@/components/profile-tabs/ypguide";
+import AuditTab from "@/components/profile-tabs/AuditTab";
 // import PropertyAssignmentTab from "@/components/profile-tabs/PropertyAssignmentTab";
 
 const supabase = createClient();
@@ -3339,23 +3328,23 @@ export default function ViewServiceUserProfile() {
   let backUrl = "/service-users";
 
   useEffect(() => {
-  if (typeof window !== "undefined" && window.location.search) {
-    const currentParams = new URLSearchParams(window.location.search);
+    if (typeof window !== "undefined" && window.location.search) {
+      const currentParams = new URLSearchParams(window.location.search);
 
-    // 1. Read the values (if you need them in state)
-    const fromMode = currentParams.get("fromMode");
-    const fromGov = currentParams.get("fromGov");
-    const fromProp = currentParams.get("fromProp");
+      // 1. Read the values (if you need them in state)
+      const fromMode = currentParams.get("fromMode");
+      const fromGov = currentParams.get("fromGov");
+      const fromProp = currentParams.get("fromProp");
 
-    // Optionally save them to sessionStorage so they persist during navigation:
-    if (fromMode) sessionStorage.setItem("fromMode", fromMode);
-    if (fromGov) sessionStorage.setItem("fromGov", fromGov);
-    if (fromProp) sessionStorage.setItem("fromProp", fromProp);
+      // Optionally save them to sessionStorage so they persist during navigation:
+      if (fromMode) sessionStorage.setItem("fromMode", fromMode);
+      if (fromGov) sessionStorage.setItem("fromGov", fromGov);
+      if (fromProp) sessionStorage.setItem("fromProp", fromProp);
 
-    // 2. Remove query parameters from the browser address bar immediately
-    window.history.replaceState(null, "", window.location.pathname);
-  }
-}, []);
+      // 2. Remove query parameters from the browser address bar immediately
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   // To Call it from database and storage
   const [independenceMilestones, setIndependenceMilestones] = useState([]);
@@ -5007,17 +4996,23 @@ export default function ViewServiceUserProfile() {
               >
                 Medical
               </TabsTrigger>
-              <TabsTrigger
+              {/* <TabsTrigger
   value="accommodation"
   className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
 >
   Property & Room
-</TabsTrigger>
+</TabsTrigger> */}
               <TabsTrigger
                 value="logs"
                 className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
               >
                 Support Logs
+              </TabsTrigger>
+              <TabsTrigger
+                value="audit"
+                className="data-[state=active]:bg-black data-[state=active]:text-white text-xs sm:text-sm px-3 py-2 rounded-md text-center border"
+              >
+                Audit
               </TabsTrigger>
               {/* <TabsTrigger
     value="voice"
@@ -5089,10 +5084,7 @@ export default function ViewServiceUserProfile() {
           </TabsContent>
 
           <TabsContent value="medical">
-            <MedicalTab 
-              userData={userData} 
-              onProfileUpdate={fetchAllData} 
-            />
+            <MedicalTab userData={userData} onProfileUpdate={fetchAllData} />
           </TabsContent>
 
           {/* <TabsContent value="accommodation">
@@ -5101,6 +5093,10 @@ export default function ViewServiceUserProfile() {
               onProfileUpdate={fetchAllData}
             />
           </TabsContent> */}
+
+          <TabsContent value="audit">
+            <AuditTab logs={logs} userData={userData} />
+          </TabsContent>
 
           <TabsContent value="logs">
             <SupportLogsTab
