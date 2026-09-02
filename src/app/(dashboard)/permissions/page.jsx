@@ -1175,7 +1175,6 @@ export default function PermissionsPage() {
             <p>
               <strong className="text-[#121212]">Administrator:</strong> Admin
               is a normal database role with an explicit full permission set.
-              Cys Admin is intentionally not a second role.
             </p>
           </div>
         </div>
