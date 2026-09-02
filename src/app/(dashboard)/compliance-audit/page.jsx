@@ -193,7 +193,7 @@ const ComplianceAuditPage = () => {
     try {
       const { data: profiles, error } = await supabase
         .from("profiles")
-        .select("id, full_name, role")
+        .select("id, full_name, role_id, roles(key, name)")
         .order("full_name", { ascending: true });
 
       if (error) throw error;
@@ -204,7 +204,7 @@ const ComplianceAuditPage = () => {
         // Filter for designated administrative and internal managers
         const filteredAuditors = profiles.filter(
           (p) =>
-            p.role?.toLowerCase() === "admin" || p.role?.toLowerCase() === "hr",
+            ["super_admin", "admin", "hr"].includes(p.roles?.key?.toLowerCase()),
         );
         setAdminsList(filteredAuditors);
       }

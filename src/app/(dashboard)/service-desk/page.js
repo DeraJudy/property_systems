@@ -91,7 +91,7 @@
 //     dueDate: "", dueTime: "12:00", expectedOutcome: "", relatedProperty: "", relatedServiceUser: "",
 //   });
 
-//   const canCreateTask = userRole === "admin" || userRole === "cys_admin";
+//   const canCreateTask = ["super_admin", "admin"].includes(userRole);
 //   if (!canCreateTask) return null;
 
 //   const activeCreator = systemUsers.find(u => u.id === currentUserId);
@@ -858,7 +858,7 @@
 // };
 
 // const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
-//   const isAuthorized = userRole === "admin" || userRole === "cys_admin";
+//   const isAuthorized = ["super_admin", "admin"].includes(userRole);
 
 //   return (
 //     <Card className="overflow-hidden shadow-card">
@@ -1548,7 +1548,7 @@
 //     relatedServiceUser: "",
 //   });
 
-//   const canCreateTask = userRole === "admin" || userRole === "cys_admin";
+//   const canCreateTask = ["super_admin", "admin"].includes(userRole);
 //   if (!canCreateTask) return null;
 
 //   const activeCreator = systemUsers.find((u) => u.id === currentUserId);
@@ -2638,7 +2638,7 @@
 // };
 
 // const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
-//   const isAuthorized = userRole === "admin" || userRole === "cys_admin";
+//   const isAuthorized = ["super_admin", "admin"].includes(userRole);
 
 //   return (
 //     <Card className="overflow-hidden shadow-card">
@@ -3500,8 +3500,8 @@ const NewTaskDialog = ({
     relatedServiceUser: "",
   });
 
-  // Updated to allow admin, cys_admin, and private_office to create tasks
-  const canCreateTask = ["admin", "private_office"].includes(userRole);
+  // Task creation is restricted to administrators.
+  const canCreateTask = ["super_admin", "admin"].includes(userRole);
   if (!canCreateTask) return null;
 
   const activeCreator = systemUsers.find((u) => u.id === currentUserId);
@@ -4575,8 +4575,8 @@ const TaskDetail = ({
 };
 
 const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
-  // Updated authorization check to include private_office
-  const isAuthorized = ["admin", "private_office"].includes(userRole);
+  // Task actions are restricted to administrators.
+  const isAuthorized = ["super_admin", "admin"].includes(userRole);
 
   return (
     <Card className="overflow-hidden shadow-card">

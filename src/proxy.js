@@ -139,7 +139,7 @@ export async function proxy(request) {
     }
 
     // Route authorization is database-backed. There is deliberately no
-    // admin/cys_admin bypass. RLS remains the final enforcement layer.
+    // Authorization is permission-based; there is no role-name bypass here. RLS remains the final enforcement layer.
     const { data: allowedRoutes, error: routeError } = await supabase.rpc(
       "get_my_route_permissions",
     );

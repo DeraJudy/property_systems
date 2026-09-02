@@ -74,7 +74,7 @@ The system now includes a database-backed CRUD audit trail.
 - UI: `/audit-log`
 - Records `CREATE`, `UPDATE`, and `DELETE` events with the authenticated Supabase user, timestamp, table, record ID, changed fields, and before/after JSON.
 - Audit records are written by a `SECURITY DEFINER` PostgreSQL trigger, so individual CRUD screens do not need to remember to call an audit helper.
-- Audit logs are read-only to clients and restricted by RLS to `admin` and `cys_admin` roles.
+- Audit logs are read-only to clients and restricted by RLS to authorized administrator roles.
 - Add `/audit-log` to a role's `system_permissions.matrix` if a non-admin role should be allowed to see the page.
 
 Apply the migration to the project's Supabase database before using the page.

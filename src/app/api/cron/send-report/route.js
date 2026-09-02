@@ -31,20 +31,22 @@ export async function POST(req) {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const resend = new Resend(resendApiKey);
 
-    // 1. Fetch CC emails (private_office) from profiles table
+    // 1. Fetch CC emails for the Admin role.
+    // Role identity comes from profiles.role_id -> roles.id.
     const { data: ccProfiles, error: ccErr } = await supabase
       .from("profiles")
-      .select("email")
-      .eq("role", "private_office");
+      .select("email, roles!inner(key)")
+      .eq("roles.key", "admin");
 
     if (ccErr) throw ccErr;
     const ccEmails = ccProfiles?.map((p) => p.email).filter(Boolean) || [];
 
-    // 2. Fetch BCC emails (admin) from profiles table
+    // 2. Fetch BCC emails for the immutable Super Admin role.
+    // Role identity comes from profiles.role_id -> roles.id.
     const { data: bccProfiles, error: bccErr } = await supabase
       .from("profiles")
-      .select("email")
-      .eq("role", "admin");
+      .select("email, roles!inner(key)")
+      .eq("roles.key", "super_admin");
 
     if (bccErr) throw bccErr;
     const bccEmails = bccProfiles?.map((p) => p.email).filter(Boolean) || [];
