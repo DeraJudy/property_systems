@@ -3501,7 +3501,7 @@ const NewTaskDialog = ({
   });
 
   // Updated to allow admin, cys_admin, and private_office to create tasks
-  const canCreateTask = ["admin", "cys_admin", "private_office"].includes(userRole);
+  const canCreateTask = ["admin", "private_office"].includes(userRole);
   if (!canCreateTask) return null;
 
   const activeCreator = systemUsers.find((u) => u.id === currentUserId);
@@ -4576,7 +4576,7 @@ const TaskDetail = ({
 
 const TaskTable = ({ tasks, onOpen, onEditClick, userRole, onDeleteTask }) => {
   // Updated authorization check to include private_office
-  const isAuthorized = ["admin", "cys_admin", "private_office"].includes(userRole);
+  const isAuthorized = ["admin", "private_office"].includes(userRole);
 
   return (
     <Card className="overflow-hidden shadow-card">

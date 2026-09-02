@@ -250,6 +250,7 @@ const navSections = [
         url: "/expenses",
         icon: ClipboardCheck,
       },
+      { title: "Reports", url: "/reports", icon: ClipboardCheck },
     ],
   },
 ];

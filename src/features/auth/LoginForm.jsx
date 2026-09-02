@@ -1094,7 +1094,7 @@
 //     // --- CHECK USER STATUS & ROLE IN PROFILES TABLE ---
 //     const { data: profile, error: profileError } = await supabase
 //       .from("profiles")
-//       .select("status, role")
+//       .select("status")
 //       .eq("id", authData.user.id)
 //       .single();
 
@@ -1873,7 +1873,7 @@ export default function LoginForm() {
     // --- CHECK USER STATUS & ROLE IN PROFILES TABLE ---
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("status, role")
+      .select("status")
       .eq("id", authData.user.id)
       .single();
 

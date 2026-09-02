@@ -25,6 +25,7 @@
 // } from "@/components/ui/select";
 
 // import { motion } from "framer-motion";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // import { Plus, Search, Filter, MoreHorizontal } from "lucide-react";
 
@@ -423,6 +424,7 @@ import {
 } from "@/components/ui/select";
 
 import { motion } from "framer-motion";
+import { usePermissions } from "@/context/PermissionsContext";
 import { Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 
 // Helper functions for UI styling
@@ -455,28 +457,11 @@ export default function UsersTable() {
   const [search, setSearch] = useState("");
   const [selectedRole, setSelectedRole] = useState("all"); // State for the filter
   const [page, setPage] = useState(1);
-  const [currentUserRole, setCurrentUserRole] = useState(null);
+  const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { hasPermission, loading: authorizationLoading } = usePermissions();
 
   const USERS_PER_PAGE = 8;
-
-  async function checkUserPermissions() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
-
-      if (!error) {
-        setCurrentUserRole(profile.role);
-      }
-    }
-    setLoading(false);
-  }
 
   async function fetchUsers() {
     const { data, error } = await supabase
@@ -491,14 +476,33 @@ export default function UsersTable() {
     setUsers(data);
   }
 
-  useEffect(() => {
-    checkUserPermissions();
-    fetchUsers();
-  }, []);
+  async function fetchRoles() {
+    const { data, error } = await supabase
+      .from("roles")
+      .select("id,key,name,is_active")
+      .eq("is_active", true)
+      .order("name");
+    if (error) {
+      console.error("Error fetching roles:", error);
+      return;
+    }
+    setRoles(data || []);
+  }
 
-  const canManage = currentUserRole === "admin" || currentUserRole === "hr";
+  useEffect(() => {
+    if (authorizationLoading) return;
+    fetchUsers();
+    fetchRoles();
+  }, [authorizationLoading]);
+
+  const canEditUsers = hasPermission("users.edit");
+  const canManageRoles = hasPermission("role_assignments.manage");
 
   async function updateStatus(id, status) {
+    if (!canEditUsers) {
+      toast.error("You do not have permission to edit users.");
+      return;
+    }
     const { error } = await supabase
       .from("profiles")
       .update({ status })
@@ -516,21 +520,31 @@ export default function UsersTable() {
     fetchUsers();
   }
 
-  async function updateRole(id, role) {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ role })
-      .eq("id", id);
+  async function updateRole(id, roleId) {
+    if (!canManageRoles) {
+      toast.error("You do not have permission to manage user roles.");
+      return;
+    }
+
+    const { error } = await supabase.rpc("assign_user_role", {
+      target_user_id: id,
+      target_role_id: roleId,
+    });
+
     if (error) {
       await auditEvent({
         eventType: "CRUD_FAILED",
         action: "UPDATE",
-        targetType: "profiles",
+        targetType: "user_roles",
         recordId: id,
         failureReason: error.message,
-        metadata: { field: "role", attempted_value: role },
+        metadata: { attempted_role_id: roleId },
       });
+      toast.error(error.message || "Unable to assign role.");
+      return;
     }
+
+    toast.success("User role updated.");
     fetchUsers();
   }
 
@@ -611,10 +625,9 @@ export default function UsersTable() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="support_worker">Support</SelectItem>
-            <SelectItem value="finance">Finance</SelectItem>
-            <SelectItem value="hr">HR</SelectItem>
+            {roles.map((role) => (
+              <SelectItem key={role.id} value={role.key}>{role.name}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </motion.div>
@@ -630,12 +643,8 @@ export default function UsersTable() {
                 <TableHead>Role</TableHead>
                 <TableHead className="hidden sm:table-cell">Created</TableHead>
                 <TableHead>Status</TableHead>
-                {canManage && (
-                  <>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Assign Role</TableHead>
-                  </>
-                )}
+                {canEditUsers && <TableHead>Action</TableHead>}
+                {canManageRoles && <TableHead>Assign Role</TableHead>}
               </TableRow>
             </TableHeader>
 
@@ -692,53 +701,40 @@ export default function UsersTable() {
                       </div>
                     </TableCell>
 
-                    {canManage && (
-                      <>
-                        <TableCell>
-                          <Select
-                            onValueChange={(value) =>
-                              updateStatus(user.id, value)
-                            }
-                          >
-                            <SelectTrigger className="w-28 h-8 text-[10px] border-[#e1dbd2]">
-                              <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="active">Activate</SelectItem>
-                              <SelectItem value="inactive">
-                                Deactivate
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
+                    {canEditUsers && (
+                      <TableCell>
+                        <Select onValueChange={(value) => updateStatus(user.id, value)}>
+                          <SelectTrigger className="w-28 h-8 text-[10px] border-[#e1dbd2]">
+                            <SelectValue placeholder="Status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="active">Activate</SelectItem>
+                            <SelectItem value="inactive">Deactivate</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                    )}
 
-                        <TableCell>
-                          <Select
-                            onValueChange={(value) =>
-                              updateRole(user.id, value)
-                            }
-                          >
-                            <SelectTrigger className="w-32 h-8 text-[10px] border-[#e1dbd2]">
-                              <SelectValue placeholder="Set Role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="admin">Admin</SelectItem>
-                              <SelectItem value="hr">HR</SelectItem>
-                              <SelectItem value="finance">Finance</SelectItem>
-                              <SelectItem value="support_worker">
-                                Support
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
-                      </>
+                    {canManageRoles && (
+                      <TableCell>
+                        <Select onValueChange={(value) => updateRole(user.id, value)}>
+                          <SelectTrigger className="w-32 h-8 text-[10px] border-[#e1dbd2]">
+                            <SelectValue placeholder="Set Role" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {roles.map((role) => (
+                              <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                     )}
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={canManage ? 8 : 6}
+                    colSpan={6 + (canEditUsers ? 1 : 0) + (canManageRoles ? 1 : 0)}
                     className="h-32 text-center text-muted-foreground"
                   >
                     No users found matching your criteria.

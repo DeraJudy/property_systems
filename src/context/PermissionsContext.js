@@ -1,218 +1,117 @@
-// "use client"
-
-// import React, { createContext, useContext, useState, useEffect } from "react";
-// import { supabase } from "@/lib/supabase";
-
-// // 1. Create the empty container (the context)
-// const PermissionsContext = createContext(null);
-
-// export function PermissionsProvider({ children }) {
-//   const [userRole, setUserRole] = useState(null);
-//   const [matrix, setMatrix] = useState({});
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     async function loadAuthAndPermissions() {
-//       try {
-//         // A. Get the logged-in user from Supabase Auth
-//         const { data: { user } } = await supabase.auth.getUser();
-        
-//         if (user) {
-//   // Fetch from your profiles database table instead of metadata
-//   const { data: profile } = await supabase
-//     .from("profiles") 
-//     .select("role")
-//     .eq("id", user.id)
-//     .single();
-
-//   if (profile?.role) {
-//     setUserRole(profile.role); // e.g., "admin"
-//   }
-// }
-
-//         // B. Download the exact matrix you saved from your Permissions Page
-//         const { data } = await supabase
-//           .from("system_permissions")
-//           .select("matrix")
-//           .eq("id", 1)
-//           .maybeSingle();
-
-//         if (data?.matrix) {
-//           setMatrix(data.matrix);
-//         }
-//       } catch (err) {
-//         console.error("Error loading permissions:", err);
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-
-//     loadAuthAndPermissions();
-//   }, []);
-
-//   // C. This is the golden function. It checks if a role is allowed on a specific path.
-//   // Inside PermissionsContext.js
-// const hasAccess = (path) => {
-//   // .toLowerCase() removes case sensitivity issues (e.g., "Admin" vs "admin")
-//   if (userRole?.toLowerCase() === "admin") return true; 
-  
-//   const allowedPaths = matrix[userRole] || [];
-//   return allowedPaths.includes(path);
-// };
-
-//   // 2. Share these variables and functions with the rest of your app
-//   return (
-//     <PermissionsContext.Provider value={{ userRole, matrix, hasAccess, loading }}>
-//       {children}
-//     </PermissionsContext.Provider>
-//   );
-// }
-
-// // 3. Create a quick shortcut hook so other files can use this easily
-// export const usePermissions = () => useContext(PermissionsContext);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 const PermissionsContext = createContext({
   userRole: null,
-  matrix: {},
+  permissionKeys: [],
+  routePermissions: [],
+  hasPermission: () => false,
   hasAccess: () => false,
   loading: true,
 });
 
 export function PermissionsProvider({ children }) {
   const [userRole, setUserRole] = useState(null);
-  const [matrix, setMatrix] = useState({});
+  const [permissionKeys, setPermissionKeys] = useState([]);
+  const [routePermissions, setRoutePermissions] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-  async function loadAuthAndPermissions(isInitialLoad = false) {
+  const loadAuthorization = async () => {
     try {
-      // Only show global loading state on initial app mount
-      if (isInitialLoad) {
-        setLoading(true);
-      }
-
-      // A. Fetch current logged-in user
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user) {
-        // Fetch user role from profiles table
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        if (profile?.role) {
-          setUserRole(profile.role.toString().toLowerCase().trim());
-        }
-      } else {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
         setUserRole(null);
+        setPermissionKeys([]);
+        setRoutePermissions([]);
+        return;
       }
 
-      // B. Load permissions matrix from DB
-      const { data } = await supabase
-        .from("system_permissions")
-        .select("matrix")
-        .eq("id", 1)
-        .maybeSingle();
+      const [
+        { data: profile, error: profileError },
+        { data: roles, error: rolesError },
+        { data: keys, error: permissionError },
+        { data: routes, error: routeError },
+      ] = await Promise.all([
+        supabase.from("profiles").select("status").eq("id", user.id).maybeSingle(),
+        supabase.from("user_roles").select("roles(key,name,is_active)").eq("user_id", user.id),
+        supabase.rpc("get_my_permissions"),
+        supabase.rpc("get_my_route_permissions"),
+      ]);
 
-      if (data?.matrix && typeof data.matrix === "object") {
-        setMatrix(data.matrix);
-      } else {
-        setMatrix({});
+      if (profileError) throw profileError;
+      if (rolesError) throw rolesError;
+
+      if (permissionError) throw permissionError;
+      if (routeError) throw routeError;
+
+      if (profile?.status && profile.status.toLowerCase() !== "active") {
+        setUserRole(null);
+        setPermissionKeys([]);
+        setRoutePermissions([]);
+        return;
       }
-    } catch (err) {
-      console.error("Error loading permissions:", err);
+
+      const activeRoles = (roles || [])
+        .map((row) => row?.roles)
+        .filter((role) => role?.is_active !== false && role?.key);
+
+      setUserRole(activeRoles[0]?.key?.toString().toLowerCase().trim() || null);
+
+      // RPCs return rows, not raw strings. Normalize them once at the boundary.
+      setPermissionKeys(
+        (Array.isArray(keys) ? keys : [])
+          .map((row) => typeof row === "string" ? row : row?.permission_key)
+          .filter(Boolean)
+      );
+      setRoutePermissions(
+        (Array.isArray(routes) ? routes : [])
+          .map((row) => typeof row === "string" ? row : row?.route)
+          .filter(Boolean)
+      );
+    } catch (error) {
+      console.error("Error loading authorization:", error);
+      // Fail closed. A permission lookup failure must never grant access.
+      setPermissionKeys([]);
+      setRoutePermissions([]);
     } finally {
-      if (isInitialLoad) {
-        setLoading(false);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAuthorization();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        loadAuthorization();
       }
-    }
-  }
+    });
+    return () => subscription?.unsubscribe();
+  }, []);
 
-  // Initial Load
-  loadAuthAndPermissions(true);
+  const permissionSet = useMemo(() => new Set(permissionKeys), [permissionKeys]);
 
-  // Listen for explicit auth changes (Ignore focus/token refresh events)
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-      loadAuthAndPermissions(false);
-    }
-  });
+  const hasPermission = useCallback(
+    (permission) => Boolean(permission && permissionSet.has(permission)),
+    [permissionSet],
+  );
 
-  return () => {
-    subscription?.unsubscribe();
-  };
-}, []);
-
-  // C. Guarded access control function
-  const hasAccess = (path) => {
+  const hasAccess = useCallback((path) => {
     if (!path) return false;
-
-    // Standardize role name for comparison
-    const normalizedRole = userRole
-      ? userRole.toString().toLowerCase().trim()
-      : "";
-
-    // 1. Admin roles bypass all restrictions
-    if (normalizedRole === "admin" || normalizedRole === "cys_admin") {
-      return true;
-    }
-
-    // 2. Dashboard is always accessible to logged-in users
-    if (path === "/dashboard") return true;
-
-    // 3. Extract path array safely from matrix
-    const rawPaths = matrix?.[normalizedRole];
-
-    // Guarantee that allowedPaths is ALWAYS a valid Array
-    const allowedPaths = Array.isArray(rawPaths) ? rawPaths : [];
-
-    // 4. Perform match check against exact route or base route
-    return allowedPaths.some(
-      (allowed) => path === allowed || path.startsWith(`${allowed}/`)
+    return routePermissions.some(
+      (route) => path === route || path.startsWith(`${route}/`),
     );
-  };
+  }, [routePermissions, userRole]);
 
   return (
     <PermissionsContext.Provider
-      value={{ userRole, matrix, hasAccess, loading }}
+      value={{ userRole, permissionKeys, routePermissions, hasPermission, hasAccess, loading }}
     >
       {children}
     </PermissionsContext.Provider>
   );
 }
 
-export const usePermissions = () => {
-  const context = useContext(PermissionsContext);
-  if (!context) {
-    throw new Error("usePermissions must be used within a PermissionsProvider");
-  }
-  return context;
-};
+export const usePermissions = () => useContext(PermissionsContext);
