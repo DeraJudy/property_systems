@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/superbase/client";
+import { usePermissions } from "@/context/PermissionsContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +14,10 @@ import {
   UserPlus,
   ChevronLeft,
   ChevronRight,
-  MoreHorizontal,
-  Mail,
-  Phone,
-  CalendarDays,
-  ShieldCheck,
-  UserRound,
+  Eye,
+  Pencil,
+  UserCheck,
+  UserX,
 } from "lucide-react";
 import {
   Table,
@@ -35,197 +34,134 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { usePermissions } from "@/context/PermissionsContext";
 
 const PAGE_SIZE = 10;
 
-function formatDate(value) {
+const formatDate = (value) => {
   if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(date);
+};
 
-function displayRole(role) {
-  return role
-    ? role.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
-    : "Unassigned";
-}
+const roleName = (user, roles) =>
+  user.roles?.name ||
+  roles.find((role) => role.id === user.role_id)?.name ||
+  (user.role || "Unassigned")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
-function initials(name) {
-  if (!name) return "?";
-  return name
-    .trim()
+const initials = (name) =>
+  name
+    ?.trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((part) => part[0])
+    .map((x) => x[0])
     .join("")
-    .toUpperCase();
-}
-
-function roleClass(role) {
-  if (role === "admin") return "border-primary/20 bg-primary/10 text-primary";
-  if (role === "support_worker")
-    return "border-accent bg-accent text-foreground";
-  return "border-border bg-muted text-foreground";
-}
-
-function statusClass(status) {
-  if (status === "active")
-    return "border-foreground/20 bg-foreground/5 text-foreground";
-  if (status === "pending")
-    return "border-muted-foreground/20 bg-muted text-muted-foreground";
-  return "border-border bg-muted/50 text-muted-foreground";
-}
+    .toUpperCase() || "?";
 
 export default function UsersTable() {
   const { hasPermission, loading: authorizationLoading } = usePermissions();
+  const canView = hasPermission("users.view");
+  const canEdit = hasPermission("users.edit");
+  const canAssignRoles = hasPermission("role_assignments.manage");
+  const canCreate = hasPermission("users.create");
+
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [search, setSearch] = useState("");
-  const [selectedRole, setSelectedRole] = useState("all");
-  const [selectedStatus, setSelectedStatus] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  const canViewUsers = hasPermission("users.view");
-  const canEditUsers = hasPermission("users.edit");
-  const canAssignRoles =
-    hasPermission("role_assignments.manage") || hasPermission("roles.edit");
-  const canCreateUsers = hasPermission("users.create");
-
-  async function fetchData({ silent = false } = {}) {
-    if (!canViewUsers) {
+  async function fetchData(silent = false) {
+    if (!canView) {
       setLoading(false);
       return;
     }
-    if (silent) setRefreshing(true);
-    else setLoading(true);
+    silent ? setRefreshing(true) : setLoading(true);
     setError("");
 
-    try {
-      const [profilesResult, rolesResult] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("*")
-          .order("created_at", { ascending: false }),
-        canAssignRoles
-          ? supabase
-              .from("roles")
-              .select("id,key,name,is_active")
-              .eq("is_active", true)
-              .order("name")
-          : Promise.resolve({ data: [], error: null }),
-      ]);
+    const [profilesResult, rolesResult] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "id,full_name,email,created_at,role,role_id,status,avatar_url,phone_number,roles:role_id(id,key,name,is_active)",
+        )
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("roles")
+        .select(
+          "id,key,name,description,is_system,is_active,created_at,updated_at",
+        )
+        .order("name"),
+    ]);
 
-      if (profilesResult.error) throw profilesResult.error;
-      if (rolesResult.error) throw rolesResult.error;
+    if (profilesResult.error) {
+      setError(profilesResult.error.message);
+      setUsers([]);
+    } else {
       setUsers(profilesResult.data || []);
-      setRoles(rolesResult.data || []);
-    } catch (err) {
-      console.error("Failed to load users:", err);
-      setError(err.message || "Unable to load users.");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
     }
+
+    if (rolesResult.error) {
+      setError((current) => current || rolesResult.error.message);
+    } else {
+      setRoles(rolesResult.data || []);
+    }
+
+    setLoading(false);
+    setRefreshing(false);
   }
 
   useEffect(() => {
     if (!authorizationLoading) fetchData();
-  }, [authorizationLoading, canViewUsers, canAssignRoles]);
+  }, [authorizationLoading, canView]);
 
-  const filteredUsers = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return users.filter((user) => {
-      const haystack = [
-        user.full_name,
-        user.email,
-        user.phone_number,
-        user.id,
-        user.role,
-      ]
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return users.filter((u) => {
+      const rn = roleName(u, roles);
+      const haystack = [u.full_name, u.email, u.phone_number, u.id, rn]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      const matchesSearch = !needle || haystack.includes(needle);
-      const matchesRole = selectedRole === "all" || user.role === selectedRole;
-      const matchesStatus =
-        selectedStatus === "all" || user.status === selectedStatus;
-      return matchesSearch && matchesRole && matchesStatus;
+      return (
+        (!q || haystack.includes(q)) &&
+        (roleFilter === "all" || u.role_id === roleFilter) &&
+        (statusFilter === "all" || u.status === statusFilter)
+      );
     });
-  }, [users, search, selectedRole, selectedStatus]);
+  }, [users, roles, search, roleFilter, statusFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  useEffect(() => setPage(1), [search, roleFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paginatedUsers = filteredUsers.slice(
+  const rows = filtered.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE,
   );
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, selectedRole, selectedStatus]);
 
   const stats = useMemo(
     () => ({
       total: users.length,
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
-      inactive: users.filter(
-        (u) => u.status !== "active" && u.status !== "pending",
-      ).length,
+      inactive: users.filter((u) => u.status === "inactive").length,
     }),
     [users],
   );
-
-  async function updateStatus(id, status) {
-    if (!canEditUsers) return;
-    const { error: updateError } = await supabase
-      .from("profiles")
-      .update({ status })
-      .eq("id", id);
-    if (updateError) {
-      setError(updateError.message);
-      return;
-    }
-    setUsers((current) =>
-      current.map((user) => (user.id === id ? { ...user, status } : user)),
-    );
-  }
-
-  async function updateRole(id, roleKey) {
-    if (!canAssignRoles) return;
-    const targetRole = roles.find((role) => role.key === roleKey);
-    if (!targetRole) return;
-    const { error: updateError } = await supabase.rpc("assign_user_role", {
-      target_user_id: id,
-      target_role_id: targetRole.id,
-    });
-    if (updateError) {
-      setError(updateError.message);
-      return;
-    }
-    setUsers((current) =>
-      current.map((user) =>
-        user.id === id ? { ...user, role: roleKey } : user,
-      ),
-    );
-  }
 
   if (authorizationLoading || loading) {
     return (
@@ -235,7 +171,7 @@ export default function UsersTable() {
     );
   }
 
-  if (!canViewUsers) {
+  if (!canView) {
     return (
       <div className="p-8 text-center text-sm font-bold uppercase tracking-widest text-muted-foreground">
         You do not have permission to view users.
@@ -258,14 +194,13 @@ export default function UsersTable() {
             Users
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Complete staff account directory from the database, with role and
-            account-state controls governed by RBAC.
+            Manage staff accounts, roles and account status.
           </p>
         </div>
         <div className="flex gap-2">
           <Button
             variant="outline"
-            onClick={() => fetchData({ silent: true })}
+            onClick={() => fetchData(true)}
             disabled={refreshing}
             className="h-11 rounded-xl font-bold"
           >
@@ -274,7 +209,7 @@ export default function UsersTable() {
             />{" "}
             Refresh
           </Button>
-          {canCreateUsers && (
+          {canCreate && (
             <Link href="/users/AddUser">
               <Button className="h-11 rounded-xl px-5 font-bold">
                 <UserPlus className="mr-2 h-4 w-4" /> Add User
@@ -320,21 +255,23 @@ export default function UsersTable() {
               className="h-11 rounded-xl pl-11"
             />
           </div>
-          <Select value={selectedRole} onValueChange={setSelectedRole}>
-            <SelectTrigger className="h-11 w-full rounded-xl xl:w-52">
+          <Select value={roleFilter} onValueChange={setRoleFilter}>
+            <SelectTrigger className="h-11 w-full rounded-xl xl:w-56">
               <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="All roles" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All roles</SelectItem>
-              {roles.map((role) => (
-                <SelectItem key={role.id} value={role.key}>
-                  {role.name}
-                </SelectItem>
-              ))}
+              {roles
+                .filter((r) => r.is_active)
+                .map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
-          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="h-11 w-full rounded-xl xl:w-48">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
@@ -346,13 +283,12 @@ export default function UsersTable() {
             </SelectContent>
           </Select>
         </div>
-        <div className="mt-3 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <div className="mt-3 flex justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           <span>
-            {filteredUsers.length} matching user
-            {filteredUsers.length === 1 ? "" : "s"}
+            {filtered.length} matching user{filtered.length === 1 ? "" : "s"}
           </span>
           <span>
-            Showing {paginatedUsers.length} of {filteredUsers.length}
+            Showing {rows.length} of {filtered.length}
           </span>
         </div>
       </Card>
@@ -366,9 +302,6 @@ export default function UsersTable() {
                   User
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
-                  Contact
-                </TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest">
                   Role
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
@@ -377,121 +310,108 @@ export default function UsersTable() {
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
                   Created
                 </TableHead>
-                <TableHead className="w-12" />
+                <TableHead className="w-36 text-right text-[10px] font-black uppercase tracking-widest">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedUsers.map((user) => (
-                <TableRow
-                  key={user.id}
-                  className="border-border align-top hover:bg-accent/20"
-                >
-                  <TableCell className="px-6 py-4">
-                    <div className="flex min-w-56 items-center gap-3">
-                      {user.avatar_url ? (
-                        <img
-                          src={user.avatar_url}
-                          alt=""
-                          className="h-10 w-10 rounded-full border border-border object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                          {initials(user.full_name)}
+              {rows.map((user) => {
+                const rn = roleName(user, roles);
+                const active = user.status === "active";
+                return (
+                  <TableRow key={user.id} className="border-border">
+                    <TableCell className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-black text-foreground overflow-hidden">
+                          {user.avatar_url ? (
+                            <img
+                              src={user.avatar_url}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            initials(user.full_name)
+                          )}
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate font-bold text-primary">
-                          {user.full_name || "Unnamed user"}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[9px] text-muted-foreground">
-                          {user.email || "—"}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">
+                            {user.full_name || "Unnamed user"}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {user.email || " - "}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <div className="space-y-1 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                        {user.email || "—"}
-                      </div>
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Phone className="h-3.5 w-3.5" />
-                        {user.phone_number || "—"}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <Badge
-                      variant="outline"
-                      className={`rounded-lg px-2 py-1 text-[9px] font-black uppercase tracking-widest ${roleClass(user.role)}`}
-                    >
-                      {displayRole(user.role)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <Badge
-                      variant="outline"
-                      className={`rounded-lg px-2 py-1 text-[9px] font-black uppercase tracking-widest ${statusClass(user.status)}`}
-                    >
-                      {user.status || "unknown"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="py-4">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <CalendarDays className="h-3.5 w-3.5" />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="rounded-lg">
+                        {rn}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="rounded-lg">
+                        {user.status || "unknown"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
                       {formatDate(user.created_at)}
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-4 pr-5 text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-lg"
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        <Link
+                          href={`/users/${user.id}`}
+                          title="View user"
+                          aria-label="View user"
                         >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-64 rounded-xl"
-                      >
-                        <DropdownMenuItem asChild>
-                          <Link href={`/users/${user.id}`}>
-                            <UserRound className="mr-2 h-4 w-4" /> View user
-                            record
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                        {canEdit && (
+                          <Link
+                            href={`/users/${user.id}/EditUser`}
+                            title="Edit user"
+                            aria-label="Edit user"
+                          >
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-9 w-9 rounded-lg"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
                           </Link>
-                        </DropdownMenuItem>
-                        {canEditUsers && (
-                          <>
-                            <DropdownMenuItem
-                              onClick={() => updateStatus(user.id, "active")}
-                            >
-                              Set active
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => updateStatus(user.id, "inactive")}
-                            >
-                              Set inactive
-                            </DropdownMenuItem>
-                          </>
                         )}
-                        {canAssignRoles && roles.length > 0 && (
-                          <DropdownMenuItem asChild>
-                            <div className="cursor-default">
-                              <ShieldCheck className="mr-2 h-4 w-4" /> Role
-                              changes use the role controls
-                            </div>
-                          </DropdownMenuItem>
+                        {canEdit && (
+                          <Link
+                            href={`/users/${user.id}/EditUser?focus=status`}
+                            title={active ? "Set inactive" : "Set active"}
+                            aria-label={active ? "Set inactive" : "Set active"}
+                          >
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-9 w-9 rounded-lg"
+                            >
+                              {active ? (
+                                <UserX className="h-4 w-4" />
+                              ) : (
+                                <UserCheck className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </Link>
                         )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {paginatedUsers.length === 0 && (
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+              {!rows.length && (
                 <TableRow>
                   <TableCell
                     colSpan={6}
@@ -504,9 +424,8 @@ export default function UsersTable() {
             </TableBody>
           </Table>
         </div>
-
-        {paginatedUsers.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        {rows.length > 0 && (
+          <div className="flex items-center justify-between border-t border-border px-6 py-4">
             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Page {currentPage} of {totalPages}
             </p>
@@ -515,8 +434,7 @@ export default function UsersTable() {
                 variant="outline"
                 size="sm"
                 disabled={currentPage === 1}
-                onClick={() => setPage((value) => Math.max(1, value - 1))}
-                className="rounded-lg"
+                onClick={() => setPage((p) => p - 1)}
               >
                 <ChevronLeft className="h-4 w-4" /> Previous
               </Button>
@@ -524,52 +442,13 @@ export default function UsersTable() {
                 variant="outline"
                 size="sm"
                 disabled={currentPage === totalPages}
-                onClick={() =>
-                  setPage((value) => Math.min(totalPages, value + 1))
-                }
-                className="rounded-lg"
+                onClick={() => setPage((p) => p + 1)}
               >
                 Next <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
         )}
-      </Card>
-
-      <Card className="rounded-2xl border-border bg-muted/20 p-4">
-        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-          Database fields currently surfaced
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
-          <span>
-            <b className="text-foreground">Name:</b> full_name
-          </span>
-          <span>
-            <b className="text-foreground">Email:</b> email
-          </span>
-          <span>
-            <b className="text-foreground">Phone:</b> phone_number
-          </span>
-          <span>
-            <b className="text-foreground">Role:</b> role
-          </span>
-          <span>
-            <b className="text-foreground">Status:</b> status
-          </span>
-          <span>
-            <b className="text-foreground">Avatar:</b> avatar_url
-          </span>
-          <span>
-            <b className="text-foreground">Created:</b> created_at
-          </span>
-          <span>
-            <b className="text-foreground">ID:</b> id
-          </span>
-        </div>
-        <p className="mt-3 text-[10px] text-muted-foreground">
-          Authentication secrets and credentials are intentionally not exposed
-          to the browser.
-        </p>
       </Card>
     </motion.div>
   );
