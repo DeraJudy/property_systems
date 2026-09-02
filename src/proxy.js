@@ -31,7 +31,10 @@ function isProtectedRoute(path) {
 }
 
 export async function proxy(request) {
-  let response = NextResponse.next({ request: { headers: request.headers } });
+  // Keep the request and response cookies in sync. Supabase SSR can refresh
+  // an access token while processing this request; the refreshed cookies must
+  // be available to both the remainder of this request and the browser.
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -42,9 +45,15 @@ export async function proxy(request) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+
+          response = NextResponse.next({ request });
+
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
         },
       },
     },
@@ -52,65 +61,119 @@ export async function proxy(request) {
 
   const path = new URL(request.url).pathname;
   const isProtected = isProtectedRoute(path);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user && isProtected) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", path);
-    return NextResponse.redirect(loginUrl);
+  // getClaims() is the recommended server-side identity check for current
+  // Supabase projects. Its `data` can legitimately be null when there is no
+  // valid session, so do NOT destructure data.claims directly.
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+
+  if (claimsError) {
+    console.error("Supabase auth claim lookup failed:", claimsError);
+
+    if (isProtected) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("redirect", path);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      return redirectResponse;
+    }
+
+    return response;
   }
 
-  if (!user) return response;
+  const userId = claimsData?.claims?.sub ?? null;
 
-  if (path === "/login")
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-
-  // Profile status is an authentication/account-state guard. Missing profile/status fails closed.
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("status")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profileError || profile?.status?.toLowerCase() !== "active") {
+  if (!userId && isProtected) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set(
-      "error",
-      profileError ? "account_unavailable" : "account_inactive",
-    );
+    loginUrl.searchParams.set("redirect", path);
     const redirectResponse = NextResponse.redirect(loginUrl);
-    request.cookies
-      .getAll()
-      .forEach((cookie) => redirectResponse.cookies.delete(cookie.name));
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+    });
     return redirectResponse;
   }
 
-  // Route authorization is database-backed. There is deliberately no admin/cys_admin bypass.
-  // RLS remains the final enforcement layer for data mutations and reads.
+  if (!userId) return response;
+
+  if (path === "/login") {
+    const redirectResponse = NextResponse.redirect(
+      new URL("/dashboard", request.url),
+    );
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+    });
+    return redirectResponse;
+  }
+
+  // Profile status is an authentication/account-state guard. Missing
+  // profile/status fails closed for protected application routes.
   if (isProtected) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("status")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (profileError || profile?.status?.toLowerCase() !== "active") {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set(
+        "error",
+        profileError ? "account_unavailable" : "account_inactive",
+      );
+
+      const redirectResponse = NextResponse.redirect(loginUrl);
+
+      // Preserve any refreshed Supabase cookies on the redirect while also
+      // clearing the browser session when the account is no longer usable.
+      response.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      request.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.delete(cookie.name);
+      });
+
+      return redirectResponse;
+    }
+
+    // Route authorization is database-backed. There is deliberately no
+    // admin/cys_admin bypass. RLS remains the final enforcement layer.
     const { data: allowedRoutes, error: routeError } = await supabase.rpc(
       "get_my_route_permissions",
     );
+
     if (routeError) {
       console.error("Middleware authorization lookup failed:", routeError);
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
-    const routePermissions = Array.isArray(allowedRoutes) ? allowedRoutes : [];
+    const routePermissions = Array.isArray(allowedRoutes)
+      ? allowedRoutes
+      : [];
+
     const canAccess = routePermissions.some((permission) => {
       const route =
         typeof permission === "string" ? permission : permission?.route;
-      return Boolean(route && (path === route || path.startsWith(`${route}/`)));
+
+      return Boolean(
+        route && (path === route || path.startsWith(`${route}/`)),
+      );
     });
+
     if (!canAccess) {
       console.warn(
-        `Middleware blocked unauthorized route: ${path} for user ${user.id}`,
+        `Middleware blocked unauthorized route: ${path} for user ${userId}`,
       );
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
+
+  // Authenticated SSR responses should not be cached. This also prevents a
+  // response generated for one authenticated state from being reused after
+  // a background-tab/session refresh.
+  response.headers.set("Cache-Control", "private, no-store");
 
   return response;
 }

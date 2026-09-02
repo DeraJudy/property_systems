@@ -8,11 +8,10 @@ export default async function DashboardLayout({ children }) {
 
   const supabase = await createClient(); 
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
 
-  if (!user) {
+  if (claimsError || !claimsData?.claims?.sub) {
     redirect("/login");
   }
 

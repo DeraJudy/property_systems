@@ -76,15 +76,20 @@ export default function DashboardShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // 2. Extract hasAccess and loading states from context
-  const { hasAccess, loading: permissionsLoading } = usePermissions();
+  // Authorization is used to filter navigation, but it must never block the
+  // entire dashboard shell. The server-side layout/proxy already protects the
+  // route; client permissions are a convenience layer for rendering controls.
+  const { hasAccess } = usePermissions();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // 3. Prevent rendering anything until hydration and permissions are loaded
-  if (!mounted || permissionsLoading) {
+  // Only wait for hydration. Do not blank the application while the client
+  // authorization cache is being populated or refreshed. Supabase can perform
+  // token work when a browser tab becomes visible again; that must not look like
+  // a page reload to the user.
+  if (!mounted) {
     return <div className="h-16 border-b bg-[#FFFDD0]" />;
   }
 

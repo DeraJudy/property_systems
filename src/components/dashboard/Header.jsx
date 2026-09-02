@@ -24,9 +24,12 @@ export default function Header({ setSidebarOpen }) {
 
   useEffect(() => {
     async function loadProfile() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) return;
+
+      const user = sessionData?.session?.user ?? null;
 
       if (!user) return;
 
