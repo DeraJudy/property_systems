@@ -348,7 +348,7 @@ export default function AuditTab({ logs = [], userData = {} }) {
                   <div className="text-[11px] font-semibold mt-1">
                     {isBelowTargetDuration ? (
                       <span className="text-amber-700 font-bold">
-                        ⚠️ Target: {formatMinutesToHours(targetMinutes)} (2 per week)
+                        ⚠️ Target: {formatMinutesToHours(targetMinutes)} (2hrs per week)
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-bold">

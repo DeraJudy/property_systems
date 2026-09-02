@@ -1848,8 +1848,6 @@
 
 
 
-
-
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from "next/navigation";
@@ -1997,25 +1995,25 @@ export default function ViewQAPage() {
 
       // Core Corporate Brand Headers
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
+      doc.setFontSize(18);
       doc.setTextColor(24, 24, 27);
-      doc.text("Kenley Group", 14, 18);
+      doc.text("Kenley Group", 14, 15);
 
       doc.setFont("helvetica", "italic");
-      doc.setFontSize(11);
+      doc.setFontSize(9);
       doc.setTextColor(115, 115, 115);
-      doc.text("HOMES WITH A HEARTBEAT", 14, 24);
+      doc.text("HOMES WITH A HEARTBEAT", 14, 20);
 
       // Section Context Lines
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
+      doc.setFontSize(10);
       doc.setTextColor(63, 63, 70);
-      doc.text("Audit-Grade QA Framework Matrix", 14, 34);
+      doc.text("Audit-Grade QA Framework Matrix", 14, 27);
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
+      doc.setFontSize(8);
       doc.setTextColor(163, 163, 163);
-      doc.text(`Generated: ${new Date().toLocaleDateString()} | Metrics Tracked: ${issues.length}`, 14, 39);
+      doc.text(`Generated: ${new Date().toLocaleDateString()} | Metrics Tracked: ${issues.length}`, 14, 31);
 
       const tableHeaders = [["RAG", "Issue Description", "Action Plan / Mitigation Strategy", "Owner", "Target Date"]];
       const tableRows = issues.map((item) => [
@@ -2029,24 +2027,28 @@ export default function ViewQAPage() {
       autoTable(doc, {
         head: tableHeaders,
         body: tableRows,
-        startY: 44,
+        startY: 35,
         theme: "striped",
+        styles: {
+          cellPadding: 2,
+          fontSize: 7.5,
+          lineColor: [220, 220, 220],
+        },
         headStyles: {
           fillColor: [24, 24, 27],
           textColor: [244, 244, 245],
-          fontSize: 9,
+          fontSize: 8,
           fontStyle: "bold",
         },
         bodyStyles: {
-          fontSize: 9,
           textColor: [63, 63, 70],
         },
         columnStyles: {
-          0: { fontStyle: "bold", cellWidth: 20 },
-          1: { cellWidth: 70 },
-          2: { cellWidth: 90 },
-          3: { fontStyle: "bold", cellWidth: 35 },
-          4: { cellWidth: 30 },
+          0: { fontStyle: "bold", cellWidth: 18 },
+          1: { cellWidth: 85 },
+          2: { cellWidth: 105 },
+          3: { fontStyle: "bold", cellWidth: 32 },
+          4: { cellWidth: 25 },
         },
         didParseCell: (data) => {
           if (data.column.index === 0 && data.cell.section === "body") {
@@ -2079,7 +2081,7 @@ export default function ViewQAPage() {
           e.stopPropagation(); 
           setSelectedIssue(item); 
         }}
-        className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase transition-all cursor-pointer shadow-sm ${styles[status] || 'bg-zinc-800 text-zinc-300'}`}
+        className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase transition-all cursor-pointer shadow-sm ${styles[status] || 'bg-zinc-800 text-zinc-300'}`}
       >
         {status || 'N/A'}
       </button>
@@ -2088,141 +2090,143 @@ export default function ViewQAPage() {
 
   if (loading) {
     return (
-      <div className="text-center mt-20 text-zinc-400 flex items-center justify-center gap-2">
-        <Loader2 className="animate-spin w-5 h-5 text-white" /> Reading Audit Framework...
+      <div className="text-center mt-20 text-zinc-400 flex items-center justify-center gap-2 text-xs">
+        <Loader2 className="animate-spin w-4 h-4 text-white" /> Reading Audit Framework...
       </div>
     );
   }
 
   return (
-    <div className="p-4 sm:p-8 mx-auto min-h-screen w-full max-w-[1600px]">
+    <div className="p-3 sm:p-6 mx-auto min-h-screen w-full max-w-[1700px]">
       {/* Header Matrix */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-black tracking-tight">
             Audit-Grade QA Framework
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">Manage continuous quality metrics and verification evidence assets.</p>
+          <p className="text-xs text-zinc-500 mt-0.5">Manage continuous quality metrics and verification evidence assets.</p>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
             onClick={exportToPDF}
             disabled={issues.length === 0}
             className="flex-1 sm:flex-none bg-zinc-900 hover:bg-zinc-800 text-white font-bold 
-            text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
-            justify-center gap-1.5 transition-all shadow-md"
+            text-[11px] uppercase tracking-wider px-3 h-8 rounded-md flex items-center 
+            justify-center gap-1.5 transition-all shadow-sm"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             <span>Export PDF</span>
           </Button>
 
           <Button
             onClick={() => router.push(`/quality-assurance/addQA`)}
             className="flex-1 sm:flex-none bg-white hover:bg-zinc-200 text-black font-bold 
-            text-xs uppercase tracking-wider px-4 h-10 rounded-lg flex items-center 
-            justify-center gap-1.5 transition-all shadow-md"
+            text-[11px] uppercase tracking-wider px-3 h-8 rounded-md flex items-center 
+            justify-center gap-1.5 transition-all shadow-sm"
           >
-            <Plus className="h-4 w-4 stroke-3" />
+            <Plus className="h-3.5 w-3.5 stroke-3" />
             <span>Add Entry</span>
           </Button>
         </div>
       </div>
 
-      {/* --- Desktop View Container: Full Width Responsive Table --- */}
+      {/* --- Desktop View Container: High Density Responsive Table --- */}
       <div className="hidden md:block">
-        <div className="w-full rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl overflow-hidden">
-          <table className="w-full text-sm text-left text-zinc-300">
-            <thead className="text-xs text-zinc-400 uppercase bg-zinc-900/80 border-b border-zinc-800 tracking-wider">
+        <div className="w-full rounded-lg border border-zinc-800 bg-zinc-950 shadow-xl overflow-hidden">
+          <table className="w-full text-xs text-left text-zinc-300 border-collapse">
+            <thead className="text-[11px] text-zinc-400 uppercase bg-zinc-900/90 border-b border-zinc-800 tracking-wider">
               <tr>
-                <th className="px-4 py-3 w-24">RAG</th>
-                <th className="px-4 py-3 w-1/3">Issue</th>
-                <th className="px-4 py-3 w-1/3">What are we doing about it</th>
-                <th className="px-4 py-3 w-32">Owner</th>
-                <th className="px-4 py-3 w-36">Target Date</th>
-                <th className="px-4 py-3 w-36">Evidence</th>
-                <th className="px-4 py-3 w-20 text-center">Actions</th>
+                <th className="px-2 py-2 w-16">RAG</th>
+                <th className="px-2 py-2 w-[28%]">Issue</th>
+                <th className="px-2 py-2 w-[28%]">What are we doing about it</th>
+                <th className="px-2 py-2 w-24">Owner</th>
+                <th className="px-2 py-2 w-28">Target Date</th>
+                <th className="px-2 py-2 w-[20%]">Evidence</th>
+                <th className="px-2 py-2 w-16 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-900">
               {issues.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="text-center py-12 text-zinc-500 italic bg-zinc-950/50">
+                  <td colSpan="7" className="text-center py-8 text-zinc-500 italic bg-zinc-950/50">
                     No quality assurance entries logged yet.
                   </td>
                 </tr>
               ) : (
                 issues.map((item) => (
                   <tr key={item.id} className="hover:bg-zinc-900/40 transition-colors duration-150 group">
-                    <td className="px-4 py-5 align-top whitespace-nowrap">
+                    <td className="px-2 py-1.5 align-top whitespace-nowrap pt-2">
                       {getRagBadge(item)}
                     </td>
                     
-                    {/* --- Extended Issue Canvas Column Box --- */}
-                    <td className="px-4 py-4 align-top">
+                    {/* --- Compact Issue Textarea --- */}
+                    <td className="px-2 py-1.5 align-top">
                       <textarea
                         key={`issue-${item.id}-${localSyncKey}`}
                         defaultValue={item.issue}
+                        rows={1}
                         onBlur={(e) => handleInlineUpdate(item.id, 'issue', e.target.value)}
-                        className="w-full bg-zinc-900/30 text-white font-medium focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-2.5 border border-zinc-900 rounded-lg transition text-sm resize-y leading-relaxed"
-                        rows={3}
+                        className="w-full bg-zinc-900/30 text-white font-medium focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 border border-zinc-900 rounded transition text-xs leading-snug resize-y min-h-[32px]"
                       />
                     </td>
 
-                    {/* --- Extended Mitigation/Action Strategy Canvas Column Box --- */}
-                    <td className="px-4 py-4 align-top">
+                    {/* --- Compact Action Plan Textarea --- */}
+                    <td className="px-2 py-1.5 align-top">
                       <textarea
                         key={`action-${item.id}-${localSyncKey}`}
                         defaultValue={item.action_plan}
+                        rows={1}
                         onBlur={(e) => handleInlineUpdate(item.id, 'action_plan', e.target.value)}
-                        className="w-full bg-zinc-900/30 text-zinc-300 focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-2.5 border border-zinc-900 rounded-lg transition text-sm resize-y leading-relaxed"
-                        rows={3}
+                        className="w-full bg-zinc-900/30 text-zinc-300 focus:bg-zinc-900/90 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 border border-zinc-900 rounded transition text-xs leading-snug resize-y min-h-[32px]"
                       />
                     </td>
 
-                    <td className="px-4 py-5 align-top font-medium text-zinc-300 whitespace-nowrap">{item.owner}</td>
-                    <td className="px-4 py-4 align-top whitespace-nowrap">
+                    <td className="px-2 py-1.5 align-top font-medium text-zinc-300 whitespace-nowrap pt-2 text-xs">{item.owner}</td>
+                    
+                    <td className="px-2 py-1.5 align-top whitespace-nowrap pt-1">
                       <input
                         type="date"
                         defaultValue={item.target_date}
                         onBlur={(e) => handleInlineUpdate(item.id, 'target_date', e.target.value)}
-                        className="bg-transparent text-rose-400 font-semibold focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1.5 rounded transition text-sm uppercase tracking-wide cursor-pointer w-full"
+                        className="bg-transparent text-rose-400 font-semibold focus:bg-zinc-900/80 focus:ring-1 focus:ring-zinc-700 focus:outline-none p-1 rounded transition text-[11px] uppercase tracking-wide cursor-pointer w-full"
                       />
                     </td>
                     
-                    <td className="px-4 py-5 align-top">
+                    {/* Compact Evidence Column */}
+                    <td className="px-2 py-1.5 align-top pt-1.5">
                       {item.resolved_evidence?.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-1 w-full">
                           {item.resolved_evidence.map((evidence, index) => (
                             <button
                               key={index}
                               type="button"
                               onClick={() => openDocument(evidence.publicUrl)}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-2 py-1 hover:bg-zinc-800 hover:text-white transition group shrink-0"
+                              className="inline-flex items-center gap-1 text-[10px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-1.5 py-0.5 hover:bg-zinc-800 hover:text-white transition group shrink-0"
                             >
                               <FileText className="w-3 h-3 text-zinc-500 group-hover:text-zinc-400" />
                               <span>Proof {index + 1}</span>
-                              <Eye className="w-2.5 h-2.5 ml-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                              <Eye className="w-2.5 h-2.5 ml-0.5 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400" />
                             </button>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-zinc-600 italic whitespace-nowrap flex items-center gap-1">
-                          <EyeOff className="w-3 h-3" /> No Proof Attached
+                        <span className="text-[11px] text-zinc-600 italic whitespace-nowrap flex items-center gap-1 pt-0.5">
+                          <EyeOff className="w-3 h-3" /> No Proof
                         </span>
                       )}
                     </td>
 
-                    <td className="px-4 py-5 align-top">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className="px-2 py-1.5 align-top pt-1.5">
+                      <div className="flex items-center justify-center gap-1">
                         <Button
                           variant="outline"
                           size="icon"
                           title="Edit entry"
                           onClick={() => router.push(`/quality-assurance/${item.id}/editQA`)}
-                          className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 hover:text-white transition"
+                          className="h-7 w-7 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 hover:text-white transition"
                         >
-                          <Edit className="h-3.5 w-3.5" />
+                          <Edit className="h-3 w-3" />
                         </Button>
 
                         <Button
@@ -2230,9 +2234,9 @@ export default function ViewQAPage() {
                           size="icon"
                           title="Delete entry"
                           onClick={() => openDeleteModal(item.id, item.evidence_urls)}
-                          className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-red-950/60 hover:text-red-400 hover:border-red-900/50 transition"
+                          className="h-7 w-7 text-zinc-400 border-zinc-800 bg-zinc-900 hover:bg-red-950/60 hover:text-red-400 hover:border-red-900/50 transition"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
                     </td>
@@ -2244,69 +2248,69 @@ export default function ViewQAPage() {
         </div>
       </div>
 
-      {/* --- Responsive Mobile & Tablet Cards View --- */}
-      <div className="grid grid-cols-1 gap-4 md:hidden">
+      {/* --- Responsive Mobile & Tablet Cards View (Compact) --- */}
+      <div className="grid grid-cols-1 gap-2.5 md:hidden">
         {issues.length === 0 ? (
-          <div className="text-center py-12 text-zinc-500 italic bg-zinc-950 rounded-xl border border-zinc-800">
+          <div className="text-center py-8 text-zinc-500 italic bg-zinc-950 rounded-lg border border-zinc-800 text-xs">
             No quality assurance entries logged yet.
           </div>
         ) : (
           issues.map((item) => (
-            <div key={item.id} className="bg-zinc-950 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 shadow-xl">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-900">
+            <div key={item.id} className="bg-zinc-950 border border-zinc-800 rounded-lg p-3.5 flex flex-col gap-2.5 shadow-md">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-900">
                 {getRagBadge(item)}
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={() => router.push(`/quality-assurance/${item.id}/editQA`)}
-                    className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900"
+                    className="h-7 w-7 text-zinc-400 border-zinc-800 bg-zinc-900"
                   >
-                    <Edit className="h-3.5 w-3.5" />
+                    <Edit className="h-3 w-3" />
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={() => openDeleteModal(item.id, item.evidence_urls)}
-                    className="h-8 w-8 text-zinc-400 border-zinc-800 bg-zinc-900 hover:text-red-400"
+                    className="h-7 w-7 text-zinc-400 border-zinc-800 bg-zinc-900 hover:text-red-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Issue Entry</span>
-                  <p className="text-sm text-white font-medium leading-relaxed line-clamp-3">{item.issue || "No description provided."}</p>
+                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">Issue Entry</span>
+                  <p className="text-xs text-white font-medium leading-normal line-clamp-2">{item.issue || "No description provided."}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Mitigation Plan</span>
-                  <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">{item.action_plan || "No action strategy established."}</p>
+                  <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">Mitigation Plan</span>
+                  <p className="text-xs text-zinc-400 leading-normal line-clamp-2">{item.action_plan || "No action strategy established."}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-zinc-900 text-xs text-zinc-400">
-                <div className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-900 text-[11px] text-zinc-400">
+                <div className="flex items-center gap-1">
+                  <User className="w-3 h-3 text-zinc-500 shrink-0" />
                   <span className="truncate font-medium">{item.owner || "Unassigned"}</span>
                 </div>
-                <div className="flex items-center gap-1.5 justify-end">
-                  <Calendar className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <div className="flex items-center gap-1 justify-end">
+                  <Calendar className="w-3 h-3 text-rose-500 shrink-0" />
                   <span className="text-rose-400 font-semibold">{item.target_date || "No Date"}</span>
                 </div>
               </div>
 
               {item.resolved_evidence?.length > 0 && (
-                <div className="pt-2 flex flex-wrap gap-1">
+                <div className="pt-1 flex flex-wrap gap-1">
                   {item.resolved_evidence.map((evidence, index) => (
                     <button
                       key={index}
                       type="button"
                       onClick={() => openDocument(evidence.publicUrl)}
-                      className="inline-flex items-center gap-1 text-[10px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-2 py-1"
+                      className="inline-flex items-center gap-1 text-[9px] font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 rounded px-1.5 py-0.5"
                     >
-                      <FileText className="w-3 h-3 text-zinc-500" />
+                      <FileText className="w-2.5 h-2.5 text-zinc-500" />
                       <span>Proof {index + 1}</span>
                     </button>
                   ))}
@@ -2325,60 +2329,60 @@ export default function ViewQAPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-5 border-b border-zinc-900 flex items-center justify-between bg-zinc-900/50">
+            <div className="p-4 border-b border-zinc-900 flex items-center justify-between bg-zinc-900/50">
               <div className="flex items-center gap-2">
-                <ClipboardList className="h-5 w-5 text-zinc-400" />
-                <h3 className="text-base font-bold text-white tracking-tight">Audit Matrix Entry Logs</h3>
+                <ClipboardList className="h-4 w-4 text-zinc-400" />
+                <h3 className="text-sm font-bold text-white tracking-tight">Audit Matrix Entry Logs</h3>
               </div>
               <button 
                 type="button"
                 onClick={() => setSelectedIssue(null)}
                 className="p-1 rounded-lg text-zinc-400 hover:bg-zinc-900 hover:text-white transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Content Field Canvas */}
-            <div className="p-6 overflow-y-auto space-y-5 custom-scrollbar text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/30 p-3 rounded-lg border border-zinc-900">
+            <div className="p-5 overflow-y-auto space-y-4 custom-scrollbar text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-zinc-900/30 p-2.5 rounded-lg border border-zinc-900">
                 <div>
-                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">RAG Status Matrix</span>
+                  <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block mb-1">RAG Status Matrix</span>
                   <div>{getRagBadge(selectedIssue)}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Target Action Date</span>
-                  <p className="font-semibold text-rose-400 flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-rose-500" />
+                  <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Target Action Date</span>
+                  <p className="font-semibold text-rose-400 flex items-center gap-1 text-xs">
+                    <Calendar className="w-3.5 h-3.5 text-rose-500" />
                     {selectedIssue.target_date || "N/A"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Process Owner</span>
-                  <p className="font-semibold text-zinc-200 flex items-center gap-1.5">
-                    <User className="w-4 h-4 text-zinc-400" />
+                  <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block mb-1">Process Owner</span>
+                  <p className="font-semibold text-zinc-200 flex items-center gap-1 text-xs">
+                    <User className="w-3.5 h-3.5 text-zinc-400" />
                     {selectedIssue.owner || "Unassigned"}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Identified System Issue</span>
-                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-3 text-white font-medium leading-relaxed whitespace-pre-wrap">
+                <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block">Identified System Issue</span>
+                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-2.5 text-white font-medium leading-relaxed whitespace-pre-wrap">
                   {selectedIssue.issue || "No issue description logged."}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Action Plan / Mitigation Strategy</span>
-                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-3 text-zinc-300 leading-relaxed whitespace-pre-wrap">
+                <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block">Action Plan / Mitigation Strategy</span>
+                <div className="bg-zinc-900/60 border border-zinc-900 rounded-lg p-2.5 text-zinc-300 leading-relaxed whitespace-pre-wrap">
                   {selectedIssue.action_plan || "No action strategy set for this item."}
                 </div>
               </div>
 
               {/* Evidence Panel inside details popup */}
-              <div className="space-y-2 pt-2">
-                <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Verification Evidence Assets</span>
+              <div className="space-y-1.5 pt-1">
+                <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider block">Verification Evidence Assets</span>
                 {selectedIssue.resolved_evidence?.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {selectedIssue.resolved_evidence.map((evidence, index) => (
@@ -2389,27 +2393,27 @@ export default function ViewQAPage() {
                           setSelectedIssue(null); // Close popup first
                           openDocument(evidence.publicUrl);
                         }}
-                        className="flex items-center gap-2 p-2.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 hover:bg-zinc-800 hover:text-white transition text-left text-xs font-medium"
+                        className="flex items-center gap-2 p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 hover:bg-zinc-800 hover:text-white transition text-left text-xs font-medium"
                       >
-                        <FileText className="w-4 h-4 text-zinc-500 shrink-0" />
+                        <FileText className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                         <span className="truncate flex-1">Proof Asset #{index + 1}</span>
-                        <Eye className="w-3.5 h-3.5 text-zinc-500 opacity-60" />
+                        <Eye className="w-3 h-3 text-zinc-500 opacity-60" />
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-zinc-600 italic bg-zinc-900/20 border border-dashed border-zinc-900 rounded-lg p-4 text-center flex items-center justify-center gap-1.5">
-                    <EyeOff className="w-4 h-4" /> No proof assets attached to this log entry.
+                  <div className="text-zinc-600 italic bg-zinc-900/20 border border-dashed border-zinc-900 rounded-lg p-3 text-center flex items-center justify-center gap-1.5 text-xs">
+                    <EyeOff className="w-3.5 h-3.5" /> No proof assets attached to this log entry.
                   </div>
                 )}
               </div>
             </div>
 
             {/* Footer Control */}
-            <div className="p-4 border-t border-zinc-900 bg-zinc-900/30 flex justify-end">
+            <div className="p-3 border-t border-zinc-900 bg-zinc-900/30 flex justify-end">
               <Button
                 onClick={() => setSelectedIssue(null)}
-                className="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold uppercase tracking-wider h-9 px-4"
+                className="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white text-[11px] font-bold uppercase tracking-wider h-8 px-3"
               >
                 Close View
               </Button>
@@ -2422,20 +2426,20 @@ export default function ViewQAPage() {
       {deleteModal.isOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-zinc-950 rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-zinc-800 animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-6">
-              <div className="flex items-center gap-3 text-red-400 mb-3">
-                <div className="p-2 bg-red-950/50 rounded-lg border border-red-900/50">
-                  <AlertTriangle className="w-5 h-5" />
+            <div className="p-5">
+              <div className="flex items-center gap-2.5 text-red-400 mb-2">
+                <div className="p-1.5 bg-red-950/50 rounded-lg border border-red-900/50">
+                  <AlertTriangle className="w-4 h-4" />
                 </div>
-                <h3 className="text-lg font-bold text-white">Critical Action Required</h3>
+                <h3 className="text-base font-bold text-white">Critical Action Required</h3>
               </div>
               
-              <p className="text-sm text-zinc-400 mb-4 leading-relaxed">
+              <p className="text-xs text-zinc-400 mb-3 leading-relaxed">
                 This action permanently purges this audit record along with all hosted file evidence from storage buckets. This cannot be undone.
               </p>
               
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
-                Type <span className="text-red-400 font-black px-1.5 py-0.5 bg-red-950/60 border border-red-900/40 rounded">DELETE</span> to authorize:
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">
+                Type <span className="text-red-400 font-black px-1 py-0.5 bg-red-950/60 border border-red-900/40 rounded">DELETE</span> to authorize:
               </label>
               
               <input
@@ -2444,16 +2448,16 @@ export default function ViewQAPage() {
                 placeholder="DELETE"
                 value={deleteConfirmationText}
                 onChange={(e) => setDeleteConfirmationText(e.target.value)}
-                className="w-full p-2.5 bg-zinc-900 border border-zinc-800 rounded-lg text-sm tracking-widest uppercase font-mono font-bold text-white focus:ring-1 focus:ring-red-500 focus:outline-none mb-6"
+                className="w-full p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-xs tracking-widest uppercase font-mono font-bold text-white focus:ring-1 focus:ring-red-500 focus:outline-none mb-4"
               />
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={closeDeleteModal}
                   disabled={isDeleting}
-                  className="flex-1 text-zinc-300 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 h-10 text-sm font-medium"
+                  className="flex-1 text-zinc-300 border-zinc-800 bg-zinc-900 hover:bg-zinc-800 h-9 text-xs font-medium"
                 >
                   Cancel
                 </Button>
@@ -2461,11 +2465,11 @@ export default function ViewQAPage() {
                   type="button"
                   onClick={handleSecureDelete}
                   disabled={deleteConfirmationText.trim().toUpperCase() !== "DELETE" || isDeleting}
-                  className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 h-10 text-sm font-medium flex items-center justify-center gap-2 shadow-sm"
+                  className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 h-9 text-xs font-medium flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   {isDeleting ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       Purging...
                     </>
                   ) : (
@@ -2486,16 +2490,16 @@ export default function ViewQAPage() {
         >
           {/* Top Bar Control Panel */}
           <div 
-            className="h-14 w-full px-6 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0"
+            className="h-12 w-full px-4 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-semibold text-sm uppercase tracking-wider text-zinc-300">
+            <h3 className="font-semibold text-xs uppercase tracking-wider text-zinc-300">
               Evidence Viewer Matrix
             </h3>
             <button 
               type="button"
               onClick={closePreview} 
-              className="h-9 px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider"
+              className="h-7 px-3 rounded bg-zinc-800 hover:bg-red-600 text-white text-[11px] font-bold transition-colors uppercase tracking-wider"
             >
               Close Window
             </button>
@@ -2507,9 +2511,9 @@ export default function ViewQAPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {isIframeLoading && (
-              <div className="absolute inset-0 z-20 bg-zinc-950/90 flex flex-col items-center justify-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-white" />
-                <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">
+              <div className="absolute inset-0 z-20 bg-zinc-950/90 flex flex-col items-center justify-center gap-2">
+                <Loader2 className="w-6 h-6 animate-spin text-white" />
+                <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                   Rendering Document Source...
                 </p>
               </div>
