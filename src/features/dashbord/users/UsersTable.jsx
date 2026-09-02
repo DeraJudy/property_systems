@@ -36,6 +36,9 @@ import {
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import UserViewModal from "./UserViewModal";
+import UserEditModal from "./UserEditModal";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const PAGE_SIZE = 10;
 
@@ -83,6 +86,9 @@ export default function UsersTable() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [viewUserId, setViewUserId] = useState(null);
+  const [editUserId, setEditUserId] = useState(null);
+  const [statusUser, setStatusUser] = useState(null);
 
   async function fetchData(silent = false) {
     if (!canView) {
@@ -359,52 +365,39 @@ export default function UsersTable() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Link
-                          href={`/users/${user.id}`}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 rounded-lg"
                           title="View user"
                           aria-label="View user"
+                          onClick={() => setViewUserId(user.id)}
                         >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        {canEdit && (
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-9 w-9 rounded-lg"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        {canEdit && (
-                          <Link
-                            href={`/users/${user.id}/EditUser`}
                             title="Edit user"
                             aria-label="Edit user"
+                            onClick={() => setEditUserId(user.id)}
                           >
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-9 w-9 rounded-lg"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          </Link>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
                         )}
                         {canEdit && (
-                          <Link
-                            href={`/users/${user.id}/EditUser?focus=status`}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg"
                             title={active ? "Set inactive" : "Set active"}
                             aria-label={active ? "Set inactive" : "Set active"}
+                            onClick={() => setStatusUser(user)}
                           >
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-9 w-9 rounded-lg"
-                            >
-                              {active ? (
-                                <UserX className="h-4 w-4" />
-                              ) : (
-                                <UserCheck className="h-4 w-4" />
-                              )}
-                            </Button>
-                          </Link>
+                            {active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                          </Button>
                         )}
                       </div>
                     </TableCell>
@@ -450,6 +443,52 @@ export default function UsersTable() {
           </div>
         )}
       </Card>
+
+
+      <UserViewModal
+        userId={viewUserId}
+        open={!!viewUserId}
+        onOpenChange={(open) => !open && setViewUserId(null)}
+        onEdit={(user) => { setViewUserId(null); setEditUserId(user.id); }}
+      />
+      <UserEditModal
+        userId={editUserId}
+        open={!!editUserId}
+        onOpenChange={(open) => !open && setEditUserId(null)}
+        onSaved={() => { setEditUserId(null); fetchData(true); }}
+      />
+      <AlertDialog open={!!statusUser} onOpenChange={(open) => !open && setStatusUser(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{statusUser?.status === "active" ? "Set user inactive?" : "Set user active?"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {statusUser?.status === "active"
+                ? `This will mark ${statusUser?.full_name || "this user"} as inactive. Their existing permissions remain assigned, but the account status will be inactive.`
+                : `This will mark ${statusUser?.full_name || "this user"} as active.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={async () => {
+              if (!statusUser) return;
+              const nextStatus = statusUser.status === "active" ? "inactive" : "active";
+              const { error: updateError } = await supabase.rpc("update_user_profile", {
+                target_user_id: statusUser.id,
+                new_full_name: statusUser.full_name || "",
+                new_phone_number: statusUser.phone_number || "",
+                new_avatar_url: statusUser.avatar_url || "",
+                new_status: nextStatus,
+                target_role_id: statusUser.role_id || null,
+              });
+              if (updateError) setError(updateError.message);
+              else await fetchData(true);
+              setStatusUser(null);
+            }}>
+              Confirm change
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   );
 }
