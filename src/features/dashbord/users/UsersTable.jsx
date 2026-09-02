@@ -1,11 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/superbase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Search,
+  Filter,
+  RefreshCw,
+  UserPlus,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
+  Mail,
+  Phone,
+  CalendarDays,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -21,419 +35,542 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePermissions } from "@/context/PermissionsContext";
 
-const roleColor = (r) => {
-  if (r === "admin") return "bg-primary text-primary-foreground";
-  if (r === "support_worker") return "bg-accent text-foreground";
-  if (r === "finance") return "bg-muted text-foreground";
-  if (r === "hr") return "bg-muted text-foreground";
-  return "bg-muted text-muted-foreground";
-};
+const PAGE_SIZE = 10;
 
-const statusDot = (s) => {
-  if (s === "active") return "bg-foreground";
-  if (s === "pending") return "bg-muted-foreground";
-  return "bg-muted-foreground/40";
-};
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
-};
+function displayRole(role) {
+  return role
+    ? role.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    : "Unassigned";
+}
 
-const item = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0 },
-};
+function initials(name) {
+  if (!name) return "?";
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function roleClass(role) {
+  if (role === "admin") return "border-primary/20 bg-primary/10 text-primary";
+  if (role === "support_worker")
+    return "border-accent bg-accent text-foreground";
+  return "border-border bg-muted text-foreground";
+}
+
+function statusClass(status) {
+  if (status === "active")
+    return "border-foreground/20 bg-foreground/5 text-foreground";
+  if (status === "pending")
+    return "border-muted-foreground/20 bg-muted text-muted-foreground";
+  return "border-border bg-muted/50 text-muted-foreground";
+}
 
 export default function UsersTable() {
+  const { hasPermission, loading: authorizationLoading } = usePermissions();
   const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedRole, setSelectedRole] = useState("all");
+  const [selectedStatus, setSelectedStatus] = useState("all");
   const [page, setPage] = useState(1);
-  const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { hasPermission, loading: authorizationLoading } = usePermissions();
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
-  const USERS_PER_PAGE = 8;
+  const canViewUsers = hasPermission("users.view");
+  const canEditUsers = hasPermission("users.edit");
+  const canAssignRoles =
+    hasPermission("role_assignments.manage") || hasPermission("roles.edit");
+  const canCreateUsers = hasPermission("users.create");
 
-  async function checkUserPermissions() {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+  async function fetchData({ silent = false } = {}) {
+    if (!canViewUsers) {
       setLoading(false);
-      return false;
-    }
-    return true;
-  }
-
-  async function fetchRoles() {
-    if (!hasPermission("roles.view")) return;
-    const { data, error } = await supabase
-      .from("roles")
-      .select("id,key,name,is_active")
-      .eq("is_active", true)
-      .order("name");
-    if (!error) setRoles(data || []);
-  }
-
-  async function fetchUsers() {
-    if (!hasPermission("users.view")) return;
-
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching users:", error);
       return;
     }
-    setUsers(data || []);
+    if (silent) setRefreshing(true);
+    else setLoading(true);
+    setError("");
+
+    try {
+      const [profilesResult, rolesResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .order("created_at", { ascending: false }),
+        canAssignRoles
+          ? supabase
+              .from("roles")
+              .select("id,key,name,is_active")
+              .eq("is_active", true)
+              .order("name")
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      if (profilesResult.error) throw profilesResult.error;
+      if (rolesResult.error) throw rolesResult.error;
+      setUsers(profilesResult.data || []);
+      setRoles(rolesResult.data || []);
+    } catch (err) {
+      console.error("Failed to load users:", err);
+      setError(err.message || "Unable to load users.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }
 
   useEffect(() => {
-    if (authorizationLoading) return;
+    if (!authorizationLoading) fetchData();
+  }, [authorizationLoading, canViewUsers, canAssignRoles]);
 
-    let cancelled = false;
-    (async () => {
-      try {
-        const authenticated = await checkUserPermissions();
-        if (!authenticated || !hasPermission("users.view")) return;
-        await Promise.all([fetchUsers(), fetchRoles()]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
+  const filteredUsers = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return users.filter((user) => {
+      const haystack = [
+        user.full_name,
+        user.email,
+        user.phone_number,
+        user.id,
+        user.role,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      const matchesSearch = !needle || haystack.includes(needle);
+      const matchesRole = selectedRole === "all" || user.role === selectedRole;
+      const matchesStatus =
+        selectedStatus === "all" || user.status === selectedStatus;
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [users, search, selectedRole, selectedStatus]);
 
-    return () => { cancelled = true; };
-  }, [authorizationLoading, hasPermission]);
-
-  const canViewUsers = hasPermission("users.view");
-  const canManage = hasPermission("users.edit");
-  const canAssignRoles = hasPermission("role_assignments.manage");
-
-  async function updateStatus(id, newStatus) {
-    if (!canManage) return;
-    try {
-      // 1. Update status in database
-      const { error } = await supabase
-        .from("profiles")
-        .update({ status: newStatus })
-        .eq("id", id);
-
-      if (error) throw error;
-
-      // Optimistically update local state so UI updates smoothly
-      setUsers((prevUsers) =>
-        prevUsers.map((u) => (u.id === id ? { ...u, status: newStatus } : u))
-      );
-    } catch (err) {
-      console.error("Failed to update status:", err.message);
-    }
-  }
-
-  async function updateRole(id, role) {
-    if (!canAssignRoles) return;
-    const targetRole = roles.find((item) => item.key === role);
-    if (!targetRole) return;
-
-    try {
-      const { error } = await supabase.rpc("assign_user_role", {
-        target_user_id: id,
-        target_role_id: targetRole.id,
-      });
-
-      if (error) throw error;
-
-      setUsers((prevUsers) =>
-        prevUsers.map((u) => (u.id === id ? { ...u, role } : u))
-      );
-    } catch (err) {
-      console.error("Failed to update role:", err.message);
-    }
-  }
-
-  function initials(name) {
-    if (!name) return "";
-    return name.split(" ").map((n) => n[0]).join("");
-  }
-
-  const filteredUsers = users.filter((u) => {
-    const matchesSearch = 
-      u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
-      u.email?.toLowerCase().includes(search.toLowerCase());
-    const matchesRole = selectedRole === "all" || u.role === selectedRole;
-    return matchesSearch && matchesRole;
-  });
-
-  const totalPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
   const paginatedUsers = filteredUsers.slice(
-    (page - 1) * USERS_PER_PAGE,
-    page * USERS_PER_PAGE
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
   );
 
-  if (loading || authorizationLoading) return <div className="p-8 text-center text-sm font-bold uppercase tracking-widest">Loading...</div>;
+  useEffect(() => {
+    setPage(1);
+  }, [search, selectedRole, selectedStatus]);
+
+  const stats = useMemo(
+    () => ({
+      total: users.length,
+      active: users.filter((u) => u.status === "active").length,
+      pending: users.filter((u) => u.status === "pending").length,
+      inactive: users.filter(
+        (u) => u.status !== "active" && u.status !== "pending",
+      ).length,
+    }),
+    [users],
+  );
+
+  async function updateStatus(id, status) {
+    if (!canEditUsers) return;
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ status })
+      .eq("id", id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setUsers((current) =>
+      current.map((user) => (user.id === id ? { ...user, status } : user)),
+    );
+  }
+
+  async function updateRole(id, roleKey) {
+    if (!canAssignRoles) return;
+    const targetRole = roles.find((role) => role.key === roleKey);
+    if (!targetRole) return;
+    const { error: updateError } = await supabase.rpc("assign_user_role", {
+      target_user_id: id,
+      target_role_id: targetRole.id,
+    });
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setUsers((current) =>
+      current.map((user) =>
+        user.id === id ? { ...user, role: roleKey } : user,
+      ),
+    );
+  }
+
+  if (authorizationLoading || loading) {
+    return (
+      <div className="p-8 text-center text-sm font-bold uppercase tracking-widest text-muted-foreground">
+        Loading users…
+      </div>
+    );
+  }
 
   if (!canViewUsers) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-          You do not have permission to view users.
-        </p>
+      <div className="p-8 text-center text-sm font-bold uppercase tracking-widest text-muted-foreground">
+        You do not have permission to view users.
       </div>
     );
   }
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 p-10 sm:px-6 lg:px-8">
-      {/* HEADER */}
-      <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6 p-6 sm:p-8 lg:p-10"
+    >
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="mb-1 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Administration</p>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-primary">Users</h1>
+          <p className="mb-1 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+            Administration
+          </p>
+          <h1 className="text-3xl font-black tracking-tight text-primary sm:text-4xl">
+            Users
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Complete staff account directory from the database, with role and
+            account-state controls governed by RBAC.
+          </p>
         </div>
-
-        <Link href="/users/AddUser" className="w-full sm:w-auto">
-          <Button className="h-11 w-full sm:w-auto rounded-xl px-6 font-bold shadow-sm transition-transform hover:scale-105 active:scale-95">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add User
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => fetchData({ silent: true })}
+            disabled={refreshing}
+            className="h-11 rounded-xl font-bold"
+          >
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+            />{" "}
+            Refresh
           </Button>
-        </Link>
-      </motion.div>
-
-      {/* SEARCH + FILTER */}
-      <motion.div variants={item} className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search by name or email..."
-            className="h-12 border-border bg-card pl-11 rounded-xl focus:ring-primary w-full"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </div>
-
-        <Select value={selectedRole} onValueChange={(v) => { setSelectedRole(v); setPage(1); }}>
-          <SelectTrigger className="h-12 w-full sm:w-48 border-border bg-card rounded-xl font-bold">
-            <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-primary" />
-              <SelectValue placeholder="All Roles" />
-            </div>
-          </SelectTrigger>
-          <SelectContent className="rounded-xl border-border">
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="support_worker">Support</SelectItem>
-            <SelectItem value="finance">Finance</SelectItem>
-            <SelectItem value="hr">HR</SelectItem>
-          </SelectContent>
-        </Select>
-      </motion.div>
-
-      {/* DATA PRESENTATION */}
-      <motion.div variants={item}>
-        {/* MOBILE CARD LIST (Hidden on Desktop) */}
-        <div className="space-y-4 md:hidden">
-          {paginatedUsers.length > 0 ? (
-            paginatedUsers.map((user) => (
-              <Card key={user.id} className="p-5 border-border bg-card rounded-2xl shadow-sm space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    {user.avatar_url ? (
-                      <img src={user.avatar_url} className="h-10 w-10 rounded-full border border-border object-cover" alt="" />
-                    ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                        {initials(user.full_name)}
-                      </div>
-                    )}
-                    <div>
-                      <h4 className="font-bold text-primary text-base">{user.full_name}</h4>
-                      <p className="text-xs font-medium text-muted-foreground break-all">{user.email || "—"}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${roleColor(user.role)}`}>
-                      {user.role?.replace("_", " ")}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 rounded-full ${statusDot(user.status)}`} />
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{user.status}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {canManage && (
-                  <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border">
-                    <div>
-                      <label className="block text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Action</label>
-                      <Select value={user.status} onValueChange={(v) => updateStatus(user.id, v)}>
-                        <SelectTrigger className="h-9 w-full border-border bg-background text-[10px] font-bold rounded-lg uppercase">
-                          <SelectValue placeholder="Change Status" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-lg">
-                          <SelectItem value="active">Activate</SelectItem>
-                          <SelectItem value="inactive">Deactivate</SelectItem>
-                          <SelectItem value="pending">Pending</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-1">Assign Role</label>
-                      <Select value={user.role} onValueChange={(v) => updateRole(user.id, v)} disabled={!canAssignRoles}>
-                        <SelectTrigger className="h-9 w-full border-border bg-background text-[10px] font-bold rounded-lg uppercase">
-                          <SelectValue placeholder="Change Role" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-lg">
-                          {roles.map((role) => (
-                            <SelectItem key={role.id} value={role.key}>{role.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-              </Card>
-            ))
-          ) : (
-            <Card className="p-12 text-center border-border bg-card rounded-2xl">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">No Results Found</p>
-            </Card>
+          {canCreateUsers && (
+            <Link href="/users/AddUser">
+              <Button className="h-11 rounded-xl px-5 font-bold">
+                <UserPlus className="mr-2 h-4 w-4" /> Add User
+              </Button>
+            </Link>
           )}
         </div>
+      </div>
 
-        {/* DESKTOP TABLE VIEW (Hidden on Mobile) */}
-        <Card className="hidden md:block overflow-hidden border-border bg-card rounded-3xl shadow-sm">
-          <div className="overflow-x-auto w-full">
-            <Table>
-              <TableHeader className="bg-muted/30">
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="h-14 px-6 text-[10px] font-black uppercase tracking-widest min-w-45">Name</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-50">Email</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-30">Role</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest min-w-25">Status</TableHead>
-                  {canManage && (
-                    <>
-                      <TableHead className="text-[10px] font-black uppercase tracking-widest text-center min-w-35">Action</TableHead>
-                      <TableHead className="text-[10px] font-black uppercase tracking-widest text-center pr-6 min-w-40">Assign</TableHead>
-                    </>
-                  )}
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {paginatedUsers.length > 0 ? (
-                  paginatedUsers.map((user) => (
-                    <TableRow key={user.id} className="border-border hover:bg-accent/20 transition-colors">
-                      <TableCell className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          {user.avatar_url ? (
-                            <img src={user.avatar_url} className="h-9 w-9 rounded-full border border-border object-cover" alt="" />
-                          ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                              {initials(user.full_name)}
-                            </div>
-                          )}
-                          <span className="font-bold text-primary whitespace-nowrap">{user.full_name}</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-                        {user.email || "—"}
-                      </TableCell>
-
-                      <TableCell>
-                        <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-widest ${roleColor(user.role)} whitespace-nowrap`}>
-                          {user.role?.replace("_", " ")}
-                        </span>
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span className={`h-1.5 w-1.5 rounded-full ${statusDot(user.status)}`} />
-                          <span className="text-[10px] font-bold uppercase tracking-wide whitespace-nowrap">{user.status}</span>
-                        </div>
-                      </TableCell>
-
-                      {canManage && (
-                        <>
-                          <TableCell className="text-center">
-                            <Select value={user.status} onValueChange={(v) => updateStatus(user.id, v)}>
-                              <SelectTrigger className="h-8 w-28 mx-auto border-border bg-background text-[10px] font-bold rounded-lg uppercase">
-                                <SelectValue placeholder="Status" />
-                              </SelectTrigger>
-                              <SelectContent className="rounded-lg">
-                                <SelectItem value="active">Activate</SelectItem>
-                                <SelectItem value="inactive">Deactivate</SelectItem>
-                                <SelectItem value="pending">Pending</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </TableCell>
-
-                          <TableCell className="text-right pr-6">
-                            <Select value={user.role} onValueChange={(v) => updateRole(user.id, v)} disabled={!canAssignRoles}>
-                              <SelectTrigger className="h-8 w-32 ml-auto border-border bg-background text-[10px] font-bold rounded-lg uppercase">
-                                <SelectValue placeholder="Role" />
-                              </SelectTrigger>
-                              <SelectContent className="rounded-lg">
-                                {roles.map((role) => (
-                                  <SelectItem key={role.id} value={role.key}>{role.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </TableCell>
-                        </>
-                      )}
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={canManage ? 6 : 4} className="h-40 text-center">
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">No Results Found</p>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+      {error && (
+        <Card className="border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {error}
         </Card>
+      )}
 
-        {/* PAGINATION CONTROLS */}
-        {totalPages > 1 && (
-          <div className="mt-4 flex flex-col sm:flex-row gap-4 items-center justify-between border border-border md:border-t md:border-x-0 md:border-b-0 bg-card md:bg-muted/20 px-6 py-4 rounded-2xl md:rounded-b-3xl md:rounded-t-none shadow-sm">
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Page {page} of {totalPages}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          ["Total users", stats.total],
+          ["Active", stats.active],
+          ["Pending", stats.pending],
+          ["Inactive", stats.inactive],
+        ].map(([label, value]) => (
+          <Card
+            key={label}
+            className="rounded-2xl border-border bg-card p-4 shadow-sm"
+          >
+            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+              {label}
             </p>
-            <div className="flex gap-2 w-full sm:w-auto justify-center sm:justify-end">
+            <p className="mt-2 text-2xl font-black text-primary">{value}</p>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="rounded-2xl border-border bg-card p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, email, phone, role or user ID…"
+              className="h-11 rounded-xl pl-11"
+            />
+          </div>
+          <Select value={selectedRole} onValueChange={setSelectedRole}>
+            <SelectTrigger className="h-11 w-full rounded-xl xl:w-52">
+              <Filter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder="All roles" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All roles</SelectItem>
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.key}>
+                  {role.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+            <SelectTrigger className="h-11 w-full rounded-xl xl:w-48">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <span>
+            {filteredUsers.length} matching user
+            {filteredUsers.length === 1 ? "" : "s"}
+          </span>
+          <span>
+            Showing {paginatedUsers.length} of {filteredUsers.length}
+          </span>
+        </div>
+      </Card>
+
+      <Card className="overflow-hidden rounded-3xl border-border bg-card shadow-sm">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-muted/30">
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="h-14 px-6 text-[10px] font-black uppercase tracking-widest">
+                  User
+                </TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest">
+                  Contact
+                </TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest">
+                  Role
+                </TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest">
+                  Status
+                </TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest">
+                  Created
+                </TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paginatedUsers.map((user) => (
+                <TableRow
+                  key={user.id}
+                  className="border-border align-top hover:bg-accent/20"
+                >
+                  <TableCell className="px-6 py-4">
+                    <div className="flex min-w-56 items-center gap-3">
+                      {user.avatar_url ? (
+                        <img
+                          src={user.avatar_url}
+                          alt=""
+                          className="h-10 w-10 rounded-full border border-border object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
+                          {initials(user.full_name)}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-primary">
+                          {user.full_name || "Unnamed user"}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[9px] text-muted-foreground">
+                          {user.email || "—"}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="space-y-1 text-xs">
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+                        {user.email || "—"}
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Phone className="h-3.5 w-3.5" />
+                        {user.phone_number || "—"}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Badge
+                      variant="outline"
+                      className={`rounded-lg px-2 py-1 text-[9px] font-black uppercase tracking-widest ${roleClass(user.role)}`}
+                    >
+                      {displayRole(user.role)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Badge
+                      variant="outline"
+                      className={`rounded-lg px-2 py-1 text-[9px] font-black uppercase tracking-widest ${statusClass(user.status)}`}
+                    >
+                      {user.status || "unknown"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      {formatDate(user.created_at)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4 pr-5 text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-lg"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-64 rounded-xl"
+                      >
+                        <DropdownMenuItem asChild>
+                          <Link href={`/users/${user.id}`}>
+                            <UserRound className="mr-2 h-4 w-4" /> View user
+                            record
+                          </Link>
+                        </DropdownMenuItem>
+                        {canEditUsers && (
+                          <>
+                            <DropdownMenuItem
+                              onClick={() => updateStatus(user.id, "active")}
+                            >
+                              Set active
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => updateStatus(user.id, "inactive")}
+                            >
+                              Set inactive
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {canAssignRoles && roles.length > 0 && (
+                          <DropdownMenuItem asChild>
+                            <div className="cursor-default">
+                              <ShieldCheck className="mr-2 h-4 w-4" /> Role
+                              changes use the role controls
+                            </div>
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {paginatedUsers.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-40 text-center text-sm text-muted-foreground"
+                  >
+                    No users match the current filters.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        {paginatedUsers.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Page {currentPage} of {totalPages}
+            </p>
+            <div className="flex gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-                className="h-9 w-full sm:w-9 rounded-lg border-border bg-background p-0"
+                disabled={currentPage === 1}
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                className="rounded-lg"
               >
-                <ChevronLeft className="h-4 w-4 mx-auto" />
+                <ChevronLeft className="h-4 w-4" /> Previous
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page === totalPages}
-                onClick={() => setPage(page + 1)}
-                className="h-9 w-full sm:w-9 rounded-lg border-border bg-background p-0"
+                disabled={currentPage === totalPages}
+                onClick={() =>
+                  setPage((value) => Math.min(totalPages, value + 1))
+                }
+                className="rounded-lg"
               >
-                <ChevronRight className="h-4 w-4 mx-auto" />
+                Next <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
         )}
-      </motion.div>
+      </Card>
+
+      <Card className="rounded-2xl border-border bg-muted/20 p-4">
+        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+          Database fields currently surfaced
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
+          <span>
+            <b className="text-foreground">Name:</b> full_name
+          </span>
+          <span>
+            <b className="text-foreground">Email:</b> email
+          </span>
+          <span>
+            <b className="text-foreground">Phone:</b> phone_number
+          </span>
+          <span>
+            <b className="text-foreground">Role:</b> role
+          </span>
+          <span>
+            <b className="text-foreground">Status:</b> status
+          </span>
+          <span>
+            <b className="text-foreground">Avatar:</b> avatar_url
+          </span>
+          <span>
+            <b className="text-foreground">Created:</b> created_at
+          </span>
+          <span>
+            <b className="text-foreground">ID:</b> id
+          </span>
+        </div>
+        <p className="mt-3 text-[10px] text-muted-foreground">
+          Authentication secrets and credentials are intentionally not exposed
+          to the browser.
+        </p>
+      </Card>
     </motion.div>
   );
 }
