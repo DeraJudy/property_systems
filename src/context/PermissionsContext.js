@@ -16,6 +16,7 @@ const PermissionsContext = createContext({
   userId: null,
   permissionKeys: [],
   routePermissions: [],
+  navigationPages: [],
   hasPermission: () => false,
   hasAccess: () => false,
   loading: true,
@@ -26,6 +27,7 @@ export function PermissionsProvider({ children }) {
   const [userRole, setUserRole] = useState(null);
   const [permissionKeys, setPermissionKeys] = useState([]);
   const [routePermissions, setRoutePermissions] = useState([]);
+  const [navigationPages, setNavigationPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const loadingRef = useRef(false);
   const mountedRef = useRef(true);
@@ -38,21 +40,16 @@ export function PermissionsProvider({ children }) {
     setUserRole(null);
     setPermissionKeys([]);
     setRoutePermissions([]);
+    setNavigationPages([]);
   }, []);
 
   const loadAuthorization = useCallback(async ({ showLoading = false } = {}) => {
-    // Do not run overlapping authorization loads. In particular, a browser
-    // tab becoming visible can make Supabase re-confirm/refresh a session.
-    // That is an auth event, not a reason to blank the application shell.
     if (loadingRef.current) return;
     loadingRef.current = true;
 
     if (showLoading && mountedRef.current) setLoading(true);
 
     try {
-      // getSession() reads the browser's persisted session. It avoids an
-      // unnecessary Auth network round-trip during normal UI initialization.
-      // The actual authorization checks remain database/RLS/RPC backed.
       const { data: sessionData, error: sessionError } =
         await supabase.auth.getSession();
 
@@ -70,6 +67,7 @@ export function PermissionsProvider({ children }) {
         { data: roles, error: rolesError },
         { data: keys, error: permissionError },
         { data: routes, error: routeError },
+        { data: navigation, error: navigationError },
       ] = await Promise.all([
         supabase
           .from("profiles")
@@ -82,12 +80,14 @@ export function PermissionsProvider({ children }) {
           .eq("user_id", user.id),
         supabase.rpc("get_my_permissions"),
         supabase.rpc("get_my_route_permissions"),
+        supabase.rpc("get_my_navigation_pages"),
       ]);
 
       if (profileError) throw profileError;
       if (rolesError) throw rolesError;
       if (permissionError) throw permissionError;
       if (routeError) throw routeError;
+      if (navigationError) throw navigationError;
 
       if (profile?.status && profile.status.toLowerCase() !== "active") {
         clearAuthorization();
@@ -100,14 +100,31 @@ export function PermissionsProvider({ children }) {
 
       const nextRole =
         activeRoles[0]?.key?.toString().toLowerCase().trim() || null;
+
       const nextPermissions = (Array.isArray(keys) ? keys : [])
         .map((row) =>
           typeof row === "string" ? row : row?.permission_key,
         )
         .filter(Boolean);
+
       const nextRoutes = (Array.isArray(routes) ? routes : [])
         .map((row) => (typeof row === "string" ? row : row?.route))
         .filter(Boolean);
+
+      const nextNavigation = (Array.isArray(navigation) ? navigation : [])
+        .filter((page) => page?.route && page?.name && page?.is_active !== false)
+        .map((page) => ({
+          id: page.id,
+          key: page.key,
+          name: page.name,
+          route: page.route,
+          description: page.description || null,
+          category: page.category || "General",
+          icon: page.icon || "LayoutDashboard",
+          is_system: page.is_system === true,
+          is_active: page.is_active !== false,
+          sort_order: Number(page.sort_order ?? 0),
+        }));
 
       if (!mountedRef.current) return;
 
@@ -116,9 +133,9 @@ export function PermissionsProvider({ children }) {
       setUserRole(nextRole);
       setPermissionKeys(nextPermissions);
       setRoutePermissions(nextRoutes);
+      setNavigationPages(nextNavigation);
     } catch (error) {
       console.error("Error loading authorization:", error);
-      // Fail closed. A permission lookup failure must never grant access.
       clearAuthorization();
     } finally {
       loadingRef.current = false;
@@ -128,45 +145,33 @@ export function PermissionsProvider({ children }) {
 
   useEffect(() => {
     mountedRef.current = true;
-
-    // Only the initial load controls the shell's loading state. Subsequent
-    // auth lifecycle events must not cause the entire dashboard to disappear.
     void loadAuthorization({ showLoading: true });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_OUT") {
-          clearAuthorization();
-          return;
-        }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        clearAuthorization();
+        return;
+      }
 
-        // A token refresh / visibility change is expected Supabase behaviour.
-        // Do not re-fetch permissions or set loading=true for it.
-        if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
+      if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
 
-        // USER_UPDATED can legitimately change profile/user state, so refresh
-        // authorization without blanking the dashboard. The next navigation
-        // or explicit sign-in mounts a fresh provider and performs the initial
-        // load, so SIGNED_IN itself does not need to trigger a second fetch.
-        if (event === "USER_UPDATED") {
-          setTimeout(() => {
+      if (event === "USER_UPDATED") {
+        setTimeout(() => {
+          void loadAuthorization({ showLoading: false });
+        }, 0);
+        return;
+      }
+
+      if (event === "SIGNED_IN" && session?.user?.id) {
+        setTimeout(() => {
+          if (session.user.id !== userIdRef.current) {
             void loadAuthorization({ showLoading: false });
-          }, 0);
-          return;
-        }
-
-        // SIGNED_IN may also be emitted when an existing session is
-        // re-established. Only reload if this provider does not currently
-        // represent that user.
-        if (event === "SIGNED_IN" && session?.user?.id) {
-          setTimeout(() => {
-            if (session.user.id !== userIdRef.current) {
-              void loadAuthorization({ showLoading: false });
-            }
-          }, 0);
-        }
-      },
-    );
+          }
+        }, 0);
+      }
+    });
 
     return () => {
       mountedRef.current = false;
@@ -201,6 +206,7 @@ export function PermissionsProvider({ children }) {
         userId,
         permissionKeys,
         routePermissions,
+        navigationPages,
         hasPermission,
         hasAccess,
         loading,

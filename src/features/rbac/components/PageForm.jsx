@@ -33,6 +33,11 @@ export function PageForm({
           <Field label="Category">
             <div className="text-sm">{selected.category}</div>
           </Field>
+          <Field label="Icon">
+            <div className="font-mono text-sm bg-[#F5F2EB] rounded px-3 py-2">
+              {selected.icon || "LayoutDashboard"}
+            </div>
+          </Field>
           <Field label="Status">
             <div className="text-sm">
               {selected.is_active ? "Active" : "Inactive"}
@@ -103,6 +108,17 @@ export function PageForm({
             className="w-full border border-[#121212]/10 rounded px-3 py-2 text-sm bg-white"
             placeholder="Operations"
           />
+        </Field>
+        <Field label="Icon">
+          <input
+            value={form.icon}
+            onChange={(e) => setForm({ ...form, icon: e.target.value })}
+            className="w-full border border-[#121212]/10 rounded px-3 py-2 text-sm font-mono bg-white"
+            placeholder="ClipboardCheck"
+          />
+          <p className="text-[10px] text-[#121212]/50 mt-1">
+            Use a supported Lucide icon name, e.g. ClipboardCheck, Users or Shield.
+          </p>
         </Field>
         <Field label="Status">
           <label className="flex items-center gap-2 text-sm h-10">

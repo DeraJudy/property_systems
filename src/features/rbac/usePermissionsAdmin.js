@@ -66,6 +66,7 @@ export function usePermissionsAdmin() {
     route: "",
     description: "",
     category: "General",
+    icon: "LayoutDashboard",
     is_active: true,
   });
   const [isPageEditing, setIsPageEditing] = useState(false);
@@ -273,6 +274,7 @@ export function usePermissionsAdmin() {
         route: selectedPage.route || "",
         description: selectedPage.description || "",
         category: selectedPage.category || "General",
+        icon: selectedPage.icon || "LayoutDashboard",
         is_active: selectedPage.is_active !== false,
       });
     }
@@ -544,6 +546,7 @@ export function usePermissionsAdmin() {
         route: pageForm.route.trim(),
         description: pageForm.description.trim() || null,
         category: pageForm.category.trim() || "General",
+        icon: pageForm.icon.trim() || "LayoutDashboard",
         is_active: pageForm.is_active,
       };
       const response = selectedPage
@@ -598,6 +601,7 @@ export function usePermissionsAdmin() {
       route: "",
       description: "",
       category: "General",
+      icon: "LayoutDashboard",
       is_active: true,
     });
     setIsPageEditing(true);
