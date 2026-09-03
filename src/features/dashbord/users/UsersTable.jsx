@@ -57,7 +57,7 @@ const formatDate = (value) => {
 const roleName = (user, roles) =>
   user.roles?.name ||
   roles.find((role) => role.id === user.role_id)?.name ||
-  (user.role || "Unassigned")
+  "Unassigned"
     .replaceAll("_", " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -98,32 +98,44 @@ export default function UsersTable() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
 
-    const [profilesResult, rolesResult] = await Promise.all([
+    const [profilesResult, rolesResult, membershipsResult, globalResult] = await Promise.all([
       supabase
         .from("profiles")
         .select(
           "id,full_name,email,created_at,role,role_id,status,avatar_url,phone_number,roles:role_id(id,key,name,is_active)",
         )
         .order("created_at", { ascending: false }),
-      supabase
-        .from("roles")
-        .select(
-          "id,key,name,description,is_system,is_active,created_at,updated_at",
-        )
-        .order("name"),
+      supabase.from("roles").select("id,key,name,description,is_system,is_active,created_at,updated_at").order("name"),
+      supabase.from("organisation_memberships").select("user_id,organisation_id,is_active,organisations(id,name,status)").eq("is_active", true),
+      supabase.from("user_global_access").select("user_id,is_active").eq("is_active", true),
     ]);
 
     if (profilesResult.error) {
       setError(profilesResult.error.message);
       setUsers([]);
     } else {
-      setUsers(profilesResult.data || []);
+      // User rows are enriched with organisation scope below.
     }
 
     if (rolesResult.error) {
       setError((current) => current || rolesResult.error.message);
     } else {
       setRoles(rolesResult.data || []);
+    }
+    if (membershipsResult.error) setError((current) => current || membershipsResult.error.message);
+    if (globalResult.error) setError((current) => current || globalResult.error.message);
+    const membershipsByUser = {};
+    (membershipsResult.data || []).forEach((m) => {
+      if (!membershipsByUser[m.user_id]) membershipsByUser[m.user_id] = [];
+      if (m.organisations) membershipsByUser[m.user_id].push(m.organisations);
+    });
+    const globalUsers = new Set((globalResult.data || []).map((g) => g.user_id));
+    if (!profilesResult.error) {
+      setUsers((profilesResult.data || []).map((u) => ({
+        ...u,
+        __organisations: membershipsByUser[u.id] || [],
+        __global_scope: globalUsers.has(u.id),
+      })));
     }
 
     setLoading(false);
@@ -311,6 +323,9 @@ export default function UsersTable() {
                   Role
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
+                  Scope
+                </TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest">
                   Status
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
@@ -354,6 +369,20 @@ export default function UsersTable() {
                       <Badge variant="outline" className="rounded-lg">
                         {rn}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {user.__global_scope ? (
+                        <Badge variant="outline" className="rounded-lg">Global</Badge>
+                      ) : (
+                        <div className="flex max-w-[260px] flex-wrap gap-1">
+                          {(user.__organisations || []).map((org) => (
+                            <Badge key={org.id} variant="outline" className="rounded-lg font-normal">
+                              {org.name}
+                            </Badge>
+                          ))}
+                          {!user.__organisations?.length && <span className="text-muted-foreground">—</span>}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="rounded-lg">

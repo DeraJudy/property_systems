@@ -43,9 +43,13 @@ export default function UserEditModal({
   const { hasPermission } = usePermissions();
   const canView = hasPermission("users.view"),
     canEdit = hasPermission("users.edit"),
-    canAssignRoles = hasPermission("role_assignments.manage");
+    canAssignRoles = hasPermission("role_assignments.manage"),
+    canManageOrganisationAccess = hasPermission("organisation_access.manage");
   const [user, setUser] = useState(initialUser || null),
     [roles, setRoles] = useState([]),
+    [organisations, setOrganisations] = useState([]),
+    [selectedOrganisationIds, setSelectedOrganisationIds] = useState([]),
+    [isGlobalScope, setIsGlobalScope] = useState(false),
     [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
@@ -65,24 +69,17 @@ export default function UserEditModal({
     (async () => {
       setLoading(true);
       setError("");
-      const [ur, rr] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select(
-            "id,full_name,email,created_at,role,role_id,status,avatar_url,phone_number,roles:role_id(id,key,name,is_active)",
-          )
-          .eq("id", userId)
-          .maybeSingle(),
-        supabase
-          .from("roles")
-          .select("id,key,name,description,is_system,is_active")
-          .eq("is_active", true)
-          .order("name"),
+      const [ur, rr, orgs, memberships, globalAccess] = await Promise.all([
+        supabase.from("profiles").select("id,full_name,email,created_at,role,role_id,status,avatar_url,phone_number,roles:role_id(id,key,name,is_active)").eq("id", userId).maybeSingle(),
+        supabase.from("roles").select("id,key,name,description,is_system,is_active").eq("is_active", true).order("name"),
+        supabase.from("organisations").select("id,name,status").order("name"),
+        supabase.from("organisation_memberships").select("organisation_id,is_active").eq("user_id", userId).eq("is_active", true),
+        supabase.from("user_global_access").select("is_active").eq("user_id", userId).eq("is_active", true).maybeSingle(),
       ]);
       if (cancelled) return;
       if (ur.error) setError(ur.error.message);
       else if (ur.data) {
-        setUser(ur.data);
+        setUser({ ...ur.data, __global_scope: false, __organisation_ids: [] });
         setForm({
           full_name: ur.data.full_name || "",
           email: ur.data.email || "",
@@ -94,6 +91,16 @@ export default function UserEditModal({
       } else setError("User not found.");
       if (rr.error) setError((c) => c || rr.error.message);
       else setRoles(rr.data || []);
+      if (orgs.error) setError((c) => c || orgs.error.message);
+      else setOrganisations(orgs.data || []);
+      if (memberships.error) setError((c) => c || memberships.error.message);
+      else setSelectedOrganisationIds((memberships.data || []).map((m) => m.organisation_id));
+      if (globalAccess.error) setError((c) => c || globalAccess.error.message);
+      else {
+        const global = Boolean(globalAccess.data);
+        setIsGlobalScope(global);
+        setUser((current) => current ? { ...current, __global_scope: global, __organisation_ids: (memberships.data || []).map((m) => m.organisation_id) } : current);
+      }
       setLoading(false);
     })();
     return () => {
@@ -102,6 +109,7 @@ export default function UserEditModal({
   }, [open, userId, canView]);
 
   const roleChanged = !!user && form.role_id !== user.role_id;
+  const scopeDirty = !!user && (isGlobalScope !== Boolean(user.__global_scope) || selectedOrganisationIds.join(",") !== (user.__organisation_ids || []).join(","));
   const dirty = useMemo(
     () =>
       !!user &&
@@ -109,8 +117,9 @@ export default function UserEditModal({
         form.phone_number !== (user.phone_number || "") ||
         form.avatar_url !== (user.avatar_url || "") ||
         form.status !== (user.status || "pending") ||
-        roleChanged),
-    [user, form, roleChanged],
+        roleChanged ||
+        scopeDirty),
+    [user, form, roleChanged, scopeDirty],
   );
   const selectedRole = roles.find((r) => r.id === form.role_id);
   const requestSave = (e) => {
@@ -121,12 +130,29 @@ export default function UserEditModal({
       setError("You do not have permission to change user roles.");
       return;
     }
+    if (scopeDirty && !canManageOrganisationAccess) {
+      setError("You do not have permission to change organisation access.");
+      return;
+    }
     setConfirmOpen(true);
   };
   async function saveChanges() {
     setConfirmOpen(false);
     setSaving(true);
     setError("");
+    if (scopeDirty) {
+      const { error: scopeError } = await supabase.rpc("set_user_organisation_scope", {
+        target_user_id: userId,
+        make_global: isGlobalScope,
+        organisation_ids: selectedOrganisationIds,
+      });
+      if (scopeError) {
+        setError(scopeError.message);
+        setSaving(false);
+        return;
+      }
+    }
+
     const { data, error: err } = await supabase.rpc("update_user_profile", {
       target_user_id: userId,
       new_full_name: form.full_name,
@@ -260,6 +286,32 @@ export default function UserEditModal({
                     </p>
                   )}
                 </div>
+                <div className="space-y-3 rounded-xl border border-border p-4">
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium">Organisation scope</label>
+                    <p className="text-xs text-muted-foreground">Role defines what the user can do; scope defines where they can do it.</p>
+                  </div>
+                  {canManageOrganisationAccess ? (
+                    <>
+                      <label className="flex items-center gap-2 text-sm font-medium">
+                        <input type="checkbox" checked={isGlobalScope} onChange={(e) => setIsGlobalScope(e.target.checked)} className="h-4 w-4" />
+                        Global operational scope
+                      </label>
+                      {!isGlobalScope && (
+                        <div className="grid gap-2">
+                          {organisations.map((org) => (
+                            <label key={org.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+                              <input type="checkbox" checked={selectedOrganisationIds.includes(org.id)} onChange={(e) => setSelectedOrganisationIds((current) => e.target.checked ? [...new Set([...current, org.id])] : current.filter((id) => id !== org.id))} className="h-4 w-4" />
+                              {org.name}
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Organisation scope can only be changed by an authorised administrator.</p>
+                  )}
+                </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium">
                     Account status
@@ -280,7 +332,7 @@ export default function UserEditModal({
                 </div>
                 <div className="rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
                   <b>Current role:</b>{" "}
-                  {user.roles?.name || user.role || "Unassigned"}
+                  {user.roles?.name || "Unassigned"}
                 </div>
               </div>
               <DialogFooter className="sm:col-span-2">
@@ -334,7 +386,7 @@ export default function UserEditModal({
             )}
             {roleChanged && (
               <p>
-                <b>Role:</b> {user?.roles?.name || user?.role || "—"} →{" "}
+                <b>Role:</b> {user?.roles?.name || "—"} →{" "}
                 {selectedRole?.name || "—"}
               </p>
             )}

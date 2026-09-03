@@ -129,7 +129,7 @@ export default function UserViewModal({ userId, open, onOpenChange, onEdit }) {
                 ["Phone number", user.phone_number || "—", Phone],
                 [
                   "Role",
-                  user.roles?.name || user.role || "Unassigned",
+                  user.roles?.name || "Unassigned",
                   ShieldCheck,
                 ],
                 ["Created", formatDate(user.created_at), CalendarDays],

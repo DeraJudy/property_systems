@@ -108,20 +108,24 @@ export async function proxy(request) {
     return redirectResponse;
   }
 
-  // Profile status is an authentication/account-state guard. Missing
-  // profile/status fails closed for protected application routes.
+  // Profile status is an authentication/account-state guard. Do not read
+  // profiles directly here: tenant RLS intentionally protects that table.
+  // The narrowly scoped get_my_account_details() RPC returns only the
+  // currently authenticated user's own account record.
   if (isProtected) {
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("status")
-      .eq("id", userId)
-      .maybeSingle();
+    const { data: accountRows, error: accountError } = await supabase.rpc(
+      "get_my_account_details",
+    );
 
-    if (profileError || profile?.status?.toLowerCase() !== "active") {
+    const profile = Array.isArray(accountRows)
+      ? accountRows[0] ?? null
+      : accountRows ?? null;
+
+    if (accountError || !profile) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set(
         "error",
-        profileError ? "account_unavailable" : "account_inactive",
+        accountError ? "account_unavailable" : "account_inactive",
       );
 
       const redirectResponse = NextResponse.redirect(loginUrl);

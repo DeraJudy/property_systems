@@ -63,33 +63,34 @@ export function PermissionsProvider({ children }) {
       }
 
       const [
-        { data: profile, error: profileError },
+        { data: accountRows, error: accountError },
         { data: roles, error: rolesError },
         { data: keys, error: permissionError },
         { data: routes, error: routeError },
         { data: navigation, error: navigationError },
       ] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("status")
-          .eq("id", user.id)
-          .maybeSingle(),
-        supabase
-          .from("user_roles")
-          .select("roles(key,name,is_active)")
-          .eq("user_id", user.id),
+        supabase.rpc("get_my_account_details"),
+        supabase.rpc("get_my_roles"),
         supabase.rpc("get_my_permissions"),
         supabase.rpc("get_my_route_permissions"),
         supabase.rpc("get_my_navigation_pages"),
       ]);
 
-      if (profileError) throw profileError;
+      if (accountError) throw accountError;
       if (rolesError) throw rolesError;
       if (permissionError) throw permissionError;
       if (routeError) throw routeError;
       if (navigationError) throw navigationError;
 
-      if (profile?.status && profile.status.toLowerCase() !== "active") {
+      const profile = Array.isArray(accountRows)
+        ? accountRows[0] ?? null
+        : accountRows ?? null;
+
+      if (!profile) {
+        throw new Error("Authenticated user account details could not be loaded");
+      }
+
+      if (profile.status && profile.status.toLowerCase() !== "active") {
         clearAuthorization();
         return;
       }

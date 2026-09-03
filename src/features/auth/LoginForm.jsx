@@ -1870,23 +1870,35 @@ export default function LoginForm() {
       return;
     }
 
-    // --- CHECK USER STATUS & ROLE IN PROFILES TABLE ---
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("status")
-      .eq("id", authData.user.id)
-      .single();
+    // --- VERIFY THE ACCOUNT THROUGH A SECURITY-DEFINER RPC ---
+    // The login client has just received a new session. Use a small
+    // authenticated RPC for the user's own account record instead of relying
+    // on a client-side profiles SELECT being immediately visible to RLS.
+    // The RPC only returns the current user's account details and cannot be
+    // used to read another user's profile.
+    const { data: account, error: accountError } = await supabase.rpc(
+      "get_my_account_details",
+    );
 
-    if (profileError || !profile) {
+    // PostgreSQL functions declared with RETURNS TABLE are returned by
+    // Supabase as an array of rows, even when the query can only return one
+    // row. Normalise that shape before checking the account status.
+    const accountDetails = Array.isArray(account) ? account[0] : account;
+
+    if (accountError || !accountDetails) {
+      console.error("Account verification lookup failed:", accountError);
+
       await supabase.auth.signOut();
       setLoading(false);
       toast.error("Account verification failed", {
-        description: "Could not fetch user account details.",
+        description:
+          accountError?.message ||
+          "Could not fetch user account details.",
       });
       return;
     }
 
-    if (profile.status !== "active") {
+    if (accountDetails.status !== "active") {
       await supabase.auth.signOut();
       setLoading(false);
       toast.error("Account deactivated", {

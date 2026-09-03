@@ -16,11 +16,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
+import { useOrganisation } from "@/context/OrganisationContext";
 
 export default function Header({ setSidebarOpen }) {
   const [initials, setInitials] = useState("");
   const [avatar, setAvatar] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { currentOrganisation, isGlobal, organisations } = useOrganisation();
 
   useEffect(() => {
     async function loadProfile() {
@@ -155,6 +157,20 @@ export default function Header({ setSidebarOpen }) {
             </h2>
           </Link>
         </div>
+      </div>
+
+      {/* Organisation scope indicator. This is informational; database RLS remains
+          the authoritative tenant boundary. */}
+      <div className="hidden sm:flex items-center gap-2 ml-4">
+        <span className="text-[10px] font-black uppercase tracking-widest text-sidebar-foreground/50">
+          Organisation
+        </span>
+        <span className="rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-1.5 text-xs font-semibold text-sidebar-foreground">
+          {isGlobal
+            ? "All organisations"
+            : currentOrganisation?.name ||
+              (organisations.length > 1 ? `${organisations.length} organisations` : "No organisation")}
+        </span>
       </div>
 
       {/* Spacer pushing user menu to the far right */}

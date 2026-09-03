@@ -24,10 +24,7 @@ export default function DashboardShell({ children }) {
       <div className="flex flex-1">
         <Sidebar />
 
-        <MobileSidebar
-          open={sidebarOpen}
-          setOpen={setSidebarOpen}
-        />
+        <MobileSidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
         <main className="flex-1">{children}</main>
       </div>
