@@ -1,3 +1,4 @@
+"use client";
 
 // "use client";
 
@@ -38,6 +39,7 @@
 // } from "lucide-react";
 // import { toast } from "sonner";
 // import PageBanner from "@/components/dashboard/PageBanner";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // // 1. Helper: Sanitize file names
 // const sanitizeFileName = (file) => {
@@ -991,7 +993,7 @@
 
 
 
-"use client";
+// "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -1079,6 +1081,7 @@ const compressImage = (file) => {
 
 export default function AddPropertyForm() {
   const router = useRouter();
+  const { hasPermission } = usePermissions();
   const [loading, setLoading] = useState(false);
   const [organisations, setOrganisations] = useState([]);
   const [certificates, setCertificates] = useState([]);
@@ -1207,6 +1210,10 @@ export default function AddPropertyForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!hasPermission("properties.create")) {
+      toast.error("You do not have permission to create properties");
+      return;
+    }
     if (loading) return;
     if (!formData.organisationId) return toast.error("Please select an organisation");
     if (!formData.category) return toast.error("Please select a property category");
@@ -1225,7 +1232,8 @@ export default function AddPropertyForm() {
         .from("properties")
         .insert({
           property_name: formData.propertyName,
-          category: formData.category, // Saved directly to Supabase
+          category: formData.category || null,
+          organisation_id: formData.organisationId || null,
           address: formData.address,
           city: formData.city,
           postcode: formData.postcode,
@@ -1436,13 +1444,11 @@ export default function AddPropertyForm() {
                             <SelectValue placeholder="Select Category" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border">
-                            <SelectItem value="Ofstead">Ofstead</SelectItem>
-                            <SelectItem value="Homelessness">Homelessness</SelectItem>
-                            <SelectItem value="KenleyGroup">Kenley Group</SelectItem>
-                            <SelectItem value="GCH">GCH</SelectItem>
-                            {/* <SelectItem value="HMO">HMO (House in Multiple Occupation)</SelectItem>
-                            <SelectItem value="Social Housing">Social Housing</SelectItem>
-                            <SelectItem value="Apartment">Apartment</SelectItem> */}
+                            {organisations.map((org) => (
+                              <SelectItem key={org.id} value={org.id}>
+                                {org.name}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
