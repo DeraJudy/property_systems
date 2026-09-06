@@ -1,4 +1,5 @@
-// "use client";
+"use client";
+
 
 // import React, { useState, useEffect } from "react";
 // import {
@@ -15,6 +16,7 @@
 //   ArrowLeft,
 // } from "lucide-react";
 // import { createClient } from "@/lib/superbase/clientUtils";
+import { usePermissions } from "@/context/PermissionsContext";
 // import { toast } from "sonner";
 // import { useRouter, useParams } from "next/navigation";
 // import { Button } from "@/components/ui/button";
@@ -1250,8 +1252,6 @@
 //   );
 // }
 
-"use client";
-
 import React, { useState, useEffect } from "react";
 import {
   Plus,
@@ -1391,6 +1391,7 @@ const DocumentSection = ({
 
 export default function EditServiceUserForm() {
   const router = useRouter();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -1398,6 +1399,8 @@ export default function EditServiceUserForm() {
 
   const [properties, setProperties] = useState([]);
   const [loadingProperties, setLoadingProperties] = useState(true);
+  const [organisations, setOrganisations] = useState([]);
+  const [loadingOrganisations, setLoadingOrganisations] = useState(true);
 
   const [formData, setFormData] = useState({
     service_user_name: "",
@@ -1483,6 +1486,24 @@ export default function EditServiceUserForm() {
       }
     };
     fetchProperties();
+
+    const fetchOrganisations = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("organisations")
+          .select("id, name, status")
+          .in("status", ["Active", "Onboarding"])
+          .order("name", { ascending: true });
+        if (error) throw error;
+        setOrganisations(data || []);
+      } catch (err) {
+        console.error("Error loading organisations:", err);
+        toast.error("Failed to load governing bodies");
+      } finally {
+        setLoadingOrganisations(false);
+      }
+    };
+    fetchOrganisations();
   }, []);
 
   const handleSelectChange = (field, value) => {
@@ -1592,6 +1613,11 @@ export default function EditServiceUserForm() {
   };
 
   const handleSave = async () => {
+    if (!hasPermission("service_users.edit")) {
+      toast.error("You do not have permission to edit service users.");
+      return;
+    }
+
     // Only the Name field remains strictly compulsory
     if (!formData.service_user_name?.trim()) {
       return toast.error("Service User Name is required.");
@@ -1759,19 +1785,21 @@ export default function EditServiceUserForm() {
                 Governing Body
               </Label>
               <Select
-                value={formData.governing_body || "Unassigned"}
+                value={formData.governing_body || ""}
                 onValueChange={(val) =>
                   setFormData({ ...formData, governing_body: val })
                 }
+                disabled={loadingOrganisations}
               >
                 <SelectTrigger className="border-black/10 focus:ring-black h-12 bg-white">
-                  <SelectValue placeholder="Select Governing Body" />
+                  <SelectValue placeholder={loadingOrganisations ? "Loading organisations..." : "Select Governing Body"} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Unassigned">Unassigned</SelectItem>
-                  <SelectItem value="GCH">GCH</SelectItem>
-                  <SelectItem value="OFSTED">Ofsted</SelectItem>
-                  <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+                  {organisations.map((organisation) => (
+                    <SelectItem key={organisation.id} value={organisation.id}>
+                      {organisation.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

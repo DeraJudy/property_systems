@@ -50,6 +50,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageBanner from "@/components/dashboard/PageBanner";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // Importing Select components for the new dropdown filter
 import {
@@ -64,6 +65,11 @@ const supabase = createClient();
 
 export default function ServiceUserList() {
   const router = useRouter();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
+  const canView = hasPermission("service_users.view");
+  const canCreate = hasPermission("service_users.create");
+  const canEdit = hasPermission("service_users.edit");
+  const canDelete = hasPermission("service_users.delete");
 
   // --- State Management ---
   const [serviceUsers, setServiceUsers] = useState([]);
@@ -172,7 +178,9 @@ useEffect(() => {
         !rawGov ||
         rawGov.toLowerCase() === "unassigned" ||
         rawGov.toLowerCase() === "null";
-      const govBody = isUnassignedGov ? "UNASSIGNED GOVERNING BODY" : user.governing_body;
+      // Keep the UUID as the internal folder key so navigation/session state
+      // remains stable, but display the organisation's name to the user.
+      const govBody = isUnassignedGov ? "__unassigned__" : rawGov;
 
       const rawProp = user.property_name ? String(user.property_name).trim() : "";
       const isUnassignedProp =
@@ -193,6 +201,20 @@ useEffect(() => {
     return hierarchy;
   }, [serviceUsers]);
 
+  const getGoverningBodyName = useCallback((governingBodyId) => {
+    if (governingBodyId === "__unassigned__") return "UNASSIGNED GOVERNING BODY";
+
+    const userWithOrganisation = serviceUsers.find(
+      (user) => String(user.governing_body || "") === String(governingBodyId)
+    );
+
+    return (
+      userWithOrganisation?.governing_body_org?.name ||
+      governingBodyId ||
+      "UNASSIGNED GOVERNING BODY"
+    );
+  }, [serviceUsers]);
+
   // --- Fetch Logic ---
   const fetchServiceUsers = useCallback(async () => {
     setLoading(true);
@@ -203,7 +225,10 @@ useEffect(() => {
 
       let query = supabase
         .from("service_user_intake")
-        .select("*", { count: "exact" });
+        .select(
+          "*, governing_body_org:organisations!service_user_intake_governing_body_fkey(id, name)",
+          { count: "exact" }
+        );
 
       if (searchTerm) {
         query = query.ilike("service_user_name", `%${searchTerm}%`);
@@ -239,8 +264,18 @@ useEffect(() => {
   }, [currentPage, searchTerm, viewMode, statusFilter]);
 
   useEffect(() => {
-    fetchServiceUsers();
-  }, [fetchServiceUsers]);
+    if (!permissionsLoading && !canView) {
+      toast.error("You do not have permission to view service users.");
+      router.replace("/");
+    }
+  }, [permissionsLoading, canView, router]);
+
+
+  useEffect(() => {
+    if (!permissionsLoading && canView) {
+      fetchServiceUsers();
+    }
+  }, [permissionsLoading, canView, fetchServiceUsers]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -382,12 +417,12 @@ useEffect(() => {
                  >
                   <Eye size={14} /> View
                 </Button>
-                <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
+                {canEdit && <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
                   <Edit size={14} /> Edit
-                </Button>
-                <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => setUserToDelete(user)}>
+                </Button>}
+                {canDelete && <Button variant="ghost" className="justify-start text-xs font-bold uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => setUserToDelete(user)}>
                   <Trash2 size={14} /> Delete
-                </Button>
+                </Button>}
               </div>
             </PopoverContent>
           </Popover>
@@ -464,11 +499,13 @@ useEffect(() => {
           </div>
         </div>
 
-        <Link href="/addServiceUser" className="w-full md:w-auto">
-          <Button className="bg-black text-[#FFFDD0] hover:bg-black/80 w-full font-black uppercase tracking-widest text-xs h-10">
-            <UserPlus className="mr-2 h-4 w-4" /> Add New User
-          </Button>
-        </Link>
+        {canCreate && (
+          <Link href="/addServiceUser" className="w-full md:w-auto">
+            <Button className="bg-black text-[#FFFDD0] hover:bg-black/80 w-full font-black uppercase tracking-widest text-xs h-10">
+              <UserPlus className="mr-2 h-4 w-4" /> Add New User
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* --- STATUS COLOR LEGEND KEY --- */}
@@ -526,7 +563,9 @@ useEffect(() => {
                   {currentGovBody && (
                     <>
                       <span>/</span>
-                      <span className={!currentProperty ? "text-black font-extrabold" : ""}>{currentGovBody}</span>
+                      <span className={!currentProperty ? "text-black font-extrabold" : ""}>
+                        {getGoverningBodyName(currentGovBody)}
+                      </span>
                     </>
                   )}
                   {currentProperty && (
@@ -552,7 +591,7 @@ useEffect(() => {
                         <Folder className="h-20 w-24 text-black fill-black group-hover:fill-black transition-colors drop-shadow-sm" />
                       </div>
                       <p className="text-[11px] font-black uppercase text-center max-w-32.5 line-clamp-2 tracking-tight text-black">
-                        {govBody}
+                        {getGoverningBodyName(govBody)}
                       </p>
                     </div>
                   ))
@@ -611,10 +650,10 @@ useEffect(() => {
                               >
                                 <Eye size={14} /> View Profile
                               </Button>
-                              <Button variant="ghost" className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
+                              {canEdit && <Button variant="ghost" className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5" onClick={() => router.push(`/service-users/${user.id}/edit`)}>
                                 <Edit size={14} /> Edit Details
-                              </Button>
-                              <Button
+                              </Button>}
+                              {canDelete && <Button
                                 variant="ghost"
                                 className="justify-start text-[10px] font-black uppercase h-9 gap-2 text-black hover:bg-black/5"
                                 onClick={(e) => {
@@ -623,7 +662,7 @@ useEffect(() => {
                                 }}
                               >
                                 <Trash2 size={14} /> Delete
-                              </Button>
+                              </Button>}
                             </div>
                           </PopoverContent>
                         </Popover>

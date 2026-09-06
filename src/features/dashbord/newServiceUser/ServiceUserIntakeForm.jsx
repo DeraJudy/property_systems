@@ -1,6 +1,6 @@
-// "use client";
+"use client";
 
-// import React, { useState, useEffect } from "react";
+// // import React, { useState, useEffect } from "react";
 // import {
 //   Plus,
 //   Trash2,
@@ -793,8 +793,6 @@
 
 
 
-"use client";
-
 import React, { useState, useEffect } from "react";
 import {
   Plus,
@@ -826,6 +824,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ETHNIC_GROUPS, ETHNIC_ORIGINS_BY_GROUP } from "@/constants/ethnicityData";
+import { usePermissions } from "@/context/PermissionsContext";
 
 const supabase = createClient();
 
@@ -912,10 +911,13 @@ const DocumentSection = ({
 
 export default function ServiceUserIntakeForm() {
   const router = useRouter();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
   const [loading, setLoading] = useState(false);
   const [uploadingFields, setUploadingFields] = useState({});
   const [properties, setProperties] = useState([]);
   const [loadingProperties, setLoadingProperties] = useState(true);
+  const [organisations, setOrganisations] = useState([]);
+  const [loadingOrganisations, setLoadingOrganisations] = useState(true);
 
   const [tempId] = useState(crypto.randomUUID());
 
@@ -1000,7 +1002,35 @@ export default function ServiceUserIntakeForm() {
     }
 
     fetchProperties();
+
+    async function fetchOrganisations() {
+      try {
+        const { data, error } = await supabase
+          .from("organisations")
+          .select("id, name, status")
+          .in("status", ["Active", "Onboarding"])
+          .order("name", { ascending: true });
+        if (error) throw error;
+        setOrganisations(data || []);
+      } catch (error) {
+        console.error("Error fetching organisations:", error);
+        toast.error("Failed to load governing bodies");
+      } finally {
+        setLoadingOrganisations(false);
+      }
+    }
+
+    fetchOrganisations();
   }, []);
+
+  // Creating service users is a separate permission from viewing them.
+  // Block direct navigation as well as hiding the Create button on the list.
+  useEffect(() => {
+    if (!permissionsLoading && !hasPermission("service_users.create")) {
+      toast.error("You do not have permission to create service users.");
+      router.replace("/service-users");
+    }
+  }, [permissionsLoading, hasPermission, router]);
 
   const socialLinks = [
     {
@@ -1104,6 +1134,10 @@ export default function ServiceUserIntakeForm() {
   };
 
   const handleSave = async () => {
+    if (!hasPermission("service_users.create")) {
+      return toast.error("You do not have permission to create service users.");
+    }
+
     if (!formData.service_user_name?.trim()) {
       return toast.error("You must enter a Service User Name before saving.");
     }
@@ -1250,6 +1284,26 @@ export default function ServiceUserIntakeForm() {
               </div>
 
               <div className="space-y-2">
+                <Label className="font-black uppercase tracking-widest text-[10px]">Governing Body</Label>
+                <Select
+                  value={formData.governing_body || ""}
+                  onValueChange={(val) => setFormData({ ...formData, governing_body: val })}
+                  disabled={loadingOrganisations}
+                >
+                  <SelectTrigger className="border-2 focus:ring-black bg-white min-w-45">
+                    <SelectValue placeholder={loadingOrganisations ? "Loading organisations..." : "Select Governing Body"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organisations.map((organisation) => (
+                      <SelectItem key={organisation.id} value={organisation.id}>
+                        {organisation.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
                 <Label className="font-black uppercase tracking-widest text-[10px]">Status</Label>
                 <Select 
                   value={formData.status} 
@@ -1292,17 +1346,19 @@ export default function ServiceUserIntakeForm() {
           <div className="space-y-2 md:col-span-2 border-b pb-6">
             <Label className="font-bold">Governing Body</Label>
             <Select 
-              value={formData.governing_body} 
+              value={formData.governing_body || ""}
               onValueChange={(val) => handleSelectChange("governing_body", val)}
+              disabled={loadingOrganisations}
             >
               <SelectTrigger className="border-2 focus:ring-black bg-white w-full">
-                <SelectValue placeholder="Select Governing Body" />
+                <SelectValue placeholder={loadingOrganisations ? "Loading organisations..." : "Select Governing Body"} />
               </SelectTrigger>
-              <SelectContent> 
-                <SelectItem value="Unassigned">Unassigned</SelectItem>
-                <SelectItem value="GCH">GCH</SelectItem>
-                <SelectItem value="OFSTED">OFSTED</SelectItem>
-                <SelectItem value="HOMELESSNESS">Homelessness</SelectItem>
+              <SelectContent>
+                {organisations.map((organisation) => (
+                  <SelectItem key={organisation.id} value={organisation.id}>
+                    {organisation.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
