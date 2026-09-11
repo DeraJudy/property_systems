@@ -1824,6 +1824,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
           // 1. Log move-out into history table
           const historyPayload = {
             property_id: property.id,
+            organisation_id: property.organisation_id,
             room_id: isUuid ? roomId : null,
             service_user_id: selectedRoomForDelete.serviceUserId || null,
             service_user_name: selectedRoomForDelete.serviceUser || "Unassigned",
@@ -2001,6 +2002,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
 
     const payload = {
       property_id: property.id,
+      organisation_id: property.organisation_id,
       room_name: updatedRoomName,
       service_user_id: editFormData.serviceUserId || null,
       service_user_name: editFormData.serviceUserId
