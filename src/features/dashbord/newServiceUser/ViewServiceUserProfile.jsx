@@ -3767,6 +3767,7 @@ export default function ViewServiceUserProfile() {
 
       const payload = {
         service_user_id: id,
+        organisation_id: userData?.organisation_id ?? null,
         kws_name: kwsName,
         session_date: sessionDate,
         doc_url: docUrl,
