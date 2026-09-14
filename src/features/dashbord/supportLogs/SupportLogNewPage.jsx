@@ -85,7 +85,7 @@
 //           // .eq("id", id)
 //           // .single();
 //           .from("service_user_intake") // Changed from "service_user_table"
-//   .select("service_user_name") // Changed to match the column in your image
+//   .select("service_user_name, organisation_id") // Changed to match the column in your image
 //   .eq("id", id)
 //   .single();
 
@@ -445,7 +445,7 @@ const SupportLogNewPage = () => {
       // 2. Get Service User Details from service_user_intake (as per your image)
       const { data: serviceUser, error: sError } = await supabase
         .from("service_user_intake")
-        .select("service_user_name")
+        .select("service_user_name, organisation_id")
         .eq("id", id)
         .single();
 

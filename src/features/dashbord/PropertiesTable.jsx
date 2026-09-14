@@ -1,6 +1,6 @@
-// "use client";
+"use client";
 
-// import { useRouter } from "next/navigation";
+// // import { useRouter } from "next/navigation";
 // import { useEffect, useState } from "react";
 // import { supabase } from "@/lib/superbase/client";
 // import { toast } from "sonner";
@@ -57,6 +57,7 @@
 //   DropdownMenuTrigger,
 // } from "@/components/ui/dropdown-menu";
 // import PageBanner from "@/components/dashboard/PageBanner";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // // --- DELETE CONFIRMATION COMPONENT ---
 // function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
@@ -314,7 +315,7 @@
 //                             <Eye className="w-4 h-4" /> View
 //                           </DropdownMenuItem>
 //                           <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}/edit`)} className="font-bold gap-2 cursor-pointer">
-//                             <Edit className="w-4 h-4" /> Edit
+//                             {canEdit && <><Edit className="w-4 h-4" /> Edit</>}
 //                           </DropdownMenuItem>
 //                           <DropdownMenuItem
 //                             onClick={() => {
@@ -323,7 +324,7 @@
 //                             }}
 //                             className="font-bold gap-2 text-foreground cursor-pointer focus:bg-accent focus:text-foreground"
 //                           >
-//                             <Trash2 className="w-4 h-4" /> Delete
+//                             {canDelete && <><Trash2 className="w-4 h-4" /> Delete</>}
 //                           </DropdownMenuItem>
 //                         </DropdownMenuContent>
 //                       </DropdownMenu>
@@ -350,7 +351,7 @@
 //   );
 // }
 
-"use client";
+// "use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
@@ -491,6 +492,11 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
 
 export default function PropertiesTable() {
   const router = useRouter();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
+  const canView = hasPermission("properties.view");
+  const canCreate = hasPermission("properties.create");
+  const canEdit = hasPermission("properties.edit");
+  const canDelete = hasPermission("properties.delete");
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -507,6 +513,11 @@ export default function PropertiesTable() {
   const [propertyToDelete, setPropertyToDelete] = useState(null);
 
   useEffect(() => {
+    if (!permissionsLoading && !canView) {
+      toast.error("You do not have permission to view properties.");
+      router.replace("/");
+      return undefined;
+    }
     let isMounted = true;
 
     async function fetchProperties() {
@@ -531,7 +542,7 @@ export default function PropertiesTable() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [permissionsLoading, canView, router]);
 
   // --- CORE DELETE LOGIC ---
   const handleDelete = async () => {
@@ -707,12 +718,12 @@ export default function PropertiesTable() {
               <SelectItem value="Maintenance">Maintenance</SelectItem>
             </SelectContent>
           </Select>
-          <Button
+          {canCreate && <Button
             onClick={() => router.push("/addProperties")}
             className="bg-black hover:bg-black/90 text-white rounded-xl px-6 h-11 font-bold uppercase text-xs tracking-wider"
           >
             <Plus className="w-4 h-4 mr-2" /> Add Property
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -797,6 +808,8 @@ export default function PropertiesTable() {
                           router={router}
                           setDeleteModalOpen={setDeleteModalOpen}
                           setPropertyToDelete={setPropertyToDelete}
+                          canEdit={canEdit}
+                          canDelete={canDelete}
                         />
                       </div>
                     </div>
@@ -1021,6 +1034,8 @@ function PropertyActionsDropdown({
   router,
   setDeleteModalOpen,
   setPropertyToDelete,
+  canEdit,
+  canDelete,
 }) {
   return (
     <DropdownMenu>
@@ -1046,7 +1061,7 @@ function PropertyActionsDropdown({
           onClick={() => router.push(`/properties/${property.id}/edit`)}
           className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg"
         >
-          <Edit className="w-4 h-4" /> Edit
+          {canEdit && <><Edit className="w-4 h-4" /> Edit</>}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
@@ -1055,7 +1070,7 @@ function PropertyActionsDropdown({
           }}
           className="font-bold gap-2 text-black cursor-pointer text-xs uppercase tracking-wider focus:bg-black/5 focus:text-black py-2 rounded-lg"
         >
-          <Trash2 className="w-4 h-4" /> Delete
+          {canDelete && <><Trash2 className="w-4 h-4" /> Delete</>}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

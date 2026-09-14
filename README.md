@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 $ npm install framer-motion
 $ npx shadcn@latest add button
 npm install tailwindcss-animate
-$ npx shadcn@latest init --> For Shadn
+$ npx shadcn@latest init --> For Shadcn
 
  npm install sonner
 $ npm install lucide-react
@@ -63,7 +63,7 @@ Copies of all relevant qualifications -> make this an array where multiple quali
 
 Supervision: make this an array where multiple supervision eg.march, Feb Supervision janaury Supervision, etc + Dates
 
-Add a place where I can add multiple documents and their names
+Add a place where I can add multiple documents and their names. Hello again
 
 
 ## Audit Log
@@ -74,7 +74,7 @@ The system now includes a database-backed CRUD audit trail.
 - UI: `/audit-log`
 - Records `CREATE`, `UPDATE`, and `DELETE` events with the authenticated Supabase user, timestamp, table, record ID, changed fields, and before/after JSON.
 - Audit records are written by a `SECURITY DEFINER` PostgreSQL trigger, so individual CRUD screens do not need to remember to call an audit helper.
-- Audit logs are read-only to clients and restricted by RLS to `admin` and `cys_admin` roles.
+- Audit logs are read-only to clients and restricted by RLS to authorized administrator roles.
 - Add `/audit-log` to a role's `system_permissions.matrix` if a non-admin role should be allowed to see the page.
 
 Apply the migration to the project's Supabase database before using the page.

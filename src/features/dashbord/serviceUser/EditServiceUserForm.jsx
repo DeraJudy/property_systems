@@ -356,7 +356,7 @@ export default function EditServiceUserForm() {
       .select("full_name, role, status");
     if (data) {
       setApprovedByList(
-        data.filter((u) => u.role === "admin" || u.role === "hr"),
+        data.filter((u) => ["super_admin", "admin", "hr"].includes(u.role)),
       );
       setAssignedToList(
         data.filter((u) => u.role !== "finance" && u.status !== "pending"),

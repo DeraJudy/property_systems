@@ -32,6 +32,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
+import { usePermissions } from "@/context/PermissionsContext";
 
 const PAGE_SIZE = 50;
 
@@ -76,9 +77,9 @@ function JsonBlock({ value }) {
 export default function AuditLogPage() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentUserRole, setCurrentUserRole] = useState(null);
   const [page, setPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState(null);
+  const { hasPermission, loading: authorizationLoading } = usePermissions();
 
   const [search, setSearch] = useState("");
   const [action, setAction] = useState("all");
@@ -96,22 +97,10 @@ export default function AuditLogPage() {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        setCurrentUserRole(null);
         throw new Error("You must be signed in to view audit logs.");
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      const role = profile?.role?.toLowerCase()?.trim();
-      setCurrentUserRole(role);
-
-      if (!["admin", "cys_admin"].includes(role)) {
+      if (!hasPermission("audit_logs.view")) {
         throw new Error("You do not have permission to view audit logs.");
       }
 
@@ -147,11 +136,11 @@ export default function AuditLogPage() {
     } finally {
       setLoading(false);
     }
-  }, [action, actor, from, search, table, to]);
+  }, [action, actor, from, search, table, to, hasPermission]);
 
   useEffect(() => {
-    loadLogs();
-  }, [loadLogs]);
+    if (!authorizationLoading) loadLogs();
+  }, [authorizationLoading, loadLogs]);
 
   const tableOptions = useMemo(
     () =>
@@ -174,10 +163,6 @@ export default function AuditLogPage() {
     setFrom("");
     setTo("");
   };
-
-  if (!loading && currentUserRole && !["admin", "cys_admin"].includes(currentUserRole)) {
-    return null;
-  }
 
   return (
     <main className="p-6 md:p-10">

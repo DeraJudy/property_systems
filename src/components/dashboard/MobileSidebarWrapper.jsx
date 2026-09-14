@@ -98,7 +98,7 @@ const navItems = [
 export default function MobileSidebarWrapper({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // 2. Extract hasAccess and loading states from context
+  // Authorization is resolved from the same database-backed permission context as desktop navigation.
   const { hasAccess, loading: permissionsLoading } = usePermissions();
 
   // 3. While permissions are loading from Supabase, show a simple loading state
@@ -117,6 +117,8 @@ export default function MobileSidebarWrapper({ children }) {
         open={sidebarOpen}
         setOpen={setSidebarOpen}
         navItems={filteredNavItems}
+        navSections={[{ label: "Core", items: filteredNavItems }]}
+        hasAccess={hasAccess}
       />
       <Header setSidebarOpen={setSidebarOpen} />
       {children}

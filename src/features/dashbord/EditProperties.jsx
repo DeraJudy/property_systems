@@ -1,3 +1,5 @@
+"use client";
+
 // "use client";
 
 // import { useState, useEffect } from "react";
@@ -19,7 +21,7 @@
 // } from "@/components/ui/select";
 // import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // import PageBanner from "@/components/dashboard/PageBanner";
-
+import { usePermissions } from "@/context/PermissionsContext";
 // export default function EditPropertyPage() {
 //   const router = useRouter();
 //   const { id } = useParams();
@@ -358,8 +360,6 @@
 // }
 
 
-"use client";
-
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/superbase/client";
@@ -446,6 +446,7 @@ const compressImage = (file) => {
 
 export default function EditPropertyForm() {
   const router = useRouter();
+  const { hasPermission, loading: permissionsLoading } = usePermissions();
   const params = useParams();
   const propertyId = params?.id; // Assumes folder router path syntax is e.g., /properties/[id]/edit
 
@@ -472,6 +473,13 @@ export default function EditPropertyForm() {
     insuranceFile: "", 
   });
 
+  useEffect(() => {
+    if (!permissionsLoading && !hasPermission("properties.edit")) {
+      toast.error("You do not have permission to edit properties");
+      router.replace("/properties");
+    }
+  }, [permissionsLoading, hasPermission, router]);
+
   // Fetch initial data on mount (Property info + Organisations options)
   useEffect(() => {
     if (!propertyId) return;
@@ -497,7 +505,7 @@ export default function EditPropertyForm() {
         if (propError) throw propError;
 
         // Map database back to state variables
-        const activeOrg = orgsData?.find((o) => o.name === property.organisation);
+        const activeOrg = orgsData?.find((o) => o.id === property.organisation_id) || orgsData?.find((o) => o.name === property.organisation);
         
         setFormData({
           propertyName: property.property_name || "",
@@ -505,7 +513,7 @@ export default function EditPropertyForm() {
           address: property.address || "",
           city: property.city || "",
           postcode: property.postcode || "",
-          organisationId: activeOrg ? activeOrg.id : "",
+          organisationId: property.organisation_id || (activeOrg ? activeOrg.id : ""),
           manager: property.manager || "",
           status: property.status || "Active",
           rooms: property.rooms?.toString() || "",
@@ -681,6 +689,9 @@ export default function EditPropertyForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!hasPermission("properties.edit")) {
+      return toast.error("You do not have permission to edit properties");
+    }
     if (loading) return;
     if (!formData.organisationId) return toast.error("Please select an organisation");
     if (!formData.category) return toast.error("Please select a property category");
@@ -699,7 +710,8 @@ export default function EditPropertyForm() {
         .from("properties")
         .update({
           property_name: formData.propertyName,
-          category: formData.category, 
+          category: formData.category,
+          organisation_id: formData.organisationId || null,
           address: formData.address,
           city: formData.city,
           postcode: formData.postcode,
@@ -914,12 +926,11 @@ export default function EditPropertyForm() {
                             <SelectValue placeholder="Select Category" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border">
-                            <SelectItem value="Ofstead">Ofstead</SelectItem>
-                            <SelectItem value="Homelessness">Homelessness</SelectItem>
-                            <SelectItem value="Ofstead">Ofstead</SelectItem>
-                            <SelectItem value="Homelessness">Homelessness</SelectItem>
-                            <SelectItem value="KenleyGroup">Kenley Group</SelectItem>
-                            <SelectItem value="GCH">GCH</SelectItem>
+                            {organisations.map((org) => (
+                              <SelectItem key={org.id} value={org.id}>
+                                {org.name}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>

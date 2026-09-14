@@ -2,25 +2,26 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/superbase/server";
 import DashboardShell from "./dashboardShell";
 import { PermissionsProvider } from "@/context/PermissionsContext";
+import { OrganisationProvider } from "@/context/OrganisationContext";
 import IdleLogoutGuard from "@/components/dashboard/IdleLogoutGuard";
 
 export default async function DashboardLayout({ children }) {
+  const supabase = await createClient();
 
-  const supabase = await createClient(); 
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (claimsError || !claimsData?.claims?.sub) {
     redirect("/login");
   }
 
-  return <PermissionsProvider>
-      <IdleLogoutGuard>
-        <DashboardShell>
-          {children}
-        </DashboardShell>
-      </IdleLogoutGuard>
-    </PermissionsProvider>;
+  return (
+    <PermissionsProvider>
+      <OrganisationProvider>
+        <IdleLogoutGuard>
+          <DashboardShell>{children}</DashboardShell>
+        </IdleLogoutGuard>
+      </OrganisationProvider>
+    </PermissionsProvider>
+  );
 }
