@@ -1,365 +1,5 @@
 "use client";
-
-// "use client";
-
-// import { useState, useEffect } from "react";
-// import { useRouter, useParams } from "next/navigation";
-// import { supabase } from "@/lib/superbase/client";
-// import { toast } from "sonner";
-// import { 
-//   Loader2, ArrowLeft, Home, Building2, MapPin, 
-//   ShieldCheck, FileText, Plus, Trash2, ImageIcon, 
-//   ExternalLink, Banknote, Upload, Eye
-// } from "lucide-react";
-
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import { Label } from "@/components/ui/label";
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-// import {
-//   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-// } from "@/components/ui/select";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import PageBanner from "@/components/dashboard/PageBanner";
 import { usePermissions } from "@/context/PermissionsContext";
-// export default function EditPropertyPage() {
-//   const router = useRouter();
-//   const { id } = useParams();
-//   const [loading, setLoading] = useState(true);
-//   const [saving, setSaving] = useState(false);
-//   const [organisations, setOrganisations] = useState([]);
-//   const [certificates, setCertificates] = useState([]);
-//   const [imagePreview, setImagePreview] = useState(null);
-
-//   const [formData, setFormData] = useState({
-//     propertyName: "",
-//     address: "",
-//     city: "",
-//     postcode: "",
-//     organisationId: "",
-//     status: "Active",
-//     rooms: "",
-//     rent: "",
-//     propertyImage: null, // New file
-//     leaseFile: null,     // New file
-//     insuranceFile: null, // New file
-//     existingImage: null,
-//     existingLease: null,
-//     existingInsurance: null,
-//   });
-
-//   useEffect(() => {
-//     async function loadData() {
-//       try {
-//         const { data: orgs } = await supabase.from("organisations").select("id, name");
-//         setOrganisations(orgs || []);
-
-//         const { data: property, error: propError } = await supabase
-//           .from("properties")
-//           .select("*")
-//           .eq("id", id)
-//           .single();
-
-//         if (propError) throw propError;
-
-//         setFormData({
-//           propertyName: property.property_name || "",
-//           address: property.address || "",
-//           city: property.city || "",
-//           postcode: property.postcode || "",
-//           organisationId: orgs.find(o => o.name === property.organisation)?.id || "",
-//           status: property.status || "Active",
-//           rooms: property.rooms?.toString() || "",
-//           rent: property.rent?.toString() || "",
-//           existingImage: property.image_url,
-//           existingLease: property.lease_url,
-//           existingInsurance: property.insurance_url,
-//         });
-
-//         if (property.image_url) {
-//           const { data } = supabase.storage.from("property-documents").getPublicUrl(property.image_url);
-//           setImagePreview(data.publicUrl);
-//         }
-
-//         const { data: certs } = await supabase
-//           .from("property_certificates")
-//           .select("*")
-//           .eq("property_id", id);
-        
-//         setCertificates(certs.map(c => ({
-//           id: c.id,
-//           type: c.certificate_type,
-//           expiry: c.expiry_date,
-//           file: null, // No new file initially
-//           existingUrl: c.document_url
-//         })));
-
-//       } catch (err) {
-//         toast.error("Failed to load property data");
-//         router.push("/properties");
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-//     loadData();
-//   }, [id, router]);
-
-//   const viewFile = (path) => {
-//     if (!path) return;
-//     const { data } = supabase.storage.from("property-documents").getPublicUrl(path);
-//     window.open(data.publicUrl, "_blank");
-//   };
-
-//   const getFileName = (path) => {
-//     if (!path) return "No file uploaded";
-//     return path.split('/').pop().split('_').slice(1).join('_');
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     setSaving(true);
-//     const toastId = toast.loading("Updating property records...");
-
-//     try {
-//       const { data: { user } } = await supabase.auth.getUser();
-//       if (!user) throw new Error("Authentication required");
-
-//       // Logic: Only upload if a new file exists
-//       const uploadIfNew = async (file, folder) => {
-//         if (!file) return null; // Skip if no new file selected
-//         const cleanName = `${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-//         const path = `${user.id}/${folder}/${cleanName}`;
-//         const { data, error } = await supabase.storage.from("property-documents").upload(path, file);
-//         if (error) throw error;
-//         return data.path;
-//       };
-
-//       const selectedOrg = organisations.find(o => o.id === formData.organisationId);
-
-//       // Perform uploads only for fields containing a new File object
-//       const [newImg, newLease, newIns] = await Promise.all([
-//         uploadIfNew(formData.propertyImage, "property-images"),
-//         uploadIfNew(formData.leaseFile, "lease"),
-//         uploadIfNew(formData.insuranceFile, "insurance")
-//       ]);
-
-//       const updatePayload = {
-//         property_name: formData.propertyName,
-//         address: formData.address,
-//         city: formData.city,
-//         postcode: formData.postcode,
-//         organisation: selectedOrg?.name || null,
-//         status: formData.status,
-//         rooms: parseInt(formData.rooms) || 0,
-//         rent: parseFloat(formData.rent) || 0,
-//         // Only update the database path if a new file was actually uploaded
-//         image_url: newImg || formData.existingImage,
-//         lease_url: newLease || formData.existingLease,
-//         insurance_url: newIns || formData.existingInsurance
-//       };
-
-//       const { error: updateError } = await supabase.from("properties").update(updatePayload).eq("id", id);
-//       if (updateError) throw updateError;
-
-//       // Update/Add Certificates
-//       for (const cert of certificates) {
-//         let certPath = cert.existingUrl;
-        
-//         // Only upload if this specific certificate has a new file attached
-//         if (cert.file) {
-//           certPath = await uploadIfNew(cert.file, "certificates");
-//         }
-
-//         if (typeof cert.id === "string" && cert.id.length > 15) {
-//           // New Entry
-//           await supabase.from("property_certificates").insert({
-//             property_id: id, 
-//             certificate_type: cert.type, 
-//             expiry_date: cert.expiry, 
-//             document_url: certPath
-//           });
-//         } else {
-//           // Update existing
-//           await supabase.from("property_certificates").update({ 
-//             certificate_type: cert.type, 
-//             expiry_date: cert.expiry, 
-//             document_url: certPath 
-//           }).eq("id", cert.id);
-//         }
-//       }
-
-//       toast.success("Property updated successfully!", { id: toastId });
-//       router.push(`/properties/${id}`);
-//       router.refresh();
-
-//     } catch (err) {
-//       toast.error(err.message || "Update failed", { id: toastId });
-//     } finally {
-//       setSaving(false);
-//     }
-//   };
-
-//   if (loading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin w-10 h-10" /></div>;
-
-//   return (
-//     <div className="min-h-screen p-4 md:p-8 bg-transparent">
-//       <div className="mx-auto mb-6 flex items-center justify-between">
-//         <Button variant="ghost" onClick={() => router.back()} className="text-foreground font-semibold gap-2">
-//           <ArrowLeft className="h-4 w-4" /> Back
-//         </Button>
-//       </div>
-
-//       <PageBanner title="Edit Property" subtitle="Update property profile and legal documents" category="properties" />
-
-//       <Card className="mx-auto border-border bg-background shadow-2xl overflow-hidden mt-8">
-//         <CardHeader className="bg-muted/40 p-8 border-b border-border">
-//           <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
-//             <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
-//             Update: {formData.propertyName}
-//           </CardTitle>
-//         </CardHeader>
-
-//         <CardContent className="p-8">
-//           <form onSubmit={handleSubmit} className="space-y-10 text-foreground">
-//             <Tabs defaultValue="basic" className="w-full">
-//               <TabsList className="bg-muted p-1 rounded-xl mb-8">
-//                 <TabsTrigger value="basic" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Identity & Yield</TabsTrigger>
-//                 <TabsTrigger value="compliance" className="rounded-lg px-8 font-bold text-xs uppercase tracking-widest">Legal & Compliance</TabsTrigger>
-//               </TabsList>
-
-//               <TabsContent value="basic" className="space-y-8">
-//                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-//                   <div className="md:col-span-1 space-y-4">
-//                     <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Property Image</Label>
-//                     <div
-//                       className="aspect-square bg-card rounded-3xl border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-foreground/30 transition-all overflow-hidden relative group"
-//                       onClick={() => document.getElementById('image-upload').click()}
-//                     >
-//                       {imagePreview ? (
-//                         <>
-//                           <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-//                           <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Upload className="text-primary-foreground w-8 h-8" /></div>
-//                         </>
-//                       ) : (
-//                         <ImageIcon className="w-10 h-10 text-muted-foreground" />
-//                       )}
-//                     </div>
-//                     <input id="image-upload" type="file" className="hidden" onChange={(e) => {
-//                       const file = e.target.files[0];
-//                       if (file) { 
-//                         setFormData({...formData, propertyImage: file}); 
-//                         setImagePreview(URL.createObjectURL(file)); 
-//                       }
-//                     }} />
-//                   </div>
-
-//                   <div className="md:col-span-2 grid grid-cols-2 gap-6">
-//                     <div className="col-span-2 space-y-2">
-//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><Building2 className="w-3 h-3" /> Property Name</Label>
-//                       <Input className="bg-card py-6 text-lg font-bold" value={formData.propertyName} onChange={(e) => setFormData({...formData, propertyName: e.target.value})} />
-//                     </div>
-//                     <div className="col-span-2 space-y-2">
-//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50 flex items-center gap-2"><MapPin className="w-3 h-3" /> Full Address</Label>
-//                       <Input className="bg-card" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} />
-//                     </div>
-//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">City</Label><Input className="bg-card" value={formData.city} onChange={(e) => setFormData({...formData, city: e.target.value})} /></div>
-//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Postcode</Label><Input className="bg-card" value={formData.postcode} onChange={(e) => setFormData({...formData, postcode: e.target.value})} /></div>
-//                     <div className="space-y-2">
-//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Organisation</Label>
-//                       <Select value={formData.organisationId} onValueChange={(v) => setFormData({...formData, organisationId: v})}>
-//                         <SelectTrigger className="bg-card"><SelectValue placeholder="Select" /></SelectTrigger>
-//                         <SelectContent className="bg-card">{organisations.map(org => <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>)}</SelectContent>
-//                       </Select>
-//                     </div>
-//                     <div className="space-y-2">
-//                       <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Status</Label>
-//                       <Select value={formData.status} onValueChange={(v) => setFormData({...formData, status: v})}>
-//                         <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
-//                         <SelectContent className="bg-card">
-//                           <SelectItem value="Active">Active</SelectItem>
-//                           <SelectItem value="Inactive">Inactive</SelectItem>
-//                           <SelectItem value="Onboarding">Onboarding</SelectItem>
-//                         </SelectContent>
-//                       </Select>
-//                     </div>
-//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Rooms</Label><Input type="number" className="bg-card" value={formData.rooms} onChange={(e) => setFormData({...formData, rooms: e.target.value})} /></div>
-//                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Monthly Yield (£)</Label><Input type="number" step="0.01" className="bg-card" value={formData.rent} onChange={(e) => setFormData({...formData, rent: e.target.value})} /></div>
-//                   </div>
-//                 </div>
-//               </TabsContent>
-
-//               <TabsContent value="compliance" className="space-y-8">
-//                 <div className="flex justify-between items-center mb-4">
-//                   <h3 className="text-lg font-black uppercase tracking-tighter italic">Certificates</h3>
-//                   <Button type="button" variant="outline" className="border-border border-2 font-black" onClick={() => setCertificates([...certificates, { id: crypto.randomUUID(), type: "", expiry: "", file: null }])}>
-//                     <Plus className="w-4 h-4 mr-2" /> Add New
-//                   </Button>
-//                 </div>
-
-//                 <div className="space-y-4">
-//                   {certificates.map((cert, idx) => (
-//                     <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-card/50 rounded-2xl border border-border items-end">
-//                       <div className="space-y-2">
-//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Type</Label>
-//                         <Select value={cert.type} onValueChange={(v) => { const c = [...certificates]; c[idx].type = v; setCertificates(c); }}>
-//                           <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
-//                           <SelectContent className="bg-card">
-//                             {["EPC", "EICR", "Emergency Lights", "Fire Alarms", "Gas Safety", "PAT", "FRA", "Asbestos Survey", "Legionella"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-//                           </SelectContent>
-//                         </Select>
-//                       </div>
-//                       <div className="space-y-2">
-//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Expiry</Label>
-//                         <Input type="date" className="bg-card" value={cert.expiry} onChange={(e) => { const c = [...certificates]; c[idx].expiry = e.target.value; setCertificates(c); }} />
-//                       </div>
-//                       <div className="space-y-2">
-//                         <Label className="text-[9px] font-bold opacity-50 uppercase">Replace File</Label>
-//                         <Input type="file" className="bg-card" onChange={(e) => { const c = [...certificates]; c[idx].file = e.target.files[0]; setCertificates(c); }} />
-//                       </div>
-//                       <div className="flex gap-2">
-//                         {cert.existingUrl && <Button type="button" variant="outline" className="flex-1 bg-card border-border" onClick={() => viewFile(cert.existingUrl)}><Eye className="w-4 h-4 mr-2" />View Old</Button>}
-//                         <Button variant="ghost" className="text-foreground" onClick={() => setCertificates(certificates.filter((_, i) => i !== idx))}><Trash2 className="w-4 h-4" /></Button>
-//                       </div>
-//                     </div>
-//                   ))}
-//                 </div>
-
-//                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-muted/40 rounded-3xl border border-border mt-10">
-//                   <div className="space-y-3">
-//                     <Label className="text-[10px] font-black uppercase tracking-widest">Lease Agreement</Label>
-//                     <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
-//                        <span className="text-xs font-bold truncate pr-4">{formData.existingLease ? getFileName(formData.existingLease) : "No File"}</span>
-//                        {formData.existingLease && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingLease)}><Eye className="w-4 h-4" /></Button>}
-//                     </div>
-//                     <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, leaseFile: e.target.files[0]})} />
-//                   </div>
-
-//                   <div className="space-y-3">
-//                     <Label className="text-[10px] font-black uppercase tracking-widest">Insurance Policy</Label>
-//                     <div className="bg-card p-4 rounded-xl border border-border flex items-center justify-between">
-//                        <span className="text-xs font-bold truncate pr-4">{formData.existingInsurance ? getFileName(formData.existingInsurance) : "No File"}</span>
-//                        {formData.existingInsurance && <Button type="button" size="sm" variant="ghost" onClick={() => viewFile(formData.existingInsurance)}><Eye className="w-4 h-4" /></Button>}
-//                     </div>
-//                     <Input type="file" className="bg-card" onChange={(e) => setFormData({...formData, insuranceFile: e.target.files[0]})} />
-//                   </div>
-//                 </div>
-//               </TabsContent>
-//             </Tabs>
-
-//             <div className="pt-6 border-t border-border flex flex-col md:flex-row gap-4">
-//                <Button type="submit" disabled={saving} className="flex-1 bg-primary py-8 rounded-2xl text-xl font-black uppercase tracking-widest text-primary-foreground hover:scale-[1.01] transition-all">
-//                 {saving ? <Loader2 className="animate-spin mr-2" /> : "Save Changes"}
-//               </Button>
-//               <Button type="button" variant="outline" className="md:w-1/3 py-8 rounded-2xl border-2 border-border font-black uppercase tracking-widest" onClick={() => router.push(`/properties/${id}`)}>Cancel</Button>
-//             </div>
-//           </form>
-//         </CardContent>
-//       </Card>
-//     </div>
-//   );
-// }
-
-
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/superbase/client";
@@ -468,9 +108,9 @@ export default function EditPropertyForm() {
     status: "Active",
     rooms: "",
     rent: "",
-    propertyImage: "", 
-    leaseFile: "",     
-    insuranceFile: "", 
+    propertyImage: "",
+    leaseFile: "",
+    insuranceFile: "",
   });
 
   useEffect(() => {
@@ -505,15 +145,18 @@ export default function EditPropertyForm() {
         if (propError) throw propError;
 
         // Map database back to state variables
-        const activeOrg = orgsData?.find((o) => o.id === property.organisation_id) || orgsData?.find((o) => o.name === property.organisation);
-        
+        const activeOrg =
+          orgsData?.find((o) => o.id === property.organisation_id) ||
+          orgsData?.find((o) => o.name === property.organisation);
+
         setFormData({
           propertyName: property.property_name || "",
           category: property.category || "",
           address: property.address || "",
           city: property.city || "",
           postcode: property.postcode || "",
-          organisationId: property.organisation_id || (activeOrg ? activeOrg.id : ""),
+          organisationId:
+            property.organisation_id || (activeOrg ? activeOrg.id : ""),
           manager: property.manager || "",
           status: property.status || "Active",
           rooms: property.rooms?.toString() || "",
@@ -547,10 +190,18 @@ export default function EditPropertyForm() {
               type: c.certificate_type || "",
               expiry: c.expiry_date || "",
               fileUrl: c.document_url || "",
-            }))
+            })),
           );
         } else {
-          setCertificates([{ id: crypto.randomUUID(), isExisting: false, type: "", expiry: "", fileUrl: "" }]);
+          setCertificates([
+            {
+              id: crypto.randomUUID(),
+              isExisting: false,
+              type: "",
+              expiry: "",
+              fileUrl: "",
+            },
+          ]);
         }
 
         // 4. Fetch Existing Maintenance Logs
@@ -578,7 +229,7 @@ export default function EditPropertyForm() {
               actual: l.actual_pounds?.toString() || "",
               comments: l.comments || "",
               attachmentUrl: l.attachment_url || "",
-            }))
+            })),
           );
         }
       } catch (err) {
@@ -597,7 +248,9 @@ export default function EditPropertyForm() {
     if (!file) return null;
     const toastId = toast.loading(`Uploading ${file.name} instantly...`);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Authentication missing. Please log in.");
 
       const cleanPath = `${user.id}/${folder}/${sanitizeFileName(file)}`;
@@ -606,7 +259,7 @@ export default function EditPropertyForm() {
         .upload(cleanPath, file);
 
       if (error) throw error;
-      
+
       toast.success("File uploaded successfully!", { id: toastId });
       return data.path;
     } catch (err) {
@@ -619,15 +272,26 @@ export default function EditPropertyForm() {
   const addCertificate = () => {
     setCertificates([
       ...certificates,
-      { id: crypto.randomUUID(), isExisting: false, type: "", expiry: "", fileUrl: "" },
+      {
+        id: crypto.randomUUID(),
+        isExisting: false,
+        type: "",
+        expiry: "",
+        fileUrl: "",
+      },
     ]);
   };
 
   const removeCertificate = async (id, isExisting) => {
     if (isExisting) {
-      const confirmDelete = confirm("Are you sure you want to delete this certificate from database permanent records?");
+      const confirmDelete = confirm(
+        "Are you sure you want to delete this certificate from database permanent records?",
+      );
       if (!confirmDelete) return;
-      const { error } = await supabase.from("property_certificates").delete().eq("id", id);
+      const { error } = await supabase
+        .from("property_certificates")
+        .delete()
+        .eq("id", id);
       if (error) return toast.error("Could not remove DB certificate entry.");
     }
     setCertificates(certificates.filter((cert) => cert.id !== id));
@@ -660,10 +324,16 @@ export default function EditPropertyForm() {
 
   const removeMaintenanceLog = async (id, isExisting) => {
     if (isExisting) {
-      const confirmDelete = confirm("Are you sure you want to delete this maintenance entry completely?");
+      const confirmDelete = confirm(
+        "Are you sure you want to delete this maintenance entry completely?",
+      );
       if (!confirmDelete) return;
-      const { error } = await supabase.from("maintenance_logs").delete().eq("id", id);
-      if (error) return toast.error("Could not drop maintenance reference profile.");
+      const { error } = await supabase
+        .from("maintenance_logs")
+        .delete()
+        .eq("id", id);
+      if (error)
+        return toast.error("Could not drop maintenance reference profile.");
     }
     setMaintenanceLogs(maintenanceLogs.filter((log) => log.id !== id));
   };
@@ -693,17 +363,23 @@ export default function EditPropertyForm() {
       return toast.error("You do not have permission to edit properties");
     }
     if (loading) return;
-    if (!formData.organisationId) return toast.error("Please select an organisation");
-    if (!formData.category) return toast.error("Please select a property category");
+    if (!formData.organisationId)
+      return toast.error("Please select an organisation");
+    if (!formData.category)
+      return toast.error("Please select a property category");
 
     setLoading(true);
     const toastId = toast.loading("Updating property asset configuration...");
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Please log in.");
 
-      const selectedOrg = organisations.find((o) => o.id === formData.organisationId);
+      const selectedOrg = organisations.find(
+        (o) => o.id === formData.organisationId,
+      );
 
       // 1. Update Core Property Profile
       const { error: propertyError } = await supabase
@@ -730,7 +406,7 @@ export default function EditPropertyForm() {
       // 2. Upsert Certificates (Corrected logic checks the explicit isExisting flag)
       if (certificates.length > 0) {
         const certTasks = certificates
-          .filter(cert => cert.fileUrl && cert.type) // Ensure row is not empty
+          .filter((cert) => cert.fileUrl && cert.type) // Ensure row is not empty
           .map((cert) => {
             const payload = {
               property_id: propertyId,
@@ -738,9 +414,12 @@ export default function EditPropertyForm() {
               expiry_date: cert.expiry || null,
               document_url: cert.fileUrl,
             };
-            
+
             if (cert.isExisting) {
-              return supabase.from("property_certificates").update(payload).eq("id", cert.id);
+              return supabase
+                .from("property_certificates")
+                .update(payload)
+                .eq("id", cert.id);
             } else {
               return supabase.from("property_certificates").insert(payload);
             }
@@ -751,7 +430,7 @@ export default function EditPropertyForm() {
       // 3. Upsert Maintenance Logs
       if (maintenanceLogs.length > 0) {
         const logTasks = maintenanceLogs
-          .filter(log => log.workType || log.description) // Ensure row is populated
+          .filter((log) => log.workType || log.description) // Ensure row is populated
           .map((log) => {
             const payload = {
               property_id: propertyId,
@@ -772,7 +451,10 @@ export default function EditPropertyForm() {
             };
 
             if (log.isExisting) {
-              return supabase.from("maintenance_logs").update(payload).eq("id", log.id);
+              return supabase
+                .from("maintenance_logs")
+                .update(payload)
+                .eq("id", log.id);
             } else {
               return supabase.from("maintenance_logs").insert(payload);
             }
@@ -780,12 +462,16 @@ export default function EditPropertyForm() {
         await Promise.all(logTasks);
       }
 
-      toast.success("Property updates committed successfully!", { id: toastId });
+      toast.success("Property updates committed successfully!", {
+        id: toastId,
+      });
       router.push("/properties");
       router.refresh();
     } catch (err) {
       console.error(err);
-      toast.error(err.message || "Failed to commit record updates", { id: toastId });
+      toast.error(err.message || "Failed to commit record updates", {
+        id: toastId,
+      });
     } finally {
       setLoading(false);
     }
@@ -795,14 +481,15 @@ export default function EditPropertyForm() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-transparent flex-col gap-3">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
-        <span className="text-sm font-semibold text-foreground/80">Syncing Asset File Profile...</span>
+        <span className="text-sm font-semibold text-foreground/80">
+          Syncing Asset File Profile...
+        </span>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen p-4 md:p-8 bg-transparent">
-
       {/* Navigation Header */}
       <div className=" mx-auto mb-6 flex items-center justify-between">
         <Button
@@ -826,11 +513,13 @@ export default function EditPropertyForm() {
 
       <Card className="mx-auto border-border shadow-2xl bg-card backdrop-blur-sm overflow-hidden">
         <CardHeader className="bg-muted/40 p-8 border-b border-border">
-           <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
-             <div className="p-2 bg-primary rounded-lg text-primary-foreground"><Home className="w-6 h-6" /></div>
-             Update: {formData.propertyName}
-           </CardTitle>
-         </CardHeader>
+          <CardTitle className="text-2xl font-black flex items-center gap-3 italic uppercase tracking-tight text-foreground">
+            <div className="p-2 bg-primary rounded-lg text-primary-foreground">
+              <Home className="w-6 h-6" />
+            </div>
+            Update: {formData.propertyName}
+          </CardTitle>
+        </CardHeader>
 
         <CardContent className="p-6 md:p-10">
           <form onSubmit={handleSubmit} className="space-y-10">
@@ -839,7 +528,11 @@ export default function EditPropertyForm() {
                 {[
                   { value: "basic", label: "Identity", icon: FileText },
                   { value: "details", label: "Financials", icon: Building2 },
-                  { value: "compliance", label: "Compliance", icon: ClipboardCheck },
+                  {
+                    value: "compliance",
+                    label: "Compliance",
+                    icon: ClipboardCheck,
+                  },
                   // { value: "maintenance", label: "Maintenance", icon: Wrench },
                 ].map((tab) => (
                   <TabsTrigger
@@ -854,11 +547,16 @@ export default function EditPropertyForm() {
               </TabsList>
 
               {/* IDENTITY TAB */}
-              <TabsContent value="basic" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <TabsContent
+                value="basic"
+                className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500"
+              >
                 <div className="space-y-6">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-1.5 bg-primary rounded-full" />
-                    <h3 className="text-foreground text-lg font-bold">Property Location & Image</h3>
+                    <h3 className="text-foreground text-lg font-bold">
+                      Property Location & Image
+                    </h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -869,11 +567,17 @@ export default function EditPropertyForm() {
                       <div
                         className={`relative group border-2 border-dashed rounded-2xl h-64 flex flex-col items-center justify-center transition-all cursor-pointer overflow-hidden shadow-inner
                       ${imagePreview ? "border-transparent" : "border-border bg-card hover:border-foreground hover:bg-muted"}`}
-                        onClick={() => document.getElementById("propertyImage").click()}
+                        onClick={() =>
+                          document.getElementById("propertyImage").click()
+                        }
                       >
                         {imagePreview ? (
                           <>
-                            <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                            <img
+                              src={imagePreview}
+                              alt="Preview"
+                              className="w-full h-full object-cover"
+                            />
                             <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                               <span className="text-primary-foreground text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                                 <Upload className="w-4 h-4" /> Replace Image
@@ -885,8 +589,12 @@ export default function EditPropertyForm() {
                             <div className="bg-muted p-4 rounded-full inline-block mb-3">
                               <ImageIcon className="w-10 h-10 text-foreground" />
                             </div>
-                            <p className="text-foreground font-bold text-sm">Drop property photo</p>
-                            <p className="text-muted-foreground text-[10px] mt-1">PNG, JPG up to 10MB</p>
+                            <p className="text-foreground font-bold text-sm">
+                              Drop property photo
+                            </p>
+                            <p className="text-muted-foreground text-[10px] mt-1">
+                              PNG, JPG up to 10MB
+                            </p>
                           </div>
                         )}
                       </div>
@@ -895,32 +603,45 @@ export default function EditPropertyForm() {
                         type="file"
                         accept=".png,.jpg,.jpeg"
                         className="hidden"
-                        onChange={(e) => handleStaticFileChange(e, "propertyImage", "property-images")}
+                        onChange={(e) =>
+                          handleStaticFileChange(
+                            e,
+                            "propertyImage",
+                            "property-images",
+                          )
+                        }
                       />
                     </div>
 
                     <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div className="space-y-2 col-span-2 sm:col-span-1">
                         <Label className="text-foreground font-semibold flex items-center gap-2">
-                           <Home className="w-3.5 h-3.5" /> Property Name
+                          <Home className="w-3.5 h-3.5" /> Property Name
                         </Label>
                         <Input
                           required
                           placeholder="e.g. Oakwood Manor"
                           className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
                           value={formData.propertyName}
-                          onChange={(e) => setFormData({ ...formData, propertyName: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              propertyName: e.target.value,
+                            })
+                          }
                         />
                       </div>
 
                       {/* CATEGORY SELECTOR */}
                       <div className="space-y-2 col-span-2 sm:col-span-1">
                         <Label className="text-foreground font-semibold flex items-center gap-2">
-                           <Tag className="w-3.5 h-3.5" /> Category
+                          <Tag className="w-3.5 h-3.5" /> Category
                         </Label>
                         <Select
                           value={formData.category}
-                          onValueChange={(val) => setFormData({ ...formData, category: val })}
+                          onValueChange={(val) =>
+                            setFormData({ ...formData, category: val })
+                          }
                         >
                           <SelectTrigger className="bg-card border-border h-12 focus:ring-2">
                             <SelectValue placeholder="Select Category" />
@@ -937,31 +658,47 @@ export default function EditPropertyForm() {
 
                       <div className="space-y-2 col-span-2">
                         <Label className="text-foreground font-semibold flex items-center gap-2">
-                           <MapPin className="w-3.5 h-3.5" /> Street Address
+                          <MapPin className="w-3.5 h-3.5" /> Street Address
                         </Label>
                         <Input
                           placeholder="Enter house number and street"
                           className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
                           value={formData.address}
-                          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              address: e.target.value,
+                            })
+                          }
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-foreground font-semibold">City</Label>
+                        <Label className="text-foreground font-semibold">
+                          City
+                        </Label>
                         <Input
                           placeholder="City"
                           className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all"
                           value={formData.city}
-                          onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({ ...formData, city: e.target.value })
+                          }
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-foreground font-semibold">Postcode</Label>
+                        <Label className="text-foreground font-semibold">
+                          Postcode
+                        </Label>
                         <Input
                           placeholder="Postcode"
                           className="bg-card border-border focus:ring-2 focus:ring-ring focus:bg-background h-12 transition-all uppercase"
                           value={formData.postcode}
-                          onChange={(e) => setFormData({ ...formData, postcode: e.target.value })}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              postcode: e.target.value,
+                            })
+                          }
                         />
                       </div>
                     </div>
@@ -970,13 +707,20 @@ export default function EditPropertyForm() {
               </TabsContent>
 
               {/* FINANCIALS TAB */}
-              <TabsContent value="details" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <TabsContent
+                value="details"
+                className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500"
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div className="space-y-2 col-span-1 sm:col-span-2">
-                    <Label className="text-foreground font-semibold">Parent Organisation</Label>
+                    <Label className="text-foreground font-semibold">
+                      Parent Organisation
+                    </Label>
                     <Select
                       value={formData.organisationId}
-                      onValueChange={(val) => setFormData({ ...formData, organisationId: val })}
+                      onValueChange={(val) =>
+                        setFormData({ ...formData, organisationId: val })
+                      }
                     >
                       <SelectTrigger className="bg-card border-border h-12">
                         <SelectValue placeholder="Select Organisation" />
@@ -991,10 +735,14 @@ export default function EditPropertyForm() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground font-semibold">Operational Status</Label>
+                    <Label className="text-foreground font-semibold">
+                      Operational Status
+                    </Label>
                     <Select
                       value={formData.status}
-                      onValueChange={(val) => setFormData({ ...formData, status: val })}
+                      onValueChange={(val) =>
+                        setFormData({ ...formData, status: val })
+                      }
                     >
                       <SelectTrigger className="bg-card border-border h-12">
                         <SelectValue />
@@ -1007,35 +755,48 @@ export default function EditPropertyForm() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground font-semibold">Total Capacity (Rooms)</Label>
+                    <Label className="text-foreground font-semibold">
+                      Total Capacity (Rooms)
+                    </Label>
                     <Input
                       type="number"
                       placeholder="0"
                       className="bg-card border-border h-12"
                       value={formData.rooms}
-                      onChange={(e) => setFormData({ ...formData, rooms: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, rooms: e.target.value })
+                      }
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground font-semibold">Monthly Yield (£)</Label>
+                    <Label className="text-foreground font-semibold">
+                      Monthly Yield (£)
+                    </Label>
                     <Input
                       type="number"
                       placeholder="0.00"
                       className="bg-card border-border h-12"
                       value={formData.rent}
-                      onChange={(e) => setFormData({ ...formData, rent: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, rent: e.target.value })
+                      }
                     />
                   </div>
                 </div>
               </TabsContent>
 
               {/* COMPLIANCE TAB */}
-              <TabsContent value="compliance" className="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <TabsContent
+                value="compliance"
+                className="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500"
+              >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between border-b border-border pb-4">
                     <div className="flex items-center gap-3">
-                       <div className="h-8 w-1.5 bg-primary rounded-full" />
-                       <h3 className="text-foreground text-lg font-bold">Safety Certificates</h3>
+                      <div className="h-8 w-1.5 bg-primary rounded-full" />
+                      <h3 className="text-foreground text-lg font-bold">
+                        Safety Certificates
+                      </h3>
                     </div>
                     <Button
                       type="button"
@@ -1055,7 +816,9 @@ export default function EditPropertyForm() {
                         <Button
                           type="button"
                           variant="ghost"
-                          onClick={() => removeCertificate(cert.id, cert.isExisting)}
+                          onClick={() =>
+                            removeCertificate(cert.id, cert.isExisting)
+                          }
                           className="absolute top-2 right-2 h-8 w-8 p-0 rounded-full bg-muted text-foreground hover:bg-accent hover:text-foreground transition-all border border-border"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1078,18 +841,30 @@ export default function EditPropertyForm() {
                             <SelectContent className="bg-card">
                               <SelectItem value="EPC">EPC</SelectItem>
                               <SelectItem value="EICR">EICR</SelectItem>
-                              <SelectItem value="Emergency Lights">Emergency lights certificate</SelectItem>
-                              <SelectItem value="Fire Alarms">Fire alarms certificate</SelectItem>
-                              <SelectItem value="Gas Safety">Gas safety certificate</SelectItem>
+                              <SelectItem value="Emergency Lights">
+                                Emergency lights certificate
+                              </SelectItem>
+                              <SelectItem value="Fire Alarms">
+                                Fire alarms certificate
+                              </SelectItem>
+                              <SelectItem value="Gas Safety">
+                                Gas safety certificate
+                              </SelectItem>
                               <SelectItem value="PAT">PAT</SelectItem>
                               <SelectItem value="FRA">FRA</SelectItem>
-                              <SelectItem value="Asbestos Survey">Asbestos Survey</SelectItem>
-                              <SelectItem value="Legionella">Legionella Risk Assessment</SelectItem>
+                              <SelectItem value="Asbestos Survey">
+                                Asbestos Survey
+                              </SelectItem>
+                              <SelectItem value="Legionella">
+                                Legionella Risk Assessment
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Expiry Date</Label>
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                            Expiry Date
+                          </Label>
                           <Input
                             type="date"
                             className="bg-card border-none h-11"
@@ -1113,7 +888,10 @@ export default function EditPropertyForm() {
                             onChange={async (e) => {
                               const targetFile = e.target.files[0];
                               if (targetFile) {
-                                const path = await handleImmediateUpload(targetFile, "certificates");
+                                const path = await handleImmediateUpload(
+                                  targetFile,
+                                  "certificates",
+                                );
                                 const n = [...certificates];
                                 n[index].fileUrl = path || "";
                                 setCertificates(n);
@@ -1126,7 +904,9 @@ export default function EditPropertyForm() {
                           >
                             <Upload className="w-4 h-4 shrink-0 opacity-60" />
                             <span className="truncate">
-                              {cert.fileUrl ? "File Cached in Storage" : "Select PDF/Word"}
+                              {cert.fileUrl
+                                ? "File Cached in Storage"
+                                : "Select PDF/Word"}
                             </span>
                           </Label>
                         </div>
@@ -1138,8 +918,16 @@ export default function EditPropertyForm() {
                 <div className="bg-muted/60 p-8 rounded-3xl border border-border backdrop-blur-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                     {[
-                      { key: "leaseFile", label: "Lease Document", folder: "lease" },
-                      { key: "insuranceFile", label: "Insurance Document", folder: "insurance" }
+                      {
+                        key: "leaseFile",
+                        label: "Lease Document",
+                        folder: "lease",
+                      },
+                      {
+                        key: "insuranceFile",
+                        label: "Insurance Document",
+                        folder: "insurance",
+                      },
                     ].map((f) => (
                       <div key={f.key} className="space-y-3">
                         <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground">
@@ -1150,7 +938,9 @@ export default function EditPropertyForm() {
                           className="hidden"
                           accept=".pdf,.doc,.docx"
                           id={f.key}
-                          onChange={(e) => handleStaticFileChange(e, f.key, f.folder)}
+                          onChange={(e) =>
+                            handleStaticFileChange(e, f.key, f.folder)
+                          }
                         />
                         <Label
                           htmlFor={f.key}
@@ -1160,14 +950,16 @@ export default function EditPropertyForm() {
                             <Upload className="w-5 h-5 text-foreground" />
                           </div>
                           <div className="text-center">
-                             <p className="text-xs font-bold text-foreground">
-                               {formData[f.key] ? "Change File Asset" : "Upload Document"}
-                             </p>
-                             {formData[f.key] && (
-                               <p className="text-[10px] truncate w-32 text-green-500 font-medium mt-1">
-                                 Ready in cloud
-                               </p>
-                             )}
+                            <p className="text-xs font-bold text-foreground">
+                              {formData[f.key]
+                                ? "Change File Asset"
+                                : "Upload Document"}
+                            </p>
+                            {formData[f.key] && (
+                              <p className="text-[10px] truncate w-32 text-green-500 font-medium mt-1">
+                                Ready in cloud
+                              </p>
+                            )}
                           </div>
                         </Label>
                       </div>
@@ -1177,11 +969,16 @@ export default function EditPropertyForm() {
               </TabsContent>
 
               {/* MAINTENANCE TAB */}
-              <TabsContent value="maintenance" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <TabsContent
+                value="maintenance"
+                className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500"
+              >
                 <div className="flex items-center justify-between border-b border-border pb-4">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-1.5 bg-primary rounded-full" />
-                    <h3 className="text-foreground text-lg font-bold">Maintenance Logs</h3>
+                    <h3 className="text-foreground text-lg font-bold">
+                      Maintenance Logs
+                    </h3>
                   </div>
                   <Button
                     type="button"
@@ -1196,8 +993,12 @@ export default function EditPropertyForm() {
                   {maintenanceLogs.length === 0 ? (
                     <div className="text-center py-12 bg-card rounded-3xl border-2 border-dashed border-border">
                       <Wrench className="w-12 h-12 text-foreground mx-auto opacity-20 mb-4" />
-                      <p className="text-foreground font-semibold">No maintenance logs added yet.</p>
-                      <p className="text-muted-foreground text-sm">Click the button above to log a new repair or task.</p>
+                      <p className="text-foreground font-semibold">
+                        No maintenance logs added yet.
+                      </p>
+                      <p className="text-muted-foreground text-sm">
+                        Click the button above to log a new repair or task.
+                      </p>
                     </div>
                   ) : (
                     maintenanceLogs.map((log, index) => (
@@ -1208,7 +1009,9 @@ export default function EditPropertyForm() {
                         <Button
                           type="button"
                           variant="ghost"
-                          onClick={() => removeMaintenanceLog(log.id, log.isExisting)}
+                          onClick={() =>
+                            removeMaintenanceLog(log.id, log.isExisting)
+                          }
                           className="absolute top-4 right-4 h-10 w-10 p-0 rounded-full bg-muted text-foreground hover:bg-accent hover:text-foreground transition-all shadow-sm"
                         >
                           <Trash2 className="w-5 h-5" />
@@ -1216,31 +1019,45 @@ export default function EditPropertyForm() {
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Work Type</Label>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Work Type
+                            </Label>
                             <Select
                               value={log.workType}
                               onValueChange={(v) => {
-                                const n = [...maintenanceLogs]; n[index].workType = v; setMaintenanceLogs(n);
+                                const n = [...maintenanceLogs];
+                                n[index].workType = v;
+                                setMaintenanceLogs(n);
                               }}
                             >
                               <SelectTrigger className="bg-card h-11 border-none">
                                 <SelectValue placeholder="Select Type" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Building">Building</SelectItem>
-                                <SelectItem value="Electrical">Electrical</SelectItem>
-                                <SelectItem value="Plumbing">Plumbing</SelectItem>
+                                <SelectItem value="Building">
+                                  Building
+                                </SelectItem>
+                                <SelectItem value="Electrical">
+                                  Electrical
+                                </SelectItem>
+                                <SelectItem value="Plumbing">
+                                  Plumbing
+                                </SelectItem>
                                 <SelectItem value="Other">Other</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Area</Label>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Area
+                            </Label>
                             <Select
                               value={log.area}
                               onValueChange={(v) => {
-                                const n = [...maintenanceLogs]; n[index].area = v; setMaintenanceLogs(n);
+                                const n = [...maintenanceLogs];
+                                n[index].area = v;
+                                setMaintenanceLogs(n);
                               }}
                             >
                               <SelectTrigger className="bg-card h-11 border-none">
@@ -1250,33 +1067,43 @@ export default function EditPropertyForm() {
                                 <SelectItem value="Kitchen">Kitchen</SelectItem>
                                 <SelectItem value="Bedroom">Bedroom</SelectItem>
                                 <SelectItem value="Garden">Garden</SelectItem>
-                                <SelectItem value="Bathroom">Bathroom</SelectItem>
+                                <SelectItem value="Bathroom">
+                                  Bathroom
+                                </SelectItem>
                                 <SelectItem value="Common">Common</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Job Number</Label>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Job Number
+                            </Label>
                             <Input
                               placeholder="#0000"
                               className="bg-card h-11 border-none"
                               value={log.jobNumber}
                               onChange={(e) => {
-                                const n = [...maintenanceLogs]; n[index].jobNumber = e.target.value; setMaintenanceLogs(n);
+                                const n = [...maintenanceLogs];
+                                n[index].jobNumber = e.target.value;
+                                setMaintenanceLogs(n);
                               }}
                             />
                           </div>
                         </div>
 
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Description</Label>
+                          <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                            Description
+                          </Label>
                           <Input
                             placeholder="Describe the issue or required work..."
                             className="bg-card h-11 border-none"
                             value={log.description}
                             onChange={(e) => {
-                              const n = [...maintenanceLogs]; n[index].description = e.target.value; setMaintenanceLogs(n);
+                              const n = [...maintenanceLogs];
+                              n[index].description = e.target.value;
+                              setMaintenanceLogs(n);
                             }}
                           />
                         </div>
@@ -1286,47 +1113,88 @@ export default function EditPropertyForm() {
                             <AlertCircle className="w-3 h-3" /> Priority Level
                           </Label>
                           <div className="flex flex-wrap gap-2">
-                            {["Normal", "Low", "Medium", "High", "Urgent"].map((p) => (
-                              <button
-                                key={p}
-                                type="button"
-                                onClick={() => {
-                                  const n = [...maintenanceLogs]; n[index].priority = p; setMaintenanceLogs(n);
-                                }}
-                                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
-                                  log.priority === p
-                                  ? "bg-primary text-primary-foreground border-primary shadow-md"
-                                  : "bg-card text-foreground border-border hover:bg-muted"
-                                }`}
-                              >
-                                {p}
-                              </button>
-                            ))}
+                            {["Normal", "Low", "Medium", "High", "Urgent"].map(
+                              (p) => (
+                                <button
+                                  key={p}
+                                  type="button"
+                                  onClick={() => {
+                                    const n = [...maintenanceLogs];
+                                    n[index].priority = p;
+                                    setMaintenanceLogs(n);
+                                  }}
+                                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all border ${
+                                    log.priority === p
+                                      ? "bg-primary text-primary-foreground border-primary shadow-md"
+                                      : "bg-card text-foreground border-border hover:bg-muted"
+                                  }`}
+                                >
+                                  {p}
+                                </button>
+                              ),
+                            )}
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><Calendar className="w-3 h-3"/> Start Date</Label>
-                            <Input type="date" className="bg-card border-none h-11" value={log.startDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].startDate=e.target.value; setMaintenanceLogs(n);}}/>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                              <Calendar className="w-3 h-3" /> Start Date
+                            </Label>
+                            <Input
+                              type="date"
+                              className="bg-card border-none h-11"
+                              value={log.startDate}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].startDate = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><Clock className="w-3 h-3"/> Due Date</Label>
-                            <Input type="date" className="bg-card border-none h-11" value={log.dueDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].dueDate=e.target.value; setMaintenanceLogs(n);}}/>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                              <Clock className="w-3 h-3" /> Due Date
+                            </Label>
+                            <Input
+                              type="date"
+                              className="bg-card border-none h-11"
+                              value={log.dueDate}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].dueDate = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2"><ShieldCheck className="w-3 h-3"/> Completed Date</Label>
-                            <Input type="date" className="bg-card border-none h-11" value={log.completedDate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].completedDate=e.target.value; setMaintenanceLogs(n);}}/>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                              <ShieldCheck className="w-3 h-3" /> Completed Date
+                            </Label>
+                            <Input
+                              type="date"
+                              className="bg-card border-none h-11"
+                              value={log.completedDate}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].completedDate = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Assigned To (Organisation)</Label>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Assigned To (Organisation)
+                            </Label>
                             <Select
                               value={log.assignedToOrgId}
                               onValueChange={(v) => {
-                                const n = [...maintenanceLogs]; n[index].assignedToOrgId = v; setMaintenanceLogs(n);
+                                const n = [...maintenanceLogs];
+                                n[index].assignedToOrgId = v;
+                                setMaintenanceLogs(n);
                               }}
                             >
                               <SelectTrigger className="bg-card h-11 border-none">
@@ -1334,25 +1202,43 @@ export default function EditPropertyForm() {
                               </SelectTrigger>
                               <SelectContent>
                                 {organisations.map((org) => (
-                                  <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
+                                  <SelectItem key={org.id} value={org.id}>
+                                    {org.name}
+                                  </SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Current Status</Label>
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Current Status
+                            </Label>
                             <Select
                               value={log.status}
                               onValueChange={(v) => {
-                                const n = [...maintenanceLogs]; n[index].status = v; setMaintenanceLogs(n);
+                                const n = [...maintenanceLogs];
+                                n[index].status = v;
+                                setMaintenanceLogs(n);
                               }}
                             >
                               <SelectTrigger className="bg-card h-11 border-none">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                {[ "New", "Approved", "Archived", "Cancelled", "Complete", "In Progress", "Quote", "Reported", "Requires Attention" ].map(s => (
-                                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                                {[
+                                  "New",
+                                  "Approved",
+                                  "Archived",
+                                  "Cancelled",
+                                  "Complete",
+                                  "In Progress",
+                                  "Quote",
+                                  "Reported",
+                                  "Requires Attention",
+                                ].map((s) => (
+                                  <SelectItem key={s} value={s}>
+                                    {s}
+                                  </SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -1360,59 +1246,95 @@ export default function EditPropertyForm() {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-card rounded-2xl border border-border">
-                           <div className="space-y-2">
-                              <Label className="text-xs font-bold text-foreground ">ESTIMATE (£)</Label>
-                              <Input type="number" placeholder="0.00" className="bg-card border-border" value={log.estimate} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].estimate=e.target.value; setMaintenanceLogs(n);}} />
-                           </div>
-                           <div className="space-y-2">
-                              <Label className="text-xs font-bold text-foreground ">ACTUAL COST (£)</Label>
-                              <Input type="number" placeholder="0.00" className="bg-card border-border" value={log.actual} onChange={(e)=>{const n=[...maintenanceLogs]; n[index].actual=e.target.value; setMaintenanceLogs(n);}} />
-                           </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground ">
+                              ESTIMATE (£)
+                            </Label>
+                            <Input
+                              type="number"
+                              placeholder="0.00"
+                              className="bg-card border-border"
+                              value={log.estimate}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].estimate = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground ">
+                              ACTUAL COST (£)
+                            </Label>
+                            <Input
+                              type="number"
+                              placeholder="0.00"
+                              className="bg-card border-border"
+                              value={log.actual}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].actual = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           <div className="space-y-2">
-                              <Label className="text-xs font-bold text-foreground ">Comments</Label>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground ">
+                              Comments
+                            </Label>
+                            <Input
+                              placeholder="Add any extra notes..."
+                              className="bg-card h-11 border-none"
+                              value={log.comments}
+                              onChange={(e) => {
+                                const n = [...maintenanceLogs];
+                                n[index].comments = e.target.value;
+                                setMaintenanceLogs(n);
+                              }}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                              Attachments
+                            </Label>
+                            <div className="flex items-center gap-2">
                               <Input
-                                placeholder="Add any extra notes..."
-                                className="bg-card h-11 border-none"
-                                value={log.comments}
-                                onChange={(e)=>{const n=[...maintenanceLogs]; n[index].comments=e.target.value; setMaintenanceLogs(n);}}
+                                type="file"
+                                id={`attach-${log.id}`}
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const targetFile = e.target.files[0];
+                                  if (targetFile) {
+                                    const path = await handleImmediateUpload(
+                                      targetFile,
+                                      "maintenance",
+                                    );
+                                    const n = [...maintenanceLogs];
+                                    n[index].attachmentUrl = path || "";
+                                    setMaintenanceLogs(n);
+                                  }
+                                }}
                               />
-                           </div>
-                           <div className="space-y-2">
-                              <Label className="text-xs font-bold text-foreground uppercase tracking-wider">Attachments</Label>
-                              <div className="flex items-center gap-2">
-                                <Input
-                                  type="file"
-                                  id={`attach-${log.id}`}
-                                  className="hidden"
-                                  onChange={async (e)=>{
-                                    const targetFile = e.target.files[0];
-                                    if(targetFile) {
-                                      const path = await handleImmediateUpload(targetFile, "maintenance");
-                                      const n=[...maintenanceLogs]; 
-                                      n[index].attachmentUrl=path || ""; 
-                                      setMaintenanceLogs(n);
-                                    }
-                                  }}
-                                />
-                                <Label
-                                  htmlFor={`attach-${log.id}`}
-                                  className="flex-1 flex items-center justify-center gap-2 bg-muted h-11 rounded-xl cursor-pointer text-xs font-bold text-foreground hover:bg-muted/80 transition-all border border-border"
-                                >
-                                  <Paperclip className="w-4 h-4" />
-                                  {log.attachmentUrl ? "Attached to Cloud" : "Attach Invoice/Photo"}
-                                </Label>
-                              </div>
-                           </div>
+                              <Label
+                                htmlFor={`attach-${log.id}`}
+                                className="flex-1 flex items-center justify-center gap-2 bg-muted h-11 rounded-xl cursor-pointer text-xs font-bold text-foreground hover:bg-muted/80 transition-all border border-border"
+                              >
+                                <Paperclip className="w-4 h-4" />
+                                {log.attachmentUrl
+                                  ? "Attached to Cloud"
+                                  : "Attach Invoice/Photo"}
+                              </Label>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     ))
                   )}
                 </div>
               </TabsContent>
-
             </Tabs>
 
             <Separator className="bg-border" />

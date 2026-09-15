@@ -1,306 +1,3 @@
-// "use client";
-
-// import { useEffect, useState } from "react";
-// import { useParams, useRouter } from "next/navigation";
-// import { supabase } from "@/lib/superbase/client";
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-// import { Card } from "@/components/ui/card";
-// import { Badge } from "@/components/ui/badge";
-// import { Button } from "@/components/ui/button";
-// import {
-//   Loader2,
-//   Home,
-//   FileText,
-//   ShieldCheck,
-//   ExternalLink,
-//   Download,
-//   AlertCircle,
-//   ArrowLeft,
-//   User
-// } from "lucide-react";
-
-// /**
-//  * Helper to get public URL with a cache-busting timestamp.
-//  * This ensures that if a file is replaced in storage, the browser
-//  * fetches the new version instead of showing the cached one.
-//  */
-// function getFileUrl(path) {
-//   if (!path) return null;
-//   const { data } = supabase.storage.from("property-documents").getPublicUrl(path);
-//   return `${data.publicUrl}?t=${Date.now()}`;
-// }
-
-// export default function PropertyDetails() {
-//   const { id } = useParams();
-//   const router = useRouter();
-//   const [property, setProperty] = useState(null);
-//   const [certificates, setCertificates] = useState([]);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     if (id) fetchPropertyData();
-//   }, [id]);
-
-//   async function fetchPropertyData() {
-//     try {
-//       setLoading(true);
-      
-//       //Fetch Property and join with profiles for the manager name
-//       const { data: propData, error: propError } = await supabase
-//         .from("properties")
-//         .select(`
-//           *,
-//           manager:profiles!created_by(full_name)
-//         `)
-//         .eq("id", id)
-//         .single();
-
-//       if (propError) throw propError;
-
-//       // 2. Fetch all certificates for this property
-//       const { data: certs, error: certError } = await supabase
-//         .from("property_certificates")
-//         .select("*")
-//         .eq("property_id", id)
-//         .order('expiry_date', { ascending: true }); // Show soonest to expire first
-
-//       if (certError) throw certError;
-
-//       setProperty(propData);
-//       setCertificates(certs || []);
-//     } catch (error) {
-//       console.error("Error fetching property details:", error.message);
-//     } finally {
-//       setLoading(false);
-//     }
-//   }
-  
-
-//   if (loading) {
-//     return (
-//       <div className="flex h-screen items-center justify-center ">
-//         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
-//       </div>
-//     );
-//   }
-
-//   if (!property) {
-//     return (
-//       <div className="p-10 text-center">
-//         <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-//         <h2 className="text-xl font-bold">Property not found</h2>
-//         <Button onClick={() => router.push("/properties")} className="mt-4">
-//           Return to Dashboard
-//         </Button>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-6 min-h-screen ">
-      
-//       {/* Navigation */}
-//       <Button
-//         variant="ghost"
-//         onClick={() => router.push("/properties")}
-//         className="text-foreground  hover:bg-muted mb-2"
-//       >
-//         <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
-//       </Button>
-
-//       {/* Header Card */}
-//       <Card className="overflow-hidden flex flex-col md:flex-row border-border bg-card shadow-sm">
-//         <div className="w-full md:w-80 h-64 md:h-auto bg-muted shrink-0 relative">
-//           {property.image_url ? (
-//             <img
-//               src={getFileUrl(property.image_url)}
-//               alt={property.property_name}
-//               className="w-full h-full object-cover"
-//             />
-//           ) : (
-//             <div className="flex items-center justify-center h-full">
-//               <Home className="h-12 w-12 text-foreground opacity-20" />
-//             </div>
-//           )}
-//         </div>
-
-//         <div className="p-6 flex-1 flex flex-col justify-between">
-//           <div className="flex justify-between items-start">
-//             <div>
-//               <h1 className="text-3xl font-bold text-foreground">{property.property_name}</h1>
-//               <p className="text-muted-foreground">{property.address}, {property.postcode}</p>
-//             </div>
-//             <Badge className="bg-primary text-primary-foreground capitalize px-3 py-1">
-//               {property.status}
-//             </Badge>
-//           </div>
-
-//           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-border">
-//             <StatBox label="Rooms" value={property.rooms || "0"} />
-//             <StatBox label="Rent" value={property.rent ? `£${property.rent}` : "—"} />
-//             <StatBox label="Organisation" value={property.organisation || "N/A"} />
-//             <StatBox label="Manager" value={property.manager?.full_name || "Unassigned"} />
-//           </div>
-//         </div>
-//       </Card>
-
-//       {/* Detailed Content Tabs */}
-//       <Tabs defaultValue="overview" className="w-full">
-//         <TabsList className="bg-muted/40 p-1">
-//           <TabsTrigger value="overview"
-//           className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
-//             Overview
-//           </TabsTrigger>
-//           <TabsTrigger value="certificates" className='data-[state=active]:bg-background
-//           data-[state=active]:text-foreground'>
-//             Compliance
-//           </TabsTrigger>
-//           <TabsTrigger value="documents" className='data-[state=active]:bg-background
-//           data-[state=active]:text-foreground'>
-//             General Files
-//           </TabsTrigger>
-//         </TabsList>
-
-//         <TabsContent value="overview" className="mt-4">
-//           <Card className="p-6 border-border bg-card">
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-//               <div className="space-y-4">
-//                 <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Location Details</h3>
-//                 <DetailItem label="City" value={property.city} />
-//                property-d <DetailItem label="Postcode" value={property.postcode} />
-//                 <DetailItem label="Full Address" value={property.address} />
-//               </div>
-//               <div className="space-y-4">
-//                 <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Management</h3>
-//                 <DetailItem label="Property Manager" value={property.manager?.full_name} />
-//                 <DetailItem label="Organisation" value={property.organisation} />
-//                 <DetailItem label="Current Status" value={property.status} />
-//               </div>
-//             </div>
-//           </Card>
-//         </TabsContent>
-
-//         <TabsContent value="certificates" className="mt-4 text-foreground">
-//           <Card className="p-6 space-y-4 border-border bg-card">
-//             <h3 className="font-bold text-foreground flex items-center gap-2 mb-2">
-//               <ShieldCheck className="h-5 w-5" /> Safety & Compliance
-//             </h3>
-//             {certificates.length > 0 ? (
-//               <div className="grid gap-3">
-//                 {certificates.map(cert => (
-//                   <FileRow
-//                     key={cert.id}
-//                     label={cert.certificate_type}
-//                     subtext={`Expiry: ${cert.expiry_date || 'No date'}`}
-//                     path={cert.document_url}
-//                     icon={<ShieldCheck className="text-foreground" />}
-//                   />
-//                 ))}
-//               </div>
-//             ) : (
-//               <EmptyState message="No compliance certificates have been uploaded yet." />
-//             )}
-//           </Card>
-//         </TabsContent>
-
-//         <TabsContent value="documents" className="mt-4">
-//           <Card className="p-6 space-y-4 border-border bg-card">
-//             <h3 className="font-bold text-foreground flex items-center gap-2 mb-2">
-//               <FileText className="h-5 w-5" /> Property Documents
-//             </h3>
-//             <div className="grid gap-3 text-foreground">
-//               {property.lease_url ? (
-//                 <FileRow label="Lease Agreement" path={property.lease_url} />
-//               ) : null}
-//               {property.floor_plan_url ? (
-//                 <FileRow label="Floor Plan" path={property.floor_plan_url} />
-//               ) : null}
-//               {property.insurance_url ? (
-//                 <FileRow label="Insurance Document" path={property.insurance_url} />
-//               ) : null}
-              
-//               {!property.lease_url && !property.floor_plan_url && !property.insurance_url && (
-//                 <EmptyState message="No general documents available for this property." />
-//               )}
-//             </div>
-//           </Card>
-//         </TabsContent>
-//       </Tabs>
-//     </div>
-//   );
-// }
-
-// /* --- UI COMPONENTS --- */
-
-// function StatBox({ label, value }) {
-//   return (
-//     <div className="space-y-1">
-//       <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{label}</p>
-//       <p className="text-lg font-bold text-foreground truncate">{value}</p>
-//     </div>
-//   );
-// }
-
-// function DetailItem({ label, value }) {
-//   return (
-//     <div className="border-b border-border pb-2">
-//       <p className="text-xs text-muted-foreground font-medium">{label}</p>
-//       <p className="text-foreground font-semibold">{value || "—"}</p>
-//     </div>
-//   );
-// }
-
-// function FileRow({ label, subtext, path, icon = <FileText className="text-foreground" /> }) {
-//   const url = getFileUrl(path);
-
-//   if (!path) return null;
-
-//   return (
-//     <div className="flex items-center justify-between p-4 border rounded-xl border-border
-//     bg-card  hover:shadow-md transition-all group">
-//       <div className="flex items-center gap-4">
-//         <div className="p-2 bg-muted rounded-lg group-hover:bg-accent transition-colors">
-//           {icon}
-//         </div>
-//         <div>
-//           <p className="font-bold text-foreground capitalize">{label.replace(/_/g, ' ')}</p>
-//           {subtext && <p className="text-xs text-muted-foreground font-medium">{subtext}</p>}
-//         </div>
-//       </div>
-//       <div className="flex items-center gap-2">
-//         <Button variant="ghost" size="sm" asChild className="text-foreground hover:text-foreground
-//         hover:bg-accent">
-//           <a href={url} target="_blank" rel="noreferrer">
-//             <ExternalLink size={16} className="mr-2" /> View
-//           </a>
-//         </Button>
-//         <Button variant="ghost" size="sm" asChild className="text-foreground hover:text-foreground
-//         hover:bg-accent">
-//           <a href={url} download>
-//             <Download size={16} className="mr-2" /> Get
-//           </a>
-//         </Button>
-//       </div>
-//     </div>
-//   );
-// }
-
-// function EmptyState({ message }) {
-//   return (
-//     <div className="text-center py-12 border-2 border-dashed border-border rounded-2xl bg-card/50">
-//       <AlertCircle className="mx-auto h-10 w-10 text-foreground opacity-20 mb-3" />
-//       <p className="text-sm font-medium text-muted-foreground">{message}</p>
-//     </div>
-//   );
-// }
-
-
-
-
-
-
-
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -329,7 +26,7 @@ import {
   Video,
   FileSpreadsheet,
   FileArchive,
-  File
+  File,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -342,8 +39,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import PropertyRoomsTab from "@/components/property-tabs/PropertyRoomsTab";
-
-
 
 function AttachmentIcon({ name }) {
   const extension = name.split(".").pop()?.toLowerCase();
@@ -387,7 +82,9 @@ const sanitizeFileName = (file) => {
  */
 function getFileUrl(path) {
   if (!path) return null;
-  const { data } = supabase.storage.from("property-documents").getPublicUrl(path);
+  const { data } = supabase.storage
+    .from("property-documents")
+    .getPublicUrl(path);
   return `${data.publicUrl}?t=${Date.now()}`;
 }
 
@@ -405,13 +102,12 @@ export default function PropertyDetails() {
   const [selectedSupportWorker, setSelectedSupportWorker] = useState("");
 
   const [conditionDate, setConditionDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
 
   const [conditionNotes, setConditionNotes] = useState("");
   const [uploadedAttachments, setUploadedAttachments] = useState([]);
   const [uploadingAttachments, setUploadingAttachments] = useState(false);
-  
 
   const [savingCondition, setSavingCondition] = useState(false);
 
@@ -434,7 +130,7 @@ export default function PropertyDetails() {
     isOpen: false,
     assessmentId: null,
     fileUrl: null,
-    assessmentName: ""
+    assessmentName: "",
   });
 
   useEffect(() => {
@@ -444,14 +140,16 @@ export default function PropertyDetails() {
   async function fetchPropertyData() {
     try {
       setLoading(true);
-      
+
       // 1. Fetch Property details
       const { data: propData, error: propError } = await supabase
         .from("properties")
-        .select(`
+        .select(
+          `
           *,
           manager:profiles!created_by(full_name)
-        `)
+        `,
+        )
         .eq("id", id)
         .single();
 
@@ -462,7 +160,7 @@ export default function PropertyDetails() {
         .from("property_certificates")
         .select("*")
         .eq("property_id", id)
-        .order('expiry_date', { ascending: true });
+        .order("expiry_date", { ascending: true });
 
       if (certError) throw certError;
 
@@ -471,7 +169,7 @@ export default function PropertyDetails() {
         .from("location_risk_assessments")
         .select("*")
         .eq("property_id", id)
-        .order('created_at', { ascending: false });
+        .order("created_at", { ascending: false });
 
       if (riskError) throw riskError;
 
@@ -515,15 +213,9 @@ export default function PropertyDetails() {
     }
     setSavingCondition(true);
     try {
+      const worker = supportWorkers.find((w) => w.id === selectedSupportWorker);
 
-      const worker = supportWorkers.find(
-        (w) => w.id === selectedSupportWorker
-      );
-
-
-      const { error } = await supabase
-      .from("property_conditions")
-      .insert({
+      const { error } = await supabase.from("property_conditions").insert({
         property_id: id,
         support_worker_id: selectedSupportWorker,
         support_worker_name: worker?.full_name || "",
@@ -568,7 +260,6 @@ export default function PropertyDetails() {
       const uploads = [];
 
       for (const file of files) {
-
         const MAX_SIZE = 100 * 1024 * 1024;
 
         if (file.size > MAX_SIZE) {
@@ -605,8 +296,7 @@ export default function PropertyDetails() {
       setUploadingAttachments(false);
     }
   }
-  
-  
+
   async function deletePropertyCondition() {
     try {
       if (!conditionToDelete) return;
@@ -615,8 +305,8 @@ export default function PropertyDetails() {
         const paths = condition.attachments.map((a) => a.path);
 
         const { error } = await supabase.storage
-        .from("property-documents")
-        .remove(paths);
+          .from("property-documents")
+          .remove(paths);
 
         if (error) throw error;
       }
@@ -629,7 +319,7 @@ export default function PropertyDetails() {
       if (error) throw error;
 
       setPropertyConditions((prev) =>
-        prev.filter((x) => x.id !== condition.id)
+        prev.filter((x) => x.id !== condition.id),
       );
 
       toast.success("Deleted successfully.");
@@ -644,10 +334,9 @@ export default function PropertyDetails() {
     try {
       if (!conditionForAttachment || !attachmentToDelete) return;
 
-      const updatedAttachments =
-        conditionForAttachment.attachments.filter(
-          (a) => a.path !== attachmentToDelete.path
-        );
+      const updatedAttachments = conditionForAttachment.attachments.filter(
+        (a) => a.path !== attachmentToDelete.path,
+      );
 
       const { error: storageError } = await supabase.storage
         .from("property-documents")
@@ -671,8 +360,8 @@ export default function PropertyDetails() {
                 ...item,
                 attachments: updatedAttachments,
               }
-            : item
-        )
+            : item,
+        ),
       );
 
       toast.success("Attachment deleted.");
@@ -699,11 +388,7 @@ export default function PropertyDetails() {
 
     setIsIframeLoading(true);
 
-    const extension = new URL(url)
-      .pathname
-      .split(".")
-      .pop()
-      .toLowerCase();
+    const extension = new URL(url).pathname.split(".").pop().toLowerCase();
 
     const nativeBrowsers = ["pdf", "jpg", "jpeg", "png", "webp"];
 
@@ -714,7 +399,7 @@ export default function PropertyDetails() {
       ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)
     ) {
       processedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(
-        url
+        url,
       )}`;
     }
 
@@ -733,10 +418,13 @@ export default function PropertyDetails() {
    * Forces an immediate file blob download directly via Supabase storage.
    * This bypasses CORS browser view limitations to trigger immediate file saving.
    */
-  const handleDownloadFile = async (storagePath, fallbackFileName = "document") => {
+  const handleDownloadFile = async (
+    storagePath,
+    fallbackFileName = "document",
+  ) => {
     if (!storagePath) return;
     const toastId = toast.loading("Downloading file...");
-    
+
     try {
       const { data, error } = await supabase.storage
         .from("property-documents")
@@ -746,18 +434,22 @@ export default function PropertyDetails() {
 
       // Extract real file extension from storage path
       const extension = storagePath.split(".").pop() || "";
-      const downloadName = fallbackFileName.toLowerCase().replace(/[^a-z0-9]/gi, "_");
-      const fullFileName = extension ? `${downloadName}.${extension}` : downloadName;
+      const downloadName = fallbackFileName
+        .toLowerCase()
+        .replace(/[^a-z0-9]/gi, "_");
+      const fullFileName = extension
+        ? `${downloadName}.${extension}`
+        : downloadName;
 
       // Generate a temporary object URL to simulate continuous download stream
       const blobUrl = URL.createObjectURL(data);
       const tempLink = document.createElement("a");
       tempLink.href = blobUrl;
       tempLink.download = fullFileName;
-      
+
       document.body.appendChild(tempLink);
       tempLink.click();
-      
+
       // Clean up temporary DOM tree elements
       document.body.removeChild(tempLink);
       URL.revokeObjectURL(blobUrl);
@@ -773,9 +465,11 @@ export default function PropertyDetails() {
   const handleAddRiskAssessment = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    
+
     if (!newRiskName.trim()) {
-      toast.error("Please provide an assessment name before uploading a document.");
+      toast.error(
+        "Please provide an assessment name before uploading a document.",
+      );
       return;
     }
 
@@ -783,7 +477,9 @@ export default function PropertyDetails() {
     const toastId = toast.loading("Uploading risk assessment document...");
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Authentication missing. Please log in.");
 
       // Upload file to the storage bucket under location-risk-assessments path
@@ -800,16 +496,18 @@ export default function PropertyDetails() {
         .insert({
           property_id: id,
           assessment_name: newRiskName,
-          document_url: storageData.path
+          document_url: storageData.path,
         })
         .select()
         .single();
 
       if (dbError) throw dbError;
 
-      setRiskAssessments(prev => [newRecord, ...prev]);
+      setRiskAssessments((prev) => [newRecord, ...prev]);
       setNewRiskName("");
-      toast.success("Location risk assessment added successfully!", { id: toastId });
+      toast.success("Location risk assessment added successfully!", {
+        id: toastId,
+      });
     } catch (err) {
       console.error(err);
       toast.error(`Failed to add assessment: ${err.message}`, { id: toastId });
@@ -824,16 +522,16 @@ export default function PropertyDetails() {
       isOpen: true,
       assessmentId: assessment.id,
       fileUrl: assessment.document_url,
-      assessmentName: assessment.assessment_name
+      assessmentName: assessment.assessment_name,
     });
   };
 
   // Confirmed clean execution routine on targeted risk item rows
   const handleConfirmDeleteRiskAssessment = async () => {
     const { assessmentId, fileUrl } = deleteModal;
-    setDeleteModal(prev => ({ ...prev, isOpen: false }));
+    setDeleteModal((prev) => ({ ...prev, isOpen: false }));
     const toastId = toast.loading("Deleting record...");
-    
+
     try {
       // 1. Delete from database table
       const { error: dbError } = await supabase
@@ -848,7 +546,9 @@ export default function PropertyDetails() {
         await supabase.storage.from("property-documents").remove([fileUrl]);
       }
 
-      setRiskAssessments(prev => prev.filter(item => item.id !== assessmentId));
+      setRiskAssessments((prev) =>
+        prev.filter((item) => item.id !== assessmentId),
+      );
       toast.success("Assessment deleted successfully.", { id: toastId });
     } catch (err) {
       console.error(err);
@@ -878,7 +578,6 @@ export default function PropertyDetails() {
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-6 min-h-screen relative">
-      
       {/* Navigation */}
       <Button
         variant="ghost"
@@ -907,8 +606,12 @@ export default function PropertyDetails() {
         <div className="p-6 flex-1 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{property.property_name}</h1>
-              <p className="text-muted-foreground">{property.address}, {property.postcode}</p>
+              <h1 className="text-3xl font-bold text-foreground">
+                {property.property_name}
+              </h1>
+              <p className="text-muted-foreground">
+                {property.address}, {property.postcode}
+              </p>
             </div>
             <Badge className="bg-primary text-primary-foreground capitalize px-3 py-1">
               {property.status}
@@ -918,7 +621,10 @@ export default function PropertyDetails() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 pt-6 border-t border-border">
             <StatBox label="Rooms" value={property.rooms || "0"} />
             {/* <StatBox label="Rent" value={property.rent ? `£${property.rent}` : "—"} /> */}
-            <StatBox label="Organisation" value={property.organisation || "N/A"} />
+            <StatBox
+              label="Organisation"
+              value={property.organisation || "N/A"}
+            />
             {/* <StatBox label="Manager" value={property.manager?.full_name || "Unassigned"} /> */}
           </div>
         </div>
@@ -927,22 +633,40 @@ export default function PropertyDetails() {
       {/* Detailed Content Tabs */}
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="bg-muted/40 p-1 flex flex-wrap gap-1 h-auto">
-          <TabsTrigger value="overview" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="overview"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             Overview
           </TabsTrigger>
-          <TabsTrigger value="rooms" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="rooms"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             Rooms
           </TabsTrigger>
-          <TabsTrigger value="certificates" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="certificates"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             Compliance
           </TabsTrigger>
-          <TabsTrigger value="documents" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="documents"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             General Files
           </TabsTrigger>
-          <TabsTrigger value="locationRisk" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="locationRisk"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             Location Risk
           </TabsTrigger>
-          <TabsTrigger value="propertyCondition" className='data-[state=active]:bg-background data-[state=active]:text-foreground'>
+          <TabsTrigger
+            value="propertyCondition"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground"
+          >
             Property Condition
           </TabsTrigger>
         </TabsList>
@@ -952,15 +676,22 @@ export default function PropertyDetails() {
           <Card className="p-6 border-border bg-card">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-4">
-                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Location Details</h3>
+                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">
+                  Location Details
+                </h3>
                 <DetailItem label="City" value={property.city} />
                 <DetailItem label="Postcode" value={property.postcode} />
                 <DetailItem label="Full Address" value={property.address} />
               </div>
               <div className="space-y-4">
-                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">Management</h3>
+                <h3 className="font-bold text-foreground uppercase text-xs tracking-wider">
+                  Management
+                </h3>
                 {/* <DetailItem label="Property Manager" value={property.manager?.full_name} /> */}
-                <DetailItem label="Organisation" value={property.organisation} />
+                <DetailItem
+                  label="Organisation"
+                  value={property.organisation}
+                />
                 <DetailItem label="Current Status" value={property.status} />
               </div>
             </div>
@@ -975,15 +706,20 @@ export default function PropertyDetails() {
             </h3>
             {certificates.length > 0 ? (
               <div className="grid gap-3">
-                {certificates.map(cert => (
+                {certificates.map((cert) => (
                   <FileRow
                     key={cert.id}
                     label={cert.certificate_type}
-                    subtext={`Expiry: ${cert.expiry_date || 'No date'}`}
+                    subtext={`Expiry: ${cert.expiry_date || "No date"}`}
                     path={cert.document_url}
                     icon={<ShieldCheck className="text-foreground" />}
                     onViewClick={openDocument}
-                    onDownloadClick={() => handleDownloadFile(cert.document_url, cert.certificate_type)}
+                    onDownloadClick={() =>
+                      handleDownloadFile(
+                        cert.document_url,
+                        cert.certificate_type,
+                      )
+                    }
                   />
                 ))}
               </div>
@@ -1001,33 +737,44 @@ export default function PropertyDetails() {
             </h3>
             <div className="grid gap-3 text-foreground">
               {property.lease_url ? (
-                <FileRow 
-                  label="Lease Agreement" 
-                  path={property.lease_url} 
-                  onViewClick={openDocument} 
-                  onDownloadClick={() => handleDownloadFile(property.lease_url, "Lease_Agreement")}
+                <FileRow
+                  label="Lease Agreement"
+                  path={property.lease_url}
+                  onViewClick={openDocument}
+                  onDownloadClick={() =>
+                    handleDownloadFile(property.lease_url, "Lease_Agreement")
+                  }
                 />
               ) : null}
               {property.floor_plan_url ? (
-                <FileRow 
-                  label="Floor Plan" 
-                  path={property.floor_plan_url} 
-                  onViewClick={openDocument} 
-                  onDownloadClick={() => handleDownloadFile(property.floor_plan_url, "Floor_Plan")}
+                <FileRow
+                  label="Floor Plan"
+                  path={property.floor_plan_url}
+                  onViewClick={openDocument}
+                  onDownloadClick={() =>
+                    handleDownloadFile(property.floor_plan_url, "Floor_Plan")
+                  }
                 />
               ) : null}
               {property.insurance_url ? (
-                <FileRow 
-                  label="Insurance Document" 
-                  path={property.insurance_url} 
-                  onViewClick={openDocument} 
-                  onDownloadClick={() => handleDownloadFile(property.insurance_url, "Insurance_Document")}
+                <FileRow
+                  label="Insurance Document"
+                  path={property.insurance_url}
+                  onViewClick={openDocument}
+                  onDownloadClick={() =>
+                    handleDownloadFile(
+                      property.insurance_url,
+                      "Insurance_Document",
+                    )
+                  }
                 />
               ) : null}
-              
-              {!property.lease_url && !property.floor_plan_url && !property.insurance_url && (
-                <EmptyState message="No general documents available for this property." />
-              )}
+
+              {!property.lease_url &&
+                !property.floor_plan_url &&
+                !property.insurance_url && (
+                  <EmptyState message="No general documents available for this property." />
+                )}
             </div>
           </Card>
         </TabsContent>
@@ -1038,16 +785,23 @@ export default function PropertyDetails() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <h3 className="font-bold text-foreground flex items-center gap-2">
-                  <ShieldAlert className="h-5 w-5 text-destructive" /> Location Risk Assessments
+                  <ShieldAlert className="h-5 w-5 text-destructive" /> Location
+                  Risk Assessments
                 </h3>
-                <p className="text-xs text-muted-foreground mt-1">Manage physical, environmental, and regional risk audit criteria documents.</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Manage physical, environmental, and regional risk audit
+                  criteria documents.
+                </p>
               </div>
             </div>
 
             {/* Inline Action Area to add assessments */}
             <div className="bg-muted/40 p-4 rounded-xl border border-border grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="riskNameInput" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label
+                  htmlFor="riskNameInput"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
+                >
                   Assessment Name
                 </Label>
                 <Input
@@ -1072,7 +826,10 @@ export default function PropertyDetails() {
                   disabled={uploadingRisk || !newRiskName.trim()}
                   className="w-full h-11 bg-primary text-primary-foreground font-bold rounded-lg cursor-pointer"
                 >
-                  <label htmlFor="riskFileInput" className="flex items-center justify-center gap-2 cursor-pointer">
+                  <label
+                    htmlFor="riskFileInput"
+                    className="flex items-center justify-center gap-2 cursor-pointer"
+                  >
                     {uploadingRisk ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
@@ -1087,7 +844,7 @@ export default function PropertyDetails() {
             {/* Assessment Records Grid Display */}
             {riskAssessments.length > 0 ? (
               <div className="grid gap-3 mt-4">
-                {riskAssessments.map(risk => (
+                {riskAssessments.map((risk) => (
                   <div
                     key={risk.id}
                     className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-xl border-border bg-card hover:shadow-md transition-all group gap-4"
@@ -1097,25 +854,35 @@ export default function PropertyDetails() {
                         <ShieldAlert className="text-foreground h-5 w-5" />
                       </div>
                       <div>
-                        <p className="font-bold text-foreground capitalize">{risk.assessment_name}</p>
+                        <p className="font-bold text-foreground capitalize">
+                          {risk.assessment_name}
+                        </p>
                         <p className="text-xs text-muted-foreground font-medium">
-                          Uploaded on: {new Date(risk.created_at).toLocaleDateString()}
+                          Uploaded on:{" "}
+                          {new Date(risk.created_at).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 self-end sm:self-center">
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => openDocument(getFileUrl(risk.document_url))} 
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          openDocument(getFileUrl(risk.document_url))
+                        }
                         className="text-foreground hover:bg-accent"
                       >
                         <ExternalLink size={16} className="mr-2" /> View
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => handleDownloadFile(risk.document_url, risk.assessment_name)}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          handleDownloadFile(
+                            risk.document_url,
+                            risk.assessment_name,
+                          )
+                        }
                         className="text-foreground hover:bg-accent"
                       >
                         <Download size={16} className="mr-2" /> Download
@@ -1140,7 +907,6 @@ export default function PropertyDetails() {
 
         <TabsContent value="propertyCondition" className="mt-4 text-foreground">
           <Card className="p-6 space-y-6 border-border bg-card">
-
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <h3 className="font-bold text-foreground flex items-center gap-2">
@@ -1157,7 +923,6 @@ export default function PropertyDetails() {
             {/* Add New Record */}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
               <div className="space-y-2">
                 <Label>Support Worker</Label>
 
@@ -1170,11 +935,8 @@ export default function PropertyDetails() {
                   </SelectTrigger>
 
                   <SelectContent>
-                    {supportWorkers.map(worker => (
-                      <SelectItem
-                        key={worker.id}
-                        value={worker.id}
-                      >
+                    {supportWorkers.map((worker) => (
+                      <SelectItem key={worker.id} value={worker.id}>
                         {worker.full_name}
                       </SelectItem>
                     ))}
@@ -1219,36 +981,24 @@ export default function PropertyDetails() {
                 )}
 
                 {uploadedAttachments.length > 0 && (
-
-                    <div className="space-y-2">
-
-                        {uploadedAttachments.map(attachment => (
-
-                            <div
-                                key={attachment.path}
-                                className="text-sm border rounded p-2"
-                            >
-                                ✅ {attachment.name}
-                            </div>
-
-                        ))}
-
-                    </div>
-
+                  <div className="space-y-2">
+                    {uploadedAttachments.map((attachment) => (
+                      <div
+                        key={attachment.path}
+                        className="text-sm border rounded p-2"
+                      >
+                        ✅ {attachment.name}
+                      </div>
+                    ))}
+                  </div>
                 )}
-
               </div>
-
             </div>
 
             <div className="flex justify-end">
-
               <Button
                 onClick={handleSavePropertyCondition}
-                disabled={
-                  savingCondition ||
-                  uploadingAttachments
-                }
+                disabled={savingCondition || uploadingAttachments}
               >
                 {savingCondition ? (
                   <>
@@ -1259,7 +1009,6 @@ export default function PropertyDetails() {
                   "Save Property Condition"
                 )}
               </Button>
-
             </div>
 
             <Separator />
@@ -1267,22 +1016,12 @@ export default function PropertyDetails() {
             {/* History */}
 
             {propertyConditions.length ? (
-
               <div className="space-y-4">
-
                 {propertyConditions.map((condition) => (
-
-                  <Card
-                    key={condition.id}
-                    className="p-5 border-border"
-                  >
-
+                  <Card key={condition.id} className="p-5 border-border">
                     <div className="flex justify-between items-start gap-6">
-
                       <div className="space-y-2 flex-1">
-
                         <div className="flex gap-2 flex-wrap">
-
                           <Badge variant="secondary">
                             {condition.support_worker_name}
                           </Badge>
@@ -1290,43 +1029,34 @@ export default function PropertyDetails() {
                           <Badge variant="outline">
                             {condition.condition_date}
                           </Badge>
-
                         </div>
 
                         <p className="text-sm whitespace-pre-wrap">
                           {condition.notes}
                         </p>
-
                       </div>
 
                       <div className="w-full mt-4 space-y-3">
-
                         {condition.attachments?.length > 0 && (
-
                           <>
                             <Label>
                               Attachments ({condition.attachments.length})
                             </Label>
 
                             {condition.attachments.map((attachment) => (
-
                               <div
                                 key={attachment.path}
                                 className="flex items-center justify-between rounded-md border p-3"
                               >
-
                                 <div className="flex items-center gap-2">
-
                                   <AttachmentIcon name={attachment.name} />
 
                                   <span className="text-sm">
                                     {attachment.name}
                                   </span>
-
                                 </div>
 
                                 <div className="flex gap-2">
-
                                   <Button
                                     size="sm"
                                     variant="outline"
@@ -1344,7 +1074,7 @@ export default function PropertyDetails() {
                                     onClick={() =>
                                       handleDownloadFile(
                                         attachment.path,
-                                        attachment.name
+                                        attachment.name,
                                       )
                                     }
                                   >
@@ -1356,25 +1086,22 @@ export default function PropertyDetails() {
                                     size="sm"
                                     variant="destructive"
                                     onClick={() =>
-                                      openDeleteAttachmentDialog(condition, attachment)
+                                      openDeleteAttachmentDialog(
+                                        condition,
+                                        attachment,
+                                      )
                                     }
                                   >
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     Delete
                                   </Button>
-
                                 </div>
-
                               </div>
-
                             ))}
-
                           </>
-
                         )}
 
                         <div className="flex justify-end">
-
                           <Button
                             variant="destructive"
                             onClick={() => openDeleteConditionDialog(condition)}
@@ -1382,32 +1109,22 @@ export default function PropertyDetails() {
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete Property Condition
                           </Button>
-
                         </div>
-
                       </div>
-
                     </div>
-
                   </Card>
-
                 ))}
-
               </div>
-
             ) : (
-
               <EmptyState message="No property condition records have been added." />
-
             )}
-
           </Card>
         </TabsContent>
 
         <TabsContent value="rooms" className="mt-4">
-          <PropertyRoomsTab 
-            property={property} 
-            onPropertyUpdate={setProperty} 
+          <PropertyRoomsTab
+            property={property}
+            onPropertyUpdate={setProperty}
           />
         </TabsContent>
       </Tabs>
@@ -1416,8 +1133,10 @@ export default function PropertyDetails() {
       {deleteModal.isOpen && (
         <div className="fixed inset-0 z-10000 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <Card className="w-full max-w-md bg-card border border-border p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
-            <button 
-              onClick={() => setDeleteModal(prev => ({ ...prev, isOpen: false }))} 
+            <button
+              onClick={() =>
+                setDeleteModal((prev) => ({ ...prev, isOpen: false }))
+              }
               className="absolute top-4 right-4 text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors"
             >
               <X size={18} />
@@ -1427,22 +1146,30 @@ export default function PropertyDetails() {
                 <Trash2 size={24} />
               </div>
               <div className="space-y-2">
-                <h3 className="text-lg font-bold text-foreground">Confirm Permanent Deletion</h3>
+                <h3 className="text-lg font-bold text-foreground">
+                  Confirm Permanent Deletion
+                </h3>
                 <p className="text-sm text-muted-foreground">
-                  Are you absolutely sure you want to remove <strong className="text-foreground">"{deleteModal.assessmentName}"</strong>? This cleans out the storage database item completely.
+                  Are you absolutely sure you want to remove{" "}
+                  <strong className="text-foreground">
+                    "{deleteModal.assessmentName}"
+                  </strong>
+                  ? This cleans out the storage database item completely.
                 </p>
               </div>
             </div>
             <div className="mt-6 flex items-center justify-end gap-3">
-              <Button 
-                variant="outline" 
-                onClick={() => setDeleteModal(prev => ({ ...prev, isOpen: false }))}
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDeleteModal((prev) => ({ ...prev, isOpen: false }))
+                }
                 className="border-border text-foreground hover:bg-muted"
               >
                 Cancel
               </Button>
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 onClick={handleConfirmDeleteRiskAssessment}
                 className="bg-destructive text-destructive-foreground font-semibold hover:bg-destructive/90"
               >
@@ -1456,12 +1183,10 @@ export default function PropertyDetails() {
       {conditionToDelete && (
         <div className="fixed inset-0 z-10000 bg-black/60 flex items-center justify-center">
           <Card className="max-w-md w-full p-6">
-
-            <h3 className="text-lg font-bold">
-              Delete Property Condition?
-            </h3>
+            <h3 className="text-lg font-bold">Delete Property Condition?</h3>
             <p className="text-sm text-muted-foreground mt-2">
-              This will permanently delete this property condition and all attached attachments.
+              This will permanently delete this property condition and all
+              attached attachments.
             </p>
 
             <div className="flex justify-end gap-3 mt-6">
@@ -1472,14 +1197,10 @@ export default function PropertyDetails() {
                 Cancel
               </Button>
 
-              <Button
-                variant="destructive"
-                onClick={deletePropertyCondition}
-              >
+              <Button variant="destructive" onClick={deletePropertyCondition}>
                 Delete
               </Button>
             </div>
-
           </Card>
         </div>
       )}
@@ -1487,16 +1208,12 @@ export default function PropertyDetails() {
       {attachmentToDelete && (
         <div className="fixed inset-0 z-10000 bg-black/60 flex items-center justify-center">
           <Card className="max-w-md w-full p-6">
-
-            <h3 className="text-lg font-bold">
-              Delete Attachment?
-            </h3>
+            <h3 className="text-lg font-bold">Delete Attachment?</h3>
             <p className="text-sm text-muted-foreground mt-2">
               This attachment will be permanently removed from storage.
             </p>
 
             <div className="flex justify-end gap-3 mt-6">
-
               <Button
                 variant="outline"
                 onClick={() => {
@@ -1507,41 +1224,36 @@ export default function PropertyDetails() {
                 Cancel
               </Button>
 
-              <Button
-                variant="destructive"
-                onClick={deleteAttachment}
-              >
+              <Button variant="destructive" onClick={deleteAttachment}>
                 Delete
               </Button>
-
             </div>
-
           </Card>
         </div>
       )}
 
       {/* ======================= FULL VIEW DOCUMENT WINDOW ======================= */}
       {previewCtx.url && (
-        <div 
-          className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen" 
+        <div
+          className="fixed inset-0 z-9999 bg-black/90 flex flex-col w-screen h-screen"
           onClick={closePreview}
         >
-          <div 
+          <div
             className="h-14 w-full px-4 sm:px-6 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-white shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-semibold text-xs sm:text-sm uppercase tracking-wider text-zinc-300 truncate mr-2">
               Evidence Viewer Matrix
             </h3>
-            <button 
-              onClick={closePreview} 
+            <button
+              onClick={closePreview}
               className="h-9 px-3 sm:px-4 rounded-md bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition-colors uppercase tracking-wider whitespace-nowrap"
             >
               Close Window
             </button>
           </div>
 
-          <div 
+          <div
             className="flex-1 w-full bg-zinc-900 relative"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1553,10 +1265,10 @@ export default function PropertyDetails() {
                 </p>
               </div>
             )}
-            <iframe 
-              src={previewCtx.url} 
-              title="Document Preview Content Canvas" 
-              className="w-full h-full border-0 bg-white" 
+            <iframe
+              src={previewCtx.url}
+              title="Document Preview Content Canvas"
+              className="w-full h-full border-0 bg-white"
               onLoad={() => setIsIframeLoading(false)}
             />
           </div>
@@ -1571,7 +1283,9 @@ export default function PropertyDetails() {
 function StatBox({ label, value }) {
   return (
     <div className="space-y-1">
-      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{label}</p>
+      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+        {label}
+      </p>
       <p className="text-lg font-bold text-foreground truncate">{value}</p>
     </div>
   );
@@ -1586,7 +1300,14 @@ function DetailItem({ label, value }) {
   );
 }
 
-function FileRow({ label, subtext, path, icon = <FileText className="text-foreground" />, onViewClick, onDownloadClick }) {
+function FileRow({
+  label,
+  subtext,
+  path,
+  icon = <FileText className="text-foreground" />,
+  onViewClick,
+  onDownloadClick,
+}) {
   const url = getFileUrl(path);
 
   if (!path) return null;
@@ -1598,22 +1319,28 @@ function FileRow({ label, subtext, path, icon = <FileText className="text-foregr
           {icon}
         </div>
         <div>
-          <p className="font-bold text-foreground capitalize">{label.replace(/_/g, ' ')}</p>
-          {subtext && <p className="text-xs text-muted-foreground font-medium">{subtext}</p>}
+          <p className="font-bold text-foreground capitalize">
+            {label.replace(/_/g, " ")}
+          </p>
+          {subtext && (
+            <p className="text-xs text-muted-foreground font-medium">
+              {subtext}
+            </p>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={() => onViewClick?.(url)} 
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onViewClick?.(url)}
           className="text-foreground hover:bg-accent"
         >
           <ExternalLink size={16} className="mr-2" /> View
         </Button>
-        <Button 
-          variant="ghost" 
-          size="sm" 
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onDownloadClick}
           className="text-foreground hover:bg-accent"
         >

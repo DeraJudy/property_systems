@@ -1,358 +1,6 @@
 "use client";
 
-// // import { useRouter } from "next/navigation";
-// import { useEffect, useState } from "react";
-// import { supabase } from "@/lib/superbase/client";
-// import { toast } from "sonner";
-// import { Button } from "@/components/ui/button";
-// import { Card } from "@/components/ui/card";
-// import { Input } from "@/components/ui/input";
-// import { Label } from "@/components/ui/label";
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
-// import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table";
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-// import { Progress } from "@/components/ui/progress";
-// import { motion, AnimatePresence } from "framer-motion";
-// import {
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogFooter,
-//   DialogHeader,
-//   DialogTitle,
-// } from "@/components/ui/dialog";
-// import {
-//   Plus,
-//   Search,
-//   Home,
-//   Users,
-//   BedDouble,
-//   MapPin,
-//   TrendingUp,
-//   MoreVertical,
-//   Trash2,
-//   Edit,
-//   Eye,
-//   AlertTriangle,
-//   Loader2,
-//   Filter,
-// } from "lucide-react";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
-// import PageBanner from "@/components/dashboard/PageBanner";
 import { usePermissions } from "@/context/PermissionsContext";
-
-// // --- DELETE CONFIRMATION COMPONENT ---
-// function DeleteConfirmationModal({ isOpen, onClose, onConfirm, itemName }) {
-//   const [confirmationText, setConfirmationText] = useState("");
-//   const [isDeleting, setIsDeleting] = useState(false);
-
-//   const handleConfirm = async () => {
-//     setIsDeleting(true);
-//     await onConfirm();
-//     setIsDeleting(false);
-//     setConfirmationText("");
-//     onClose();
-//   };
-
-//   return (
-//     <Dialog open={isOpen} onOpenChange={onClose}>
-//       <DialogContent className="bg-card border-border">
-//         <DialogHeader>
-//           <div className="flex items-center gap-3 text-foreground mb-2">
-//             <AlertTriangle className="w-6 h-6" />
-//             <DialogTitle className="text-xl font-bold uppercase tracking-tight italic">
-//               Extreme Caution Required
-//             </DialogTitle>
-//           </div>
-//           <DialogDescription className="text-muted-foreground font-medium">
-//             This will permanently remove <span className="font-bold text-foreground italic">"{itemName}"</span> and all associated legal documents, images, and certificates from the storage bucket. This action cannot be undone.
-//           </DialogDescription>
-//         </DialogHeader>
-
-//         <div className="py-4 space-y-3">
-//           <Label className="text-[10px] font-black uppercase tracking-widest opacity-60">
-//             Type <span className="text-foreground underline">DELETE</span> to confirm
-//           </Label>
-//           <Input
-//             value={confirmationText}
-//             onChange={(e) => setConfirmationText(e.target.value)}
-//             placeholder="DELETE"
-//             className="border-border focus:ring-ring h-12 text-center font-bold text-foreground"
-//           />
-//         </div>
-
-//         <DialogFooter className="gap-2">
-//           <Button variant="ghost" onClick={onClose} disabled={isDeleting} className="font-bold">
-//             Cancel
-//           </Button>
-//           <Button
-//             variant="destructive"
-//             disabled={confirmationText !== "DELETE" || isDeleting}
-//             onClick={handleConfirm}
-//             className="bg-primary hover:bg-primary/90 px-8 font-bold uppercase tracking-widest"
-//           >
-//             {isDeleting ? <Loader2 className="animate-spin mr-2" /> : "Permanently Purge"}
-//           </Button>
-//         </DialogFooter>
-//       </DialogContent>
-//     </Dialog>
-//   );
-// }
-
-// export default function PropertiesTable() {
-//   const router = useRouter();
-//   const [properties, setProperties] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [searchQuery, setSearchQuery] = useState("");
-//   const [statusFilter, setStatusFilter] = useState("All");
-
-//   // Delete State
-//   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-//   const [propertyToDelete, setPropertyToDelete] = useState(null);
-
-//   useEffect(() => {
-//     fetchProperties();
-//   }, []);
-
-//   async function fetchProperties() {
-//     try {
-//       const { data, error } = await supabase
-//         .from("properties")
-//         .select("*")
-//         .order("created_at", { ascending: false });
-
-//       if (error) throw error;
-//       setProperties(data || []);
-//     } catch (error) {
-//       toast.error("Error fetching properties");
-//     } finally {
-//       setLoading(false);
-//     }
-//   }
-
-//   // --- CORE DELETE LOGIC ---
-//   const handleDelete = async () => {
-//     if (!propertyToDelete) return;
-//     const toastId = toast.loading(`Purging ${propertyToDelete.property_name}...`);
-
-//     try {
-//       // 1. Fetch all certificates to get their storage paths
-//       const { data: certs } = await supabase
-//         .from("property_certificates")
-//         .select("document_url")
-//         .eq("property_id", propertyToDelete.id);
-
-//       // 2. Identify all paths in the bucket
-//       const pathsToDelete = [];
-//       if (propertyToDelete.image_url) pathsToDelete.push(propertyToDelete.image_url);
-//       if (propertyToDelete.lease_url) pathsToDelete.push(propertyToDelete.lease_url);
-//       if (propertyToDelete.insurance_url) pathsToDelete.push(propertyToDelete.insurance_url);
-
-//       certs?.forEach(cert => {
-//         if (cert.document_url) pathsToDelete.push(cert.document_url);
-//       });
-
-//       // 3. Delete from Supabase Storage Bucket
-//       if (pathsToDelete.length > 0) {
-//         const { error: storageError } = await supabase.storage
-//           .from("property-documents")
-//           .remove(pathsToDelete);
-
-//         if (storageError) console.error("Bucket cleanup failed:", storageError);
-//       }
-
-//       // 4. Delete Database Record (Certificates will cascade delete if set in DB)
-//       const { error: dbError } = await supabase
-//         .from("properties")
-//         .delete()
-//         .eq("id", propertyToDelete.id);
-
-//       if (dbError) throw dbError;
-
-//       setProperties(properties.filter(p => p.id !== propertyToDelete.id));
-//       toast.success("Property and all assets deleted successfully", { id: toastId });
-//     } catch (error) {
-//       toast.error("Deletion failed: " + error.message, { id: toastId });
-//     } finally {
-//       setPropertyToDelete(null);
-//     }
-//   };
-
-//   const filteredProperties = properties.filter((p) => {
-//     const matchesSearch = p.property_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//                          p.address?.toLowerCase().includes(searchQuery.toLowerCase());
-//     const matchesStatus = statusFilter === "All" || p.status === statusFilter;
-//     return matchesSearch && matchesStatus;
-//   });
-
-//   if (loading) {
-//     return (
-//       <div className="flex h-64 items-center justify-center">
-//         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="space-y-6">
-
-//       <PageBanner
-//         title="Properties"
-//         subtitle="Manage housing properties and performance"
-//         category="properties"
-//       />
-
-//       <Card className="border-border bg-card backdrop-blur-sm shadow-xl overflow-hidden rounded-3xl">
-//         <div className="p-6 border-b border-border bg-muted flex flex-col md:flex-row justify-between items-center gap-4">
-//           <div className="relative w-full md:w-96">
-//             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-//             <Input
-//               placeholder="Search properties..."
-//               className="pl-10 bg-card border-border rounded-xl"
-//               value={searchQuery}
-//               onChange={(e) => setSearchQuery(e.target.value)}
-//             />
-//           </div>
-//           <div className="flex items-center gap-3 w-full md:w-auto">
-//             <Select value={statusFilter} onValueChange={setStatusFilter}>
-//               <SelectTrigger className="w-45 bg-card border-border rounded-xl">
-//                 <Filter className="w-4 h-4 mr-2" />
-//                 <SelectValue placeholder="Status" />
-//               </SelectTrigger>
-//               <SelectContent className="bg-card">
-//                 <SelectItem value="All">All Status</SelectItem>
-//                 <SelectItem value="Active">Active</SelectItem>
-//                 <SelectItem value="Inactive">Inactive</SelectItem>
-//                 <SelectItem value="Maintenance">Maintenance</SelectItem>
-//               </SelectContent>
-//             </Select>
-//             <Button
-//               onClick={() => router.push("/addProperties")}
-//               className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-6 font-bold"
-//             >
-//               <Plus className="w-4 h-4 mr-2" /> Add Property
-//             </Button>
-//           </div>
-//         </div>
-
-//         <div className="overflow-x-auto">
-//           <Table>
-//             <TableHeader className="bg-muted">
-//               <TableRow className="hover:bg-transparent border-border">
-//                 <TableHead className="font-black text-[10px] uppercase tracking-widest py-6">Property</TableHead>
-//                 <TableHead className="font-black text-[10px] uppercase tracking-widest">Location</TableHead>
-//                 <TableHead className="font-black text-[10px] uppercase tracking-widest">Org</TableHead>
-//                 <TableHead className="font-black text-[10px] uppercase tracking-widest text-right">Actions</TableHead>
-//               </TableRow>
-//             </TableHeader>
-//             <TableBody>
-//               <AnimatePresence>
-//                 {filteredProperties.map((property) => (
-//                   <motion.tr
-//                     key={property.id}
-//                     layout
-//                     initial={{ opacity: 0 }}
-//                     animate={{ opacity: 1 }}
-//                     exit={{ opacity: 0 }}
-//                     className="group hover:bg-accent border-border transition-colors"
-//                   >
-//                     <TableCell className="py-5">
-//                       <div className="flex items-center gap-4">
-//                         <div className="h-12 w-12 rounded-xl bg-muted overflow-hidden border border-border shadow-inner">
-//                           {property.image_url ? (
-//                             <img
-//                               src={supabase.storage.from("property-documents").getPublicUrl(property.image_url).data.publicUrl}
-//                               className="h-full w-full object-cover"
-//                             />
-//                           ) : (
-//                             <Home className="h-full w-full p-3 text-muted-foreground" />
-//                           )}
-//                         </div>
-//                         <div>
-//                           <p className="font-bold text-foreground">{property.property_name}</p>
-//                           <p className="text-xs text-muted-foreground font-medium">Rooms: {property.rooms}</p>
-//                         </div>
-//                       </div>
-//                     </TableCell>
-//                     <TableCell>
-//                       <div className="flex items-center gap-2 text-muted-foreground font-medium">
-//                         <MapPin className="h-3 w-3" />
-//                         <span className="text-sm">{property.city}</span>
-//                       </div>
-//                     </TableCell>
-//                     <TableCell>
-//                       <span className="text-xs font-bold bg-muted px-3 py-1 rounded-full uppercase tracking-tighter italic">
-//                         {property.organisation}
-//                       </span>
-//                     </TableCell>
-//                     <TableCell className="text-right">
-//                       <DropdownMenu>
-//                         <DropdownMenuTrigger asChild>
-//                           <Button variant="ghost" className="h-8 w-8 p-0">
-//                             <MoreVertical className="h-4 w-4" />
-//                           </Button>
-//                         </DropdownMenuTrigger>
-//                         <DropdownMenuContent align="end" className="bg-card rounded-xl shadow-2xl border-border">
-//                           <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}`)} className="font-bold gap-2 cursor-pointer">
-//                             <Eye className="w-4 h-4" /> View
-//                           </DropdownMenuItem>
-//                           <DropdownMenuItem onClick={() => router.push(`/properties/${property.id}/edit`)} className="font-bold gap-2 cursor-pointer">
-//                             {canEdit && <><Edit className="w-4 h-4" /> Edit</>}
-//                           </DropdownMenuItem>
-//                           <DropdownMenuItem
-//                             onClick={() => {
-//                               setPropertyToDelete(property);
-//                               setDeleteModalOpen(true);
-//                             }}
-//                             className="font-bold gap-2 text-foreground cursor-pointer focus:bg-accent focus:text-foreground"
-//                           >
-//                             {canDelete && <><Trash2 className="w-4 h-4" /> Delete</>}
-//                           </DropdownMenuItem>
-//                         </DropdownMenuContent>
-//                       </DropdownMenu>
-//                     </TableCell>
-//                   </motion.tr>
-//                 ))}
-//               </AnimatePresence>
-//             </TableBody>
-//           </Table>
-//         </div>
-//       </Card>
-
-//       {/* --- MODAL PLACEMENT --- */}
-//       <DeleteConfirmationModal
-//         isOpen={deleteModalOpen}
-//         onClose={() => {
-//           setDeleteModalOpen(false);
-//           setPropertyToDelete(null);
-//         }}
-//         itemName={propertyToDelete?.property_name}
-//         onConfirm={handleDelete}
-//       />
-//     </div>
-//   );
-// }
-
-// "use client";
-
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/lib/superbase/client";
@@ -718,12 +366,14 @@ export default function PropertiesTable() {
               <SelectItem value="Maintenance">Maintenance</SelectItem>
             </SelectContent>
           </Select>
-          {canCreate && <Button
-            onClick={() => router.push("/addProperties")}
-            className="bg-black hover:bg-black/90 text-white rounded-xl px-6 h-11 font-bold uppercase text-xs tracking-wider"
-          >
-            <Plus className="w-4 h-4 mr-2" /> Add Property
-          </Button>}
+          {canCreate && (
+            <Button
+              onClick={() => router.push("/addProperties")}
+              className="bg-black hover:bg-black/90 text-white rounded-xl px-6 h-11 font-bold uppercase text-xs tracking-wider"
+            >
+              <Plus className="w-4 h-4 mr-2" /> Add Property
+            </Button>
+          )}
         </div>
       </div>
 
@@ -813,8 +463,10 @@ export default function PropertiesTable() {
                         />
                       </div>
                     </div>
-                    <span className="mt-4 text-xs font-black uppercase tracking-wider max-w-40 
-                    block wrap-break-word leading-tight text-black">
+                    <span
+                      className="mt-4 text-xs font-black uppercase tracking-wider max-w-40 
+                    block wrap-break-word leading-tight text-black"
+                    >
                       {property.property_name}
                     </span>
                   </div>
@@ -879,8 +531,10 @@ export default function PropertiesTable() {
                       >
                         <TableCell className="py-4">
                           <div className="flex items-center gap-4">
-                            <div className="h-11 w-11 rounded-xl bg-black/3 overflow-hidden 
-                            border border-black/5 flex items-center justify-center shrink-0">
+                            <div
+                              className="h-11 w-11 rounded-xl bg-black/3 overflow-hidden 
+                            border border-black/5 flex items-center justify-center shrink-0"
+                            >
                               {property.image_url ? (
                                 <img
                                   src={
@@ -1061,7 +715,11 @@ function PropertyActionsDropdown({
           onClick={() => router.push(`/properties/${property.id}/edit`)}
           className="font-bold gap-2 cursor-pointer text-xs uppercase tracking-wider text-black py-2 rounded-lg"
         >
-          {canEdit && <><Edit className="w-4 h-4" /> Edit</>}
+          {canEdit && (
+            <>
+              <Edit className="w-4 h-4" /> Edit
+            </>
+          )}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
@@ -1070,7 +728,11 @@ function PropertyActionsDropdown({
           }}
           className="font-bold gap-2 text-black cursor-pointer text-xs uppercase tracking-wider focus:bg-black/5 focus:text-black py-2 rounded-lg"
         >
-          {canDelete && <><Trash2 className="w-4 h-4" /> Delete</>}
+          {canDelete && (
+            <>
+              <Trash2 className="w-4 h-4" /> Delete
+            </>
+          )}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
