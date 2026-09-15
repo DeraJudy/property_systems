@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const ViewSupportLogs = () => {
-  return (
-    <div>ViewSupportLogs</div>
-  )
-}
+  return <div>ViewSupportLogs</div>;
+};
 
-export default ViewSupportLogs
+export default ViewSupportLogs;

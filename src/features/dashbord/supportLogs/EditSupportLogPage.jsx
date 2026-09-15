@@ -2,11 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { supabase } from "@/lib/supabase"; 
+import { supabase } from "@/lib/supabase";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { 
-  ArrowLeft, FileText, UserCircle, Paperclip, Loader2, Save 
+import {
+  ArrowLeft,
+  FileText,
+  UserCircle,
+  Paperclip,
+  Loader2,
+  Save,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -35,7 +40,7 @@ const item = {
 const EditSupportLogPage = () => {
   const router = useRouter();
   const params = useParams();
- const logId = params.logId || params.id; // Assuming the route is /support-logs/[logId]/edit
+  const logId = params.logId || params.id; // Assuming the route is /support-logs/[logId]/edit
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -68,55 +73,58 @@ const EditSupportLogPage = () => {
     duration: "",
     notes: "",
     follow_up_date: null,
-    file_path: null, 
+    file_path: null,
     file_url: null,
   });
 
   useEffect(() => {
-  // Only fetch if logId is actually present in the URL
-  if (logId) {
-    fetchLogData();
-  } else {
-    // If no ID, stop the loading spinner so we don't see a blank screen
-    setFetching(false);
-    toast.error("No Log ID found in URL");
-  }
-}, [logId]);
-
-const fetchLogData = async () => {
-  setFetching(true); // Ensure fetching is true when starting
-  try {
-    const { data, error } = await supabase
-      .from("support_logs")
-      .select("*")
-      .eq("id", logId)
-      .single();
-
-    if (error) throw error;
-
-    if (data) {
-      setFormData({
-        ...data,
-        // Ensure date is formatted correctly for the <input type="date" />
-        session_date: data.session_date ? data.session_date.split('T')[0] : "",
-        follow_up_date: data.follow_up_date ? data.follow_up_date.split('T')[0] : null,
-      });
-      if (data.follow_up_date) setShowFollowUpDate(true);
+    // Only fetch if logId is actually present in the URL
+    if (logId) {
+      fetchLogData();
+    } else {
+      // If no ID, stop the loading spinner so we don't see a blank screen
+      setFetching(false);
+      toast.error("No Log ID found in URL");
     }
-  } catch (err) {
-    console.error("Fetch error:", err);
-    toast.error("Log not found or database error");
-  } finally {
-    setFetching(false); // This MUST run to hide the loading spinner
-  }
-};
+  }, [logId]);
 
+  const fetchLogData = async () => {
+    setFetching(true); // Ensure fetching is true when starting
+    try {
+      const { data, error } = await supabase
+        .from("support_logs")
+        .select("*")
+        .eq("id", logId)
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        setFormData({
+          ...data,
+          // Ensure date is formatted correctly for the <input type="date" />
+          session_date: data.session_date
+            ? data.session_date.split("T")[0]
+            : "",
+          follow_up_date: data.follow_up_date
+            ? data.follow_up_date.split("T")[0]
+            : null,
+        });
+        if (data.follow_up_date) setShowFollowUpDate(true);
+      }
+    } catch (err) {
+      console.error("Fetch error:", err);
+      toast.error("Log not found or database error");
+    } finally {
+      setFetching(false); // This MUST run to hide the loading spinner
+    }
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const fileExt = file.name.split('.').pop();
-      const allowed = ['pdf', 'doc', 'docx'];
+      const fileExt = file.name.split(".").pop();
+      const allowed = ["pdf", "doc", "docx"];
       if (!allowed.includes(fileExt.toLowerCase())) {
         toast.error("Invalid file type. Please upload PDF or Word docs.");
         return;
@@ -130,7 +138,9 @@ const fetchLogData = async () => {
     for (let i = 15; i <= 240; i += 15) {
       const hrs = Math.floor(i / 60);
       const mins = i % 60;
-      times.push(`${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`);
+      times.push(
+        `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}`,
+      );
     }
     return times;
   };
@@ -157,12 +167,13 @@ const fetchLogData = async () => {
         const { data: urlData } = supabase.storage
           .from("support_documents")
           .getPublicUrl(filePath);
-        
+
         publicUrl = urlData.publicUrl;
       }
 
       // 2. Destructure to avoid sending DB-generated fields
-      const { id, created_at, updated_at, file_url, file_path, ...updateData } = formData;
+      const { id, created_at, updated_at, file_url, file_path, ...updateData } =
+        formData;
 
       // 3. Update Database
       const { error: updateError } = await supabase
@@ -170,7 +181,7 @@ const fetchLogData = async () => {
         .update({
           ...updateData,
           file_path: uploadedFilePath, // Use the new path if uploaded, or old if not
-          file_url: publicUrl,         // Use the new URL if uploaded, or old if not
+          file_url: publicUrl, // Use the new URL if uploaded, or old if not
         })
         .eq("id", logId);
 
@@ -186,7 +197,6 @@ const fetchLogData = async () => {
     }
   };
 
-
   if (fetching) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -196,7 +206,12 @@ const fetchLogData = async () => {
   }
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 max-w-3xl p-4 mx-auto">
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="space-y-6 max-w-3xl p-4 mx-auto"
+    >
       <motion.div variants={item} className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4" />
@@ -205,8 +220,12 @@ const fetchLogData = async () => {
           <FileText className="h-5 w-5 text-accent-foreground" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Edit Support Log</h1>
-          <p className="text-sm text-muted-foreground">Modify the details of this session</p>
+          <h1 className="text-2xl font-bold text-foreground">
+            Edit Support Log
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Modify the details of this session
+          </p>
         </div>
       </motion.div>
 
@@ -221,34 +240,40 @@ const fetchLogData = async () => {
             </div>
 
             <div>
-  <Label>Support Worker</Label>
-  <Select 
-    // Ensure this value is never undefined/null or Select won't show the label
-    value={formData.support_worker_name || ""} 
-    onValueChange={(val) => setFormData(prev => ({...prev, support_worker_name: val}))}
-  >
-    <SelectTrigger className="mt-1">
-      <SelectValue placeholder="Select worker">
-        {formData.support_worker_name}
-      </SelectValue>
-    </SelectTrigger>
-    <SelectContent>
-      {supportWorkers.map((worker) => (
-        <SelectItem key={worker} value={worker}>
-          {worker}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-</div>
-            
+              <Label>Support Worker</Label>
+              <Select
+                // Ensure this value is never undefined/null or Select won't show the label
+                value={formData.support_worker_name || ""}
+                onValueChange={(val) =>
+                  setFormData((prev) => ({ ...prev, support_worker_name: val }))
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select worker">
+                    {formData.support_worker_name}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {supportWorkers.map((worker) => (
+                    <SelectItem key={worker} value={worker}>
+                      {worker}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div>
               <Label>Session Type</Label>
-              <Select 
+              <Select
                 value={formData.session_type}
-                onValueChange={(val) => setFormData({...formData, session_type: val})}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, session_type: val })
+                }
               >
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select type" /></SelectTrigger>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="appointment">Appointment</SelectItem>
                   <SelectItem value="1to1">1:1 Session</SelectItem>
@@ -263,11 +288,15 @@ const fetchLogData = async () => {
 
             <div>
               <Label>Mode of Support</Label>
-              <Select 
+              <Select
                 value={formData.session_mode}
-                onValueChange={(val) => setFormData({...formData, session_mode: val})}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, session_mode: val })
+                }
               >
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select mode" /></SelectTrigger>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select mode" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="in-person">In-Person</SelectItem>
                   <SelectItem value="phone">By Phone</SelectItem>
@@ -280,23 +309,31 @@ const fetchLogData = async () => {
 
             <div>
               <Label>Session Date</Label>
-              <Input 
-                type="date" 
+              <Input
+                type="date"
                 value={formData.session_date}
-                onChange={(e) => setFormData({...formData, session_date: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, session_date: e.target.value })
+                }
               />
             </div>
 
             <div>
               <Label>Duration (HH:MM)</Label>
-              <Select 
+              <Select
                 value={formData.duration}
-                onValueChange={(val) => setFormData({...formData, duration: val})}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, duration: val })
+                }
               >
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select duration" /></SelectTrigger>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select duration" />
+                </SelectTrigger>
                 <SelectContent>
                   {generateDurations().map((time) => (
-                    <SelectItem key={time} value={time}>{time}</SelectItem>
+                    <SelectItem key={time} value={time}>
+                      {time}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -304,30 +341,42 @@ const fetchLogData = async () => {
 
             <div className="flex flex-col justify-end pb-1">
               <div className="flex items-center gap-2">
-                <Checkbox 
-                  id="followup" 
+                <Checkbox
+                  id="followup"
                   checked={showFollowUpDate}
-                  onCheckedChange={(checked) => setShowFollowUpDate(checked)} 
+                  onCheckedChange={(checked) => setShowFollowUpDate(checked)}
                 />
-                <Label htmlFor="followup" className="text-sm cursor-pointer font-medium">Follow-up required</Label>
+                <Label
+                  htmlFor="followup"
+                  className="text-sm cursor-pointer font-medium"
+                >
+                  Follow-up required
+                </Label>
               </div>
             </div>
 
             <AnimatePresence>
               {showFollowUpDate && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   className="sm:col-span-2"
                 >
                   <div className="pt-2">
-                    <Label className="text-foreground font-medium">Follow-up date</Label>
+                    <Label className="text-foreground font-medium">
+                      Follow-up date
+                    </Label>
                     <Input
                       className="mt-1 border-border focus:ring-ring"
                       type="date"
                       value={formData.follow_up_date || ""}
-                      onChange={(e) => setFormData({...formData, follow_up_date: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          follow_up_date: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </motion.div>
@@ -337,44 +386,58 @@ const fetchLogData = async () => {
 
           <div>
             <Label>Session Notes</Label>
-            <Textarea 
-              className="mt-1" 
-              rows={5} 
+            <Textarea
+              className="mt-1"
+              rows={5}
               value={formData.notes}
-              onChange={(e) => setFormData({...formData, notes: e.target.value})} 
+              onChange={(e) =>
+                setFormData({ ...formData, notes: e.target.value })
+              }
             />
           </div>
 
           <div>
-            <Label>Update Attachment (Current file will be kept if empty)</Label>
+            <Label>
+              Update Attachment (Current file will be kept if empty)
+            </Label>
             <div className="mt-1 relative">
-              <input 
-                type="file" 
-                accept=".pdf,.doc,.docx" 
-                onChange={handleFileChange} 
-                className="hidden" 
-                id="file-upload" 
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                className="hidden"
+                id="file-upload"
               />
-              <label 
-                htmlFor="file-upload" 
+              <label
+                htmlFor="file-upload"
                 className="flex items-center gap-2 rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground cursor-pointer hover:bg-accent/30 transition-colors"
               >
                 <Paperclip className="h-4 w-4" />
-                {selectedFile ? selectedFile.name : (formData.file_url ? "Update document" : "Click to upload document")}
+                {selectedFile
+                  ? selectedFile.name
+                  : formData.file_url
+                    ? "Update document"
+                    : "Click to upload document"}
               </label>
             </div>
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button 
-              onClick={handleUpdate} 
-              disabled={loading} 
+            <Button
+              onClick={handleUpdate}
+              disabled={loading}
               className="bg-[#123d2b] hover:bg-[#1f6b4a] text-white"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : (
+                <Save className="w-4 h-4 mr-2" />
+              )}
               Update Changes
             </Button>
-            <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
+            <Button variant="outline" onClick={() => router.back()}>
+              Cancel
+            </Button>
           </div>
         </Card>
       </motion.div>
