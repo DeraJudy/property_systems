@@ -172,6 +172,30 @@ export async function proxy(request) {
       ? allowedRoutes
       : [];
 
+    // Auditor and GCH Auditor are strictly read-only. Route permissions control
+    // what they may view; mutation screens are denied even if a stale route
+    // mapping or parent-route alias would otherwise expose one.
+    const { data: roleRows, error: rolesError } = await supabase.rpc("get_my_roles");
+    if (rolesError) {
+      console.error("Middleware role lookup failed:", rolesError);
+      return NextResponse.redirect(new URL("/403", request.url));
+    }
+    const roleKeys = (Array.isArray(roleRows) ? roleRows : [])
+      .map((row) => row?.roles ?? row)
+      .map((role) => role?.key?.toString().toLowerCase().trim())
+      .filter(Boolean);
+    const isReadOnlyAuditor = roleKeys.some((key) => key === "auditor" || key === "gch_auditor");
+    const mutationRoute =
+      path === "/addProperties" ||
+      path === "/addServiceUser" ||
+      path === "/addSupportLogs" ||
+      /\/(add|new|create|edit|update)(?:\/|$)/i.test(path) ||
+      /\/edit[A-Z0-9_-]*/i.test(path);
+
+    if (isReadOnlyAuditor && mutationRoute) {
+      return NextResponse.redirect(new URL("/403", request.url));
+    }
+
     // Create screens are children of their main resource route. Some older
     // databases contain permissions for /properties and /service-users but
     // not separate rows for /addProperties and /addServiceUser. Treat those
@@ -202,7 +226,7 @@ export async function proxy(request) {
       console.warn(
         `Middleware blocked unauthorized route: ${path} for user ${userId}`,
       );
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL("/403", request.url));
     }
   }
 

@@ -185,9 +185,17 @@ export function PermissionsProvider({ children }) {
     [permissionKeys],
   );
 
+  const isReadOnlyAuditor = userRole === "auditor" || userRole === "gch_auditor";
+
   const hasPermission = useCallback(
-    (permission) => Boolean(permission && permissionSet.has(permission)),
-    [permissionSet],
+    (permission) => {
+      if (!permission) return false;
+      // Auditor roles are globally read-only even if a stale role-permission
+      // assignment accidentally grants a mutation permission.
+      if (isReadOnlyAuditor && !permission.endsWith(".view")) return false;
+      return permissionSet.has(permission);
+    },
+    [permissionSet, isReadOnlyAuditor],
   );
 
   const hasAccess = useCallback(
@@ -210,6 +218,7 @@ export function PermissionsProvider({ children }) {
         navigationPages,
         hasPermission,
         hasAccess,
+        isReadOnlyAuditor,
         loading,
       }}
     >
