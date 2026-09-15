@@ -2,7 +2,6 @@ import { requireServerPermission } from "@/lib/serverAuthorization";
 import { NextResponse } from "next/server";
 import pdf from "pdf-parse-fork";
 import { createClient } from "@supabase/supabase-js";
-import { requireServerPermission } from "@/lib/serverAuthorization";
 
 /**
  * POST: Handles parsing and batched saving of PDF documents
