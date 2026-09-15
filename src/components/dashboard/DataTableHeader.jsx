@@ -1,7 +1,12 @@
-
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search, Filter, Download, RefreshCw, Plus } from "lucide-react";
 
 const DataTableHeader = ({
@@ -18,7 +23,9 @@ const DataTableHeader = ({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 className="text-2xl font-bold text-foreground">{title}</h1>
-        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+        {subtitle && (
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
+        )}
       </div>
       <div className="flex items-center gap-2">
         {showRefresh && (
@@ -28,12 +35,14 @@ const DataTableHeader = ({
         )}
         {showExport && (
           <Button variant="outline" size="sm">
-            <Download className="mr-2 h-4 w-4" />Export
+            <Download className="mr-2 h-4 w-4" />
+            Export
           </Button>
         )}
         {onAdd && (
-          <Button  onClick={onAdd}>
-            <Plus className="mr-2 h-4 w-4" />{addLabel}
+          <Button onClick={onAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            {addLabel}
           </Button>
         )}
       </div>
@@ -52,7 +61,9 @@ const DataTableHeader = ({
           <SelectContent>
             <SelectItem value="all">All {f.label}</SelectItem>
             {f.options.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>

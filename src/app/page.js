@@ -1,104 +1,31 @@
-// import Benefits from "@/components/Benefits";
-// import Features from "@/components/Features";
-// import Footer from "@/components/Footer";
-// import Hero from "@/components/Hero";
-// import Navbar from "@/components/Navbar";
-// import SocialSection from "@/components/SocialSection";
-// import StorySection from "@/components/StorySection";
-// import VideoSection from "@/components/VideoSection";
-// import Image from "next/image";
+"use client";
 
-// export default function Home() {
-//   return (
-//     <div className="min-h-screen  ">
-//       <Navbar />
-//       <Hero />
-//       <StorySection />
-//       <VideoSection />
-//       <SocialSection />
-//       {/* <Features /> */}
-//       {/* <Benefits /> */}
-//       <Footer />
-//     </div>
-//   );
-// }
-
-
-
-// 'use client';
-
-// import { useEffect } from 'react';
-// import Navbar from '@/components/Navbar';
-// import Hero from '@/components/Hero';
-// import SocialSection from "@/components/SocialSection";
-// import StorySection from "@/components/StorySection";
-// import VideoSection from "@/components/VideoSection";
-// import Features from "@/components/Features";
-// import CtaBand from '@/components/CtaBand';
-// import Footer from '@/components/Footer';
-
-// export default function Home() {
-//   useEffect(() => {
-//     const observer = new IntersectionObserver(
-//       (entries) => {
-//         entries.forEach((entry) => {
-//           if (entry.isIntersecting) {
-//             entry.target.classList.add('in');
-//             observer.unobserve(entry.target);
-//           }
-//         });
-//       },
-//       { threshold: 0.14 }
-//     );
-
-//     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-//     return () => observer.disconnect();
-//   }, []);
-
-//   return (
-//     <>
-//       <Navbar />
-//       <main>
-//         <Hero />
-//         <StorySection />
-//         <Features />
-//         <VideoSection />
-//         <SocialSection />
-//         <CtaBand /> 
-//       </main>
-//       <Footer />
-//     </>
-//   );
-// }
-
-
-
-
-'use client';
-
-import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { Libre_Baskerville, Instrument_Sans, Spline_Sans_Mono } from 'next/font/google';
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  Libre_Baskerville,
+  Instrument_Sans,
+  Spline_Sans_Mono,
+} from "next/font/google";
 import { supabase } from "@/lib/supabase";
 
 const libreBaskerville = Libre_Baskerville({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--serif',
-  style: ['normal', 'italic'],
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--serif",
+  style: ["normal", "italic"],
 });
 
 const instrumentSans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--sans',
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--sans",
 });
 
 const splineSansMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--mono',
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--mono",
 });
 
 const styles = `
@@ -172,14 +99,18 @@ export default function HomePage() {
   // Handle Auth State
   useEffect(() => {
     const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
       setLoading(false);
     };
 
     getSession();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -191,12 +122,14 @@ export default function HomePage() {
   useEffect(() => {
     const cv = canvasRef.current;
     if (!cv) return;
-    
-    const ctx = cv.getContext('2d');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const CREAM = '244,239,224';
-    const PALE = '163,193,173';
-    
+
+    const ctx = cv.getContext("2d");
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const CREAM = "244,239,224";
+    const PALE = "163,193,173";
+
     let W, H, dpr, cx, cy, R, raf;
     let orbits = [];
 
@@ -204,15 +137,15 @@ export default function HomePage() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.width = window.innerWidth * dpr;
       H = cv.height = window.innerHeight * dpr;
-      cv.style.width = window.innerWidth + 'px';
-      cv.style.height = window.innerHeight + 'px';
+      cv.style.width = window.innerWidth + "px";
+      cv.style.height = window.innerHeight + "px";
       cx = W * 0.5;
       cy = H * 0.42;
-      R = Math.min(W, H) * 0.30;
+      R = Math.min(W, H) * 0.3;
       orbits = [
-        { tilt: 0, ry: 0.34, spin: 0.00006, esp: 0.00040, eph: 0 },
+        { tilt: 0, ry: 0.34, spin: 0.00006, esp: 0.0004, eph: 0 },
         { tilt: Math.PI / 3, ry: 0.34, spin: -0.00005, esp: 0.00036, eph: 2.3 },
-        { tilt: -Math.PI / 3, ry: 0.34, spin: 0.00004, esp: 0.00046, eph: 4.2 }
+        { tilt: -Math.PI / 3, ry: 0.34, spin: 0.00004, esp: 0.00046, eph: 4.2 },
       ];
     }
 
@@ -236,7 +169,7 @@ export default function HomePage() {
         const a = o.eph + (reduce ? 0 : t * o.esp);
         const ex = R * Math.cos(a);
         const ey = R * o.ry * Math.sin(a);
-        
+
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(rot);
@@ -250,7 +183,7 @@ export default function HomePage() {
       ctx.arc(cx, cy, 2.6 * dpr, 0, 7);
       ctx.fillStyle = `rgba(${CREAM},0.4)`;
       ctx.fill();
-      
+
       if (!reduce) raf = requestAnimationFrame(frame);
     }
 
@@ -263,32 +196,34 @@ export default function HomePage() {
       frame(0);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
 
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            e.target.classList.add('in');
+            e.target.classList.add("in");
             obs.unobserve(e.target);
           }
         });
       },
-      { threshold: 0.16 }
+      { threshold: 0.16 },
     );
 
-    const revealElements = document.querySelectorAll('.reveal');
+    const revealElements = document.querySelectorAll(".reveal");
     revealElements.forEach((el) => obs.observe(el));
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(raf);
       obs.disconnect();
     };
   }, []);
 
   return (
-    <div className={`${libreBaskerville.variable} ${instrumentSans.variable} ${splineSansMono.variable} app-container`}>
+    <div
+      className={`${libreBaskerville.variable} ${instrumentSans.variable} ${splineSansMono.variable} app-container`}
+    >
       <style dangerouslySetInnerHTML={{ __html: styles }} />
 
       <div className="bg"></div>
@@ -299,42 +234,67 @@ export default function HomePage() {
           <Link href="/" className="wm">
             Reg<span className="w">well</span>
           </Link>
-          
+
           {/* Prevent text layout shift layout popups by guarding with loading check */}
-          {!loading && (
-            user ? (
-              <Link href="/dashboard" className="login">Dashboard</Link>
+          {!loading &&
+            (user ? (
+              <Link href="/dashboard" className="login">
+                Dashboard
+              </Link>
             ) : (
-              <Link href="/login" className="login">Log in</Link>
-            )
-          )}
+              <Link href="/login" className="login">
+                Log in
+              </Link>
+            ))}
         </nav>
 
         <header className="hero">
           <p className="eyebrow">About</p>
-          <h1>We build software for the <em>regulated</em> frontier.</h1>
+          <h1>
+            We build software for the <em>regulated</em> frontier.
+          </h1>
           <p className="scroll">Scroll ↓</p>
         </header>
 
         <main className="wrap">
           <section className="mv reveal">
             <p className="label">Origin</p>
-            <h2>Regwell began in Cambridge, out of research into how regulated systems can work better.</h2>
-            <p>It started with a simple frustration: for the organisations carrying the most regulatory weight, the tools for staying compliant were always an afterthought — never the point.</p>
+            <h2>
+              Regwell began in Cambridge, out of research into how regulated
+              systems can work better.
+            </h2>
+            <p>
+              It started with a simple frustration: for the organisations
+              carrying the most regulatory weight, the tools for staying
+              compliant were always an afterthought — never the point.
+            </p>
           </section>
 
           <section className="mv reveal">
             <p className="label">What we build</p>
-            <h2>SaaS for companies that are ambitious and accountable at once.</h2>
-            <p>The ones who have to move fast and stay within the rules while they do it. We treat regulation as a foundation to build on, not an obstacle to route around — and we build the software that makes that possible.</p>
+            <h2>
+              SaaS for companies that are ambitious and accountable at once.
+            </h2>
+            <p>
+              The ones who have to move fast and stay within the rules while
+              they do it. We treat regulation as a foundation to build on, not
+              an obstacle to route around — and we build the software that makes
+              that possible.
+            </p>
           </section>
 
           <section className="mv reveal">
             <p className="label">How we work</p>
             <div className="principles">
-              <div className="pr"><span>i</span>Evidence over guesswork.</div>
-              <div className="pr"><span>ii</span>Clarity over noise.</div>
-              <div className="pr"><span>iii</span>Built for the people who carry the weight.</div>
+              <div className="pr">
+                <span>i</span>Evidence over guesswork.
+              </div>
+              <div className="pr">
+                <span>ii</span>Clarity over noise.
+              </div>
+              <div className="pr">
+                <span>iii</span>Built for the people who carry the weight.
+              </div>
             </div>
           </section>
         </main>

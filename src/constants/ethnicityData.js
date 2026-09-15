@@ -1,5 +1,3 @@
-// src/constants/ethnicityData.js
-
 export const ETHNIC_GROUPS = [
   "White",
   "Mixed / Multiple ethnic groups",
@@ -10,7 +8,7 @@ export const ETHNIC_GROUPS = [
 ];
 
 export const ETHNIC_ORIGINS_BY_GROUP = {
-  "White": [
+  White: [
     "English / Welsh / Scottish / Northern Irish / British",
     "Irish",
     "Gypsy or Irish Traveller",

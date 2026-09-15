@@ -202,9 +202,8 @@ const ComplianceAuditPage = () => {
         setUsersList(profiles);
 
         // Filter for designated administrative and internal managers
-        const filteredAuditors = profiles.filter(
-          (p) =>
-            ["super_admin", "admin", "hr"].includes(p.roles?.key?.toLowerCase()),
+        const filteredAuditors = profiles.filter((p) =>
+          ["super_admin", "admin", "hr"].includes(p.roles?.key?.toLowerCase()),
         );
         setAdminsList(filteredAuditors);
       }
@@ -776,82 +775,6 @@ const ComplianceAuditPage = () => {
               </Table>
             </Card>
           </TabsContent>
-
-          {/* REPORTS */}
-          {/* <TabsContent value="reports">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  name: "Audit Summary",
-                  desc: "Detailed summary per audit including scores and sections.",
-                },
-                {
-                  name: "Findings Report",
-                  desc: "All findings filtered by status, risk, and owner.",
-                },
-                {
-                  name: "Action Tracker",
-                  desc: "Remediation progress across all corrective actions.",
-                },
-                {
-                  name: "Compliance Scorecard",
-                  desc: "Weighted compliance scoring across the org.",
-                },
-                {
-                  name: "Department Compliance",
-                  desc: "Comparative report across departments.",
-                },
-                {
-                  name: "Client Compliance",
-                  desc: "Per-client compliance posture and trends.",
-                },
-                {
-                  name: "Executive Summary",
-                  desc: "Board-level overview of compliance state.",
-                },
-              ].map((r) => (
-                <Card key={r.name} className="p-5 shadow-card tilt-card">
-                  <div className="flex items-center gap-2 mb-2">
-                    <FileText className="h-4 w-4 text-foreground" />
-                    <h4 className="font-semibold text-foreground">{r.name}</h4>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-4">{r.desc}</p>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() =>
-                        handleNotImplemented(`${r.name} exported as PDF`)
-                      }
-                    >
-                      PDF
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() =>
-                        handleNotImplemented(`${r.name} exported as Excel`)
-                      }
-                    >
-                      Excel
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() =>
-                        handleNotImplemented(`${r.name} exported as CSV`)
-                      }
-                    >
-                      CSV
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </TabsContent> */}
 
           {/* REPORTS TAB CONTENT SECTION */}
           <TabsContent value="reports">
