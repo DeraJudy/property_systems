@@ -372,7 +372,18 @@
 //         return acc;
 //       }, {});
 
-//       const finalData = { ...cleanedFormData, id: tempId };
+//       const finalData = {
+//         ...cleanedFormData,
+//         id: tempId,
+//         organisation_id:
+//           cleanedFormData.organisation_id ||
+//           cleanedFormData.governing_body ||
+//           null,
+//       };
+//
+//       if (!finalData.organisation_id) {
+//         throw new Error("Please select a governing body/organisation before saving.");
+//       }
 
 //       const { error } = await supabase
 //         .from("service_user_intake")
@@ -474,9 +485,9 @@
 //                 <Label className="font-bold">Assigned Property</Label>
 //                 <Select
 //                   onValueChange={(val) =>
-//                     setFormData({ ...formData, property_name: val })
+//                     setFormData({ ...formData, property_id: val, property_name: properties.find((property) => property.id === val)?.property_name || "" })
 //                   }
-//                   value={formData.property_name}
+//                   value={formData.property_id}
 //                   disabled={loadingProperties}
 //                 >
 //                   <SelectTrigger className="border-2 focus:ring-black bg-white min-w-45">
@@ -490,7 +501,7 @@
 //                   </SelectTrigger>
 //                   <SelectContent>
 //                     {properties.map((property) => (
-//                       <SelectItem key={property.id} value={property.property_name}>
+//                       <SelectItem key={property.id} value={property.id}>
 //                         {property.property_name}
 //                       </SelectItem>
 //                     ))}
@@ -923,7 +934,9 @@ export default function ServiceUserIntakeForm() {
 
   const [formData, setFormData] = useState({
     service_user_name: "",
+    property_id: "",
     property_name: "",
+    organisation_id: "",
     status: "",
     profile_image_url: "",
     profile_image_path: "",
@@ -1157,7 +1170,18 @@ export default function ServiceUserIntakeForm() {
         return acc;
       }, {});
 
-      const finalData = { ...cleanedFormData, id: tempId };
+      const finalData = {
+        ...cleanedFormData,
+        id: tempId,
+        organisation_id:
+          cleanedFormData.organisation_id ||
+          cleanedFormData.governing_body ||
+          null,
+      };
+
+      if (!finalData.organisation_id) {
+        throw new Error("Please select a governing body/organisation before saving.");
+      }
 
       const { error } = await supabase
         .from("service_user_intake")
@@ -1259,9 +1283,9 @@ export default function ServiceUserIntakeForm() {
                 <Label className="font-bold">Assigned Property</Label>
                 <Select
                   onValueChange={(val) =>
-                    setFormData({ ...formData, property_name: val })
+                    setFormData({ ...formData, property_id: val, property_name: properties.find((property) => property.id === val)?.property_name || "" })
                   }
-                  value={formData.property_name}
+                  value={formData.property_id}
                   disabled={loadingProperties}
                 >
                   <SelectTrigger className="border-2 focus:ring-black bg-white min-w-45">
@@ -1275,28 +1299,8 @@ export default function ServiceUserIntakeForm() {
                   </SelectTrigger>
                   <SelectContent>
                     {properties.map((property) => (
-                      <SelectItem key={property.id} value={property.property_name}>
+                      <SelectItem key={property.id} value={property.id}>
                         {property.property_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="font-black uppercase tracking-widest text-[10px]">Governing Body</Label>
-                <Select
-                  value={formData.governing_body || ""}
-                  onValueChange={(val) => setFormData({ ...formData, governing_body: val })}
-                  disabled={loadingOrganisations}
-                >
-                  <SelectTrigger className="border-2 focus:ring-black bg-white min-w-45">
-                    <SelectValue placeholder={loadingOrganisations ? "Loading organisations..." : "Select Governing Body"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {organisations.map((organisation) => (
-                      <SelectItem key={organisation.id} value={organisation.id}>
-                        {organisation.name}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -37,7 +37,7 @@ import {
   ClipboardCheck,
   Briefcase,
   ShieldCheck,
-  ArrowLeft
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/superbase/clientUtils";
@@ -692,87 +692,90 @@ export default function ServiceUserTabsForm() {
 
                   <section className="bg-[#f1ede4]/50 p-6 rounded-lg border border-[#e1dbd2]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Property Name</Label>
-                      <Select
-                        onValueChange={(val) => {
-                          handleSelectChange("property_id", val);
-                          setSelectedProperty(
-                            properties.find((p) => p.id === val),
-                          );
-                        }}
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none">
-                          <SelectValue placeholder="Select Property" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {properties.map((p) => (
-                            <SelectItem key={p.id} value={p.id}>
-                              {p.property_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                      <div className="space-y-2">
+                        <Label>Property Name</Label>
+                        <Select
+                          onValueChange={(val) => {
+                            handleSelectChange("property_id", val);
+                            setSelectedProperty(
+                              properties.find((p) => p.id === val),
+                            );
+                          }}
+                        >
+                          <SelectTrigger className="bg-[#e1dbd2] border-none">
+                            <SelectValue placeholder="Select Property" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {properties.map((p) => (
+                              <SelectItem key={p.id} value={p.id}>
+                                {p.property_name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label>Street Address</Label>
-                      <Input
-                        className="bg-[#f1ede4] border-none font-semibold text-[#123d2b]"
-                        value={selectedProperty?.address || ""}
-                        readOnly
-                        placeholder="Auto-populated"
-                      />
-                    </div>
+                      <div className="space-y-2">
+                        <Label>Street Address</Label>
+                        <Input
+                          className="bg-[#f1ede4] border-none font-semibold text-[#123d2b]"
+                          value={selectedProperty?.address || ""}
+                          readOnly
+                          placeholder="Auto-populated"
+                        />
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label>Assigned Room</Label>
-                      <Select
-                        disabled={!selectedProperty}
-                        value={formData.assigned_room}
-                        onValueChange={(val) =>
-                          handleSelectChange("assigned_room", val)
-                        }
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none">
-                          <SelectValue
-                            placeholder={
-                              selectedProperty
-                                ? "Select a Room"
-                                : "Select property first"
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {selectedProperty?.rooms > 0 ? (
-                            Array.from(
-                              { length: selectedProperty.rooms },
-                              (_, i) => (
-                                <SelectItem key={i + 1} value={`room-${i + 1}`}>
-                                  Room {i + 1}
-                                </SelectItem>
-                              ),
-                            )
-                          ) : (
-                            <SelectItem value="none" disabled>
-                              No rooms available
-                            </SelectItem>
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                      <div className="space-y-2">
+                        <Label>Assigned Room</Label>
+                        <Select
+                          disabled={!selectedProperty}
+                          value={formData.assigned_room}
+                          onValueChange={(val) =>
+                            handleSelectChange("assigned_room", val)
+                          }
+                        >
+                          <SelectTrigger className="bg-[#e1dbd2] border-none">
+                            <SelectValue
+                              placeholder={
+                                selectedProperty
+                                  ? "Select a Room"
+                                  : "Select property first"
+                              }
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {selectedProperty?.rooms > 0 ? (
+                              Array.from(
+                                { length: selectedProperty.rooms },
+                                (_, i) => (
+                                  <SelectItem
+                                    key={i + 1}
+                                    value={`room-${i + 1}`}
+                                  >
+                                    Room {i + 1}
+                                  </SelectItem>
+                                ),
+                              )
+                            ) : (
+                              <SelectItem value="none" disabled>
+                                No rooms available
+                              </SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label>Previous Residency Address</Label>
-                      <Textarea
-                        name="previous_address"
-                        value={formData.previous_address}
-                        onChange={handleInputChange}
-                        placeholder="Full details of last known address..."
-                        className="bg-[#e1dbd2] border-none"
-                      />
+                      <div className="space-y-2">
+                        <Label>Previous Residency Address</Label>
+                        <Textarea
+                          name="previous_address"
+                          value={formData.previous_address}
+                          onChange={handleInputChange}
+                          placeholder="Full details of last known address..."
+                          className="bg-[#e1dbd2] border-none"
+                        />
+                      </div>
                     </div>
-                  </div>
                   </section>
 
                   <div className="bg-[#f1ede4] p-6 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-6 border border-[#e1dbd2]">
@@ -836,378 +839,6 @@ export default function ServiceUserTabsForm() {
                     </div>
                   </div>
                 </TabsContent>
-
-                {/* --- TAB 2: MEDICAL --- */}
-                {/* <TabsContent value="medical" className="space-y-6 mt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
-                      <Label>NHS Number</Label>
-                      <Input
-                        name="nhs_number"
-                        value={formData.nhs_number}
-                        onChange={handleInputChange}
-                        placeholder="123 456 7890"
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Social Worker</Label>
-                      <Input
-                        name="social_worker"
-                        value={formData.social_worker}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Social Worker Number</Label>
-                      <Input
-                        name="social_worker_num"
-                        value={formData.social_worker_num}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Physical Health History</Label>
-                      <Textarea
-                        name="physical_health_history"
-                        value={formData.physical_health_history}
-                        onChange={handleInputChange}
-                        placeholder="Details of chronic conditions, surgeries..."
-                        className="bg-[#e1dbd2] border-none h-24"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Mental Health History</Label>
-                      <Textarea
-                        name="mental_health_history"
-                        value={formData.mental_health_history}
-                        onChange={handleInputChange}
-                        placeholder="Diagnoses, previous support..."
-                        className="bg-[#e1dbd2] border-none h-24"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Allergies</Label>
-                      <Input
-                        name="allergies"
-                        value={formData.allergies}
-                        onChange={handleInputChange}
-                        placeholder="Nuts, Penicillin, etc."
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Medication or Treatment Details</Label>
-                      <Input
-                        name="medication_details"
-                        value={formData.medication_details}
-                        onChange={handleInputChange}
-                        placeholder="Current prescriptions and dosage"
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                  </div>
-
-                  <Field
-                    orientation="horizontal"
-                    className="max-w-md bg-[#f1ede4]/30 p-4 rounded-lg border border-[#e1dbd2] flex items-center justify-between"
-                  >
-                    <FieldContent className="flex-1">
-                      <FieldLabel className="text-[#123d2b] font-bold">
-                        Smoker Status
-                      </FieldLabel>
-                      <FieldDescription className="text-[#123d2b]/70">
-                        Does the service user smoke or use tobacco?
-                      </FieldDescription>
-                    </FieldContent>
-                    <div className="ml-4 w-30">
-                      <Select
-                        value={formData.is_smoker}
-                        onValueChange={(val) =>
-                          handleSelectChange("is_smoker", val)
-                        }
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none h-9 text-sm font-semibold text-[#123d2b]">
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="yes">Yes</SelectItem>
-                          <SelectItem value="no">No</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </Field>
-                </TabsContent> */}
-
-                {/* --- TAB 3: FINANCIALS --- */}
-                {/* <TabsContent value="financial" className="space-y-6 mt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2">
-                      <Label>Benefit Type</Label>
-                      <Input
-                        name="benefit_type"
-                        value={formData.benefit_type}
-                        onChange={handleInputChange}
-                        placeholder="Universal Credit / PIP"
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Amount</Label>
-                      <Input
-                        name="benefit_amount"
-                        type="number"
-                        value={formData.benefit_amount}
-                        onChange={handleInputChange}
-                        placeholder="£ 0.00"
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Frequency</Label>
-                      <Select
-                        value={formData.benefit_frequency}
-                        onValueChange={(val) =>
-                          handleSelectChange("benefit_frequency", val)
-                        }
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="weekly">Weekly</SelectItem>
-                          <SelectItem value="fortnightly">
-                            Fortnightly
-                          </SelectItem>
-                          <SelectItem value="monthly">Monthly</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Payer</Label>
-                      <Input
-                        name="payer"
-                        value={formData.payer}
-                        onChange={handleInputChange}
-                        placeholder="DWP / Local Council"
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2 md:col-span-2">
-                      <Label>Secondary Income Details</Label>
-                      <Input
-                        name="secondary_income"
-                        value={formData.secondary_income}
-                        onChange={handleInputChange}
-                        placeholder="Grants, family support, etc."
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                  </div>
-                </TabsContent> */}
-
-                {/* --- TAB 4: EMPLOYMENT --- */}
-                {/* <TabsContent value="employment" className="space-y-6 mt-0">
-                  <div className="flex items-center space-x-2 mb-6">
-                    <Switch
-                      checked={formData.is_employed}
-                      onCheckedChange={(val) =>
-                        handleSwitchChange("is_employed", val)
-                      }
-                    />
-                    <Label className="text-lg font-semibold">
-                      Currently Employed?
-                    </Label>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Employer Name</Label>
-                      <Input
-                        name="employer_name"
-                        value={formData.employer_name}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Job Title</Label>
-                      <Input
-                        name="job_title"
-                        value={formData.job_title}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Contracted Hours (Weekly)</Label>
-                      <Input
-                        name="contracted_hours"
-                        type="number"
-                        value={formData.contracted_hours}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Work Address</Label>
-                      <Input
-                        name="work_address"
-                        value={formData.work_address}
-                        onChange={handleInputChange}
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                  </div>
-                </TabsContent> */}
-
-                {/* --- TAB 5: RISK --- */}
-                {/* <TabsContent value="risk" className="space-y-6 mt-0">
-                  <div className="bg-[#fff1f1] border border-red-100 p-6 rounded-lg">
-                    <h4 className="text-red-800 font-bold mb-4 flex items-center gap-2">
-                      <ShieldAlert className="w-5 h-5" /> Safety & Background
-                    </h4>
-                    <div className="space-y-6">
-                      <div className="space-y-2">
-                        <Label>Forensic Background</Label>
-                        <Textarea
-                          name="forensic_background"
-                          value={formData.forensic_background}
-                          onChange={handleInputChange}
-                          placeholder="Details of previous convictions..."
-                          className="bg-white border-red-100 h-24"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Probation Office Details</Label>
-                        <Input
-                          name="probation_details"
-                          value={formData.probation_details}
-                          onChange={handleInputChange}
-                          placeholder="Officer name and contact info"
-                          className="bg-white border-red-100"
-                        />
-                      </div>
-                      <Separator className="bg-red-100" />
-                      <div className="space-y-4">
-                        <div className="flex items-center space-x-2">
-                          <Switch
-                            checked={formData.risk_from_others}
-                            onCheckedChange={(val) =>
-                              handleSwitchChange("risk_from_others", val)
-                            }
-                          />
-                          <Label className="font-bold">
-                            Applicant is at risk of harm from others?
-                          </Label>
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Interview Precautions</Label>
-                          <Textarea
-                            name="interview_precautions"
-                            value={formData.interview_precautions}
-                            onChange={handleInputChange}
-                            placeholder="Precautions taken when interviewing..."
-                            className="bg-white border-red-100"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </TabsContent> */}
-
-                {/* --- TAB 6: ADDRESS --- */}
-                {/* <TabsContent value="address" className="space-y-6 mt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Property Name</Label>
-                      <Select
-                        onValueChange={(val) => {
-                          handleSelectChange("property_id", val);
-                          setSelectedProperty(
-                            properties.find((p) => p.id === val),
-                          );
-                        }}
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none">
-                          <SelectValue placeholder="Select Property" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {properties.map((p) => (
-                            <SelectItem key={p.id} value={p.id}>
-                              {p.property_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Street Address</Label>
-                      <Input
-                        className="bg-[#f1ede4] border-none font-semibold text-[#123d2b]"
-                        value={selectedProperty?.address || ""}
-                        readOnly
-                        placeholder="Auto-populated"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Assigned Room</Label>
-                      <Select
-                        disabled={!selectedProperty}
-                        value={formData.assigned_room}
-                        onValueChange={(val) =>
-                          handleSelectChange("assigned_room", val)
-                        }
-                      >
-                        <SelectTrigger className="bg-[#e1dbd2] border-none">
-                          <SelectValue
-                            placeholder={
-                              selectedProperty
-                                ? "Select a Room"
-                                : "Select property first"
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {selectedProperty?.rooms > 0 ? (
-                            Array.from(
-                              { length: selectedProperty.rooms },
-                              (_, i) => (
-                                <SelectItem key={i + 1} value={`room-${i + 1}`}>
-                                  Room {i + 1}
-                                </SelectItem>
-                              ),
-                            )
-                          ) : (
-                            <SelectItem value="none" disabled>
-                              No rooms available
-                            </SelectItem>
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Previous Residency Address</Label>
-                      <Textarea
-                        name="previous_address"
-                        value={formData.previous_address}
-                        onChange={handleInputChange}
-                        placeholder="Full details of last known address..."
-                        className="bg-[#e1dbd2] border-none"
-                      />
-                    </div>
-                  </div>
-                </TabsContent> */}
 
                 <TabsContent value="contact" className="space-y-6 mt-0">
                   <div className="bg-[#f1ede4]/50 p-6 rounded-lg border border-[#e1dbd2]">

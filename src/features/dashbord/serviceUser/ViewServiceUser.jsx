@@ -103,7 +103,6 @@ export default function ViewServiceUser() {
     fetchUserDetails();
     fetchSupportLogs();
     fetchKWSDocuments();
-
   }, [id]);
 
   const fetchUserDetails = async () => {
@@ -235,159 +234,102 @@ export default function ViewServiceUser() {
   };
 
   const closeModal = async () => {
-  // 1. CLEANUP BUCKET: Delete files if they were uploaded but not "Finalized"
-  // We only do this if editingId is null (new entry) 
-  // or if the URLs in state are different from the original ones.
-  try {
-    const filesToRemove = [];
-    
-    if (docUrl) {
-      const docPath = docUrl.split('/').pop();
-      filesToRemove.push(`${id}/${docPath}`);
+    // 1. CLEANUP BUCKET: Delete files if they were uploaded but not "Finalized"
+    // We only do this if editingId is null (new entry)
+    // or if the URLs in state are different from the original ones.
+    try {
+      const filesToRemove = [];
+
+      if (docUrl) {
+        const docPath = docUrl.split("/").pop();
+        filesToRemove.push(`${id}/${docPath}`);
+      }
+
+      setSessionDate(new Date().toISOString().slice(0, 16));
+
+      if (mediaUrl) {
+        const mediaPath = mediaUrl.split("/").pop();
+        filesToRemove.push(`${id}/${mediaPath}`);
+      }
+
+      if (filesToRemove.length > 0 && !editingId) {
+        await supabase.storage.from("kws_documents").remove(filesToRemove);
+      }
+    } catch (error) {
+      console.error("Cleanup error:", error);
     }
 
-    setSessionDate(new Date().toISOString().slice(0, 16));
-    
-    if (mediaUrl) {
-      const mediaPath = mediaUrl.split('/').pop();
-      filesToRemove.push(`${id}/${mediaPath}`);
-    }
-
-    if (filesToRemove.length > 0 && !editingId) {
-      await supabase.storage
-        .from("kws_documents")
-        .remove(filesToRemove);
-    }
-  } catch (error) {
-    console.error("Cleanup error:", error);
-  }
-
-  // 2. RESET STATES
-  setIsUploadModalOpen(false);
-  setEditingId(null);
-  setKwsName("");
-  setDocUrl(null);
-  setMediaUrl(null);
-  setIsUploadingDoc(false);
-  setIsUploadingMedia(false);
-};
-
-  // --- FINAL FIXED VERSION ---
-  // const finalizeAuditEntry = async () => {
-  //   // 1. Validate
-  //   if (!kwsName.trim()) {
-  //     toast.error("Enter KWS name");
-  //     return;
-  //   }
-
-  //   if (!docUrl && !mediaUrl) {
-  //     toast.error("Upload at least one file");
-  //     return;
-  //   }
-
-  //   try {
-  //     // 2. REQUIRED FIELD FIX (this is the whole bug)
-  //     const fileUrl = docUrl || mediaUrl;
-
-  //     const { error } = await supabase.from("kws_documents").insert({
-  //       service_user_id: id,
-  //       kws_name: kwsName,
-
-  //       // ✅ REQUIRED COLUMN (fixes your error)
-  //       file_url: fileUrl,
-
-  //       // optional structured fields
-  //       doc_url: docUrl,
-  //       media_url: mediaUrl,
-
-  //       file_name: kwsName,
-  //       original_name: kwsName,
-  //     });
-
-  //     if (error) {
-  //       console.error("Supabase Insert Error:", error);
-  //       toast.error(error.message);
-  //       return;
-  //     }
-
-  //     toast.success("Audit log saved");
-
-  //     // reset
-  //     setKwsName("");
-  //     setDocUrl(null);
-  //     setMediaUrl(null);
-  //     setIsUploadModalOpen(false);
-
-  //     fetchKWSDocuments();
-  //   } catch (err) {
-  //     console.error("Critical Error:", err);
-  //     toast.error("Something went wrong");
-  //   }
-  // };
-
-  const finalizeAuditEntry = async () => {
-  // 1. Validate
-  if (!kwsName.trim()) {
-    toast.error("Enter KWS name");
-    return;
-  }
-
-  if (!docUrl && !mediaUrl) {
-    toast.error("Upload at least one file");
-    return;
-  }
-
-  try {
-    // REQUIRED FIELD LOGIC
-    const fileUrl = docUrl || mediaUrl;
-
-    const payload = {
-      service_user_id: id,
-      kws_name: kwsName,
-      session_date: sessionDate,
-      file_url: fileUrl, // ✅ Required column
-      doc_url: docUrl,
-      media_url: mediaUrl,
-      file_name: kwsName,
-      original_name: kwsName,
-    };
-
-    let response;
-
-    if (editingId) {
-      // ✅ Update existing record
-      response = await supabase
-        .from("kws_documents")
-        .update(payload)
-        .eq("id", editingId);
-    } else {
-      // ✅ Insert new record
-      response = await supabase
-        .from("kws_documents")
-        .insert(payload);
-    }
-
-    if (response.error) {
-      console.error("Supabase Error:", response.error);
-      toast.error(response.error.message);
-      return;
-    }
-
-    toast.success(editingId ? "Changes saved" : "Audit log saved");
-
-    // Reset state and close modal
+    // 2. RESET STATES
+    setIsUploadModalOpen(false);
     setEditingId(null);
     setKwsName("");
     setDocUrl(null);
     setMediaUrl(null);
-    setIsUploadModalOpen(false);
+    setIsUploadingDoc(false);
+    setIsUploadingMedia(false);
+  };
 
-    fetchKWSDocuments();
-  } catch (err) {
-    console.error("Critical Error:", err);
-    toast.error("Something went wrong");
-  }
-};
+  const finalizeAuditEntry = async () => {
+    // 1. Validate
+    if (!kwsName.trim()) {
+      toast.error("Enter KWS name");
+      return;
+    }
+
+    if (!docUrl && !mediaUrl) {
+      toast.error("Upload at least one file");
+      return;
+    }
+
+    try {
+      // REQUIRED FIELD LOGIC
+      const fileUrl = docUrl || mediaUrl;
+
+      const payload = {
+        service_user_id: id,
+        kws_name: kwsName,
+        session_date: sessionDate,
+        file_url: fileUrl, // ✅ Required column
+        doc_url: docUrl,
+        media_url: mediaUrl,
+        file_name: kwsName,
+        original_name: kwsName,
+      };
+
+      let response;
+
+      if (editingId) {
+        // ✅ Update existing record
+        response = await supabase
+          .from("kws_documents")
+          .update(payload)
+          .eq("id", editingId);
+      } else {
+        // ✅ Insert new record
+        response = await supabase.from("kws_documents").insert(payload);
+      }
+
+      if (response.error) {
+        console.error("Supabase Error:", response.error);
+        toast.error(response.error.message);
+        return;
+      }
+
+      toast.success(editingId ? "Changes saved" : "Audit log saved");
+
+      // Reset state and close modal
+      setEditingId(null);
+      setKwsName("");
+      setDocUrl(null);
+      setMediaUrl(null);
+      setIsUploadModalOpen(false);
+
+      fetchKWSDocuments();
+    } catch (err) {
+      console.error("Critical Error:", err);
+      toast.error("Something went wrong");
+    }
+  };
 
   // --- HELPERS ---
   const openDocument = (url) => {
@@ -403,22 +345,18 @@ export default function ViewServiceUser() {
     }
   };
 
-//   const handleEdit = (doc) => {
-//   setEditingId(doc.id); // Set the ID so finalizeAuditEntry knows to UPDATE
-//   setKwsName(doc.kws_name || "");
-//   setDocUrl(doc.doc_url || null);
-//   setMediaUrl(doc.media_url || null);
-//   setIsUploadModalOpen(true);
-// };
-
-const handleEditClick = (doc) => {
-  setEditingId(doc.id);
-  setKwsName(doc.kws_name);
-  setDocUrl(doc.doc_url);
-  setMediaUrl(doc.media_url);
-  setSessionDate(doc.session_date ? new Date(doc.session_date).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16));
-  setIsUploadModalOpen(true);
-};
+  const handleEditClick = (doc) => {
+    setEditingId(doc.id);
+    setKwsName(doc.kws_name);
+    setDocUrl(doc.doc_url);
+    setMediaUrl(doc.media_url);
+    setSessionDate(
+      doc.session_date
+        ? new Date(doc.session_date).toISOString().slice(0, 16)
+        : new Date().toISOString().slice(0, 16),
+    );
+    setIsUploadModalOpen(true);
+  };
 
   const handleUpdateDoc = async () => {
     try {
@@ -457,7 +395,7 @@ const handleEditClick = (doc) => {
     const isDoc = ["pdf", "doc", "docx"].includes(ext);
 
     // Hydration Guard
-  if (!mounted) return null;
+    if (!mounted) return null;
 
     return (
       <div
@@ -542,108 +480,53 @@ const handleEditClick = (doc) => {
     );
   };
 
-  // 3. Update the Delete Logic to be triggered from the modal
-  // const confirmDelete = async () => {
-  //   if (deleteConfirmText !== "DELETE") {
-  //     toast.error("Please type DELETE to confirm");
-  //     return;
-  //   }
-
-  //   try {
-  //     const urlParts = docToDelete.file_url.split("/");
-  //     const filePath = `${id}/${urlParts[urlParts.length - 1]}`;
-
-  //     await supabase.storage.from("kws_documents").remove([filePath]);
-  //     await supabase.from("kws_documents").delete().eq("id", docToDelete.id);
-
-  //     toast.success("Document permanently deleted");
-  //     setDocToDelete(null);
-  //     setDeleteConfirmText("");
-  //     fetchKWSDocuments();
-  //   } catch (error) {
-  //     toast.error("Deletion failed");
-  //   }
-  // };
-
   const confirmDelete = async () => {
-  if (deleteConfirmText !== "DELETE") {
-    toast.error("Please type DELETE to confirm");
-    return;
-  }
-
-  try {
-    const filesToDelete = [];
-
-    // 1. Extract path for the Document
-    if (docToDelete.doc_url) {
-      const docParts = docToDelete.doc_url.split("/");
-      filesToDelete.push(`${id}/${docParts[docParts.length - 1]}`);
+    if (deleteConfirmText !== "DELETE") {
+      toast.error("Please type DELETE to confirm");
+      return;
     }
 
-    // 2. Extract path for the Media/Evidence
-    if (docToDelete.media_url) {
-      const mediaParts = docToDelete.media_url.split("/");
-      filesToDelete.push(`${id}/${mediaParts[mediaParts.length - 1]}`);
-    }
+    try {
+      const filesToDelete = [];
 
-    // 3. Delete all files from Storage in one go
-    if (filesToDelete.length > 0) {
-      const { error: storageError } = await supabase.storage
+      // 1. Extract path for the Document
+      if (docToDelete.doc_url) {
+        const docParts = docToDelete.doc_url.split("/");
+        filesToDelete.push(`${id}/${docParts[docParts.length - 1]}`);
+      }
+
+      // 2. Extract path for the Media/Evidence
+      if (docToDelete.media_url) {
+        const mediaParts = docToDelete.media_url.split("/");
+        filesToDelete.push(`${id}/${mediaParts[mediaParts.length - 1]}`);
+      }
+
+      // 3. Delete all files from Storage in one go
+      if (filesToDelete.length > 0) {
+        const { error: storageError } = await supabase.storage
+          .from("kws_documents")
+          .remove(filesToDelete);
+
+        if (storageError) throw storageError;
+      }
+
+      // 4. Delete the Database record
+      const { error: dbError } = await supabase
         .from("kws_documents")
-        .remove(filesToDelete);
-      
-      if (storageError) throw storageError;
+        .delete()
+        .eq("id", docToDelete.id);
+
+      if (dbError) throw dbError;
+
+      toast.success("Record and all associated files deleted");
+      setDocToDelete(null);
+      setDeleteConfirmText("");
+      fetchKWSDocuments();
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Deletion failed");
     }
-
-    // 4. Delete the Database record
-    const { error: dbError } = await supabase
-      .from("kws_documents")
-      .delete()
-      .eq("id", docToDelete.id);
-
-    if (dbError) throw dbError;
-
-    toast.success("Record and all associated files deleted");
-    setDocToDelete(null);
-    setDeleteConfirmText("");
-    fetchKWSDocuments();
-  } catch (error) {
-    console.error("Delete error:", error);
-    toast.error("Deletion failed");
-  }
-};
-
-  // const handleDeleteDocument = async (doc) => {
-  //   if (!window.confirm(`Are you sure you want to delete "${doc.file_name}"?`))
-  //     return;
-
-  //   try {
-  //     // 1. Extract the file path from the URL to delete from storage
-  //     // This assumes the path structure is: bucket/folder/filename
-  //     const urlParts = doc.file_url.split("/");
-  //     const filePath = `${id}/${urlParts[urlParts.length - 1]}`;
-
-  //     const { error: storageError } = await supabase.storage
-  //       .from("kws_documents")
-  //       .remove([filePath]);
-
-  //     if (storageError) throw storageError;
-
-  //     // 2. Delete the record from the database
-  //     const { error: dbError } = await supabase
-  //       .from("kws_documents")
-  //       .delete()
-  //       .eq("id", doc.id);
-
-  //     if (dbError) throw dbError;
-
-  //     toast.success("Document deleted successfully");
-  //     fetchKWSDocuments(); // Refresh the list
-  //   } catch (error) {
-  //     toast.error("Error deleting document");
-  //     console.error(error);
-  //   }
-  // };
+  };
 
   const handleDownload = async (url, fileName) => {
     try {
@@ -1306,112 +1189,123 @@ const handleEditClick = (doc) => {
 
                 <section>
                   <div className="border rounded-xl bg-white overflow-hidden shadow-sm mt-6">
-                <table className="w-full text-left">
-                  <thead className="bg-slate-50 border-b">
-                    <tr>
-                      <th className="p-4 text-[10px] uppercase font-black text-slate-400">Date & Time</th>
-                      <th className="p-4 text-[10px] font-black uppercase text-slate-500">
-                        Title
-                      </th>
-                      <th className="p-4 text-[10px] font-black uppercase text-slate-500">
-                        Attactment
-                      </th>
-                      <th className="p-4 text-[10px] font-black uppercase text-slate-500">
-                        Video
-                      </th>
+                    <table className="w-full text-left">
+                      <thead className="bg-slate-50 border-b">
+                        <tr>
+                          <th className="p-4 text-[10px] uppercase font-black text-slate-400">
+                            Date & Time
+                          </th>
+                          <th className="p-4 text-[10px] font-black uppercase text-slate-500">
+                            Title
+                          </th>
+                          <th className="p-4 text-[10px] font-black uppercase text-slate-500">
+                            Attactment
+                          </th>
+                          <th className="p-4 text-[10px] font-black uppercase text-slate-500">
+                            Video
+                          </th>
 
-                      <th className="p-4 text-right"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {kwsDocs.map((doc) => (
-                      <tr
-                        key={doc.id}
-                        className="hover:bg-slate-50/30 transition-colors"
-                      >
-                        <td className="p-4 font-bold text-slate-600">
-                  {new Date(doc.session_date).toLocaleDateString('en-GB', {
-                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-                  })}
-                </td>
-                        <td className="p-4 font-medium text-sm text-foreground">
-                          {doc.kws_name}
-                        </td>
-                        <td className="p-4">
-                          <Button
-                            variant="ghost"
-                            className="h-8 text-[10px] font-medium gap-2 bg-muted text-foreground border border-border px-3 uppercase tracking-wider"
-                            onClick={() =>
-                              doc.doc_url && openDocument(doc.doc_url)
-                            }
+                          <th className="p-4 text-right"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {kwsDocs.map((doc) => (
+                          <tr
+                            key={doc.id}
+                            className="hover:bg-slate-50/30 transition-colors"
                           >
-                            <FileText className="w-3 h-3" /> View doc
-                          </Button>
-                        </td>
-                        <td className="p-4">
-                          <div
-                            className="relative h-14 w-24 bg-foreground rounded overflow-hidden cursor-pointer shadow-sm ring-1 ring-border"
-                            onClick={() =>
-                              doc.media_url && setViewingMedia(doc.media_url)
-                            }
-                          >
-                            {doc.media_url?.match(/\.(mp4|webm|mov)/) ? (
-                              <div className="relative h-full w-full">
-                                <video
-                                  src={`${doc.media_url}#t=0.1`}
-                                  className="object-cover w-full h-full opacity-60"
-                                />
-                                <Play className="absolute inset-0 m-auto text-background w-4 h-4" />
+                            <td className="p-4 font-bold text-slate-600">
+                              {new Date(doc.session_date).toLocaleDateString(
+                                "en-GB",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                },
+                              )}
+                            </td>
+                            <td className="p-4 font-medium text-sm text-foreground">
+                              {doc.kws_name}
+                            </td>
+                            <td className="p-4">
+                              <Button
+                                variant="ghost"
+                                className="h-8 text-[10px] font-medium gap-2 bg-muted text-foreground border border-border px-3 uppercase tracking-wider"
+                                onClick={() =>
+                                  doc.doc_url && openDocument(doc.doc_url)
+                                }
+                              >
+                                <FileText className="w-3 h-3" /> View doc
+                              </Button>
+                            </td>
+                            <td className="p-4">
+                              <div
+                                className="relative h-14 w-24 bg-foreground rounded overflow-hidden cursor-pointer shadow-sm ring-1 ring-border"
+                                onClick={() =>
+                                  doc.media_url &&
+                                  setViewingMedia(doc.media_url)
+                                }
+                              >
+                                {doc.media_url?.match(/\.(mp4|webm|mov)/) ? (
+                                  <div className="relative h-full w-full">
+                                    <video
+                                      src={`${doc.media_url}#t=0.1`}
+                                      className="object-cover w-full h-full opacity-60"
+                                    />
+                                    <Play className="absolute inset-0 m-auto text-background w-4 h-4" />
+                                  </div>
+                                ) : (
+                                  <img
+                                    src={doc.media_url}
+                                    className="object-cover w-full h-full"
+                                    alt="thumbnail"
+                                  />
+                                )}
                               </div>
-                            ) : (
-                              <img
-                                src={doc.media_url}
-                                className="object-cover w-full h-full"
-                                alt="thumbnail"
-                              />
-                            )}
-                          </div>
-                        </td>
+                            </td>
 
-                        <td className="p-4 text-right flex gap-2 justify-end">
-                          {/* EDIT */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-foreground hover:bg-accent"
-                            onClick={() => handleEditClick(doc)}
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </Button>
+                            <td className="p-4 text-right flex gap-2 justify-end">
+                              {/* EDIT */}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-foreground hover:bg-accent"
+                                onClick={() => handleEditClick(doc)}
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
 
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 text-foreground bg-muted hover:bg-accent border border-border"
-                            onClick={() => {
-                              setDocToDelete(doc); // Set the document to delete
-                              setDeleteConfirmText(""); // Reset confirm text
-                            }}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 text-foreground bg-muted hover:bg-accent border border-border"
+                                onClick={() => {
+                                  setDocToDelete(doc); // Set the document to delete
+                                  setDeleteConfirmText(""); // Reset confirm text
+                                }}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </section>
               </Card>
-
-              
             </TabsContent>
           </Tabs>
         </div>
       </div>
 
-     {/* UPLOAD/EDIT MODAL */}
-      <Dialog open={isUploadModalOpen} onOpenChange={(open) => !open && closeModal()}>
+      {/* UPLOAD/EDIT MODAL */}
+      <Dialog
+        open={isUploadModalOpen}
+        onOpenChange={(open) => !open && closeModal()}
+      >
         <DialogContent className="sm:max-w-[450px]">
           <DialogHeader>
             <DialogTitle className="font-serif text-foreground tracking-tight">
@@ -1421,12 +1315,20 @@ const handleEditClick = (doc) => {
 
           <div className="space-y-4 pt-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">Session name</label>
-              <Input value={kwsName} onChange={(e) => setKwsName(e.target.value)} placeholder="e.g. Financial stability" />
+              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">
+                Session name
+              </label>
+              <Input
+                value={kwsName}
+                onChange={(e) => setKwsName(e.target.value)}
+                placeholder="e.g. Financial stability"
+              />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">Manual date & time</label>
+              <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">
+                Manual date & time
+              </label>
               <Input
                 type="datetime-local"
                 value={sessionDate}
@@ -1437,28 +1339,66 @@ const handleEditClick = (doc) => {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="border-2 border-dashed border-border p-4 rounded-xl text-center bg-muted">
-                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">Document</p>
-                <input type="file" className="hidden" id="doc-up" onChange={(e) => handleImmediateUpload(e.target.files[0], 'doc')} />
-                <label htmlFor="doc-up" className="cursor-pointer text-xs font-medium text-foreground underline">Upload file</label>
-                {isUploadingDoc && <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />}
-                {docUrl && <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />}
+                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">
+                  Document
+                </p>
+                <input
+                  type="file"
+                  className="hidden"
+                  id="doc-up"
+                  onChange={(e) =>
+                    handleImmediateUpload(e.target.files[0], "doc")
+                  }
+                />
+                <label
+                  htmlFor="doc-up"
+                  className="cursor-pointer text-xs font-medium text-foreground underline"
+                >
+                  Upload file
+                </label>
+                {isUploadingDoc && (
+                  <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />
+                )}
+                {docUrl && (
+                  <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />
+                )}
               </div>
               <div className="border-2 border-dashed border-border p-4 rounded-xl text-center bg-muted">
-                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">Media/evidence</p>
-                <input type="file" className="hidden" id="med-up" onChange={(e) => handleImmediateUpload(e.target.files[0], 'media')} />
-                <label htmlFor="med-up" className="cursor-pointer text-xs font-medium text-foreground underline">Upload media</label>
-                {isUploadingMedia && <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />}
-                {mediaUrl && <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />}
+                <p className="text-[10px] font-medium mb-2 uppercase tracking-wider text-muted-foreground">
+                  Media/evidence
+                </p>
+                <input
+                  type="file"
+                  className="hidden"
+                  id="med-up"
+                  onChange={(e) =>
+                    handleImmediateUpload(e.target.files[0], "media")
+                  }
+                />
+                <label
+                  htmlFor="med-up"
+                  className="cursor-pointer text-xs font-medium text-foreground underline"
+                >
+                  Upload media
+                </label>
+                {isUploadingMedia && (
+                  <Loader2 className="animate-spin h-4 w-4 mx-auto mt-2" />
+                )}
+                {mediaUrl && (
+                  <CheckCircle2 className="text-foreground mx-auto mt-2 h-4 w-4" />
+                )}
               </div>
             </div>
 
-            <Button onClick={finalizeAuditEntry} className="w-full bg-primary text-primary-foreground h-12 text-sm font-medium">
+            <Button
+              onClick={finalizeAuditEntry}
+              className="w-full bg-primary text-primary-foreground h-12 text-sm font-medium"
+            >
               {editingId ? "Update session info" : "Save session record"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-
 
       {/* MEDIA VIEWER MODAL */}
       <Dialog open={!!viewingMedia} onOpenChange={() => setViewingMedia(null)}>
@@ -1505,7 +1445,8 @@ const handleEditClick = (doc) => {
             </p>
             <div className="space-y-2">
               <label className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider">
-                Type <span className="text-foreground font-medium">DELETE</span> to confirm
+                Type <span className="text-foreground font-medium">DELETE</span>{" "}
+                to confirm
               </label>
               <Input
                 value={deleteConfirmText}
