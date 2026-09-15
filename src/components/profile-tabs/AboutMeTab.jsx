@@ -1272,6 +1272,7 @@ import {
 } from "@/components/ui/dialog";
 import { autoTable } from "jspdf-autotable";
 import { jsPDF } from "jspdf";
+import { usePermissions } from "@/context/PermissionsContext";
 
 import {
   ETHNIC_GROUPS,
@@ -1309,6 +1310,8 @@ export default function AboutMeTab({
   openDocument,
   onProfileUpdate,
 }) {
+  const { hasPermission } = usePermissions();
+  const canDeleteAboutMe = hasPermission("service_user_about_me.delete");
   const { id } = useParams();
 
   const serviceUserName =
@@ -2354,14 +2357,14 @@ export default function AboutMeTab({
                           >
                             <ExternalLink className="h-3.5 w-3.5" /> View
                           </Button>
-                          <Button
+                          {canDeleteAboutMe && <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-red-600 hover:bg-red-50"
                             onClick={openDeleteModal}
                           >
                             <Trash2 size={16} />
-                          </Button>
+                          </Button>}
                         </div>
                       </td>
                     </tr>
@@ -2391,14 +2394,14 @@ export default function AboutMeTab({
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </Button>
-                      <Button
+                      {canDeleteAboutMe && <Button
                         variant="outline"
                         size="icon"
                         className="h-8 w-8 text-red-600 border-black hover:bg-red-50"
                         onClick={openDeleteModal}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                      </Button>}
                     </div>
                   </div>
                 </div>

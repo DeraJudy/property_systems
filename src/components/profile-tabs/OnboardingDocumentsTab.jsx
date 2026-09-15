@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // --- Helper: Data Display Row ---
 const DataRow = ({ label, value }) => (
@@ -76,6 +77,9 @@ export default function OnboardingDocumentsTab({
   handleDeleteItem,
   openDocument,
 }) {
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("onboarding.create");
+  const canDelete = hasPermission("onboarding.delete");
   return (
     // Paste ONLY the content that was inside your <TabsContent value="onboarding">
     <div className="space-y-6 w-full px-2 sm:px-4 mt-20 sm:mt-16">
@@ -87,7 +91,7 @@ export default function OnboardingDocumentsTab({
             <h3 className="text-base sm:text-lg font-bold text-black flex items-center gap-2 tracking-tight">
               <FileText size={20} /> Onboarding Documents
             </h3>
-            <Button
+            {canCreate && <Button
               onClick={() => {
                 setUploadTargetField("onboarding_documents");
                 setIsUploadModalsOpen(true);
@@ -97,7 +101,7 @@ export default function OnboardingDocumentsTab({
               className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
             >
               <Plus size={16} className="mr-1" /> Add Document
-            </Button>
+            </Button>}
           </div>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -107,7 +111,7 @@ export default function OnboardingDocumentsTab({
               title={doc.name || `Onboarding Doc ${i + 1}`}
               url={doc.url}
               openDocument={openDocument}
-              onDelete={() => handleDeleteItem("onboarding_documents", doc)}
+              onDelete={canDelete ? () => handleDeleteItem("onboarding_documents", doc) : undefined}
             />
           )) || (
             <p className="col-span-2 text-center py-6 italic text-gray-400">

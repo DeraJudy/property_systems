@@ -9,6 +9,7 @@ import {
 import { createClient } from "@/lib/superbase/clientUtils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { usePermissions } from "@/context/PermissionsContext";
 
 const supabase = createClient();
 
@@ -81,6 +82,9 @@ export default function DocumentsTab({
   handleDeleteItem,
   openDocument
 }) {
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("service_user_documents.create");
+  const canDelete = hasPermission("service_user_documents.delete");
   return (
     // <div className="space-y-6 mt-30">
     //   <Card className="border border-black shadow-sm bg-[#FFFDD0]">
@@ -110,7 +114,7 @@ export default function DocumentsTab({
     //           title={doc.name || `Document ${i + 1}`}
     //           url={doc.url}
     //           openDocument={openDocument}
-    //           onDelete={() => handleDeleteItem("additional_documents", doc)} // Handled correctly here
+    //           onDelete={canDelete ? () => handleDeleteItem("additional_documents", doc) : undefined} // Handled correctly here
     //         />
     //       )) || (
     //         <p className="col-span-2 text-center py-6 italic text-gray-400">
@@ -130,7 +134,7 @@ export default function DocumentsTab({
           <FileText size={20} className="shrink-0" /> 
           <span className="truncate">Additional Documents</span>
         </h3>
-        <Button
+        {canCreate && <Button
           onClick={() => {
             setUploadTargetField("additional_documents");
             setIsUploadModalsOpen(true);
@@ -140,7 +144,7 @@ export default function DocumentsTab({
           className="w-full sm:w-auto border-[#fffdf6] text-black hover:bg-[#FFFDD0] shrink-0 text-xs sm:text-sm px-3 py-1.5"
         >
           <Plus size={16} className="mr-1" /> Add Document
-        </Button>
+        </Button>}
       </div>
     </CardHeader>
 
@@ -154,7 +158,7 @@ export default function DocumentsTab({
             title={doc.name || `Document ${i + 1}`}
             url={doc.url}
             openDocument={openDocument}
-            onDelete={() => handleDeleteItem("additional_documents", doc)}
+            onDelete={canDelete ? () => handleDeleteItem("additional_documents", doc) : undefined}
           />
         </div>
       ))
