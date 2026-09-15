@@ -28,14 +28,14 @@ export default function AllIndependence() {
     setLoading(false);
   }
 
-  async function handlePropertyClick(propertyName) {
+  async function handlePropertyClick(propertyId, propertyName) {
     setSelectedProperty(propertyName);
     setLoading(true);
     
     const { data, error } = await supabase
       .from('service_user_intake')
       .select('*')
-      .eq('property_name', propertyName);
+      .eq('property_id', propertyId);
 
     if (error) console.error('Error fetching service users:', error);
     else setServiceUsers(data);
@@ -64,7 +64,7 @@ export default function AllIndependence() {
               {properties.map((prop) => (
                 <button
                   key={prop.id}
-                  onClick={() => handlePropertyClick(prop.property_name)}
+                  onClick={() => handlePropertyClick(prop.id, prop.property_name)}
                   className="group flex flex-col items-center gap-3 transition-transform hover:scale-105"
                 >
                   <Folder 

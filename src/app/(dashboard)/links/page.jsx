@@ -41,10 +41,10 @@ export default function ShareLinkPage() {
     setLoading(false);
   }
 
-  async function handlePropertyChange(propertyName) {
-    setSelectedProperty(propertyName);
+  async function handlePropertyChange(propertyId) {
+    setSelectedProperty(propertyId);
     setSelectedUser('');
-    if (!propertyName) {
+    if (!propertyId) {
       setServiceUsers([]);
       return;
     }
@@ -52,7 +52,7 @@ export default function ShareLinkPage() {
     const { data, error } = await supabase
       .from('service_user_intake')
       .select('*')
-      .eq('property_name', propertyName);
+      .eq('property_id', propertyId);
 
     if (error) console.error('Error fetching service users:', error);
     else setServiceUsers(data || []);
@@ -167,7 +167,7 @@ export default function ShareLinkPage() {
                 >
                   <option value="">-- Choose a Property --</option>
                   {properties.map((prop) => (
-                    <option key={prop.id} value={prop.property_name}>{prop.property_name}</option>
+                    <option key={prop.id} value={prop.id}>{prop.property_name}</option>
                   ))}
                 </select>
               </div>

@@ -213,8 +213,8 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
                 <h1 className="text-3xl font-serif font-bold text-[#123d2b]">
                   {serviceUserMeta ? `${serviceUserMeta.first_name || ""} ${serviceUserMeta.last_name || ""}`.trim() || serviceUserMeta.service_user_name : "Client Profile Overview"}
                 </h1>
-                {serviceUserMeta?.property_name && (
-                  <p className="text-xs text-neutral-500 font-medium"> Assigned Location: <span className="font-bold text-black">{serviceUserMeta.property_name}</span></p>
+                {serviceUserMeta?.assigned_property?.property_name && (
+                  <p className="text-xs text-neutral-500 font-medium"> Assigned Location: <span className="font-bold text-black">{serviceUserMeta.assigned_property.property_name}</span></p>
                 )}
               </div>
               
