@@ -4,34 +4,23 @@ import React, { useState, useEffect } from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
-// Use this specific import for compatibility with Next.js/Turbopack
 import autoTable from "jspdf-autotable";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft,
-  User,
   FileText,
   ExternalLink,
   Loader2,
-  Phone,
-  Mail,
-  Users,
-  Calendar,
   Plus,
   Trash2,
   ClipboardList,
   Edit,
-  Upload,
   ShieldAlert,
   Home,
-  Clock,
   Copy,
-  Play,
   Video,
-  Fingerprint,
   ImageIcon,
   Download,
-  Check,
 } from "lucide-react";
 import { createClient } from "@/lib/superbase/clientUtils";
 import { toast } from "sonner";
@@ -60,10 +49,6 @@ import DocumentsTab from "@/components/profile-tabs/DocumentsTab";
 import IndependencePassportTab from "@/components/profile-tabs/IndependencePassportTab";
 import OnboardingDocumentsTab from "@/components/profile-tabs/OnboardingDocumentsTab";
 import KeyWorkingSessionsTab from "@/components/profile-tabs/KeyWorkingSessionsTab";
-import SeriousIncidentsList from "@/components/profile-tabs/SeriousIncidents";
-import CorrespondenceTab from "@/components/profile-tabs/CorrespondenceTab";
-import QualityAssuranceTab from "@/components/profile-tabs/QualityAssuranceTab";
-import MyVoiceTab from "@/components/profile-tabs/MyVoice";
 import YPGuideTab from "@/components/profile-tabs/ypguide";
 import AuditTab from "@/components/profile-tabs/AuditTab";
 // import PropertyAssignmentTab from "@/components/profile-tabs/PropertyAssignmentTab";
@@ -351,7 +336,9 @@ export default function ViewServiceUserProfile() {
       // 1. Main Profile
       const { data: user, error: userError } = await supabase
         .from("service_user_intake")
-        .select("*")
+        .select(
+          "*, assigned_property:properties!service_user_intake_property_id_fkey(id, property_name, organisation_id)",
+        )
         .eq("id", id)
         .single();
       if (userError) throw userError;
@@ -999,7 +986,11 @@ export default function ViewServiceUserProfile() {
     doc.text(userName.toUpperCase(), 15, 55);
 
     doc.setFontSize(10);
-    doc.text(`PROPERTY: ${userData?.property_name || "N/A"}`, 15, 62);
+    doc.text(
+      `PROPERTY: ${userData?.assigned_property?.property_name || "N/A"}`,
+      15,
+      62,
+    );
     doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 15, 67);
 
     // --- 3. Support Logs Table ---
@@ -1156,7 +1147,7 @@ export default function ViewServiceUserProfile() {
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text(
-      `PROPERTY: ${userData?.property_name || "217-219 St Pauls"}`,
+      `PROPERTY: ${userData?.assigned_property?.property_name || "N/A"}`,
       14,
       46,
     );
@@ -1290,17 +1281,6 @@ export default function ViewServiceUserProfile() {
           // or you can return here if you want strict deletion.
         }
       }
-
-      // 3. Update the Database
-      // let updatedData;
-      // if (field === "independence_passport") {
-      //   updatedData = null; // Reset single object
-      // } else {
-      //   // Filter out the item from the array (Onboarding/Additional)
-      //   updatedData = userData[field].filter(
-      //     (item) => item.file_path !== filePath,
-      //   );
-      // }
 
       // 3. Update the Database safely based on field type
       let updatedData;
@@ -1504,10 +1484,6 @@ export default function ViewServiceUserProfile() {
                 <h4 className="text-base sm:text-lg font-bold text-black leading-snug wrap-break-word">
                   {doc.kws_name}
                 </h4>
-                {/* Optional description lines can be re-enabled here safely */}
-                {/* <p className="text-xs text-black/60 italic line-clamp-2 mt-0.5 break-words">
-                  {doc.service_user_notes || doc.notes || "Milestone achieved"}
-                </p> */}
               </div>
 
               {/* Edit Milestone Call to Action */}
@@ -1575,7 +1551,8 @@ export default function ViewServiceUserProfile() {
                 <div className="flex items-center gap-2 text-slate-500 justify-center md:justify-start">
                   <Home className="h-4 w-4 shrink-0" />
                   <span className="text-xs font-bold uppercase tracking-tight wrap-break-word">
-                    {userData?.property_name || "No Property Assigned"}
+                    {userData?.assigned_property?.property_name ||
+                      "No Property Assigned"}
                   </span>
                 </div>
 
@@ -1902,16 +1879,7 @@ export default function ViewServiceUserProfile() {
                   placeholder="Title"
                 />
               </div>
-              {/* <div>
-                <label className="text-[10px] font-black uppercase text-gray-400 mb-1 block">
-                  Date & Time
-                </label>
-                <Input
-                  type="datetime-local"
-                  value={sessionDate}
-                  onChange={(e) => setSessionDate(e.target.value)}
-                />
-              </div> */}
+
               <div className="grid grid-cols-1 gap-4">
                 <div
                   onClick={() => document.getElementById("doc-up").click()}
