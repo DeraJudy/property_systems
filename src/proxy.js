@@ -172,12 +172,29 @@ export async function proxy(request) {
       ? allowedRoutes
       : [];
 
+    // Create screens are children of their main resource route. Some older
+    // databases contain permissions for /properties and /service-users but
+    // not separate rows for /addProperties and /addServiceUser. Treat those
+    // create routes as aliases while keeping authorization database-backed.
+    const routeAliases = {
+      "/addProperties": ["/addProperties", "/properties"],
+      "/addServiceUser": ["/addServiceUser", "/service-users"],
+      "/addSupportLogs": ["/addSupportLogs", "/support-logs"],
+    };
+
+    const requestedRoutes = routeAliases[path] ?? [path];
+
     const canAccess = routePermissions.some((permission) => {
       const route =
         typeof permission === "string" ? permission : permission?.route;
 
       return Boolean(
-        route && (path === route || path.startsWith(`${route}/`)),
+        route &&
+          requestedRoutes.some(
+            (requestedRoute) =>
+              route === requestedRoute ||
+              requestedRoute.startsWith(`${route}/`),
+          ),
       );
     });
 
