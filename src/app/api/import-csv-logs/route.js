@@ -1,8 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { requireServerPermission } from "@/lib/serverAuthorization";
 
 export async function POST(request) {
+  const auth = await requireServerPermission("support_logs.create");
+  if (!auth.allowed) {
+    return NextResponse.json({ error: auth.error || "Forbidden" }, { status: auth.user ? 403 : 401 });
+  }
+
   try {
     const cookieStore = await cookies();
     

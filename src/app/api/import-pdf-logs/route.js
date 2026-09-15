@@ -1,6 +1,7 @@
 // import { NextResponse } from "next/server";
 // import pdf from "pdf-parse-fork"; 
 // import { createClient } from "@supabase/supabase-js";
+import { requireServerPermission } from "@/lib/serverAuthorization";
 
 // export async function POST(request) {
 //   try {
@@ -186,17 +187,17 @@
 import { NextResponse } from "next/server";
 import pdf from "pdf-parse-fork"; 
 import { createClient } from "@supabase/supabase-js";
-
-// Initialize Supabase admin client outside the handler to reuse connection pools safely
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+import { requireServerPermission } from "@/lib/serverAuthorization";
 
 /**
  * POST: Handles parsing and batched saving of PDF documents
  */
 export async function POST(request) {
+  const auth = await requireServerPermission("support_logs.create");
+  if (!auth.allowed) {
+    return NextResponse.json({ error: auth.error || "Forbidden" }, { status: auth.user ? 403 : 401 });
+  }
+
   try {
     // 1. Extract Bearer Token from network headers
     const authHeader = request.headers.get("Authorization");
@@ -280,12 +281,12 @@ export async function POST(request) {
  * DELETE: Added endpoint option to clear logs directly from records grid 
  */
 export async function DELETE(request) {
-  try {
-    const authHeader = request.headers.get("Authorization");
-    if (!authHeader) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  const auth = await requireServerPermission("support_logs.delete");
+  if (!auth.allowed) {
+    return NextResponse.json({ error: auth.error || "Forbidden" }, { status: auth.user ? 403 : 401 });
+  }
 
+  try {
     const { searchParams } = new URL(request.url);
     const logId = searchParams.get("id");
 
@@ -293,7 +294,7 @@ export async function DELETE(request) {
       return NextResponse.json({ error: "Log ID parameter is required" }, { status: 400 });
     }
 
-    const { error } = await supabaseAdmin
+    const { error } = await auth.supabase
       .from("support_logs")
       .delete()
       .eq("id", logId);

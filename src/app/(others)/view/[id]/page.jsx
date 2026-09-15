@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, use } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { 
   Lock, ShieldAlert, ClipboardList, Map as MapIcon, 
   Eye, FileText, ArrowRight, User, Video, Image as ImageIcon,
@@ -11,11 +10,6 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
 
 export default function UnifiedSecureViewPage({ params: paramsPromise }) {
   // Unwrap the dynamic params promise safely using React.use()
@@ -46,21 +40,15 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
   async function checkLinkValidity() {
     try {
       setLoadingData(true);
-      const { data, error } = await supabase
-        .from("expiring_links")
-        .select("*")
-        .eq("id", linkId)
-        .single();
+      const response = await fetch(`/api/public-share/${encodeURIComponent(linkId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = await response.json();
 
-      if (error || !data) {
-        setSecurityException("This access portal configuration could not be verified or does not exist.");
-        return;
-      }
-
-      // Verify expiration timestamp explicitly
-      const expirationDate = new Date(data.expires_at);
-      if (new Date() > expirationDate) {
-        setSecurityException("This secure entry authorization key pass has expired.");
+      if (!response.ok || !data?.expires_at) {
+        setSecurityException(data?.error || "This access portal configuration could not be verified or does not exist.");
         return;
       }
 
@@ -81,15 +69,21 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
     if (!linkRecord) return;
 
     const formattedInput = inputEmail.toLowerCase().trim();
-    const allowedEmail = linkRecord.allowed_email.toLowerCase().trim();
+    const response = await fetch(`/api/public-share/${encodeURIComponent(linkId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: formattedInput }),
+    });
+    const payload = await response.json();
 
-    if (formattedInput !== allowedEmail) {
-      setAuthError("Access Denied. Email address is not authorized under this secure link signature pass.");
+    if (!response.ok) {
+      setAuthError(payload?.error || "Access denied.");
       return;
     }
 
-    // Email checks out -> Load targeted profile roadmap data
-    await fetchRoadmapContent(linkRecord.original_url);
+    setServiceUserMeta(payload.userProfile || null);
+    setIndependenceMilestones(payload.records || []);
+    setIsVerified(true);
   };
 
 //   async function fetchRoadmapContent(targetUrl) {
@@ -138,114 +132,6 @@ export default function UnifiedSecureViewPage({ params: paramsPromise }) {
 //     }
 //   }
 
-    async function fetchRoadmapContent(targetUrl) {
-    try {
-      setLoadingData(true);
-      setAuthError("");
-      
-      // Filter out empty spaces and split target url safely (e.g., "/personal-independence/uuid")
-      const segments = targetUrl.split("/").filter(Boolean);
-      if (segments.length < 2) {
-        setSecurityException("The historical internal tracking reference format is invalid.");
-        return;
-      }
-
-      const routePath = segments[0]; // e.g., "support-logs" or "personal-independence"
-      const serviceUserId = segments[segments.length - 1];
-
-      // 1. Fetch Service User Metadata Profile details
-      const { data: userProfile, error: profileError } = await supabase
-        .from("service_user_intake")
-        .select("*")
-        .eq("id", serviceUserId)
-        .maybeSingle();
-
-      if (profileError) console.error("Error fetching context profile metadata:", profileError);
-      if (userProfile) setServiceUserMeta(userProfile);
-
-      // 2. Conditional data loading depending on target view pathway
-      if (routePath === "support-logs") {
-        // Fetch standard support logs
-        const { data: logs, error: logsError } = await supabase
-          .from("support_logs")
-          .select("*")
-          .eq("service_user_id", serviceUserId)
-          .order("created_at", { ascending: false });
-
-        if (logsError) throw logsError;
-        
-        // Map them cleanly to match your card keys
-        const formattedLogs = (logs || []).map(item => ({
-          ...item,
-          displayTitle: item.session_title || "Support Log Entry",
-          displayNotes: item.notes || item.support_worker_notes,
-          displayBadge: "Support Log",
-          dateKey: item.created_at || item.session_date
-        }));
-
-        setIndependenceMilestones(formattedLogs);
-        setIsVerified(true);
-
-      } else {
-        // Route path matches personal-independence -> Fetch BOTH tables concurrently
-        const [journeyResponse, kwsResponse] = await Promise.all([
-          supabase
-            .from("Independence Journey")
-            .select("*")
-            .eq("service_user_id", serviceUserId),
-          supabase
-            .from("kws_finalized_records")
-            .select("*")
-            .eq("service_user_id", serviceUserId)
-        ]);
-
-        if (journeyResponse.error) console.error("Journey table read error:", journeyResponse.error);
-        if (kwsResponse.error) console.error("KWS table read error:", kwsResponse.error);
-
-        const journeyData = journeyResponse.data || [];
-        const kwsData = kwsResponse.data || [];
-
-        // Combine both structures cleanly using a Map to avoid item duplication issues
-        const itemMap = new Map();
-
-        // Feed KWS logs into collection mapper
-        kwsData.forEach(item => {
-          itemMap.set(item.id, {
-            ...item,
-            displayTitle: item.kws_name || item.session_title || "KWS Finalized Record",
-            displayNotes: item.support_worker_notes || item.notes,
-            displayBadge: "Key Work Session",
-            dateKey: item.session_date || item.created_at
-          });
-        });
-
-        // Feed Independence logs into collection mapper (Cleanly overwrites matching IDs)
-        journeyData.forEach(item => {
-          itemMap.set(item.id, {
-            ...item,
-            displayTitle: item.session_title || item.kws_name || "Independence Milestone",
-            displayNotes: item.notes || item.support_worker_notes,
-            displayBadge: "Independence Journey",
-            dateKey: item.created_at || item.session_date
-          });
-        });
-
-        // Convert Map values back to an array and sort descending by date
-        const combinedTimeline = Array.from(itemMap.values()).sort((a, b) => {
-          return new Date(b.dateKey) - new Date(a.dateKey);
-        });
-
-        setIndependenceMilestones(combinedTimeline);
-        setIsVerified(true);
-      }
-
-    } catch (err) {
-      console.error("Data ingestion failure:", err);
-      setAuthError("An unexpected error occurred while parsing profile roadmap updates.");
-    } finally {
-      setLoadingData(false);
-    }
-  }
 
   if (loadingData && !isVerified && !securityException) {
     return (

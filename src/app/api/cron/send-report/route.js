@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 export async function POST(req) {
   try {
@@ -16,15 +18,41 @@ export async function POST(req) {
     }
 
     const authHeader = req.headers.get("authorization");
-    
-    // Check if request comes from Vercel Cron or manual execution
-    const isCronExecution =
-      process.env.CRON_SECRET &&
-      authHeader === `Bearer ${process.env.CRON_SECRET}`;
+    const cronSecret = process.env.CRON_SECRET;
+    const isCronExecution = Boolean(
+      cronSecret && authHeader === `Bearer ${cronSecret}`,
+    );
 
-    if (process.env.CRON_SECRET && !isCronExecution) {
-      if (process.env.NODE_ENV === "production" && !authHeader) {
+    if (!isCronExecution) {
+      const cookieStore = await cookies();
+      const sessionClient = createServerClient(
+        supabaseUrl,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        {
+          cookies: {
+            getAll: () => cookieStore.getAll(),
+            setAll: (cookiesToSet) => {
+              try {
+                cookiesToSet.forEach(({ name, value, options }) =>
+                  cookieStore.set(name, value, options),
+                );
+              } catch {}
+            },
+          },
+        },
+      );
+
+      const { data: { user }, error: userError } = await sessionClient.auth.getUser();
+      if (userError || !user) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const { data: allowed, error: permissionError } = await sessionClient.rpc(
+        "has_permission",
+        { permission_key: "support_logs.export" },
+      );
+      if (permissionError || allowed !== true) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }
 

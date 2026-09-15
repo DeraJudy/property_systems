@@ -96,7 +96,7 @@ export function PermissionsProvider({ children }) {
       }
 
       const activeRoles = (roles || [])
-        .map((row) => row?.roles)
+        .map((row) => row?.roles ?? row)
         .filter((role) => role?.is_active !== false && role?.key);
 
       const nextRole =

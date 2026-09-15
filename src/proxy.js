@@ -2,10 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
 const protectedPaths = [
+  // Dashboard routes (including nested pages).
   "/dashboard",
   "/users",
   "/properties",
+  "/addProperties",
   "/service-users",
+  "/addServiceUser",
+  "/addSupportLogs",
   "/hrList",
   "/repository",
   "/pre-migration",
@@ -14,6 +18,7 @@ const protectedPaths = [
   "/links",
   "/ceoTab",
   "/compliance-audit",
+  "/compliance",
   "/yp-central",
   "/service-desk",
   "/quality-assurance",
@@ -21,7 +26,17 @@ const protectedPaths = [
   "/risk-assessment",
   "/audit-log",
   "/expenses",
+  "/finance",
   "/reports",
+  "/approvals",
+  "/cases",
+  "/documents",
+  "/employee-inbox",
+  "/features",
+  "/inbox",
+  "/profile",
+  "/dashboardRegister",
+  "/organisations",
 ];
 
 function isProtectedRoute(path) {
