@@ -1203,6 +1203,7 @@ import {
   History,
 } from "lucide-react";
 import { toast } from "sonner";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // Internal Download Occupancy Modal Component
 function DownloadOccupancyModal({ property, roomsList = [] }) {
@@ -1514,6 +1515,10 @@ function DownloadOccupancyModal({ property, roomsList = [] }) {
 }
 
 export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
+  const { hasPermission } = usePermissions();
+  const canCreateRoom = hasPermission("rooms.create");
+  const canEditRoom = hasPermission("rooms.edit");
+  const canDeleteRoom = hasPermission("rooms.delete");
   const [addingRoom, setAddingRoom] = useState(false);
   const [roomsList, setRoomsList] = useState([]);
   const [loadingRooms, setLoadingRooms] = useState(false);
@@ -2108,7 +2113,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
 
         <div className="flex items-center gap-2">
           <DownloadOccupancyModal property={property} roomsList={roomsList} />
-          <Button
+          {canCreateRoom && <Button
             onClick={handleAddRoom}
             disabled={addingRoom}
             className="flex items-center gap-2 font-bold bg-primary text-primary-foreground hover:bg-primary/90"
@@ -2119,7 +2124,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
               <Plus className="h-4 w-4" />
             )}
             Add Room
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -2304,22 +2309,22 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
                         </div>
                       ) : (
                         <div className="flex items-center justify-end gap-1">
-                          <Button
+                          {canEditRoom && <Button
                             size="sm"
                             variant="ghost"
                             onClick={() => startEditing(room)}
                             className="h-8 w-8 p-0 text-foreground hover:bg-accent"
                           >
                             <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
+                          </Button>}
+                          {canDeleteRoom && <Button
                             size="sm"
                             variant="ghost"
                             onClick={() => openDeleteDialog(room)}
                             className="h-8 w-8 p-0 text-red-500 hover:bg-destructive/10"
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
+                          </Button>}
                         </div>
                       )}
                     </TableCell>

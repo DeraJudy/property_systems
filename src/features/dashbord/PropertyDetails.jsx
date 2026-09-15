@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
+import { usePermissions } from "@/context/PermissionsContext";
 import PropertyRoomsTab from "@/components/property-tabs/PropertyRoomsTab";
 
 function AttachmentIcon({ name }) {
@@ -89,6 +90,9 @@ function getFileUrl(path) {
 }
 
 export default function PropertyDetails() {
+  const { hasPermission } = usePermissions();
+  const canCreateLocationRisk = hasPermission("location_risks.create");
+  const canDeleteLocationRisk = hasPermission("location_risks.delete");
   const { id } = useParams();
   const router = useRouter();
   const [property, setProperty] = useState(null);
@@ -796,7 +800,7 @@ export default function PropertyDetails() {
             </div>
 
             {/* Inline Action Area to add assessments */}
-            <div className="bg-muted/40 p-4 rounded-xl border border-border grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            {canCreateLocationRisk && <div className="bg-muted/40 p-4 rounded-xl border border-border grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div className="space-y-2 md:col-span-2">
                 <Label
                   htmlFor="riskNameInput"
@@ -839,7 +843,7 @@ export default function PropertyDetails() {
                   </label>
                 </Button>
               </div>
-            </div>
+            </div>}
 
             {/* Assessment Records Grid Display */}
             {riskAssessments.length > 0 ? (
@@ -887,14 +891,14 @@ export default function PropertyDetails() {
                       >
                         <Download size={16} className="mr-2" /> Download
                       </Button>
-                      <Button
+                      {canDeleteLocationRisk && <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => triggerDeleteModal(risk)}
                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                       >
                         <Trash2 size={16} className="mr-2" /> Delete
-                      </Button>
+                      </Button>}
                     </div>
                   </div>
                 ))}
