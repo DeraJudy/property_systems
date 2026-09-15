@@ -387,7 +387,7 @@
 //           ) {
 //             const { error: intakeError } = await supabase
 //               .from("service_user_intake")
-//               .update({ status: "Inactive", property_id: null, property_name: null })
+//               .update({ status: "Inactive", property_id: null })
 //               .eq("id", selectedRoomForDelete.serviceUserId);
 
 //             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -397,7 +397,7 @@
 //           ) {
 //             const { error: intakeError } = await supabase
 //               .from("service_user_intake")
-//               .update({ property_id: selectedTargetProp.id, property_name: targetPropName })
+//               .update({ property_id: selectedTargetProp.id })
 //               .eq("id", selectedRoomForDelete.serviceUserId);
 
 //             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -1853,7 +1853,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
           ) {
             const { error: intakeError } = await supabase
               .from("service_user_intake")
-              .update({ status: "Inactive", property_id: null, property_name: null })
+              .update({ status: "Inactive", property_id: null })
               .eq("id", selectedRoomForDelete.serviceUserId);
 
             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -1863,7 +1863,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
           ) {
             const { error: intakeError } = await supabase
               .from("service_user_intake")
-              .update({ property_id: selectedTargetProp.id, property_name: targetPropName })
+              .update({ property_id: selectedTargetProp.id })
               .eq("id", selectedRoomForDelete.serviceUserId);
 
             if (intakeError) console.error("Service user intake update error:", intakeError);

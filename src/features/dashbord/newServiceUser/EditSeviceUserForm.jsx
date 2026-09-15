@@ -150,7 +150,6 @@ export default function EditServiceUserForm() {
   const [formData, setFormData] = useState({
     service_user_name: "",
     property_id: "",
-    property_name: "",
     status: "",
     governing_body: "", // Added state field
     about_file_url: "",
@@ -480,9 +479,6 @@ export default function EditServiceUserForm() {
                   setFormData({
                     ...formData,
                     property_id: val,
-                    property_name:
-                      properties.find((property) => property.id === val)
-                        ?.property_name || "",
                     organisation_id:
                       properties.find((property) => property.id === val)
                         ?.organisation_id || formData.organisation_id,
@@ -542,7 +538,7 @@ export default function EditServiceUserForm() {
               <Select
                 value={formData.governing_body || ""}
                 onValueChange={(val) =>
-                  setFormData({ ...formData, governing_body: val })
+                  setFormData({ ...formData, governing_body: val, organisation_id: val })
                 }
                 disabled={loadingOrganisations}
               >

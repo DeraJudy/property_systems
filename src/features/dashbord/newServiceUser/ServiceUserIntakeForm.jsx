@@ -135,7 +135,6 @@ export default function ServiceUserIntakeForm() {
   const [formData, setFormData] = useState({
     service_user_name: "",
     property_id: "",
-    property_name: "",
     organisation_id: "",
     status: "",
     profile_image_url: "",
@@ -501,9 +500,6 @@ export default function ServiceUserIntakeForm() {
                     setFormData({
                       ...formData,
                       property_id: val,
-                      property_name:
-                        properties.find((property) => property.id === val)
-                          ?.property_name || "",
                       organisation_id:
                         properties.find((property) => property.id === val)
                           ?.organisation_id || formData.organisation_id,
@@ -586,7 +582,13 @@ export default function ServiceUserIntakeForm() {
             <Label className="font-bold">Governing Body</Label>
             <Select
               value={formData.governing_body || ""}
-              onValueChange={(val) => handleSelectChange("governing_body", val)}
+              onValueChange={(val) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  governing_body: val,
+                  organisation_id: val,
+                }))
+              }
               disabled={loadingOrganisations}
             >
               <SelectTrigger className="border-2 focus:ring-black bg-white w-full">
