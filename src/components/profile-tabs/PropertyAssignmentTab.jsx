@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, Home, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,14 +12,32 @@ import { toast } from "sonner";
 const supabase = createClient();
 
 export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
-  const [propertyName, setPropertyName] = useState(userData?.property_name || "");
+  const [properties, setProperties] = useState([]);
+  const [propertyId, setPropertyId] = useState(userData?.property_id || "");
+  const [propertyName, setPropertyName] = useState(userData?.assigned_property?.property_name || "");
   const [roomName, setRoomName] = useState(userData?.room_name || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    const loadProperties = async () => {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("id, property_name, organisation_id")
+        .order("property_name");
+      if (error) {
+        console.error(error);
+        toast.error("Failed to load properties");
+        return;
+      }
+      setProperties(data || []);
+    };
+    loadProperties();
+  }, []);
+
   const handleAssign = async (e) => {
     e.preventDefault();
-    if (!propertyName || !roomName) {
-      return toast.error("Please fill in both Property Name and Room Name.");
+    if (!propertyId || !roomName) {
+      return toast.error("Please select a property and enter a room name.");
     }
 
     setIsSubmitting(true);
@@ -27,7 +45,7 @@ export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
       const { error } = await supabase
         .from("service_user_intake")
         .update({
-          property_name: propertyName,
+          property_id: propertyId,
           room_name: roomName,
         })
         .eq("id", userData.id);
@@ -49,7 +67,7 @@ export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
       const { error } = await supabase
         .from("service_user_intake")
         .update({
-          property_name: null,
+          property_id: null,
           room_name: null,
         })
         .eq("id", userData.id);
@@ -57,6 +75,7 @@ export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
       if (error) throw error;
 
       toast.success("Assignment removed.");
+      setPropertyId("");
       setPropertyName("");
       setRoomName("");
       if (onProfileUpdate) onProfileUpdate();
@@ -82,11 +101,23 @@ export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
                 <Label className="text-xs font-bold uppercase text-black/60">
                   Property Name
                 </Label>
-                <Input
-                  placeholder="e.g. 217 St. Pauls Road"
-                  value={propertyName}
-                  onChange={(e) => setPropertyName(e.target.value)}
-                />
+                <select
+                  value={propertyId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    const selected = properties.find((property) => property.id === id);
+                    setPropertyId(id);
+                    setPropertyName(selected?.property_name || "");
+                  }}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="">Select property</option>
+                  {properties.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.property_name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-black/60">
@@ -129,13 +160,13 @@ export default function PropertyAssignmentTab({ userData, onProfileUpdate }) {
                 </tr>
               </thead>
               <tbody>
-                {userData?.property_name || userData?.room_name ? (
+                {userData?.property_id || userData?.room_name ? (
                   <tr className="border-b border-black/5 hover:bg-black/2 transition-colors">
                     <td className="p-3 font-semibold text-black">
                       {userData?.service_user_name}
                     </td>
                     <td className="p-3 text-black">
-                      {userData?.property_name || "Unassigned"}
+                      {userData?.assigned_property?.property_name || "Unassigned"}
                     </td>
                     <td className="p-3 text-black">
                       {userData?.room_name || "Unassigned"}

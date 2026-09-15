@@ -177,7 +177,7 @@
 //       const { data, error } = await supabase
 //         .from("service_user_intake")
 //         .select("id, service_user_name, status")
-//         .eq("property_name", propertyName);
+//         .eq("property_id", property.id);
 
 //       if (error) throw error;
 //       setServiceUsersOptions(data || []);
@@ -387,7 +387,7 @@
 //           ) {
 //             const { error: intakeError } = await supabase
 //               .from("service_user_intake")
-//               .update({ status: "Inactive", property_name: null })
+//               .update({ status: "Inactive", property_id: null, property_name: null })
 //               .eq("id", selectedRoomForDelete.serviceUserId);
 
 //             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -397,7 +397,7 @@
 //           ) {
 //             const { error: intakeError } = await supabase
 //               .from("service_user_intake")
-//               .update({ property_name: targetPropName })
+//               .update({ property_id: selectedTargetProp.id, property_name: targetPropName })
 //               .eq("id", selectedRoomForDelete.serviceUserId);
 
 //             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -1642,7 +1642,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
       const { data, error } = await supabase
         .from("service_user_intake")
         .select("id, service_user_name, status")
-        .eq("property_name", propertyName);
+        .eq("property_id", property.id);
 
       if (error) throw error;
       setServiceUsersOptions(data || []);
@@ -1853,7 +1853,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
           ) {
             const { error: intakeError } = await supabase
               .from("service_user_intake")
-              .update({ status: "Inactive", property_name: null })
+              .update({ status: "Inactive", property_id: null, property_name: null })
               .eq("id", selectedRoomForDelete.serviceUserId);
 
             if (intakeError) console.error("Service user intake update error:", intakeError);
@@ -1863,7 +1863,7 @@ export default function PropertyRoomsTab({ property, onPropertyUpdate }) {
           ) {
             const { error: intakeError } = await supabase
               .from("service_user_intake")
-              .update({ property_name: targetPropName })
+              .update({ property_id: selectedTargetProp.id, property_name: targetPropName })
               .eq("id", selectedRoomForDelete.serviceUserId);
 
             if (intakeError) console.error("Service user intake update error:", intakeError);
