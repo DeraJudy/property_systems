@@ -66,6 +66,10 @@ export default function KeyWorkingSessionsTab({
 }) {
   const { isReadOnlyAuditor } = usePermissions();
   const canMutate = !isReadOnlyAuditor;
+  const PAGE_SIZE = 20;
+  const [kwsPage, setKwsPage] = React.useState(1);
+  const kwsTotalPages = Math.max(1, Math.ceil((kwsDocs?.length || 0) / PAGE_SIZE));
+  const paginatedKwsDocs = (kwsDocs || []).slice((kwsPage - 1) * PAGE_SIZE, kwsPage * PAGE_SIZE);
 
   return (
     // Paste ONLY the content that was inside your <TabsContent value="kws">
@@ -132,7 +136,7 @@ export default function KeyWorkingSessionsTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f7f2e9]">
-                {kwsDocs.map((doc) => (
+                {paginatedKwsDocs.map((doc) => (
                   <tr
                     key={doc.id}
                     className="hover:bg-[#f1f8f5]/50 transition-colors group"
@@ -284,6 +288,14 @@ export default function KeyWorkingSessionsTab({
                 ))}
               </tbody>
             </table>
+            {kwsTotalPages > 1 && (
+              <div className="p-4 flex items-center justify-between border-t">
+                <Button variant="outline" size="sm" disabled={kwsPage === 1} onClick={() => setKwsPage((p) => Math.max(1, p - 1))}>Previous</Button>
+                <span className="text-xs font-bold">Page {kwsPage} of {kwsTotalPages}</span>
+                <Button variant="outline" size="sm" disabled={kwsPage === kwsTotalPages} onClick={() => setKwsPage((p) => Math.min(kwsTotalPages, p + 1))}>Next</Button>
+              </div>
+            )}
+
           </div>
         </div>
       </div>

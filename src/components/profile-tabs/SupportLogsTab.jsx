@@ -2089,6 +2089,10 @@ export default function DailyLogs({
   const canDelete = !isReadOnlyAuditor && hasPermission("support_logs.delete");
   const canNotify = !isReadOnlyAuditor && hasPermission("notifications.send");
   const canRaiseIncident = !isReadOnlyAuditor && hasPermission("serious_incidents.create");
+  const PAGE_SIZE = 20;
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil((sortedLogs?.length || 0) / PAGE_SIZE));
+  const paginatedLogs = (sortedLogs || []).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const fileInputRef = useRef(null);
   const csvInputRef = useRef(null);
@@ -3031,7 +3035,7 @@ export default function DailyLogs({
         <CardContent className="p-0 space-y-4 px-8 py-3">
           {sortedLogs?.length > 0 ? (
             <div className="space-y-4">
-              {sortedLogs.map((log) => {
+              {paginatedLogs.map((log) => {
                 const cleanDate = log.session_date
                   ? new Date(log.session_date).toLocaleDateString("en-GB", {
                       day: "numeric",
@@ -3149,7 +3153,15 @@ export default function DailyLogs({
               No support logs found for this resident.
             </div>
           )}
-        </CardContent>
+        
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between py-4">
+              <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
+              <span className="text-xs font-bold">Page {page} of {totalPages}</span>
+              <Button variant="outline" disabled={page === totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Next</Button>
+            </div>
+          )}
+</CardContent>
       </Card>
 
       {/* PHASE 1: RECIPIENTS DIALOG */}

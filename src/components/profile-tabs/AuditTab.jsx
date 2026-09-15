@@ -54,6 +54,8 @@ export default function AuditTab({ logs = [], userData = {} }) {
   const [startDateStr, setStartDateStr] = useState("");
   const [endDateStr, setEndDateStr] = useState("");
   const [selectedMode, setSelectedMode] = useState("all");
+  const PAGE_SIZE = 20;
+  const [auditPage, setAuditPage] = useState(1);
 
   const userName = userData?.service_user_name || "Service User";
 
@@ -159,6 +161,9 @@ export default function AuditTab({ logs = [], userData = {} }) {
   }, [logs, rangePreset, activeStart, activeEnd, selectedMode]);
 
   // Aggregates
+  const auditTotalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const paginatedAuditLogs = filteredLogs.slice((auditPage - 1) * PAGE_SIZE, auditPage * PAGE_SIZE);
+
   const totalMinutes = useMemo(() => {
     return filteredLogs.reduce(
       (acc, log) => acc + parseDurationToMinutes(log.duration),
@@ -375,7 +380,7 @@ export default function AuditTab({ logs = [], userData = {} }) {
 
               <CardContent className="p-0 divide-y divide-black/10">
                 {filteredLogs.length > 0 ? (
-                  filteredLogs.map((log) => (
+                  paginatedAuditLogs.map((log) => (
                     <div
                       key={log.id}
                       className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 hover:bg-[#FFFDD0] transition-colors"
@@ -421,7 +426,15 @@ export default function AuditTab({ logs = [], userData = {} }) {
                     No support logs match the selected date range and support mode filter.
                   </div>
                 )}
-              </CardContent>
+              
+                {auditTotalPages > 1 && (
+                  <div className="p-4 flex items-center justify-between border-t border-black/10">
+                    <Button variant="outline" size="sm" disabled={auditPage === 1} onClick={() => setAuditPage((p) => Math.max(1, p - 1))}>Previous</Button>
+                    <span className="text-xs font-bold">Page {auditPage} of {auditTotalPages}</span>
+                    <Button variant="outline" size="sm" disabled={auditPage === auditTotalPages} onClick={() => setAuditPage((p) => Math.min(auditTotalPages, p + 1))}>Next</Button>
+                  </div>
+                )}
+</CardContent>
             </Card>
           </div>
         ) : (

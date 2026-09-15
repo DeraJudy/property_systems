@@ -10,6 +10,7 @@ import React, {
   useState,
 } from "react";
 import { supabase } from "@/lib/supabase";
+import AuditorReadOnlyGuard from "@/components/AuditorReadOnlyGuard";
 
 const PermissionsContext = createContext({
   userRole: null,
@@ -222,6 +223,7 @@ export function PermissionsProvider({ children }) {
         loading,
       }}
     >
+      <AuditorReadOnlyGuard />
       {children}
     </PermissionsContext.Provider>
   );
