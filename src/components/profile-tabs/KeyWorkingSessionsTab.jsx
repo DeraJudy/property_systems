@@ -46,6 +46,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import SignatureCanvas from "react-signature-canvas";
 import Link from "next/link";
+import { usePermissions } from "@/context/PermissionsContext";
 
 
 export default function KeyWorkingSessionsTab({
@@ -63,6 +64,9 @@ export default function KeyWorkingSessionsTab({
   setIsDeleteAllModalOpen,
   openDocument,
 }) {
+  const { isReadOnlyAuditor } = usePermissions();
+  const canMutate = !isReadOnlyAuditor;
+
   return (
     // Paste ONLY the content that was inside your <TabsContent value="kws">
     <div className="space-y-6 mt-20">
@@ -78,7 +82,7 @@ export default function KeyWorkingSessionsTab({
               Audit trail of session evidence and documents
             </p>
           </div>
-          <div className="flex gap-2">
+          {canMutate && <div className="flex gap-2">
             {kwsDocs.length > 0 && (
               <Button
                 variant="destructive"
@@ -98,7 +102,7 @@ export default function KeyWorkingSessionsTab({
             >
               <Plus size={20} className="mr-2" /> New Session Record
             </Button>
-          </div>
+          </div>}
         </div>
 
         <div className="border rounded-xl bg-white overflow-hidden shadow-sm">
@@ -122,9 +126,9 @@ export default function KeyWorkingSessionsTab({
                   {/* <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-center">
                     Support Worker Sign
                   </th> */}
-                  <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-right">
+                  {canMutate && <th className="p-4 text-[10px] uppercase font-black tracking-widest text-black text-right">
                     Actions
-                  </th>
+                  </th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f7f2e9]">
@@ -250,7 +254,7 @@ export default function KeyWorkingSessionsTab({
                       )}
                     </td> */}
 
-                    <td className="p-4 text-right">
+                    {canMutate && <td className="p-4 text-right">
                       <div className="flex justify-end gap-1">
                         <Button
                           size="icon"
@@ -275,7 +279,7 @@ export default function KeyWorkingSessionsTab({
                           <Trash2 size={15} />
                         </Button>
                       </div>
-                    </td>
+                    </td>}
                   </tr>
                 ))}
               </tbody>

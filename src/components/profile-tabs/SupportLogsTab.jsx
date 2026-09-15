@@ -640,7 +640,7 @@
 //               <Download className="mr-2 h-4 w-4" /> Export
 //             </Button>
 
-//             <Link href={`/service-users/${id}/add`}>
+//             {canCreate && <Link href={`/service-users/${id}/add`}>
 //               <Button variant="outline" className="border-black text-black hover:bg-[#FFFDF6] hover:text-black h-9 text-xs">
 //                 <Plus className="mr-2 h-4 w-4" /> Add Support Log
 //               </Button>
@@ -1675,7 +1675,7 @@
 //               <Download className="mr-2 h-4 w-4" /> Export
 //             </Button>
 
-//             <Link href={`/service-users/${id}/add`}>
+//             {canCreate && <Link href={`/service-users/${id}/add`}>
 //               <Button
 //                 variant="outline"
 //                 className="border-black text-black bg-white hover:bg-[#FFFDF6] h-9 text-xs font-black uppercase tracking-wider"
@@ -2049,6 +2049,7 @@ import { autoTable } from "jspdf-autotable";
 import { jsPDF } from "jspdf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { usePermissions } from "@/context/PermissionsContext";
 
 // EmailJS Browser SDK
 import emailjs from "@emailjs/browser";
@@ -2082,6 +2083,13 @@ export default function DailyLogs({
   setSortConfig,
   openDocument,
 }) {
+  const { hasPermission, isReadOnlyAuditor } = usePermissions();
+  const canCreate = !isReadOnlyAuditor && hasPermission("support_logs.create");
+  const canEdit = !isReadOnlyAuditor && hasPermission("support_logs.edit");
+  const canDelete = !isReadOnlyAuditor && hasPermission("support_logs.delete");
+  const canNotify = !isReadOnlyAuditor && hasPermission("notifications.send");
+  const canRaiseIncident = !isReadOnlyAuditor && hasPermission("serious_incidents.create");
+
   const fileInputRef = useRef(null);
   const csvInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -2983,7 +2991,7 @@ export default function DailyLogs({
               disabled={isImporting}
             />
 
-            <Button
+            {canCreate && <Button
               variant="outline"
               onClick={() => csvInputRef.current?.click()}
               className="border-black bg-black text-white hover:bg-black/90 h-9 text-xs font-bold shadow-sm"
@@ -2999,7 +3007,7 @@ export default function DailyLogs({
                   <Upload className="mr-2 h-4 w-4" /> Import CSV
                 </>
               )}
-            </Button>
+            </Button>}
 
             <Button
               variant="outline"
@@ -3009,14 +3017,14 @@ export default function DailyLogs({
               <Download className="mr-2 h-4 w-4" /> Export
             </Button>
 
-            <Link href={`/service-users/${id}/add`}>
+            {canCreate && <Link href={`/service-users/${id}/add`}>
               <Button
                 variant="outline"
                 className="border-black text-black bg-white hover:bg-[#FFFDF6] h-9 text-xs font-black uppercase tracking-wider"
               >
                 <Plus className="mr-2 h-4 w-4" /> Add Support Log
               </Button>
-            </Link>
+            </Link>}
           </div>
         </CardHeader>
 
@@ -3090,7 +3098,7 @@ export default function DailyLogs({
                       </div>
 
                       <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                        <Button
+                        {canNotify && <Button
                           variant="ghost"
                           size="icon"
                           className="h-9 w-30 text-black border border-[#E1DBD2] bg-white rounded-lg hover:bg-[#F4F1EA]"
@@ -3098,16 +3106,16 @@ export default function DailyLogs({
                           title="Send Text Copy"
                         >
                           <SendIcon className="h-4 w-4" /> Notify P.A
-                        </Button>
+                        </Button>}
 
-                        <Button
+                        {canRaiseIncident && <Button
                           variant="ghost"
                           className="text-red-500 border border-red-800"
                         >
                           Raise an incident
-                        </Button>
+                        </Button>}
 
-                        <Button
+                        {canEdit && <Button
                           variant="ghost"
                           size="icon"
                           className="h-9 w-9 text-black border border-[#E1DBD2] bg-white rounded-lg hover:bg-[#F4F1EA]"
@@ -3117,9 +3125,9 @@ export default function DailyLogs({
                           title="Edit Log"
                         >
                           <Pen className="h-4 w-4" />
-                        </Button>
+                        </Button>}
 
-                        <Button
+                        {canDelete && <Button
                           variant="ghost"
                           size="icon"
                           className="h-9 w-9 text-red-600 border border-[#E1DBD2] bg-white rounded-lg hover:bg-red-50 hover:border-red-200"
@@ -3129,7 +3137,7 @@ export default function DailyLogs({
                           title="Delete Log entry"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </Button>}
                       </div>
                     </div>
                   </div>
