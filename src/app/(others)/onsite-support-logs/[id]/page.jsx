@@ -11,7 +11,7 @@ export default async function ServiceUserPage({ params }) {
   // 1. Fetch Service User Intake Profile
   const { data: user, error: userError } = await supabase
     .from("service_user_intake")
-    .select("*")
+    .select("*, assigned_property:properties!service_user_intake_property_id_fkey(id, property_name)")
     .eq("id", id)
     .single();
 
@@ -43,7 +43,7 @@ export default async function ServiceUserPage({ params }) {
         <div className="flex items-center gap-2 text-slate-500">
           {/* Custom fallback icon or Lucide Home icon if you have it */}
           <span className="text-xs font-bold uppercase tracking-tight">
-            🏠 {user?.property_name || "No Property Assigned"}
+            🏠 {user?.assigned_property?.property_name || "No Property Assigned"}
           </span>
         </div>
       </div>
