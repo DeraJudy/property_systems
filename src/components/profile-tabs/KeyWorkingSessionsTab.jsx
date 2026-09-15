@@ -64,8 +64,11 @@ export default function KeyWorkingSessionsTab({
   setIsDeleteAllModalOpen,
   openDocument,
 }) {
-  const { isReadOnlyAuditor } = usePermissions();
-  const canMutate = !isReadOnlyAuditor;
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("kws.create");
+  const canEdit = hasPermission("kws.edit");
+  const canDelete = hasPermission("kws.delete");
+  const canMutate = canCreate || canEdit || canDelete;
   const PAGE_SIZE = 20;
   const [kwsPage, setKwsPage] = React.useState(1);
   const kwsTotalPages = Math.max(1, Math.ceil((kwsDocs?.length || 0) / PAGE_SIZE));

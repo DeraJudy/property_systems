@@ -186,17 +186,19 @@ export function PermissionsProvider({ children }) {
     [permissionKeys],
   );
 
-  const isReadOnlyAuditor = userRole === "auditor" || userRole === "gch_auditor";
+  // Read-only status is derived entirely from the permission matrix. No role
+  // name is special-cased here: the Permissions module is the source of truth.
+  const MUTATION_ACTIONS = new Set([
+    "create", "edit", "update", "delete", "manage", "assign", "approve", "send"
+  ]);
+  const isReadOnlyUser = useMemo(
+    () => !permissionKeys.some((key) => MUTATION_ACTIONS.has(String(key).split(".").pop())),
+    [permissionKeys],
+  );
 
   const hasPermission = useCallback(
-    (permission) => {
-      if (!permission) return false;
-      // Auditor roles are globally read-only even if a stale role-permission
-      // assignment accidentally grants a mutation permission.
-      if (isReadOnlyAuditor && !permission.endsWith(".view")) return false;
-      return permissionSet.has(permission);
-    },
-    [permissionSet, isReadOnlyAuditor],
+    (permission) => Boolean(permission && permissionSet.has(permission)),
+    [permissionSet],
   );
 
   const hasAccess = useCallback(
@@ -219,7 +221,10 @@ export function PermissionsProvider({ children }) {
         navigationPages,
         hasPermission,
         hasAccess,
-        isReadOnlyAuditor,
+        isReadOnlyUser,
+        // Backwards-compatible alias while components are migrated. This is
+        // permission-derived, not role-derived.
+        isReadOnlyAuditor: isReadOnlyUser,
         loading,
       }}
     >

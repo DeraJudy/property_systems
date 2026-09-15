@@ -172,19 +172,18 @@ export async function proxy(request) {
       ? allowedRoutes
       : [];
 
-    // Auditor and GCH Auditor are strictly read-only. Route permissions control
-    // what they may view; mutation screens are denied even if a stale route
-    // mapping or parent-route alias would otherwise expose one.
-    const { data: roleRows, error: rolesError } = await supabase.rpc("get_my_roles");
-    if (rolesError) {
-      console.error("Middleware role lookup failed:", rolesError);
+    // Mutation-route protection is permission-derived. A role with view-only
+    // grants cannot reach create/edit screens, regardless of its role name.
+    const { data: permissionRows, error: permissionsError } = await supabase.rpc("get_my_permissions");
+    if (permissionsError) {
+      console.error("Middleware permission lookup failed:", permissionsError);
       return NextResponse.redirect(new URL("/403", request.url));
     }
-    const roleKeys = (Array.isArray(roleRows) ? roleRows : [])
-      .map((row) => row?.roles ?? row)
-      .map((role) => role?.key?.toString().toLowerCase().trim())
-      .filter(Boolean);
-    const isReadOnlyAuditor = roleKeys.some((key) => key === "auditor" || key === "gch_auditor");
+    const mutationActions = new Set(["create", "edit", "update", "delete", "manage", "assign", "approve", "send"]);
+    const hasAnyMutationPermission = (Array.isArray(permissionRows) ? permissionRows : [])
+      .map((row) => typeof row === "string" ? row : row?.permission_key)
+      .filter(Boolean)
+      .some((key) => mutationActions.has(String(key).split(".").pop()));
     const mutationRoute =
       path === "/addProperties" ||
       path === "/addServiceUser" ||
@@ -192,7 +191,7 @@ export async function proxy(request) {
       /\/(add|new|create|edit|update)(?:\/|$)/i.test(path) ||
       /\/edit[A-Z0-9_-]*/i.test(path);
 
-    if (isReadOnlyAuditor && mutationRoute) {
+    if (!hasAnyMutationPermission && mutationRoute) {
       return NextResponse.redirect(new URL("/403", request.url));
     }
 

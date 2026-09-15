@@ -2083,12 +2083,12 @@ export default function DailyLogs({
   setSortConfig,
   openDocument,
 }) {
-  const { hasPermission, isReadOnlyAuditor } = usePermissions();
-  const canCreate = !isReadOnlyAuditor && hasPermission("support_logs.create");
-  const canEdit = !isReadOnlyAuditor && hasPermission("support_logs.edit");
-  const canDelete = !isReadOnlyAuditor && hasPermission("support_logs.delete");
-  const canNotify = !isReadOnlyAuditor && hasPermission("notifications.send");
-  const canRaiseIncident = !isReadOnlyAuditor && hasPermission("serious_incidents.create");
+  const { hasPermission } = usePermissions();
+  const canCreate = hasPermission("support_logs.create");
+  const canEdit = hasPermission("support_logs.edit");
+  const canDelete = hasPermission("support_logs.delete");
+  const canNotify = hasPermission("notifications.send");
+  const canRaiseIncident = hasPermission("incidents.create");
   const PAGE_SIZE = 20;
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil((sortedLogs?.length || 0) / PAGE_SIZE));
