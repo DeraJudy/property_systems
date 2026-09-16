@@ -210,9 +210,7 @@ export default function RegwellOnboardingPage() {
                     return (
                       <button 
                         key={idx}
-                        className="bg-[#FBF9F4] border border-[#DDD8CC] rounded-xl p-0 
-                        overflow-hidden flex flex-col transition-transform duration-120 
-                        hover:-translate-y-[2px] hover:border-[#000] text-left"
+                        className="bg-[#FBF9F4] border border-[#DDD8CC] rounded-xl p-0 overflow-hidden flex flex-col transition-transform duration-120 hover:-translate-y-[2px] hover:border-[#000] text-left"
                       >
                         <div className={`aspect-[3/2] flex items-center justify-center 
                             relative w-full ${isMissing ? "bg-[#D08A85] text-[#F3EFE6]" : "bg-[#000] text-[#F3EFE6]"}`}>
@@ -563,36 +561,22 @@ export default function RegwellOnboardingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#2F5A4B] text-[#F3EFE6] py-[34px]">
-        <div className="max-w-[960px] mx-auto px-8 text-center">
-          <div className="inline-flex items-center gap-[10px]">
+      <footer className="bg-[#2F5A4B] text-[#F3EFE6] py-8.5">
+        <div className="max-w-240 mx-auto px-8 text-center">
+          <div className="inline-flex items-center gap-2.5">
             <span className="font-serif-custom text-[26px] tracking-tight">Regwell</span>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 border border-[#F3EFE6]/30 mt-4">
-            {["Overview", "Onboarding", "Case record", "Pathway", "Support log", "Plans", "Documents", "Settings"].map((link, i) => (
-              <a 
-                key={i} 
-                href="#" 
-                className="p-[14px_12px] text-[#F3EFE6] no-underline font-medium text-[14px] border-r border-b border-[#F3EFE6]/30 hover:bg-[#F3EFE6]/10 transition-colors"
-              >
-                {link}
-              </a>
-            ))}
-          </div>
-          <div className="mt-[24px] font-mono-custom text-[12px] opacity-80">
-            Regwell Supported Accommodation Evidence System
           </div>
         </div>
       </footer>
 
       {/* Report Missing Dialog */}
       <Dialog open={isReportModalOpen} onOpenChange={setIsReportModalOpen}>
-        <DialogContent className="bg-black text-[#F3EFE6] border border-[#DDD8CC] rounded-[8px] max-w-[520px] p-[24px_26px]">
+        <DialogContent className="bg-black text-[#F3EFE6] border border-[#DDD8CC] rounded-xl max-w-[520px] p-[24px_26px]">
           <DialogHeader>
             <DialogTitle className="font-serif-custom text-[22px] font-medium text-[#7A2E2A] m-0">
               Report Jaydon missing
             </DialogTitle>
-            <DialogDescription className="text-[#6F6C66] text-[13.5px] mt-[4px]">
+            <DialogDescription className="text-[#6F6C66] text-[13.5px] mt-1">
               This will create a missing episode record and prompt you for the police CAD number and risk assessment.
             </DialogDescription>
           </DialogHeader>
