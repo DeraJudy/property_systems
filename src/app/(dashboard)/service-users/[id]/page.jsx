@@ -1,5 +1,5 @@
 import OnboardingViewService from "@/features/dashbord/newServiceUser/OnboardingViewService";
-import ViewServiceUserProfile from "@/features/dashbord/newServiceUser/ViewServiceUserProfile";
+// import ViewServiceUserProfile from "@/features/dashbord/newServiceUser/ViewServiceUserProfile";
 import React from "react";
 
 const page = () => {
