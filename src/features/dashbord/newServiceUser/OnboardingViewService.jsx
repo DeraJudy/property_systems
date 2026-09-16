@@ -210,7 +210,7 @@ export default function RegwellOnboardingPage() {
                     return (
                       <button 
                         key={idx}
-                        className="bg-[#FBF9F4] border border-[#DDD8CC] rounded-[8px] p-0 
+                        className="bg-[#FBF9F4] border border-[#DDD8CC] rounded-xl p-0 
                         overflow-hidden flex flex-col transition-transform duration-120 
                         hover:-translate-y-[2px] hover:border-[#000] text-left"
                       >
@@ -587,7 +587,7 @@ export default function RegwellOnboardingPage() {
 
       {/* Report Missing Dialog */}
       <Dialog open={isReportModalOpen} onOpenChange={setIsReportModalOpen}>
-        <DialogContent className="bg-[#FBF9F4] text-[#1A1917] border border-[#DDD8CC] rounded-[8px] max-w-[520px] p-[24px_26px]">
+        <DialogContent className="bg-black text-[#F3EFE6] border border-[#DDD8CC] rounded-[8px] max-w-[520px] p-[24px_26px]">
           <DialogHeader>
             <DialogTitle className="font-serif-custom text-[22px] font-medium text-[#7A2E2A] m-0">
               Report Jaydon missing
