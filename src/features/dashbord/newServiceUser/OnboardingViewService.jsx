@@ -272,7 +272,9 @@ export default function ServiceUserWorkspace() {
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all"),
     [supportPage, setSupportPage] = useState(1),
+    [supportPageSize, setSupportPageSize] = useState(PAGE_SIZE),
     [supportCount, setSupportCount] = useState(0),
+    [logsLoading, setLogsLoading] = useState(true),
     [evidencePage, setEvidencePage] = useState(1),
     [evidenceCount, setEvidenceCount] = useState(0),
     [evidenceLoading, setEvidenceLoading] = useState(false),
@@ -312,7 +314,7 @@ export default function ServiceUserWorkspace() {
       if (!id || !p.view) return;
       if (!quiet) setLoading(true);
       try {
-        const [a, b, c, d, e] = await Promise.all([
+        const [a, c, d, e] = await Promise.all([
           supabase
             .from("service_user_intake")
             .select(
@@ -320,20 +322,6 @@ export default function ServiceUserWorkspace() {
             )
             .eq("id", id)
             .single(),
-          p.logsView
-            ? supabase
-                .from("support_logs")
-                .select(
-                  "id,session_date,session_time,session_type,notes,support_worker_name,is_completed",
-                  { count: "exact" },
-                )
-                .eq("service_user_id", id)
-                .order("session_date", { ascending: false })
-                .range(
-                  (supportPage - 1) * PAGE_SIZE,
-                  supportPage * PAGE_SIZE - 1,
-                )
-            : Promise.resolve({ data: [] }),
           hasPermission("incidents.view") ||
           hasPermission("serious_incidents.view")
             ? supabase
@@ -359,11 +347,9 @@ export default function ServiceUserWorkspace() {
                 .limit(10)
             : Promise.resolve({ data: [] }),
         ]);
-        const requiredError = [a, b, c].find((x) => x.error);
+        const requiredError = [a, c].find((x) => x.error);
         if (requiredError) throw requiredError.error;
         setProfile(a.data);
-        setLogs(b.data || []);
-        setSupportCount(b.count || 0);
         setIncidents(c.data || []);
         setEvidence(d.error ? [] : d.data || []);
         setMissing(e.error ? [] : e.data || []);
@@ -377,11 +363,9 @@ export default function ServiceUserWorkspace() {
     [
       id,
       p.view,
-      p.logsView,
       p.onboardView,
       p.missingView,
       hasPermission,
-      supportPage,
     ],
   );
   useEffect(() => {
@@ -392,6 +376,41 @@ export default function ServiceUserWorkspace() {
     }
     void load();
   }, [permissionsLoading, p.view, load, router]);
+
+  const loadSupportLogs = useCallback(async () => {
+    if (!id || !p.logsView) {
+      setLogsLoading(false);
+      return;
+    }
+    setLogsLoading(true);
+    const from = (supportPage - 1) * supportPageSize;
+    const request = supabase
+      .from("support_logs")
+      .select(
+        "id,session_date,session_time,session_type,notes,support_worker_name,is_completed",
+        { count: "exact" },
+      )
+      .eq("service_user_id", id)
+      .order("session_date", { ascending: false })
+      .range(from, from + supportPageSize - 1);
+    const timeout = new Promise((resolve) =>
+      setTimeout(() => resolve({ timedOut: true }), 3000),
+    );
+    const result = await Promise.race([request, timeout]);
+    if (result.timedOut) {
+      toast.error("Support logs are taking longer than expected. Please try again.");
+    } else if (result.error) {
+      toast.error(result.error.message || "Could not load support logs.");
+    } else {
+      setLogs(result.data || []);
+      setSupportCount(result.count || 0);
+    }
+    setLogsLoading(false);
+  }, [id, p.logsView, supportPage, supportPageSize]);
+
+  useEffect(() => {
+    if (!permissionsLoading) void loadSupportLogs();
+  }, [permissionsLoading, loadSupportLogs]);
 
   const latest = useMemo(() => {
     const m = new Map();
@@ -587,7 +606,7 @@ export default function ServiceUserWorkspace() {
 
   // Keep initial data loading visually silent; controls use local disabled states
   // for subsequent user-triggered work.
-  if (permissionsLoading || loading) return null;
+  if (permissionsLoading || loading) return <WorkspaceSkeleton />;
   if (!profile)
     return (
       <Empty
@@ -1047,6 +1066,8 @@ export default function ServiceUserWorkspace() {
                 title="Support log access restricted"
                 text="Your permissions do not allow access to support logs."
               />
+            ) : logsLoading ? (
+              <SupportLogSkeleton count={Math.min(supportPageSize, 5)} />
             ) : logs.length ? (
               <div className="space-y-3">
                 {logs.map((log) => (
@@ -1078,8 +1099,13 @@ export default function ServiceUserWorkspace() {
                 <Pagination
                   page={supportPage}
                   total={supportCount}
-                  pageSize={PAGE_SIZE}
+                  pageSize={supportPageSize}
                   onChange={setSupportPage}
+                  pageSizeOptions={[5, 8, 10, 20, 50]}
+                  onPageSizeChange={(size) => {
+                    setSupportPageSize(size);
+                    setSupportPage(1);
+                  }}
                 />
               </div>
             ) : (
@@ -1235,6 +1261,40 @@ function SummaryCard({ label, value, tone }) {
     </div>
   );
 }
+function WorkspaceSkeleton() {
+  return (
+    <div className="min-h-screen animate-pulse bg-black" aria-label="Loading service user">
+      <div className="bg-white px-8 py-8">
+        <div className="mx-auto flex max-w-[1180px] gap-6">
+          <div className="h-24 w-24 rounded-lg bg-[#E7E1D5]" />
+          <div className="flex-1 space-y-3 pt-2">
+            <div className="h-8 w-64 rounded bg-[#E7E1D5]" />
+            <div className="h-5 w-96 max-w-full rounded bg-[#EEE9DF]" />
+            <div className="h-8 w-72 rounded bg-[#E7E1D5]" />
+          </div>
+        </div>
+      </div>
+      <div className="h-14 bg-[#2F5A4B]/70" />
+      <div className="mx-auto grid max-w-[1180px] gap-4 px-8 py-8 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((item) => <div key={item} className="h-36 rounded-xl bg-white/15" />)}
+      </div>
+    </div>
+  );
+}
+function SupportLogSkeleton({ count = 5 }) {
+  return (
+    <div className="space-y-3" aria-label="Loading support logs">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="animate-pulse rounded-xl border bg-white p-4">
+          <div className="h-5 w-44 rounded bg-[#DDD8CC]" />
+          <div className="mt-2 h-3 w-64 max-w-full rounded bg-[#EAE5DB]" />
+          <div className="mt-5 h-4 w-full rounded bg-[#EAE5DB]" />
+          <div className="mt-2 h-4 w-3/4 rounded bg-[#EAE5DB]" />
+        </div>
+      ))}
+    </div>
+  );
+}
 function Pagination({
   page,
   total,
@@ -1242,9 +1302,11 @@ function Pagination({
   onChange,
   loading = false,
   dark = false,
+  pageSizeOptions,
+  onPageSizeChange,
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (total <= pageSize) return null;
+  if (!total) return null;
   return (
     <nav
       aria-label="Log pagination"
@@ -1263,9 +1325,22 @@ function Pagination({
       >
         Previous
       </Button>
-      <span>
-        Page {page} of {pages} · {total} entries
-      </span>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <span>Page {page} of {pages} · {total} entries</span>
+        {pageSizeOptions && onPageSizeChange && (
+          <label className="flex items-center gap-2">
+            <span>Per page</span>
+            <select
+              value={pageSize}
+              onChange={(event) => onPageSizeChange(Number(event.target.value))}
+              disabled={loading}
+              className={`h-9 rounded-md border px-2 ${dark ? "border-white/40 bg-black text-white" : "border-[#DDD8CC] bg-white text-black"}`}
+            >
+              {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
       <Button
         type="button"
         variant="outline"
