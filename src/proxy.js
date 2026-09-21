@@ -157,8 +157,21 @@ export async function proxy(request) {
       return redirectResponse;
     }
 
-    // Route authorization is database-backed. There is deliberately no
-    // Authorization is permission-based; there is no role-name bypass here. RLS remains the final enforcement layer.
+    // A signed-in user's own profile is an account/self-service route, not a
+    // module permission. Every active authenticated account must be able to
+    // open it regardless of the role's application route grants. The account
+    // status check above still applies, and the profile page/RLS still limits
+    // data access to what the user is allowed to read.
+    const isSelfServiceAccountRoute =
+      path === "/profile" || path.startsWith("/profile/");
+
+    if (isSelfServiceAccountRoute) {
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+
+    // Route authorization is database-backed. Authorization is permission-based;
+    // there is no role-name bypass here. RLS remains the final enforcement layer.
     const { data: allowedRoutes, error: routeError } = await supabase.rpc(
       "get_my_route_permissions",
     );
