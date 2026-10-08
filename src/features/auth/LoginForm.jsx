@@ -793,9 +793,330 @@
 
 
 
+// 'use client';
+
+// import React, { useState, useRef } from 'react';
+
+// const ROLES = {
+//   staff: {
+//     label: 'Staff',
+//     email: 'Work email',
+//     can: 'Young people, properties and records your role allows, in your organisation only.',
+//     cant: 'Other organisations. Staff files, unless you manage staff.',
+//   },
+//   yp: {
+//     label: 'A young person',
+//     email: 'Email or mobile number',
+//     can: 'Your own record: your plan, your guide, key-work sessions to sign, and how to complain.',
+//     cant: 'Anyone else’s record. Staff notes marked as third-party information.',
+//   },
+//   council: {
+//     label: 'Council officer',
+//     email: 'Council email',
+//     can: 'Read-only: young people your council has placed, their plans and records.',
+//     cant: 'Young people placed by other councils. Editing anything.',
+//   },
+//   ofsted: {
+//     label: 'Ofsted inspector',
+//     email: 'Ofsted email',
+//     can: 'Read-only: all records, policies, staff files and notifications, for the inspection only.',
+//     cant: 'Editing anything. Access after the inspection ends.',
+//   },
+// };
+
+// export default function LoginPage() {
+//   const [selectedRole, setSelectedRole] = useState('staff');
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [currentScreen, setCurrentScreen] = useState('login'); // 'login' | 'code'
+
+//   const [formData, setFormData] = useState({
+//     email: '',
+//     password: '',
+//     code: '',
+//   });
+
+//   const codeInputRef = useRef(null);
+
+//   const handleInputChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormData((prev) => ({ ...prev, [name]: value }));
+//   };
+
+//   const handleLoginSubmit = (e) => {
+//     e.preventDefault();
+//     setCurrentScreen('code');
+//     setTimeout(() => {
+//       codeInputRef.current?.focus();
+//     }, 50);
+//   };
+
+//   const handleCodeSubmit = (e) => {
+//     e.preventDefault();
+//     console.log('Submitted code:', formData.code);
+//   };
+
+//   const currentRoleInfo = ROLES[selectedRole];
+
+//   return (
+//     <div className="flex min-h-screen flex-col lg:flex-row bg-[#F3EFE6] text-[#1A1917] font-sans">
+//       {/* Sidebar / Brand Section (~20% width on desktop) */}
+//       <aside className="w-full lg:w-[20%] lg:min-w-45 flex flex-col justify-between gap-6 bg-black p-6 lg:p-8 text-[#F3EFE6] flex-none">
+//         <div className="font-serif text-2xl lg:text-3xl font-medium tracking-tight">
+//           Regwell
+//         </div>
+//         <p className="m-0 text-xs lg:text-sm leading-relaxed text-[#D9D4C7]">
+//           Case records for supported accommodation, kept to the Supported
+//           Accommodation (England) Regulations 2023.
+//         </p>
+//       </aside>
+
+//       {/* Main Content Form Section (~90% width on desktop) */}
+//       <main className="flex-1 lg:w-[90%] flex items-center justify-center p-6 sm:p-12">
+//         <div className="flex w-full max-w-100 flex-col gap-6">
+//           {currentScreen === 'login' && (
+//             <form
+//               className="flex flex-col gap-5"
+//               onSubmit={handleLoginSubmit}
+//               noValidate
+//             >
+//               <h1 className="m-0 font-serif text-[34px] font-medium">Log in</h1>
+
+//               <fieldset className="m-0 border-0 p-0 flex flex-col gap-2.5">
+//                 <legend className="mb-2 p-0 text-[15px] font-semibold">
+//                   I am
+//                 </legend>
+
+//                 <div className="grid grid-cols-2 gap-2">
+//                   {Object.keys(ROLES).map((roleKey) => {
+//                     const isSelected = selectedRole === roleKey;
+//                     return (
+//                       <button
+//                         key={roleKey}
+//                         type="button"
+//                         aria-pressed={isSelected}
+//                         onClick={() => setSelectedRole(roleKey)}
+//                         className={`min-h-12 border-2 border-[#1A1917] px-3 py-2 text-left font-medium text-[15px] cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 ${
+//                           isSelected
+//                             ? 'bg-[#1A1917] text-white'
+//                             : 'bg-white text-[#1A1917]'
+//                         }`}
+//                       >
+//                         {ROLES[roleKey].label}
+//                       </button>
+//                     );
+//                   })}
+//                 </div>
+
+//                 <div
+//                   className="flex flex-col gap-2 border border-[#CFC9BC] bg-white p-3.5 
+//                   text-sm leading-[1.45]"
+//                   aria-live="polite"
+//                 >
+//                   <div className="flex gap-2.5">
+//                     <span
+//                       className="w-4.5 flex-none font-bold text-[#2F5A4B]"
+//                       aria-hidden="true"
+//                     >
+//                       ✓
+//                     </span>
+//                     <span>
+//                       <span className="sr-only">Can see: </span>
+//                       <span>{currentRoleInfo.can}</span>
+//                     </span>
+//                   </div>
+//                   <div className="flex gap-2.5">
+//                     <span
+//                       className="w-4.5 flex-none font-bold text-[#7A2E2A]"
+//                       aria-hidden="true"
+//                     >
+//                       ✕
+//                     </span>
+//                     <span>
+//                       <span className="sr-only">Can't see: </span>
+//                       <span>{currentRoleInfo.cant}</span>
+//                     </span>
+//                   </div>
+//                 </div>
+//               </fieldset>
+
+//               <div className="flex flex-col gap-1.5">
+//                 <label htmlFor="email" className="text-[15px] font-semibold">
+//                   {currentRoleInfo.email}
+//                 </label>
+//                 <input
+//                   id="email"
+//                   name="email"
+//                   type="text"
+//                   autoComplete="username"
+//                   value={formData.email}
+//                   onChange={handleInputChange}
+//                   required
+//                   className="h-12 border-2 border-[#1A1917] bg-white px-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                 />
+//               </div>
+
+//               <div className="flex flex-col gap-1.5">
+//                 <label
+//                   htmlFor="password"
+//                   className="text-[15px] font-semibold"
+//                 >
+//                   Password
+//                 </label>
+//                 <div className="flex">
+//                   <input
+//                     id="password"
+//                     name="password"
+//                     type={showPassword ? 'text' : 'password'}
+//                     autoComplete="current-password"
+//                     value={formData.password}
+//                     onChange={handleInputChange}
+//                     required
+//                     className="h-12 min-w-0 flex-1 border-2 border-r-0 border-[#1A1917] bg-white px-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                   />
+//                   <button
+//                     type="button"
+//                     onClick={() => setShowPassword((prev) => !prev)}
+//                     aria-label={
+//                       showPassword ? 'Hide password' : 'Show password'
+//                     }
+//                     className="h-12 min-w-18 border-2 border-[#1A1917] bg-[#F3EFE6] text-sm 
+//                     font-medium cursor-pointer focus:outline-none focus:ring-2 
+//                     focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                   >
+//                     {showPassword ? 'Hide' : 'Show'}
+//                   </button>
+//                 </div>
+//               </div>
+
+//               <button
+//                 type="submit"
+//                 className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
+//                 cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
+//                 focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//               >
+//                 Log in
+//               </button>
+//               <a
+//                 href="#"
+//                 className="text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] 
+//                 focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//               >
+//                 Forgotten your password?
+//               </a>
+//             </form>
+//           )}
+
+//           {currentScreen === 'code' && (
+//             <form
+//               className="flex flex-col gap-5"
+//               onSubmit={handleCodeSubmit}
+//               noValidate
+//             >
+//               <h1 className="m-0 font-serif text-[34px] font-medium">
+//                 Enter your code
+//               </h1>
+//               <p className="m-0 text-[16px] leading-normal">
+//                 Open your authenticator app and enter the 6-digit code for
+//                 Regwell.
+//               </p>
+//               <div className="flex flex-col gap-1.5">
+//                 <label htmlFor="code" className="text-[15px] font-semibold">
+//                   6-digit code
+//                 </label>
+//                 <input
+//                   id="code"
+//                   ref={codeInputRef}
+//                   name="code"
+//                   type="text"
+//                   inputMode="numeric"
+//                   autoComplete="one-time-code"
+//                   maxLength={6}
+//                   pattern="[0-9]{6}"
+//                   value={formData.code}
+//                   onChange={handleInputChange}
+//                   className="h-12 w-45 border-2 border-[#1A1917] bg-white px-3 text-[22px] 
+//                   tracking-[6px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] 
+//                   focus:ring-offset-2"
+//                 />
+//               </div>
+//               <button
+//                 type="submit"
+//                 className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
+//                 cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
+//                 focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//               >
+//                 Continue
+//               </button>
+//               <div className="flex flex-wrap gap-5 text-[15px]">
+//                 <button
+//                   type="button"
+//                   onClick={() => setCurrentScreen('login')}
+//                   className="border-0 bg-transparent p-0 text-[15px] text-[#2F5A4B] underline 
+//                   cursor-pointer hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//                 >
+//                   Back
+//                 </button>
+//                 <a
+//                   href="#"
+//                   className="text-[#2F5A4B] underline hover:text-[#1E3D33] 
+//                   focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//                 >
+//                   I can't use my authenticator app
+//                 </a>
+//               </div>
+//             </form>
+//           )}
+
+//           <div className="flex flex-col gap-2 border-t border-[#CFC9BC] pt-4.5 text-sm 
+//           leading-normal text-[#4A4741]">
+//             <p className="m-0">
+//               <strong className="text-[#1A1917]">Authorised users only.</strong>{' '}
+//               Every log-in is recorded.
+//             </p>
+//             <p className="m-0">
+//               You'll be logged out after 15 minutes without activity.
+//             </p>
+//           </div>
+
+//           <div className="flex flex-wrap gap-4.5 text-sm">
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Privacy notice
+//             </a>
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
+//               focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Accessibility
+//             </a>
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
+//               focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Help
+//             </a>
+//           </div>
+//         </div>
+//       </main>
+//     </div>
+//   );
+// }
+
+
+
+
+
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
+import { toast } from 'sonner';
+import { audit } from '@/lib/auditClient';
 
 const ROLES = {
   staff: {
@@ -825,9 +1146,16 @@ const ROLES = {
 };
 
 export default function LoginPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [selectedRole, setSelectedRole] = useState('staff');
   const [showPassword, setShowPassword] = useState(false);
-  const [currentScreen, setCurrentScreen] = useState('login'); // 'login' | 'code'
+
+  // login | setup | code
+  const [currentScreen, setCurrentScreen] = useState('login');
+
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -835,53 +1163,532 @@ export default function LoginPage() {
     code: '',
   });
 
+  // Supabase MFA state
+  const [factorId, setFactorId] = useState('');
+  const [challengeId, setChallengeId] = useState('');
+  const [qrCode, setQrCode] = useState('');
+  const [secret, setSecret] = useState('');
+
   const codeInputRef = useRef(null);
+  const timeoutRef = useRef(null);
+
+  const TIMEOUT_DURATION = 15 * 60 * 1000;
+
+  const redirectAfterLogin = () => {
+    const redirectTo = searchParams.get('redirect') || '/dashboard';
+    router.push(redirectTo);
+  };
+
+  // ------------------------------------------------------------
+  // 1. INACTIVITY / SESSION TIMEOUT
+  // ------------------------------------------------------------
+
+  const handleAutoLogout = useCallback(async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session) {
+      await supabase.auth.signOut();
+
+      toast.error('Session expired', {
+        description: 'Logged out due to inactivity.',
+      });
+
+      router.push('/login');
+    }
+  }, [router]);
+
+  const resetTimer = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    timeoutRef.current = setTimeout(
+      handleAutoLogout,
+      TIMEOUT_DURATION
+    );
+  }, [handleAutoLogout]);
+
+  useEffect(() => {
+    const events = [
+      'mousedown',
+      'mousemove',
+      'keypress',
+      'scroll',
+      'touchstart',
+    ];
+
+    resetTimer();
+
+    events.forEach((event) => {
+      window.addEventListener(event, resetTimer);
+    });
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      events.forEach((event) => {
+        window.removeEventListener(event, resetTimer);
+      });
+    };
+  }, [resetTimer]);
+
+  // ------------------------------------------------------------
+  // 2. INPUT HANDLER
+  // ------------------------------------------------------------
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'code' ? value.replace(/\D/g, '').slice(0, 6) : value,
+    }));
   };
 
-  const handleLoginSubmit = (e) => {
-    e.preventDefault();
-    setCurrentScreen('code');
-    setTimeout(() => {
-      codeInputRef.current?.focus();
-    }, 50);
+  // ------------------------------------------------------------
+  // 3. START FIRST-TIME MFA ENROLMENT
+  // ------------------------------------------------------------
+
+  const startMfaEnrollment = async () => {
+    setLoading(true);
+
+    try {
+      // Remove abandoned/unverified TOTP factors so a user does not
+      // accumulate multiple unfinished setup records.
+      const { data: existingFactors, error: factorsError } =
+        await supabase.auth.mfa.listFactors();
+
+      if (factorsError) {
+        throw factorsError;
+      }
+
+      const unverifiedFactors =
+        existingFactors?.totp?.filter(
+          (factor) => factor.status === 'unverified'
+        ) || [];
+
+      for (const factor of unverifiedFactors) {
+        await supabase.auth.mfa.unenroll({
+          factorId: factor.id,
+        });
+      }
+
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Regwell Authenticator',
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data?.id || !data?.totp?.qr_code) {
+        throw new Error('Supabase did not return the authenticator setup details.');
+      }
+
+      setFactorId(data.id);
+      setQrCode(data.totp.qr_code);
+      setSecret(data.totp.secret || '');
+      setFormData((prev) => ({
+        ...prev,
+        code: '',
+      }));
+
+      setCurrentScreen('setup');
+
+      toast.success('Set up your authenticator', {
+        description:
+          'Scan the QR code with Google Authenticator or Microsoft Authenticator.',
+      });
+    } catch (error) {
+      console.error('MFA enrollment error:', error);
+
+      toast.error('Could not start authenticator setup', {
+        description: error?.message || 'Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCodeSubmit = (e) => {
+  // ------------------------------------------------------------
+  // 4. CHALLENGE AN EXISTING MFA FACTOR
+  // ------------------------------------------------------------
+
+  const startMfaChallenge = async (existingFactorId) => {
+    setLoading(true);
+
+    try {
+      const { data, error } = await supabase.auth.mfa.challenge({
+        factorId: existingFactorId,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      setFactorId(existingFactorId);
+      setChallengeId(data.id);
+      setFormData((prev) => ({
+        ...prev,
+        code: '',
+      }));
+
+      setCurrentScreen('code');
+
+      setTimeout(() => {
+        codeInputRef.current?.focus();
+      }, 50);
+    } catch (error) {
+      console.error('MFA challenge error:', error);
+
+      toast.error('Could not start MFA verification', {
+        description: error?.message || 'Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ------------------------------------------------------------
+  // 5. LOGIN WITH EMAIL + PASSWORD
+  // ------------------------------------------------------------
+
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submitted code:', formData.code);
+
+    const email = formData.email?.trim();
+    const password = formData.password;
+
+    if (!email || !password) {
+      toast.error('Required fields missing');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { data: authData, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+      if (error) {
+        await audit.loginFailure(error.message, {
+          email: email ? email.toLowerCase() : null,
+          role: selectedRole,
+          status: error.status || null,
+        });
+
+        if (error.status === 400) {
+          toast.error('Invalid credentials', {
+            description: 'Please check your email and password.',
+          });
+        } else if (error.status === 429) {
+          toast.error('Too many attempts', {
+            description: 'Security lockout active. Try again later.',
+          });
+        } else {
+          toast.error('Authentication failed', {
+            description: error.message,
+          });
+        }
+
+        return;
+      }
+
+      // ----------------------------------------------------------
+      // Verify the application's account record.
+      // ----------------------------------------------------------
+
+      const { data: account, error: accountError } =
+        await supabase.rpc('get_my_account_details');
+
+      const accountDetails = Array.isArray(account) ? account[0] : account;
+
+      if (accountError || !accountDetails) {
+        console.error(
+          'Account verification lookup failed:',
+          accountError
+        );
+
+        await supabase.auth.signOut();
+
+        toast.error('Account verification failed', {
+          description:
+            accountError?.message ||
+            'Could not fetch user account details.',
+        });
+
+        return;
+      }
+
+      if (accountDetails.status !== 'active') {
+        await supabase.auth.signOut();
+
+        toast.error('Account deactivated', {
+          description:
+            'Your account is currently inactive. Please contact an administrator.',
+        });
+
+        return;
+      }
+
+      // ----------------------------------------------------------
+      // IMPORTANT:
+      // Password authentication only gives AAL1.
+      // We now check whether this account has a verified TOTP factor.
+      // ----------------------------------------------------------
+
+      const { data: factors, error: factorsError } =
+        await supabase.auth.mfa.listFactors();
+
+      if (factorsError) {
+        throw factorsError;
+      }
+
+      const verifiedTotpFactor =
+        factors?.totp?.find(
+          (factor) => factor.status === 'verified'
+        ) || null;
+
+      if (!verifiedTotpFactor) {
+        // First login / first MFA setup.
+        setLoading(false);
+        await startMfaEnrollment();
+        return;
+      }
+
+      // Existing MFA factor. Ask for the authenticator code.
+      setLoading(false);
+      await startMfaChallenge(verifiedTotpFactor.id);
+    } catch (error) {
+      console.error('Login error:', error);
+
+      await supabase.auth.signOut();
+
+      toast.error('Authentication failed', {
+        description: error?.message || 'Please try again.',
+      });
+
+      setLoading(false);
+    }
+  };
+
+  // ------------------------------------------------------------
+  // 6. VERIFY FIRST-TIME MFA SETUP
+  // ------------------------------------------------------------
+
+  const handleSetupSubmit = async (e) => {
+    e.preventDefault();
+
+    const code = formData.code.trim();
+
+    if (!factorId) {
+      toast.error('Authenticator setup is not ready', {
+        description: 'Please restart the setup.',
+      });
+      return;
+    }
+
+    if (!/^\d{6}$/.test(code)) {
+      toast.error('Invalid code', {
+        description: 'Enter the 6-digit code shown in your authenticator app.',
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Create a challenge for the newly enrolled factor.
+      const { data: challenge, error: challengeError } =
+        await supabase.auth.mfa.challenge({
+          factorId,
+        });
+
+      if (challengeError) {
+        throw challengeError;
+      }
+
+      // Verify the code. Successful verification changes the session
+      // to AAL2 and activates the TOTP factor.
+      const { error: verifyError } =
+        await supabase.auth.mfa.verify({
+          factorId,
+          challengeId: challenge.id,
+          code,
+        });
+
+      if (verifyError) {
+        throw verifyError;
+      }
+
+      await audit.loginSuccess({
+        email: formData.email?.trim().toLowerCase() || null,
+        user_id: (await supabase.auth.getUser()).data?.user?.id || null,
+        role: selectedRole,
+        mfa: 'totp_enrolled',
+      });
+
+      toast.success('Authenticator enabled', {
+        description: 'Your account is now protected with MFA.',
+      });
+
+      redirectAfterLogin();
+    } catch (error) {
+      console.error('MFA setup verification error:', error);
+
+      toast.error('Incorrect authenticator code', {
+        description:
+          error?.message ||
+          'Check the code in your authenticator app and try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ------------------------------------------------------------
+  // 7. VERIFY EXISTING MFA FACTOR
+  // ------------------------------------------------------------
+
+  const handleCodeSubmit = async (e) => {
+    e.preventDefault();
+
+    const code = formData.code.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+      toast.error('Invalid code', {
+        description: 'Please enter a valid 6-digit code.',
+      });
+      return;
+    }
+
+    if (!factorId) {
+      toast.error('MFA factor missing', {
+        description: 'Please return to login and try again.',
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let currentChallengeId = challengeId;
+
+      // Create a new challenge if the previous challenge is missing.
+      if (!currentChallengeId) {
+        const { data: challenge, error: challengeError } =
+          await supabase.auth.mfa.challenge({
+            factorId,
+          });
+
+        if (challengeError) {
+          throw challengeError;
+        }
+
+        currentChallengeId = challenge.id;
+        setChallengeId(currentChallengeId);
+      }
+
+      const { error: verifyError } =
+        await supabase.auth.mfa.verify({
+          factorId,
+          challengeId: currentChallengeId,
+          code,
+        });
+
+      if (verifyError) {
+        throw verifyError;
+      }
+
+      // Confirm the session has actually reached AAL2.
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (assuranceError) {
+        throw assuranceError;
+      }
+
+      if (assurance?.currentLevel !== 'aal2') {
+        throw new Error('MFA verification did not complete.');
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      await audit.loginSuccess({
+        email: formData.email?.trim().toLowerCase() || null,
+        user_id: user?.id || null,
+        role: selectedRole,
+        mfa: 'totp_verified',
+      });
+
+      toast.success('Welcome back!');
+
+      redirectAfterLogin();
+    } catch (error) {
+      console.error('MFA verification error:', error);
+
+      toast.error('Incorrect authenticator code', {
+        description:
+          error?.message ||
+          'Check your authenticator app and enter the current 6-digit code.',
+      });
+
+      setFormData((prev) => ({
+        ...prev,
+        code: '',
+      }));
+
+      setTimeout(() => {
+        codeInputRef.current?.focus();
+      }, 50);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const currentRoleInfo = ROLES[selectedRole];
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row bg-[#F3EFE6] text-[#1A1917] font-sans">
-      {/* Sidebar / Brand Section (~20% width on desktop) */}
-      <aside className="w-full lg:w-[20%] lg:min-w-45 flex flex-col justify-between gap-6 bg-black p-6 lg:p-8 text-[#F3EFE6] flex-none">
-        <div className="font-serif text-2xl lg:text-3xl font-medium tracking-tight">
+    <div className="flex min-h-screen flex-col bg-[#F3EFE6] font-sans text-[#1A1917] lg:flex-row">
+      <aside className="flex w-full flex-none flex-col justify-between gap-6 bg-black p-6 text-[#F3EFE6] lg:w-[20%] lg:min-w-45 lg:p-8">
+        <div className="font-serif text-2xl font-medium tracking-tight lg:text-3xl">
           Regwell
         </div>
-        <p className="m-0 text-xs lg:text-sm leading-relaxed text-[#D9D4C7]">
+
+        <p className="m-0 text-xs leading-relaxed text-[#D9D4C7] lg:text-sm">
           Case records for supported accommodation, kept to the Supported
           Accommodation (England) Regulations 2023.
         </p>
       </aside>
 
-      {/* Main Content Form Section (~90% width on desktop) */}
-      <main className="flex-1 lg:w-[90%] flex items-center justify-center p-6 sm:p-12">
+      <main className="flex flex-1 items-center justify-center p-6 sm:p-12 lg:w-[90%]">
         <div className="flex w-full max-w-100 flex-col gap-6">
+
+          {/* ---------------------------------------------------- */}
+          {/* LOGIN */}
+          {/* ---------------------------------------------------- */}
+
           {currentScreen === 'login' && (
             <form
               className="flex flex-col gap-5"
               onSubmit={handleLoginSubmit}
               noValidate
             >
-              <h1 className="m-0 font-serif text-[34px] font-medium">Log in</h1>
+              <h1 className="m-0 font-serif text-[34px] font-medium">
+                Log in
+              </h1>
 
-              <fieldset className="m-0 border-0 p-0 flex flex-col gap-2.5">
+              <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
                 <legend className="mb-2 p-0 text-[15px] font-semibold">
                   I am
                 </legend>
@@ -889,13 +1696,14 @@ export default function LoginPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {Object.keys(ROLES).map((roleKey) => {
                     const isSelected = selectedRole === roleKey;
+
                     return (
                       <button
                         key={roleKey}
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setSelectedRole(roleKey)}
-                        className={`min-h-12 border-2 border-[#1A1917] px-3 py-2 text-left font-medium text-[15px] cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 ${
+                        className={`min-h-12 cursor-pointer border-2 border-[#1A1917] px-3 py-2 text-left text-[15px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 ${
                           isSelected
                             ? 'bg-[#1A1917] text-white'
                             : 'bg-white text-[#1A1917]'
@@ -908,8 +1716,7 @@ export default function LoginPage() {
                 </div>
 
                 <div
-                  className="flex flex-col gap-2 border border-[#CFC9BC] bg-white p-3.5 
-                  text-sm leading-[1.45]"
+                  className="flex flex-col gap-2 border border-[#CFC9BC] bg-white p-3.5 text-sm leading-[1.45]"
                   aria-live="polite"
                 >
                   <div className="flex gap-2.5">
@@ -919,11 +1726,9 @@ export default function LoginPage() {
                     >
                       ✓
                     </span>
-                    <span>
-                      <span className="sr-only">Can see: </span>
-                      <span>{currentRoleInfo.can}</span>
-                    </span>
+                    <span>{currentRoleInfo.can}</span>
                   </div>
+
                   <div className="flex gap-2.5">
                     <span
                       className="w-4.5 flex-none font-bold text-[#7A2E2A]"
@@ -931,22 +1736,23 @@ export default function LoginPage() {
                     >
                       ✕
                     </span>
-                    <span>
-                      <span className="sr-only">Can't see: </span>
-                      <span>{currentRoleInfo.cant}</span>
-                    </span>
+                    <span>{currentRoleInfo.cant}</span>
                   </div>
                 </div>
               </fieldset>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-[15px] font-semibold">
+                <label
+                  htmlFor="email"
+                  className="text-[15px] font-semibold"
+                >
                   {currentRoleInfo.email}
                 </label>
+
                 <input
                   id="email"
                   name="email"
-                  type="text"
+                  type="email"
                   autoComplete="username"
                   value={formData.email}
                   onChange={handleInputChange}
@@ -962,6 +1768,7 @@ export default function LoginPage() {
                 >
                   Password
                 </label>
+
                 <div className="flex">
                   <input
                     id="password"
@@ -973,15 +1780,14 @@ export default function LoginPage() {
                     required
                     className="h-12 min-w-0 flex-1 border-2 border-r-0 border-[#1A1917] bg-white px-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
                   />
+
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={
                       showPassword ? 'Hide password' : 'Show password'
                     }
-                    className="h-12 min-w-18 border-2 border-[#1A1917] bg-[#F3EFE6] text-sm 
-                    font-medium cursor-pointer focus:outline-none focus:ring-2 
-                    focus:ring-[#2F5A4B] focus:ring-offset-2"
+                    className="h-12 min-w-18 cursor-pointer border-2 border-[#1A1917] bg-[#F3EFE6] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
@@ -990,21 +1796,135 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
-                cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
-                focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+                disabled={loading}
+                className="h-12 cursor-pointer bg-[#2F5A4B] text-[17px] font-semibold text-white transition-colors hover:bg-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Log in
+                {loading ? 'Checking...' : 'Log in'}
               </button>
+
               <a
-                href="#"
-                className="text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] 
-                focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+                href="/forget-password"
+                className="text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
               >
                 Forgotten your password?
               </a>
             </form>
           )}
+
+          {/* ---------------------------------------------------- */}
+          {/* FIRST-TIME AUTHENTICATOR SETUP */}
+          {/* ---------------------------------------------------- */}
+
+          {currentScreen === 'setup' && (
+            <form
+              className="flex flex-col gap-5"
+              onSubmit={handleSetupSubmit}
+              noValidate
+            >
+              <h1 className="m-0 font-serif text-[34px] font-medium">
+                Set up your authenticator
+              </h1>
+
+              <p className="m-0 text-[16px] leading-normal">
+                This is your first time using MFA. Add Regwell to{' '}
+                <strong>Google Authenticator</strong> or{' '}
+                <strong>Microsoft Authenticator</strong>.
+              </p>
+
+              <div className="border border-[#CFC9BC] bg-white p-5">
+                <p className="mb-4 text-sm leading-relaxed">
+                  Open your authenticator app, choose{' '}
+                  <strong>Add account</strong> or{' '}
+                  <strong>Scan QR code</strong>, then scan the QR code below.
+                </p>
+
+                {qrCode ? (
+                  <div className="flex justify-center rounded bg-white p-3">
+                    <img
+                      src={qrCode}
+                      alt="Regwell authenticator QR code"
+                      className="h-56 w-56 max-w-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-56 items-center justify-center">
+                    Loading QR code...
+                  </div>
+                )}
+
+                {secret && (
+                  <div className="mt-5">
+                    <p className="mb-1 text-sm font-semibold">
+                      Can't scan the QR code?
+                    </p>
+
+                    <p className="mb-2 text-xs text-[#4A4741]">
+                      Enter this setup key manually in your authenticator app.
+                    </p>
+
+                    <div className="break-all border border-[#CFC9BC] bg-[#F3EFE6] p-3 font-mono text-sm">
+                      {secret}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="setup-code"
+                  className="text-[15px] font-semibold"
+                >
+                  6-digit code
+                </label>
+
+                <input
+                  id="setup-code"
+                  ref={codeInputRef}
+                  name="code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  value={formData.code}
+                  onChange={handleInputChange}
+                  placeholder="000000"
+                  className="h-12 w-full border-2 border-[#1A1917] bg-white px-3 text-[22px] tracking-[6px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="h-12 cursor-pointer bg-[#2F5A4B] text-[17px] font-semibold text-white transition-colors hover:bg-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? 'Verifying...' : 'Enable authenticator'}
+              </button>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setCurrentScreen('login');
+                  setQrCode('');
+                  setSecret('');
+                  setFactorId('');
+                  setFormData((prev) => ({
+                    ...prev,
+                    code: '',
+                  }));
+                }}
+                className="cursor-pointer border-0 bg-transparent p-0 text-left text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] disabled:opacity-50"
+              >
+                Cancel and return to login
+              </button>
+            </form>
+          )}
+
+          {/* ---------------------------------------------------- */}
+          {/* EXISTING AUTHENTICATOR CODE */}
+          {/* ---------------------------------------------------- */}
 
           {currentScreen === 'code' && (
             <form
@@ -1015,14 +1935,21 @@ export default function LoginPage() {
               <h1 className="m-0 font-serif text-[34px] font-medium">
                 Enter your code
               </h1>
+
               <p className="m-0 text-[16px] leading-normal">
-                Open your authenticator app and enter the 6-digit code for
-                Regwell.
+                Open <strong>Google Authenticator</strong> or{' '}
+                <strong>Microsoft Authenticator</strong> on your phone and
+                enter the 6-digit code for Regwell.
               </p>
+
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="code" className="text-[15px] font-semibold">
+                <label
+                  htmlFor="code"
+                  className="text-[15px] font-semibold"
+                >
                   6-digit code
                 </label>
+
                 <input
                   id="code"
                   ref={codeInputRef}
@@ -1034,45 +1961,48 @@ export default function LoginPage() {
                   pattern="[0-9]{6}"
                   value={formData.code}
                   onChange={handleInputChange}
-                  className="h-12 w-45 border-2 border-[#1A1917] bg-white px-3 text-[22px] 
-                  tracking-[6px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] 
-                  focus:ring-offset-2"
+                  placeholder="000000"
+                  className="h-12 w-full border-2 border-[#1A1917] bg-white px-3 text-[22px] tracking-[6px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
                 />
               </div>
+
               <button
                 type="submit"
-                className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
-                cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
-                focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+                disabled={loading}
+                className="h-12 cursor-pointer bg-[#2F5A4B] text-[17px] font-semibold text-white transition-colors hover:bg-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Continue
+                {loading ? 'Verifying...' : 'Continue'}
               </button>
-              <div className="flex flex-wrap gap-5 text-[15px]">
-                <button
-                  type="button"
-                  onClick={() => setCurrentScreen('login')}
-                  className="border-0 bg-transparent p-0 text-[15px] text-[#2F5A4B] underline 
-                  cursor-pointer hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
-                >
-                  Back
-                </button>
-                <a
-                  href="#"
-                  className="text-[#2F5A4B] underline hover:text-[#1E3D33] 
-                  focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
-                >
-                  I can't use my authenticator app
-                </a>
-              </div>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={async () => {
+                  await supabase.auth.signOut();
+
+                  setCurrentScreen('login');
+                  setFactorId('');
+                  setChallengeId('');
+                  setFormData((prev) => ({
+                    ...prev,
+                    code: '',
+                  }));
+                }}
+                className="border-0 bg-transparent p-0 text-left text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] disabled:opacity-50"
+              >
+                Back to login
+              </button>
             </form>
           )}
 
-          <div className="flex flex-col gap-2 border-t border-[#CFC9BC] pt-4.5 text-sm 
-          leading-normal text-[#4A4741]">
+          <div className="flex flex-col gap-2 border-t border-[#CFC9BC] pt-4.5 text-sm leading-normal text-[#4A4741]">
             <p className="m-0">
-              <strong className="text-[#1A1917]">Authorised users only.</strong>{' '}
+              <strong className="text-[#1A1917]">
+                Authorised users only.
+              </strong>{' '}
               Every log-in is recorded.
             </p>
+
             <p className="m-0">
               You'll be logged out after 15 minutes without activity.
             </p>
@@ -1085,17 +2015,17 @@ export default function LoginPage() {
             >
               Privacy notice
             </a>
+
             <a
               href="#"
-              className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
-              focus:ring-2 focus:ring-[#2F5A4B]"
+              className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
             >
               Accessibility
             </a>
+
             <a
               href="#"
-              className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
-              focus:ring-2 focus:ring-[#2F5A4B]"
+              className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
             >
               Help
             </a>
@@ -1105,3 +2035,464 @@ export default function LoginPage() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+// 'use client';
+
+// import React, { useState, useRef, useEffect, useCallback } from 'react';
+// import { useRouter, useSearchParams } from 'next/navigation';
+// import { supabase } from '@/lib/supabase';
+// import { toast } from 'sonner';
+// import { audit } from '@/lib/auditClient';
+
+// const ROLES = {
+//   staff: {
+//     label: 'Staff',
+//     email: 'Work email',
+//     can: 'Young people, properties and records your role allows, in your organisation only.',
+//     cant: 'Other organisations. Staff files, unless you manage staff.',
+//   },
+//   yp: {
+//     label: 'A young person',
+//     email: 'Email or mobile number',
+//     can: 'Your own record: your plan, your guide, key-work sessions to sign, and how to complain.',
+//     cant: 'Anyone else’s record. Staff notes marked as third-party information.',
+//   },
+//   council: {
+//     label: 'Council officer',
+//     email: 'Council email',
+//     can: 'Read-only: young people your council has placed, their plans and records.',
+//     cant: 'Young people placed by other councils. Editing anything.',
+//   },
+//   ofsted: {
+//     label: 'Ofsted inspector',
+//     email: 'Ofsted email',
+//     can: 'Read-only: all records, policies, staff files and notifications, for the inspection only.',
+//     cant: 'Editing anything. Access after the inspection ends.',
+//   },
+// };
+
+// export default function LoginPage() {
+//   const router = useRouter();
+//   const searchParams = useSearchParams();
+
+//   const [selectedRole, setSelectedRole] = useState('staff');
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [currentScreen, setCurrentScreen] = useState('login'); // 'login' | 'code'
+//   const [loading, setLoading] = useState(false);
+
+//   const [formData, setFormData] = useState({
+//     email: '',
+//     password: '',
+//     code: '',
+//   });
+
+//   const codeInputRef = useRef(null);
+//   const timeoutRef = useRef(null);
+
+//   const TIMEOUT_DURATION = 15 * 60 * 1000; // 15 minutes inactivity timeout
+
+//   // --- 1. INACTIVITY / SESSION TIMEOUT LOGIC ---
+//   const handleAutoLogout = useCallback(async () => {
+//     const {
+//       data: { session },
+//     } = await supabase.auth.getSession();
+
+//     if (session) {
+//       await supabase.auth.signOut();
+//       toast.error('Session expired', {
+//         description: 'Logged out due to inactivity.',
+//       });
+//       router.push('/login');
+//     }
+//   }, [router]);
+
+//   const resetTimer = useCallback(() => {
+//     if (timeoutRef.current) clearTimeout(timeoutRef.current);
+//     timeoutRef.current = setTimeout(handleAutoLogout, TIMEOUT_DURATION);
+//   }, [handleAutoLogout, TIMEOUT_DURATION]);
+
+//   useEffect(() => {
+//     const events = [
+//       'mousedown',
+//       'mousemove',
+//       'keypress',
+//       'scroll',
+//       'touchstart',
+//     ];
+//     resetTimer();
+//     events.forEach((event) => window.addEventListener(event, resetTimer));
+
+//     return () => {
+//       if (timeoutRef.current) clearTimeout(timeoutRef.current);
+//       events.forEach((event) => window.removeEventListener(event, resetTimer));
+//     };
+//   }, [resetTimer]);
+
+//   // --- 2. INPUT HANDLER ---
+//   const handleInputChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormData((prev) => ({ ...prev, [name]: value }));
+//   };
+
+//   // --- 3. LOGIN SUBMIT & AUTHENTICATION ---
+//   const handleLoginSubmit = async (e) => {
+//     e.preventDefault();
+
+//     const email = formData.email?.trim();
+//     const password = formData.password;
+
+//     if (!email || !password) {
+//       toast.error('Required fields missing');
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     // Attempt login with Supabase
+//     const { data: authData, error } = await supabase.auth.signInWithPassword({
+//       email,
+//       password,
+//     });
+
+//     if (error) {
+//       await audit.loginFailure(error.message, {
+//         email: email ? email.toLowerCase() : null,
+//         role: selectedRole,
+//         status: error.status || null,
+//       });
+
+//       setLoading(false);
+
+//       if (error.status === 400) {
+//         toast.error('Invalid credentials', {
+//           description: 'Please check your email and password.',
+//         });
+//       } else if (error.status === 429) {
+//         toast.error('Too many attempts', {
+//           description: 'Security lockout active. Try again later.',
+//         });
+//       } else {
+//         toast.error('Authentication failed', { description: error.message });
+//       }
+//       return;
+//     }
+
+//     // Account verification check via RPC
+//     const { data: account, error: accountError } = await supabase.rpc(
+//       'get_my_account_details'
+//     );
+
+//     const accountDetails = Array.isArray(account) ? account[0] : account;
+
+//     if (accountError || !accountDetails) {
+//       console.error('Account verification lookup failed:', accountError);
+//       await supabase.auth.signOut();
+//       setLoading(false);
+//       toast.error('Account verification failed', {
+//         description:
+//           accountError?.message || 'Could not fetch user account details.',
+//       });
+//       return;
+//     }
+
+//     if (accountDetails.status !== 'active') {
+//       await supabase.auth.signOut();
+//       setLoading(false);
+//       toast.error('Account deactivated', {
+//         description:
+//           'Your account is currently inactive. Please contact an administrator.',
+//       });
+//       return;
+//     }
+
+//     // Success Audit Logging
+//     await audit.loginSuccess({
+//       email: email ? email.toLowerCase() : null,
+//       user_id: authData.user.id,
+//       role: selectedRole,
+//     });
+
+//     setLoading(false);
+
+//     // Transition screen to 2FA Code prompt or redirect directly
+//     setCurrentScreen('code');
+//     setTimeout(() => {
+//       codeInputRef.current?.focus();
+//     }, 50);
+//   };
+
+//   // --- 4. 2FA CODE SUBMISSION ---
+//   const handleCodeSubmit = (e) => {
+//     e.preventDefault();
+
+//     if (!formData.code || formData.code.length < 6) {
+//       toast.error('Invalid code', { description: 'Please enter a valid 6-digit code.' });
+//       return;
+//     }
+
+//     toast.success('Welcome back!');
+//     const redirectTo = searchParams.get('redirect') || '/dashboard';
+//     router.push(redirectTo);
+//   };
+
+//   const currentRoleInfo = ROLES[selectedRole];
+
+//   return (
+//     <div className="flex min-h-screen flex-col lg:flex-row bg-[#F3EFE6] text-[#1A1917] font-sans">
+//       {/* Sidebar / Brand Section (~20% width on desktop) */}
+//       <aside className="w-full lg:w-[20%] lg:min-w-45 flex flex-col justify-between gap-6 bg-black p-6 lg:p-8 text-[#F3EFE6] flex-none">
+//         <div className="font-serif text-2xl lg:text-3xl font-medium tracking-tight">
+//           Regwell
+//         </div>
+//         <p className="m-0 text-xs lg:text-sm leading-relaxed text-[#D9D4C7]">
+//           Case records for supported accommodation, kept to the Supported
+//           Accommodation (England) Regulations 2023.
+//         </p>
+//       </aside>
+
+//       {/* Main Content Form Section (~90% width on desktop) */}
+//       <main className="flex-1 lg:w-[90%] flex items-center justify-center p-6 sm:p-12">
+//         <div className="flex w-full max-w-100 flex-col gap-6">
+//           {currentScreen === 'login' && (
+//             <form
+//               className="flex flex-col gap-5"
+//               onSubmit={handleLoginSubmit}
+//               noValidate
+//             >
+//               <h1 className="m-0 font-serif text-[34px] font-medium">Log in</h1>
+
+//               <fieldset className="m-0 border-0 p-0 flex flex-col gap-2.5">
+//                 <legend className="mb-2 p-0 text-[15px] font-semibold">
+//                   I am
+//                 </legend>
+
+//                 <div className="grid grid-cols-2 gap-2">
+//                   {Object.keys(ROLES).map((roleKey) => {
+//                     const isSelected = selectedRole === roleKey;
+//                     return (
+//                       <button
+//                         key={roleKey}
+//                         type="button"
+//                         aria-pressed={isSelected}
+//                         onClick={() => setSelectedRole(roleKey)}
+//                         className={`min-h-12 border-2 border-[#1A1917] px-3 py-2 text-left font-medium text-[15px] cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 ${
+//                           isSelected
+//                             ? 'bg-[#1A1917] text-white'
+//                             : 'bg-white text-[#1A1917]'
+//                         }`}
+//                       >
+//                         {ROLES[roleKey].label}
+//                       </button>
+//                     );
+//                   })}
+//                 </div>
+
+//                 <div
+//                   className="flex flex-col gap-2 border border-[#CFC9BC] bg-white p-3.5 
+//                   text-sm leading-[1.45]"
+//                   aria-live="polite"
+//                 >
+//                   <div className="flex gap-2.5">
+//                     <span
+//                       className="w-4.5 flex-none font-bold text-[#2F5A4B]"
+//                       aria-hidden="true"
+//                     >
+//                       ✓
+//                     </span>
+//                     <span>
+//                       <span className="sr-only">Can see: </span>
+//                       <span>{currentRoleInfo.can}</span>
+//                     </span>
+//                   </div>
+//                   <div className="flex gap-2.5">
+//                     <span
+//                       className="w-4.5 flex-none font-bold text-[#7A2E2A]"
+//                       aria-hidden="true"
+//                     >
+//                       ✕
+//                     </span>
+//                     <span>
+//                       <span className="sr-only">Can't see: </span>
+//                       <span>{currentRoleInfo.cant}</span>
+//                     </span>
+//                   </div>
+//                 </div>
+//               </fieldset>
+
+//               <div className="flex flex-col gap-1.5">
+//                 <label htmlFor="email" className="text-[15px] font-semibold">
+//                   {currentRoleInfo.email}
+//                 </label>
+//                 <input
+//                   id="email"
+//                   name="email"
+//                   type="text"
+//                   autoComplete="username"
+//                   value={formData.email}
+//                   onChange={handleInputChange}
+//                   required
+//                   className="h-12 border-2 border-[#1A1917] bg-white px-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                 />
+//               </div>
+
+//               <div className="flex flex-col gap-1.5">
+//                 <label
+//                   htmlFor="password"
+//                   className="text-[15px] font-semibold"
+//                 >
+//                   Password
+//                 </label>
+//                 <div className="flex">
+//                   <input
+//                     id="password"
+//                     name="password"
+//                     type={showPassword ? 'text' : 'password'}
+//                     autoComplete="current-password"
+//                     value={formData.password}
+//                     onChange={handleInputChange}
+//                     required
+//                     className="h-12 min-w-0 flex-1 border-2 border-r-0 border-[#1A1917] bg-white px-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                   />
+//                   <button
+//                     type="button"
+//                     onClick={() => setShowPassword((prev) => !prev)}
+//                     aria-label={
+//                       showPassword ? 'Hide password' : 'Show password'
+//                     }
+//                     className="h-12 min-w-18 border-2 border-[#1A1917] bg-[#F3EFE6] text-sm 
+//                     font-medium cursor-pointer focus:outline-none focus:ring-2 
+//                     focus:ring-[#2F5A4B] focus:ring-offset-2"
+//                   >
+//                     {showPassword ? 'Hide' : 'Show'}
+//                   </button>
+//                 </div>
+//               </div>
+
+//               <button
+//                 type="submit"
+//                 disabled={loading}
+//                 className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
+//                 cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
+//                 focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2 disabled:opacity-50"
+//               >
+//                 {loading ? 'Logging in...' : 'Log in'}
+//               </button>
+//               <a
+//                 href="/forget-password"
+//                 className="text-[15px] text-[#2F5A4B] underline hover:text-[#1E3D33] 
+//                 focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//               >
+//                 Forgotten your password?
+//               </a>
+//             </form>
+//           )}
+
+//           {currentScreen === 'code' && (
+//             <form
+//               className="flex flex-col gap-5"
+//               onSubmit={handleCodeSubmit}
+//               noValidate
+//             >
+//               <h1 className="m-0 font-serif text-[34px] font-medium">
+//                 Enter your code
+//               </h1>
+//               <p className="m-0 text-[16px] leading-normal">
+//                 Open your authenticator app and enter the 6-digit code for
+//                 Regwell.
+//               </p>
+//               <div className="flex flex-col gap-1.5">
+//                 <label htmlFor="code" className="text-[15px] font-semibold">
+//                   6-digit code
+//                 </label>
+//                 <input
+//                   id="code"
+//                   ref={codeInputRef}
+//                   name="code"
+//                   type="text"
+//                   inputMode="numeric"
+//                   autoComplete="one-time-code"
+//                   maxLength={6}
+//                   pattern="[0-9]{6}"
+//                   value={formData.code}
+//                   onChange={handleInputChange}
+//                   className="h-12 w-45 border-2 border-[#1A1917] bg-white px-3 text-[22px] 
+//                   tracking-[6px] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B] 
+//                   focus:ring-offset-2"
+//                 />
+//               </div>
+//               <button
+//                 type="submit"
+//                 className="h-12 bg-[#2F5A4B] text-white text-[17px] font-semibold 
+//                 cursor-pointer transition-colors hover:bg-[#1E3D33] focus:outline-none 
+//                 focus:ring-2 focus:ring-[#2F5A4B] focus:ring-offset-2"
+//               >
+//                 Continue
+//               </button>
+//               <div className="flex flex-wrap gap-5 text-[15px]">
+//                 <button
+//                   type="button"
+//                   onClick={() => setCurrentScreen('login')}
+//                   className="border-0 bg-transparent p-0 text-[15px] text-[#2F5A4B] underline 
+//                   cursor-pointer hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//                 >
+//                   Back
+//                 </button>
+//                 <a
+//                   href="#"
+//                   className="text-[#2F5A4B] underline hover:text-[#1E3D33] 
+//                   focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//                 >
+//                   I can't use my authenticator app
+//                 </a>
+//               </div>
+//             </form>
+//           )}
+
+//           <div className="flex flex-col gap-2 border-t border-[#CFC9BC] pt-4.5 text-sm 
+//           leading-normal text-[#4A4741]">
+//             <p className="m-0">
+//               <strong className="text-[#1A1917]">Authorised users only.</strong>{' '}
+//               Every log-in is recorded.
+//             </p>
+//             <p className="m-0">
+//               You'll be logged out after 15 minutes without activity.
+//             </p>
+//           </div>
+
+//           <div className="flex flex-wrap gap-4.5 text-sm">
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Privacy notice
+//             </a>
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
+//               focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Accessibility
+//             </a>
+//             <a
+//               href="#"
+//               className="text-[#2F5A4B] underline hover:text-[#1E3D33] focus:outline-none 
+//               focus:ring-2 focus:ring-[#2F5A4B]"
+//             >
+//               Help
+//             </a>
+//           </div>
+//         </div>
+//       </main>
+//     </div>
+//   );
+// }
