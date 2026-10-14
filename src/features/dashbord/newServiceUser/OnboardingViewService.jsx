@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import SupportPlanTab from "./SupportPlanTab";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -67,6 +68,7 @@ const TABS = [
   ["case", "Case record"],
   ["pathway", "Pathway"],
   ["support", "Support log"],
+  ["support-plan", "Support plan"],
   ["plans", "Plans"],
   ["documents", "Documents"],
 ];
@@ -1115,6 +1117,13 @@ export default function ServiceUserWorkspace() {
               />
             )}
           </>
+        )}
+        {tab === "support-plan" && (
+          <SupportPlanTab
+            youngPersonId={id}
+            canView={p.view && p.docsView}
+            canUpload={p.edit && p.docsCreate}
+          />
         )}
         {tab === "plans" && (
           <>
