@@ -14,11 +14,34 @@ const nextMonth = (value) => {
 };
 
 export default function SupportPlanTab({ youngPersonId }) {
-  const { hasPermission, loading: roleLoading } = usePermissions();
-  const canView = hasPermission("support_plans.view");
-  const canCreate = hasPermission("support_plans.create");
-  const canEdit = hasPermission("support_plans.edit");
-  const canDelete = hasPermission("support_plans.delete");
+  const { userId, loading: sessionLoading } = usePermissions();
+  const [effectivePermissions, setEffectivePermissions] = useState(null);
+  const [permissionError, setPermissionError] = useState(null);
+  useEffect(() => {
+    if (sessionLoading) return;
+    let active = true;
+    if (!userId) {
+      setEffectivePermissions(new Set());
+      return;
+    }
+    setEffectivePermissions(null);
+    setPermissionError(null);
+    supabase.rpc("get_my_permissions").then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setPermissionError(error.message);
+        setEffectivePermissions(new Set());
+        return;
+      }
+      setEffectivePermissions(new Set((data || []).map(row => typeof row === "string" ? row : row.permission_key).filter(Boolean)));
+    });
+    return () => { active = false; };
+  }, [userId, sessionLoading]);
+  const roleLoading = sessionLoading || effectivePermissions === null;
+  const canView = effectivePermissions?.has("support_plans.view") === true;
+  const canCreate = effectivePermissions?.has("support_plans.create") === true;
+  const canEdit = effectivePermissions?.has("support_plans.edit") === true;
+  const canDelete = effectivePermissions?.has("support_plans.delete") === true;
   const fileRef = useRef(null);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -87,7 +110,8 @@ export default function SupportPlanTab({ youngPersonId }) {
   }
 
   if (roleLoading) return <p className="p-6">Checking Support Plan access…</p>;
-  if (!canView) return <p className="p-6 text-[#7A2E2A]">You do not have permission to view this support plan.</p>;
+  if (permissionError) return <p className="p-6 text-[#7A2E2A]">Unable to verify Support Plan permissions. Please refresh or contact an administrator.</p>;
+  if (!canView) return <p className="p-6 text-[#7A2E2A]">You do not have permission to view this support plan. Please check your Support Plans — View assignment.</p>;
   return (
     <section className="border border-[#CFC9BC] bg-white p-6 md:p-8" style={{fontFamily:"'IBM Plex Sans', sans-serif"}}>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4DFD3] pb-5">
