@@ -20,7 +20,7 @@ export default function SupportPlanTab({ youngPersonId }) {
   const fileRef = useRef(null);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
-  useEffect(() => { let active=true; (async () => { const {data:{user}}=await supabase.auth.getUser(); if (!user) {if(active)setRoleLoading(false);return;} const {data,error}=await supabase.from("profiles").select("role_id,roles(name)").eq("id",user.id).single(); if(active){setRole(error?null:data?.roles?.name || null);setRoleLoading(false);} })(); return ()=>{active=false}; }, []);
+  useEffect(() => { let active=true; (async () => { const {data:{user}}=await supabase.auth.getUser(); if (!user) {if(active)setRoleLoading(false);return;} const {data,error}=await supabase.from("profiles").select("role_id").eq("id",user.id).single(); const roleResult = !error && data?.role_id ? await supabase.from("roles").select("name").eq("id",data.role_id).single() : null; if(active){setRole(roleResult?.data?.name || null);setRoleLoading(false);} })(); return ()=>{active=false}; }, []);
   const [versions, setVersions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
