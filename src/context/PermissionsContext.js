@@ -181,6 +181,22 @@ export function PermissionsProvider({ children }) {
     };
   }, [clearAuthorization, loadAuthorization]);
 
+  // Refresh permissions when users return to the app. Role access may have
+  // changed while their existing session remained active.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        void loadAuthorization({ showLoading: false });
+      }
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loadAuthorization]);
+
   const permissionSet = useMemo(
     () => new Set(permissionKeys),
     [permissionKeys],
