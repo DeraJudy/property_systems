@@ -1121,8 +1121,6 @@ export default function ServiceUserWorkspace() {
         {tab === "support-plan" && (
           <SupportPlanTab
             youngPersonId={id}
-            canView={p.view && p.docsView}
-            canUpload={p.edit && p.docsCreate}
           />
         )}
         {tab === "plans" && (
