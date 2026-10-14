@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 
@@ -12,14 +12,22 @@ const nextMonth = (value) => {
   return localISO(new Date(year, month, Math.min(day, lastDay)));
 };
 
-export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
+export default function SupportPlanTab({ youngPersonId }) {
+  const [role, setRole] = useState(null);
+  const [roleLoading, setRoleLoading] = useState(true);
+  const canView = ["Super Admin","Admin","Support Worker","Auditor"].includes(role);
+  const canUpload = ["Super Admin","Admin","Support Worker"].includes(role);
+  const fileRef = useRef(null);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  useEffect(() => { let active=true; (async () => { const {data:{user}}=await supabase.auth.getUser(); if (!user) {if(active)setRoleLoading(false);return;} const {data,error}=await supabase.from("profiles").select("role_id,roles(name)").eq("id",user.id).single(); if(active){setRole(error?null:data?.roles?.name || null);setRoleLoading(false);} })(); return ()=>{active=false}; }, []);
   const [versions, setVersions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState(null);
   const [reviewDate, setReviewDate] = useState("");
   const [changes, setChanges] = useState("");
-  const [nextReviewDate, setNextReviewDate] = useState("");
+
   const [saving, setSaving] = useState(false);
   const today = localISO();
   const load = useCallback(async () => {
@@ -35,9 +43,8 @@ export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
   }, [youngPersonId, canView]);
   useEffect(() => { void load(); }, [load]);
   const current = versions[0];
-  const due = current ? current.next_review_date : null;
-  const overdue = due && today > due;
-  const valid = file && file.type === "application/pdf" && reviewDate && reviewDate <= today && nextReviewDate > reviewDate && changes.trim().length > 0 && changes.trim().length <= 500;
+
+  const valid = file && file.type === "application/pdf" && reviewDate && reviewDate <= today && changes.trim().length > 0 && changes.trim().length <= 500;
 
   async function upload(event) {
     event.preventDefault();
@@ -51,11 +58,11 @@ export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
       const { error: storageError } = await supabase.storage.from("support-plans").upload(path, file, { contentType: "application/pdf", upsert: false });
       if (storageError) throw storageError;
       const { error } = await supabase.from("support_plan_versions").insert({
-        young_person_id: youngPersonId, file_url: path, review_date: reviewDate, next_review_date: nextReviewDate, what_changed: changes.trim()
+        young_person_id: youngPersonId, file_url: path, review_date: reviewDate, what_changed: changes.trim()
       });
       if (error) throw error;
       toast.success("Support plan version uploaded.");
-      setOpen(false); setFile(null); setReviewDate(""); setNextReviewDate(""); setChanges("");
+      setOpen(false); setFile(null); setReviewDate(""); setChanges("");
       await load();
     } catch (error) {
       toast.error(error.message || "Could not upload support plan.");
@@ -71,6 +78,7 @@ export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
     // View events must be recorded server-side, not through a client-writable audit table.
   }
 
+  if (roleLoading) return <p className="p-6">Checking Support Plan access…</p>;
   if (!canView) return <p className="p-6 text-[#7A2E2A]">You do not have permission to view this support plan.</p>;
   return (
     <section className="border border-[#CFC9BC] bg-white p-6 md:p-8" style={{fontFamily:"'IBM Plex Sans', sans-serif"}}>
@@ -80,7 +88,7 @@ export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
           <p className="text-sm text-[#4A4741]">Reviewed every month. Each review is kept as a new version.</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          {due && <p className={overdue ? "text-sm text-[#7A2E2A]" : "text-sm text-[#4A4741]"}>Next review due: <strong>{formatDate(due)}{overdue ? " · Overdue" : ""}</strong></p>}
+
           {canUpload && <button type="button" onClick={() => setOpen(true)} className="bg-[#2F5A4B] px-5 py-3 text-sm font-semibold text-white">Upload new version</button>}
         </div>
       </div>
@@ -89,19 +97,20 @@ export default function SupportPlanTab({ youngPersonId, canView, canUpload }) {
           <article key={version.id} className="flex flex-wrap items-center gap-5 border border-[#CFC9BC] border-l-4 border-l-[#2F5A4B] bg-[#F3EFE6] p-5">
             <div className="flex h-14 w-11 shrink-0 items-end justify-center border border-[#1A1917] pb-1 text-xs font-semibold">PDF</div>
             <div className="min-w-[200px] flex-1">
-              <h3 className="font-semibold">Reviewed: {formatDate(version.review_date)} · Next due: {formatDate(version.next_review_date)} {index === 0 && <span className="ml-2 bg-[#2F5A4B] px-2 py-1 text-xs text-white">Current</span>}</h3>
+              <h3 className="font-semibold">Reviewed: {formatDate(version.review_date)} {index === 0 && <span className="ml-2 bg-[#2F5A4B] px-2 py-1 text-xs text-white">Current</span>}</h3>
               <p className="mt-1 text-sm text-[#4A4741]">Uploaded {new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"short"}).format(new Date(version.uploaded_at))}</p>
               <p className="mt-2 border-t border-[#CFC9BC] pt-2 text-sm">{version.what_changed}</p>
             </div>
-            <button type="button" onClick={() => view(version)} className="bg-[#1A1917] px-5 py-3 text-sm font-semibold text-white">View PDF</button>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => view(version)} className="bg-[#1A1917] px-5 py-3 text-sm font-semibold text-white">View PDF</button>{canUpload && <><button type="button" onClick={() => setEditing({ ...version })} className="border border-[#2F5A4B] px-4 py-3 text-sm font-semibold">Edit</button><button type="button" onClick={() => setDeleting(version)} className="border border-red-700 px-4 py-3 text-sm font-semibold text-red-700">Delete</button></>}</div>
           </article>
         ))}</div>}
+      {editing && <div role="dialog" aria-modal="true" aria-label="Edit support plan" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"><form onSubmit={async e=>{e.preventDefault();if(!canUpload)return;const {error}=await supabase.from("support_plan_versions").update({review_date:editing.review_date,what_changed:editing.what_changed}).eq("id",editing.id);if(error)toast.error(error.message);else{toast.success("Version details updated");setEditing(null);await load();}}} className="w-full max-w-lg space-y-4 bg-white p-7"><h3 className="text-xl font-semibold">Edit version details</h3><p className="text-sm">The PDF remains unchanged to preserve document history.</p><label className="block">Review date<input type="date" max={today} required value={editing.review_date} onChange={e=>setEditing({...editing,review_date:e.target.value})} className="mt-1 block w-full border p-3" /></label><label className="block">What changed<textarea required maxLength={500} value={editing.what_changed} onChange={e=>setEditing({...editing,what_changed:e.target.value})} className="mt-1 block w-full border p-3" /></label><div className="flex justify-end gap-3"><button type="button" onClick={()=>setEditing(null)}>Cancel</button><button className="bg-[#2F5A4B] px-4 py-2 text-white">Save changes</button></div></form></div>}
+      {deleting && <div role="dialog" aria-modal="true" aria-label="Delete support plan" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"><div className="w-full max-w-md space-y-4 bg-white p-7"><h3 className="text-xl font-semibold">Delete this version?</h3><p>This removes the version record and its PDF. This cannot be undone.</p><div className="flex justify-end gap-3"><button onClick={()=>setDeleting(null)}>Cancel</button><button className="bg-red-700 px-4 py-2 text-white" onClick={async()=>{if(!canUpload)return;const target=deleting;const {error}=await supabase.from("support_plan_versions").delete().eq("id",target.id);if(error){toast.error(error.message);return;}const removed=await supabase.storage.from("support-plans").remove([target.file_url]);if(removed.error)toast.error("Version deleted, but PDF cleanup failed: "+removed.error.message);else toast.success("Version deleted");setDeleting(null);await load();}}>Delete version</button></div></div></div>}
       {open && <div role="dialog" aria-modal="true" aria-label="Upload support plan version" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
         <form onSubmit={upload} className="w-full max-w-lg space-y-5 bg-white p-7 text-[#1A1917]">
           <h3 className="text-2xl" style={{fontFamily:"Newsreader, Georgia, serif"}}>Upload new version</h3>
-          <label className="block text-sm font-medium">Support plan PDF (required)<input type="file" accept="application/pdf,.pdf" required onChange={e => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full" /><span className="mt-1 block text-xs text-[#4A4741]">Choose a PDF to enable Save version.</span></label>
-          <label className="block text-sm font-medium">Review date (required)<input type="date" required max={today} value={reviewDate} onChange={e => { const v=e.target.value; setReviewDate(v); if (v && (!nextReviewDate || nextReviewDate <= v)) setNextReviewDate(nextMonth(v)); }} className="mt-2 block w-full border border-[#CFC9BC] p-3" /></label>
-          <label className="block text-sm font-medium">Next review due (required)<input type="date" required min={reviewDate || today} value={nextReviewDate} onChange={e => setNextReviewDate(e.target.value)} className="mt-2 block w-full border border-[#CFC9BC] p-3" /><span className="mt-1 block text-xs text-[#4A4741]">Future dates are allowed. Defaults to one month after the review.</span></label>
+          <div><p className="mb-2 text-sm font-medium">Support plan PDF (required)</p><input ref={fileRef} id="support-plan-pdf" type="file" accept="application/pdf,.pdf" required onChange={e => setFile(e.target.files?.[0] || null)} className="sr-only" /><label htmlFor="support-plan-pdf" tabIndex={0} onKeyDown={e => { if(e.key==="Enter" || e.key===" ") {e.preventDefault();fileRef.current?.click();} }} className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-[#2F5A4B] bg-[#F3EFE6] p-5 text-center hover:bg-[#E7EDE8] focus:outline focus:outline-2 focus:outline-[#2F5A4B]"><span className="font-semibold text-[#2F5A4B]">{file ? file.name : "Choose a PDF to enable Save version."}</span><span className="text-xs text-[#4A4741]">Click this box or press Enter to select a PDF</span></label></div>
+          <label className="block text-sm font-medium">Review date (required)<input type="date" required max={today} value={reviewDate} onChange={e => setReviewDate(e.target.value)} className="mt-2 block w-full border border-[#CFC9BC] p-3" /></label>
           <label className="block text-sm font-medium">What changed (required)<textarea required maxLength={500} value={changes} onChange={e => setChanges(e.target.value)} rows={4} placeholder="Describe the changes in 2–3 sentences." className="mt-2 block w-full border border-[#CFC9BC] p-3" /><span className="text-xs text-[#4A4741]">{changes.length}/500 characters</span></label>
           <div className="flex justify-end gap-3"><button type="button" onClick={() => setOpen(false)} disabled={saving} className="border border-[#CFC9BC] px-5 py-3">Cancel</button><button disabled={!valid || saving} className="bg-[#2F5A4B] px-5 py-3 font-semibold text-white disabled:opacity-40">{saving ? "Uploading…" : "Save version"}</button></div>
         </form>
