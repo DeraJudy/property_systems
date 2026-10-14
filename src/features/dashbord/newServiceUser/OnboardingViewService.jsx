@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SupportPlanTab from "./SupportPlanTab";
+import SupportPlanningSummary from "./SupportPlanningSummary";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -1130,8 +1131,8 @@ export default function ServiceUserWorkspace() {
               text="Current support, health, safeguarding and outcome planning documents."
             />
             <div className="grid gap-4 md:grid-cols-2">
+              <SupportPlanningSummary youngPersonId={id} onViewSupportPlan={() => changeTab("support-plan")} />
               {[
-                ["support_planning_documents", "Support planning"],
                 ["outcomes_documents", "Outcomes"],
                 ["healthwellbeing", "Health and wellbeing"],
                 ["safeguarding_documents", "Safeguarding"],
