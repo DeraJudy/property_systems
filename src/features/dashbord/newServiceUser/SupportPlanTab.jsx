@@ -20,6 +20,8 @@ export default function SupportPlanTab({ youngPersonId }) {
   const fileRef = useRef(null);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [pdfPreview, setPdfPreview] = useState(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
   useEffect(() => { let active=true; (async () => { const {data:{user}}=await supabase.auth.getUser(); if (!user) {if(active)setRoleLoading(false);return;} const {data,error}=await supabase.from("profiles").select("role_id").eq("id",user.id).single(); const roleResult = !error && data?.role_id ? await supabase.from("roles").select("name").eq("id",data.role_id).single() : null; if(active){setRole(roleResult?.data?.name || null);setRoleLoading(false);} })(); return ()=>{active=false}; }, []);
   const [versions, setVersions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,12 +72,17 @@ export default function SupportPlanTab({ youngPersonId }) {
   }
 
   async function view(version) {
-    // The database and storage RLS policies must authorize access before a signed URL is issued.
-    const { data, error } = await supabase.storage.from("support-plans").createSignedUrl(version.file_url, 60);
-    if (error) { toast.error(error.message); return; }
-    const popup = window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-    if (!popup) toast.info("Allow pop-ups to view the document.");
-    // View events must be recorded server-side, not through a client-writable audit table.
+    if (!canView || pdfLoading) return;
+    setPdfLoading(true);
+    try {
+      const { data, error } = await supabase.storage.from("support-plans").createSignedUrl(version.file_url, 300);
+      if (error) throw error;
+      setPdfPreview({ url: data.signedUrl, reviewDate: version.review_date });
+    } catch (error) {
+      toast.error(error.message || "Unable to open PDF.");
+    } finally {
+      setPdfLoading(false);
+    }
   }
 
   if (roleLoading) return <p className="p-6">Checking Support Plan access…</p>;
@@ -101,9 +108,18 @@ export default function SupportPlanTab({ youngPersonId }) {
               <p className="mt-1 text-sm text-[#4A4741]">Uploaded {new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"short"}).format(new Date(version.uploaded_at))}</p>
               <p className="mt-2 border-t border-[#CFC9BC] pt-2 text-sm">{version.what_changed}</p>
             </div>
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => view(version)} className="bg-[#1A1917] px-5 py-3 text-sm font-semibold text-white">View PDF</button>{canUpload && <><button type="button" onClick={() => setEditing({ ...version })} className="border border-[#2F5A4B] px-4 py-3 text-sm font-semibold">Edit</button><button type="button" onClick={() => setDeleting(version)} className="border border-red-700 px-4 py-3 text-sm font-semibold text-red-700">Delete</button></>}</div>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => view(version)} disabled={pdfLoading} className="bg-[#1A1917] px-5 py-3 text-sm font-semibold text-white">View PDF</button>{canUpload && <><button type="button" onClick={() => setEditing({ ...version })} className="border border-[#2F5A4B] px-4 py-3 text-sm font-semibold">Edit</button><button type="button" onClick={() => setDeleting(version)} className="border border-red-700 px-4 py-3 text-sm font-semibold text-red-700">Delete</button></>}</div>
           </article>
         ))}</div>}
+      {pdfPreview && <div role="dialog" aria-modal="true" aria-label="Support plan PDF preview" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-3 md:p-6" onKeyDown={e => { if (e.key === "Escape") setPdfPreview(null); }}>
+        <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-md bg-white shadow-xl">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#CFC9BC] px-4 py-3 md:px-6">
+            <div><h3 className="text-lg font-semibold text-[#1A1917]">Support plan PDF</h3><p className="text-xs text-[#4A4741]">Reviewed: {formatDate(pdfPreview.reviewDate)}</p></div>
+            <button type="button" onClick={() => setPdfPreview(null)} autoFocus aria-label="Close PDF preview" className="rounded border border-[#CFC9BC] px-4 py-2 text-sm font-semibold text-[#1A1917] hover:bg-[#F3EFE6]">✕ Close</button>
+          </div>
+          <iframe title="Support plan PDF document" src={pdfPreview.url} className="min-h-0 w-full flex-1 bg-[#F3EFE6]" />
+        </div>
+      </div>}
       {editing && <div role="dialog" aria-modal="true" aria-label="Edit support plan" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"><form onSubmit={async e=>{e.preventDefault();if(!canUpload)return;const {error}=await supabase.from("support_plan_versions").update({review_date:editing.review_date,what_changed:editing.what_changed}).eq("id",editing.id);if(error)toast.error(error.message);else{toast.success("Version details updated");setEditing(null);await load();}}} className="w-full max-w-lg space-y-4 bg-white p-7"><h3 className="text-xl font-semibold">Edit version details</h3><p className="text-sm">The PDF remains unchanged to preserve document history.</p><label className="block">Review date<input type="date" max={today} required value={editing.review_date} onChange={e=>setEditing({...editing,review_date:e.target.value})} className="mt-1 block w-full border p-3" /></label><label className="block">What changed<textarea required maxLength={500} value={editing.what_changed} onChange={e=>setEditing({...editing,what_changed:e.target.value})} className="mt-1 block w-full border p-3" /></label><div className="flex justify-end gap-3"><button type="button" onClick={()=>setEditing(null)}>Cancel</button><button className="bg-[#2F5A4B] px-4 py-2 text-white">Save changes</button></div></form></div>}
       {deleting && <div role="dialog" aria-modal="true" aria-label="Delete support plan" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"><div className="w-full max-w-md space-y-4 bg-white p-7"><h3 className="text-xl font-semibold">Delete this version?</h3><p>This removes the version record and its PDF. This cannot be undone.</p><div className="flex justify-end gap-3"><button onClick={()=>setDeleting(null)}>Cancel</button><button className="bg-red-700 px-4 py-2 text-white" onClick={async()=>{if(!canUpload)return;const target=deleting;const {error}=await supabase.from("support_plan_versions").delete().eq("id",target.id);if(error){toast.error(error.message);return;}const removed=await supabase.storage.from("support-plans").remove([target.file_url]);if(removed.error)toast.error("Version deleted, but PDF cleanup failed: "+removed.error.message);else toast.success("Version deleted");setDeleting(null);await load();}}>Delete version</button></div></div></div>}
       {open && <div role="dialog" aria-modal="true" aria-label="Upload support plan version" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
