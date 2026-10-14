@@ -62,6 +62,8 @@ const EditSupportLogPage = () => {
     "Marie McGill",
     "Annar",
     "Fiona",
+    "Joy",
+    "Monica",
   ];
 
   const [formData, setFormData] = useState({

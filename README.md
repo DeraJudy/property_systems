@@ -78,4 +78,4 @@ The system now includes a database-backed CRUD audit trail.
 - Audit logs are read-only to clients and restricted by RLS to authorized administrator roles.
 - Add `/audit-log` to a role's `system_permissions.matrix` if a non-admin role should be allowed to see the page.
 
-Apply the migration to the project's Supabase database before using the page.
+Apply the migration to the project's Supabase database before using the page..

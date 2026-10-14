@@ -62,6 +62,7 @@ function AttachmentIcon({ name }) {
   return <File className="h-4 w-4" />;
 }
 
+
 // Helper: Sanitize file names to stay consistent across platforms
 const sanitizeFileName = (file) => {
   if (!file || !file.name) {
