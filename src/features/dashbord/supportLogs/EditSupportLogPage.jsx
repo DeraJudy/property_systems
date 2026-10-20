@@ -929,7 +929,7 @@ const EditSupportLogPage = () => {
                         href={fileObj.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="max-w-[180px] truncate underline flex items-center gap-1 hover:text-blue-700"
+                        className="max-w-45 truncate underline flex items-center gap-1 hover:text-blue-700"
                       >
                         {fileObj.name}
                         <ExternalLink className="w-3 h-3 inline" />
@@ -959,7 +959,7 @@ const EditSupportLogPage = () => {
                       key={`new-${idx}`}
                       className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-md text-xs border"
                     >
-                      <span className="max-w-[180px] truncate">{file.name}</span>
+                      <span className="max-w-45 truncate">{file.name}</span>
                       <button
                         type="button"
                         onClick={() => removeSelectedFile(idx)}

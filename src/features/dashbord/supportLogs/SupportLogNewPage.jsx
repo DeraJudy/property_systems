@@ -885,7 +885,7 @@ const SupportLogNewPage = () => {
                       key={idx}
                       className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-md text-xs border"
                     >
-                      <span className="max-w-[200px] truncate">{file.name}</span>
+                      <span className="max-w-50 truncate">{file.name}</span>
                       <button
                         type="button"
                         onClick={() => removeFile(idx)}
