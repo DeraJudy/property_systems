@@ -4,22 +4,27 @@ import { createClient } from "@supabase/supabase-js";
 import { requireServerPermission } from "@/lib/serverAuthorization";
 import { buildPaReportData, renderPaReportPdf } from "@/lib/reports/paNotificationReport";
 
-// Daily PA notification report, emailed as a PDF at 17:00 UK time.
+// Daily PA notification report, emailed as a PDF at 16:00 UK time.
 //
-// Vercel crons run in UTC, so vercel.json triggers this at 16:00 and 17:00 UTC
-// and the handler only sends when it is the 17:00 hour in Europe/London
-// (16:00 UTC during BST, 17:00 UTC during GMT).
+// Vercel crons run in UTC, so vercel.json triggers this at 15:00 and 16:00 UTC
+// and the handler only sends when it is the 16:00 hour in Europe/London
+// (15:00 UTC during BST, 16:00 UTC during GMT).
 //
 // Manual use (signed in with support_logs.export):
 //   GET /api/cron/pa-report?preview=1  -> returns the PDF, sends nothing
-//   GET /api/cron/pa-report?force=1    -> sends now, ignoring the 17:00 check
+//   GET /api/cron/pa-report?force=1    -> sends now, ignoring the 16:00 check
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/London";
-const SEND_HOUR = 17;
-const DEFAULT_RECIPIENTS = ["support@kenleygroup.co.uk"];
+const SEND_HOUR = 16;
+// Only used if no admin users with an email are found.
+const DEFAULT_RECIPIENTS = [
+  "maryam@kenleygroup.co.uk",
+  "abdul@kenleygroup.co.uk",
+  "chigoziem@kenleygroup.co.uk",
+];
 const FROM = "support@regwell.co.uk";
 const PAGE = 1000;
 
@@ -146,10 +151,20 @@ export async function GET(req) {
       });
     }
 
-    const recipients = (process.env.PA_REPORT_RECIPIENTS || "")
-      .split(/[,;\s]+/)
-      .map((e) => e.trim())
-      .filter((e) => e.includes("@"));
+    // Recipients: every user with the Admin role (profiles.role_id -> roles.key).
+    const { data: adminProfiles, error: adminErr } = await supabase
+      .from("profiles")
+      .select("email, roles!inner(key)")
+      .eq("roles.key", "admin");
+    if (adminErr) throw adminErr;
+    const recipients = [
+      ...new Set(
+        (adminProfiles || [])
+          .map((p) => String(p.email || "").trim().toLowerCase())
+          .filter((e) => e.includes("@")),
+      ),
+    ];
+    if (!recipients.length) console.warn("PA report: no admin emails found, using fallback recipient");
 
     const pct = data.total ? Math.round((data.sent / data.total) * 100) : 0;
     const neverList = data.neverNotified.map((w) => w.name).join(", ") || "None";
@@ -177,7 +192,13 @@ export async function GET(req) {
     });
     if (sendError) throw new Error(sendError.message || "Resend rejected the email");
 
-    return NextResponse.json({ success: true, id: sent?.id, logs: data.total, sent: data.sent });
+    return NextResponse.json({
+      success: true,
+      id: sent?.id,
+      recipients: (recipients.length ? recipients : DEFAULT_RECIPIENTS).length,
+      logs: data.total,
+      sent: data.sent,
+    });
   } catch (err) {
     console.error("PA report error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
