@@ -42,6 +42,7 @@ import { Separator } from "@/components/ui/separator";
 
 // EmailJS Browser SDK
 import emailjs from "@emailjs/browser";
+import { recordPaNotification } from "@/lib/paNotifications";
 
 // Layout Component Imports
 import PageBanner from "@/components/dashboard/PageBanner";
@@ -586,6 +587,11 @@ export default function SupportLogsTable({ initialLogs, id }) {
 
       toast.success(
         `Transcript package sent successfully to ${finalRecipient}`,
+      );
+      await recordPaNotification(
+        getSupabaseClient(),
+        logToSend?.id,
+        finalRecipient,
       );
       closeEmailPipelineWorkflow();
     } catch (err) {

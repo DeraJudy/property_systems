@@ -1518,6 +1518,7 @@ import { jsPDF } from "jspdf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { usePermissions } from "@/context/PermissionsContext";
+import { recordPaNotification } from "@/lib/paNotifications";
 
 // EmailJS Browser SDK
 import emailjs from "@emailjs/browser";
@@ -2451,6 +2452,8 @@ export default function DailyLogs({
       // SUCCESS
       // ---------------------------------------------------------
       toast.success(`Message sent successfully to: ${finalRecipientString}`);
+
+      await recordPaNotification(supabase, logToSend?.id, allRecipients);
 
       closeEmailPipelineWorkflow();
     } catch (err) {
