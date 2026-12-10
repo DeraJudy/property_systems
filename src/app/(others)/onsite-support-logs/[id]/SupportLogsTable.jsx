@@ -40,9 +40,6 @@ import { autoTable } from "jspdf-autotable";
 import { jsPDF } from "jspdf";
 import { Separator } from "@/components/ui/separator";
 
-// EmailJS Browser SDK
-import emailjs from "@emailjs/browser";
-import { recordPaNotification } from "@/lib/paNotifications";
 
 // Layout Component Imports
 import PageBanner from "@/components/dashboard/PageBanner";
@@ -509,8 +506,7 @@ export default function SupportLogsTable({ initialLogs, id }) {
     setIsSendingEmail(false);
   };
 
-  // PHASE 3: Dispatch final message parameter array maps to EmailJS
-  // PHASE 3: Complete execution channel with base64 native attachment streams
+  // PHASE 3: Send the log to the PA (server-side via Resend)
   const executeFinalEmailTransmission = async () => {
     const finalRecipient = inputEmail?.trim() || userData?.pa_email?.trim();
 
@@ -523,87 +519,46 @@ export default function SupportLogsTable({ initialLogs, id }) {
 
     setIsSendingEmail(true);
     try {
-      // Helper processing closure transforming raw file blobs into standard base64 data strings
-      const convertBlobToBase64 = (blob) => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            // Extract the raw base64 portion out of the data URL layout string
-            const base64String = reader.result.split(",")[1];
-            resolve(base64String);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-      };
-
-      // Encode our active PDF state preview blob
-      const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
-
-      // Assemble parameter keys perfectly aligning with your EmailJS template UI input tokens
-      const emailParams = {
-        pa_email: finalRecipient,
-        custom_message_body:
-          customMessage ||
-          "Please find the attached onsite residential record sheet data log package below.",
-        resident_name:
-          userData?.service_user_name ||
-          logToSend.service_user_name ||
-          "Resident",
-        support_worker_name: logToSend.support_worker_name || "N/A",
-        session_date: logToSend.session_date
-          ? new Date(logToSend.session_date).toISOString().split("T")[0]
-          : new Date().toISOString().split("T")[0],
-
-        // EmailJS handles this field as an immediate physical file attachment
-        pdf_attachment: {
-          name: `Support_Log_${logToSend.id || "Record"}.pdf`,
-          data: base64PdfAttachment,
-        },
-      };
-
-      const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-      const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE;
-      const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-      if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-        throw new Error(
-          "One or more Next.js EmailJS environment configuration variables are missing.",
-        );
+      if (!previewPdfBlob) {
+        throw new Error("The PDF attachment could not be generated.");
       }
 
-      const mailResponse = await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        emailParams,
-        PUBLIC_KEY,
-      );
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const data = String(reader.result || "").split(",")[1];
+          data ? resolve(data) : reject(new Error("Unable to read the PDF attachment."));
+        };
+        reader.onerror = () => reject(new Error("Failed to read the PDF attachment."));
+        reader.readAsDataURL(previewPdfBlob);
+      });
 
-      if (mailResponse.status !== 200) {
-        throw new Error(
-          `EmailJS API rejected with status code: ${mailResponse.status}`,
-        );
+      // Sent server-side through Resend; the route also records the PA notification.
+      const response = await fetch("/api/email/pa-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supportLogId: logToSend?.id,
+          recipients: [finalRecipient],
+          customMessage:
+            customMessage ||
+            "Please find the attached onsite residential record sheet data log package below.",
+          pdf: { name: `Support_Log_${logToSend?.id || "Record"}.pdf`, base64 },
+        }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Email failed (status ${response.status}).`);
       }
 
       toast.success(
         `Transcript package sent successfully to ${finalRecipient}`,
       );
-      await recordPaNotification(
-        getSupabaseClient(),
-        logToSend?.id,
-        finalRecipient,
-      );
       closeEmailPipelineWorkflow();
     } catch (err) {
-      console.error(
-        "EmailJS transmission channel exception error:",
-        JSON.stringify(err, Object.getOwnPropertyNames(err), 2),
-      );
-      const detailedError =
-        err?.text ||
-        err?.message ||
-        "Unknown client execution mismatch context.";
-      toast.error(`Transmission Failed: ${detailedError}`);
+      console.error("PA email failed:", err);
+      toast.error(`Transmission Failed: ${err?.message || "Unknown error."}`);
       setIsSendingEmail(false);
     }
   };
@@ -997,7 +952,7 @@ export default function SupportLogsTable({ initialLogs, id }) {
               <DialogDescription className="text-black/70 text-xs">
                 Provide a customized notification message below. This will
                 accompany the embedded cloud download link and metadata matrix
-                values inside EmailJS.
+                values in the email.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-2">
@@ -1040,10 +995,10 @@ export default function SupportLogsTable({ initialLogs, id }) {
                   {isSendingEmail ? (
                     <>
                       <Loader2 className="w-3 h-3 animate-spin mr-2" />
-                      Executing EmailJS Transmission...
+                      Sending email...
                     </>
                   ) : (
-                    "Send Email via EmailJS"
+                    "Send Email"
                   )}
                 </Button>
               </DialogFooter>

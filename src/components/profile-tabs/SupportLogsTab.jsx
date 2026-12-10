@@ -1518,10 +1518,6 @@ import { jsPDF } from "jspdf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { usePermissions } from "@/context/PermissionsContext";
-import { recordPaNotification } from "@/lib/paNotifications";
-
-// EmailJS Browser SDK
-import emailjs from "@emailjs/browser";
 
 const supabase = createClient();
 
@@ -2033,442 +2029,52 @@ export default function DailyLogs({
       );
     }
 
-    // EmailJS accepts comma-separated email strings
-    const finalRecipientString = allRecipients.join(", ");
-
     setIsSendingEmail(true);
 
     try {
-      let emailParams = {};
+      let pdf = null;
 
-      const residentName =
-        userData?.service_user_name ||
-        logToSend?.service_user_name ||
-        "Resident";
-
-      const supportWorkerName = logToSend?.support_worker_name || "N/A";
-
-      // Format session date
-      const sessionDate = logToSend?.session_date
-        ? new Date(logToSend.session_date).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
-        : new Date().toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          });
-
-      const notes = logToSend?.notes || "No notes recorded for this session.";
-
-      // ---------------------------------------------------------
-      // HTML ESCAPE FUNCTION
-      // Prevents user-entered content from breaking the HTML table
-      // ---------------------------------------------------------
-      const escapeHtml = (value) => {
-        return String(value ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      };
-
-      const safeResidentName = escapeHtml(residentName);
-      const safeSupportWorkerName = escapeHtml(supportWorkerName);
-      const safeNotes = escapeHtml(notes);
-
-      // ---------------------------------------------------------
-      // BUILD HTML TABLE
-      // Arial, 12px
-      // ---------------------------------------------------------
-      let detailsBody = `
-      <div
-        style="
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 12px;
-          color: #222222;
-          line-height: 1.5;
-          width: 100%;
-        "
-      >
-
-        <table
-          cellpadding="0"
-          cellspacing="0"
-          border="0"
-          style="
-            width: 100%;
-            border-collapse: collapse;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
-            color: #222222;
-          "
-        >
-
-          <tbody>
-
-            <!-- Resident -->
-            <tr>
-              <td
-                style="
-                  width: 30%;
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Resident
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                "
-              >
-                ${safeResidentName}
-              </td>
-            </tr>
-
-            <!-- Support Worker -->
-            <tr>
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Support Worker
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                "
-              >
-                ${safeSupportWorkerName}
-              </td>
-            </tr>
-
-            <!-- Session Date -->
-            <tr>
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Session Date
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                "
-              >
-                ${sessionDate}
-              </td>
-            </tr>
-
-            <!-- Session Notes -->
-            <tr>
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Session Notes
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                  white-space: pre-wrap;
-                "
-              >
-                ${safeNotes}
-              </td>
-            </tr>
-    `;
-
-      // ---------------------------------------------------------
-      // SESSION ATTACHMENT
-      // ---------------------------------------------------------
-      if (logToSend?.file_url && logToSend.file_url !== "null") {
-        const safeFileUrl = escapeHtml(logToSend.file_url);
-
-        detailsBody += `
-            <tr>
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Session Attachment
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                "
-              >
-                <a
-                  href="${safeFileUrl}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style="
-                    color: #206c3c;
-                    font-family: Arial, Helvetica, sans-serif;
-                    font-size: 12px;
-                    font-weight: bold;
-                    text-decoration: none;
-                  "
-                >
-                  View Session Attachment
-                </a>
-              </td>
-            </tr>
-      `;
-      }
-
-      // ---------------------------------------------------------
-      // FOLLOW-UP DATE
-      // ---------------------------------------------------------
-      if (logToSend?.follow_up_date && logToSend.follow_up_date !== "null") {
-        const formattedFollowUp = new Date(
-          logToSend.follow_up_date,
-        ).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        });
-
-        detailsBody += `
-            <tr>
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  background-color: #f5f5f5;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  font-weight: bold;
-                  vertical-align: top;
-                "
-              >
-                Follow-up Date
-              </td>
-
-              <td
-                style="
-                  padding: 10px;
-                  border: 1px solid #d9d9d9;
-                  font-family: Arial, Helvetica, sans-serif;
-                  font-size: 12px;
-                  vertical-align: top;
-                "
-              >
-                ${formattedFollowUp}
-              </td>
-            </tr>
-      `;
-      }
-
-      // Close table
-      detailsBody += `
-          </tbody>
-        </table>
-
-      </div>
-    `;
-
-      // ---------------------------------------------------------
-      // CONVERT PDF BLOB TO BASE64
-      // ---------------------------------------------------------
-      const convertBlobToBase64 = (blob) => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-
-          reader.onloadend = () => {
-            try {
-              const result = reader.result;
-
-              if (!result) {
-                reject(new Error("Unable to read the PDF attachment."));
-                return;
-              }
-
-              const base64String = result.split(",")[1];
-
-              if (!base64String) {
-                reject(new Error("Unable to extract PDF attachment data."));
-                return;
-              }
-
-              resolve(base64String);
-            } catch (error) {
-              reject(error);
-            }
-          };
-
-          reader.onerror = () => {
-            reject(new Error("Failed to convert PDF attachment to Base64."));
-          };
-
-          reader.readAsDataURL(blob);
-        });
-      };
-
-      // ---------------------------------------------------------
-      // EMAIL PARAMETERS WITHOUT PDF
-      // ---------------------------------------------------------
-      if (skipAttachment) {
-        emailParams = {
-          pa_email: finalRecipientString,
-
-          service_user_name: residentName,
-
-          custom_message_body:
-            customMessage ||
-            "Hello, please find the requested session updates below.",
-
-          service_user_details: detailsBody,
-
-          pdf_attachment: "",
-        };
-      }
-
-      // ---------------------------------------------------------
-      // EMAIL PARAMETERS WITH PDF
-      // ---------------------------------------------------------
-      else {
+      if (!skipAttachment) {
         if (!previewPdfBlob) {
           throw new Error("The PDF attachment could not be generated.");
         }
 
-        const base64PdfAttachment = await convertBlobToBase64(previewPdfBlob);
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const data = String(reader.result || "").split(",")[1];
+            data ? resolve(data) : reject(new Error("Unable to read the PDF attachment."));
+          };
+          reader.onerror = () => reject(new Error("Failed to read the PDF attachment."));
+          reader.readAsDataURL(previewPdfBlob);
+        });
 
-        emailParams = {
-          pa_email: finalRecipientString,
-
-          service_user_name: residentName,
-
-          custom_message_body:
-            customMessage ||
-            "Hello, please find the attached official record log package below.",
-
-          service_user_details: detailsBody,
-
-          pdf_attachment: {
-            name: `Support_Log_${logToSend?.id || "Record"}.pdf`,
-            data: base64PdfAttachment,
-          },
-        };
+        pdf = { name: `Support_Log_${logToSend?.id || "Record"}.pdf`, base64 };
       }
 
-      // ---------------------------------------------------------
-      // EMAILJS ENVIRONMENT VARIABLES
-      // ---------------------------------------------------------
-      const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+      // Sent server-side through Resend; the route also records the PA notification.
+      const response = await fetch("/api/email/pa-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supportLogId: logToSend?.id,
+          recipients: allRecipients,
+          customMessage,
+          pdf,
+        }),
+      });
 
-      const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE;
-
-      const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-      if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-        throw new Error(
-          "One or more Next.js EmailJS environment configuration variables are missing.",
-        );
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Email failed (status ${response.status}).`);
       }
 
-      // ---------------------------------------------------------
-      // SEND EMAIL
-      // ---------------------------------------------------------
-      const mailResponse = await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        emailParams,
-        PUBLIC_KEY,
-      );
-
-      // ---------------------------------------------------------
-      // VERIFY RESPONSE
-      // ---------------------------------------------------------
-      if (mailResponse.status !== 200) {
-        throw new Error(
-          `EmailJS API rejected with status code: ${mailResponse.status}`,
-        );
-      }
-
-      // ---------------------------------------------------------
-      // SUCCESS
-      // ---------------------------------------------------------
-      toast.success(`Message sent successfully to: ${finalRecipientString}`);
-
-      await recordPaNotification(supabase, logToSend?.id, allRecipients);
+      toast.success(`Message sent successfully to: ${allRecipients.join(", ")}`);
 
       closeEmailPipelineWorkflow();
     } catch (err) {
-      console.error(
-        "EmailJS transmission channel exception error:",
-        JSON.stringify(err, Object.getOwnPropertyNames(err), 2),
-      );
-
-      const detailedError =
-        err?.text ||
-        err?.message ||
-        "Unknown client execution mismatch context.";
-
-      toast.error(`Transmission Failed: ${detailedError}`);
-
+      console.error("PA email failed:", err);
+      toast.error(`Transmission Failed: ${err?.message || "Unknown error."}`);
       setIsSendingEmail(false);
     }
   };

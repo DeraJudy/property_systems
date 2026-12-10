@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import emailjs from '@emailjs/browser'; 
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -96,27 +95,19 @@ export default function ShareLinkPage() {
       const finalGeneratedLink = `${baseUrl}/view/${data.id}`;
       setGeneratedLink(finalGeneratedLink);
 
-      // 3. Prepare parameters for EmailJS execution
-      const templateParams = {
-        to_email: email.toLowerCase().trim(),
-        secure_link: finalGeneratedLink,
-        message: customMessage,
-        expiry_hours: duration,
-      };
-
-      const result = await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,   
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,  
-        templateParams,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY    
-      );
-
-      if (result.status === 200) {
-        setEmailStatus('success');
-        setStep(3);
-      } else {
-        throw new Error('EmailJS dispatch exception');
+      // 3. Email the link (server-side via Resend; recipient and message come from the saved row)
+      const response = await fetch('/api/email/share-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ linkId: data.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Email failed (status ${response.status})`);
       }
+
+      setEmailStatus('success');
+      setStep(3);
     } catch (err) {
       console.error('Error executing secure dispatch:', err);
       setEmailStatus('error');
