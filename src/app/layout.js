@@ -1,6 +1,7 @@
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
+import StorageLinkGuard from "@/components/StorageLinkGuard";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -32,6 +33,7 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
         className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable} antialiased`}
       >
+        <StorageLinkGuard />
         {children}
         <Toaster position="top-right" richColors />
       </body>
