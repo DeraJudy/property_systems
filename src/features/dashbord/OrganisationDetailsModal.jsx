@@ -133,11 +133,6 @@ export default function OrganisationDetailsModal({
     }
   }
 
-  function requestGlobalChange(user, global) {
-    if (!canManageAccess) return;
-    setPendingChange({ type: "global", user, global });
-  }
-
   async function setUserGlobal(user, global) {
     if (!canManageAccess) return;
     setSavingUserId(user.id);
@@ -249,7 +244,7 @@ export default function OrganisationDetailsModal({
                 <div className="md:col-span-3 rounded-2xl border border-border p-5">
                   <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4" /> Access model</div>
                   <p className="text-sm text-muted-foreground leading-6">
-                    Roles define what a person can do. Organisation scope defines where they can do it. Global operational access is deliberately separate from Super Admin system control.
+                    Roles define what a person can do. Everyone works in one organisation; outside auditors can be limited to services (such as GCH or Ofsted-registered) from the Users page. Only Super Admins see everything.
                   </p>
                 </div>
               </div>
@@ -284,7 +279,7 @@ export default function OrganisationDetailsModal({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-semibold">People and access</h3>
-                    <p className="text-xs text-muted-foreground">Membership, global scope and role assignment are managed independently.</p>
+                    <p className="text-xs text-muted-foreground">Membership and role are managed here. Service limits are set on the Users page.</p>
                   </div>
                   <Input value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} placeholder="Search members…" className="sm:max-w-xs" />
                 </div>
@@ -304,10 +299,7 @@ export default function OrganisationDetailsModal({
                             <SelectContent>{roles.filter((r) => r.is_active !== false).map((role) => <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>)}</SelectContent>
                           </Select>
                           <Button type="button" size="sm" variant={member ? "secondary" : "outline"} disabled={!canManageMemberships || busy || user.is_global} onClick={() => requestMembershipChange(user)}>
-                            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : user.is_global ? <><Globe2 className="mr-1.5 h-3.5 w-3.5" /> Global</> : member ? <><Check className="mr-1.5 h-3.5 w-3.5" /> Member</> : <><X className="mr-1.5 h-3.5 w-3.5" /> Not member</>}
-                          </Button>
-                          <Button type="button" size="sm" variant={user.is_global ? "default" : "outline"} disabled={!canManageAccess || busy} onClick={() => requestGlobalChange(user, !user.is_global)}>
-                            <Globe2 className="mr-1.5 h-3.5 w-3.5" /> {user.is_global ? "Global" : "Scoped"}
+                            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : user.is_global ? <><Globe2 className="mr-1.5 h-3.5 w-3.5" /> Super Admin</> : member ? <><Check className="mr-1.5 h-3.5 w-3.5" /> Member</> : <><X className="mr-1.5 h-3.5 w-3.5" /> Not member</>}
                           </Button>
                         </div>
                       </div>

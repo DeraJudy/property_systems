@@ -93,6 +93,7 @@ export default function EditPropertyForm() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [organisations, setOrganisations] = useState([]);
+  const [services, setServices] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [imagePreview, setImagePreview] = useState(null);
   const [maintenanceLogs, setMaintenanceLogs] = useState([]);
@@ -100,6 +101,7 @@ export default function EditPropertyForm() {
   const [formData, setFormData] = useState({
     propertyName: "",
     category: "",
+    serviceId: "",
     address: "",
     city: "",
     postcode: "",
@@ -134,6 +136,11 @@ export default function EditPropertyForm() {
           .select("id, name")
           .eq("status", "Active");
         setOrganisations(orgsData || []);
+        const { data: serviceRows } = await supabase
+          .from("services")
+          .select("id, name")
+          .order("name");
+        setServices(serviceRows || []);
 
         // 2. Fetch Core Property Record
         const { data: property, error: propError } = await supabase
@@ -152,6 +159,7 @@ export default function EditPropertyForm() {
         setFormData({
           propertyName: property.property_name || "",
           category: property.category || "",
+          serviceId: property.service_id || "",
           address: property.address || "",
           city: property.city || "",
           postcode: property.postcode || "",
@@ -365,8 +373,6 @@ export default function EditPropertyForm() {
     if (loading) return;
     if (!formData.organisationId)
       return toast.error("Please select an organisation");
-    if (!formData.category)
-      return toast.error("Please select a property category");
 
     setLoading(true);
     const toastId = toast.loading("Updating property asset configuration...");
@@ -386,7 +392,8 @@ export default function EditPropertyForm() {
         .from("properties")
         .update({
           property_name: formData.propertyName,
-          category: formData.category,
+          category: formData.category || null,
+          service_id: formData.serviceId || null,
           organisation_id: formData.organisationId || null,
           address: formData.address,
           city: formData.city,
@@ -632,24 +639,25 @@ export default function EditPropertyForm() {
                         />
                       </div>
 
-                      {/* CATEGORY SELECTOR */}
+                      {/* SERVICE DROPDOWN: outside auditors limited to a service see only its properties */}
                       <div className="space-y-2 col-span-2 sm:col-span-1">
                         <Label className="text-foreground font-semibold flex items-center gap-2">
-                          <Tag className="w-3.5 h-3.5" /> Category
+                          <Tag className="w-3.5 h-3.5" /> Service
                         </Label>
                         <Select
-                          value={formData.category}
+                          value={formData.serviceId || "none"}
                           onValueChange={(val) =>
-                            setFormData({ ...formData, category: val })
+                            setFormData({ ...formData, serviceId: val === "none" ? "" : val })
                           }
                         >
                           <SelectTrigger className="bg-card border-border h-12 focus:ring-2">
-                            <SelectValue placeholder="Select Category" />
+                            <SelectValue placeholder="Select Service" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border">
-                            {organisations.map((org) => (
-                              <SelectItem key={org.id} value={org.id}>
-                                {org.name}
+                            <SelectItem value="none">None</SelectItem>
+                            {services.map((service) => (
+                              <SelectItem key={service.id} value={service.id}>
+                                {service.name}
                               </SelectItem>
                             ))}
                           </SelectContent>

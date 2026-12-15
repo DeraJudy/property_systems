@@ -48,8 +48,11 @@ export default function UserEditModal({
   const [user, setUser] = useState(initialUser || null),
     [roles, setRoles] = useState([]),
     [organisations, setOrganisations] = useState([]),
-    [selectedOrganisationIds, setSelectedOrganisationIds] = useState([]),
-    [isGlobalScope, setIsGlobalScope] = useState(false),
+    [memberOrganisationIds, setMemberOrganisationIds] = useState([]),
+    [isSuperAdmin, setIsSuperAdmin] = useState(false),
+    [services, setServices] = useState([]),
+    [limited, setLimited] = useState(false),
+    [selectedServiceIds, setSelectedServiceIds] = useState([]),
     [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
@@ -69,17 +72,19 @@ export default function UserEditModal({
     (async () => {
       setLoading(true);
       setError("");
-      const [ur, rr, orgs, memberships, globalAccess] = await Promise.all([
+      const [ur, rr, orgs, memberships, globalAccess, serviceList, userServices] = await Promise.all([
         supabase.from("profiles").select("id,full_name,email,created_at,role,role_id,status,avatar_url,phone_number,roles:role_id(id,key,name,is_active)").eq("id", userId).maybeSingle(),
         supabase.from("roles").select("id,key,name,description,is_system,is_active").eq("is_active", true).order("name"),
-        supabase.from("organisations").select("id,name,status").order("name"),
+        supabase.from("organisations").select("id,name,status").neq("status", "Inactive").order("name"),
         supabase.from("organisation_memberships").select("organisation_id,is_active").eq("user_id", userId).eq("is_active", true),
         supabase.from("user_global_access").select("is_active").eq("user_id", userId).eq("is_active", true).maybeSingle(),
+        supabase.from("services").select("id,name,organisation_id").order("name"),
+        supabase.from("user_services").select("service_id").eq("user_id", userId),
       ]);
       if (cancelled) return;
       if (ur.error) setError(ur.error.message);
       else if (ur.data) {
-        setUser({ ...ur.data, __global_scope: false, __organisation_ids: [] });
+        setUser({ ...ur.data, __service_ids: [] });
         setForm({
           full_name: ur.data.full_name || "",
           email: ur.data.email || "",
@@ -94,12 +99,18 @@ export default function UserEditModal({
       if (orgs.error) setError((c) => c || orgs.error.message);
       else setOrganisations(orgs.data || []);
       if (memberships.error) setError((c) => c || memberships.error.message);
-      else setSelectedOrganisationIds((memberships.data || []).map((m) => m.organisation_id));
+      else setMemberOrganisationIds((memberships.data || []).map((m) => m.organisation_id));
+      // Only Super Admins have access to everything (global access).
       if (globalAccess.error) setError((c) => c || globalAccess.error.message);
+      else setIsSuperAdmin(Boolean(globalAccess.data));
+      if (serviceList.error) setError((c) => c || serviceList.error.message);
+      else setServices(serviceList.data || []);
+      if (userServices.error) setError((c) => c || userServices.error.message);
       else {
-        const global = Boolean(globalAccess.data);
-        setIsGlobalScope(global);
-        setUser((current) => current ? { ...current, __global_scope: global, __organisation_ids: (memberships.data || []).map((m) => m.organisation_id) } : current);
+        const ids = (userServices.data || []).map((row) => row.service_id).sort();
+        setSelectedServiceIds(ids);
+        setLimited(ids.length > 0);
+        setUser((current) => (current ? { ...current, __service_ids: ids } : current));
       }
       setLoading(false);
     })();
@@ -109,7 +120,10 @@ export default function UserEditModal({
   }, [open, userId, canView]);
 
   const roleChanged = !!user && form.role_id !== user.role_id;
-  const scopeDirty = !!user && (isGlobalScope !== Boolean(user.__global_scope) || selectedOrganisationIds.join(",") !== (user.__organisation_ids || []).join(","));
+  const chosenServiceIds = limited ? [...selectedServiceIds].sort() : [];
+  const scopeDirty = !!user && !isSuperAdmin && chosenServiceIds.join(",") !== (user.__service_ids || []).join(",");
+  // Everyone but Super Admins needs membership of the organisation (Kenley Group) to see anything.
+  const missingMembership = !isSuperAdmin && organisations.some((org) => !memberOrganisationIds.includes(org.id));
   const dirty = useMemo(
     () =>
       !!user &&
@@ -130,8 +144,12 @@ export default function UserEditModal({
       setError("You do not have permission to change user roles.");
       return;
     }
-    if (scopeDirty && !canManageOrganisationAccess) {
-      setError("You do not have permission to change organisation access.");
+    if (scopeDirty && !canAssignRoles) {
+      setError("You do not have permission to change what this user can see.");
+      return;
+    }
+    if (limited && !chosenServiceIds.length) {
+      setError("Choose at least one service, or Everything.");
       return;
     }
     setConfirmOpen(true);
@@ -140,14 +158,25 @@ export default function UserEditModal({
     setConfirmOpen(false);
     setSaving(true);
     setError("");
-    if (scopeDirty) {
-      const { error: scopeError } = await supabase.rpc("set_user_organisation_scope", {
+    if (missingMembership && canManageOrganisationAccess) {
+      const { error: accessError } = await supabase.rpc("set_user_organisation_access", {
         target_user_id: userId,
-        make_global: isGlobalScope,
-        organisation_ids: selectedOrganisationIds,
+        make_global: false,
+        organisation_ids: organisations.map((org) => org.id),
       });
-      if (scopeError) {
-        setError(scopeError.message);
+      if (accessError) {
+        setError(accessError.message);
+        setSaving(false);
+        return;
+      }
+    }
+    if (scopeDirty) {
+      const { error: serviceError } = await supabase.rpc("set_user_services", {
+        target_user_id: userId,
+        service_ids: chosenServiceIds,
+      });
+      if (serviceError) {
+        setError(serviceError.message);
         setSaving(false);
         return;
       }
@@ -288,28 +317,34 @@ export default function UserEditModal({
                 </div>
                 <div className="space-y-3 rounded-xl border border-border p-4">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">Organisation scope</label>
-                    <p className="text-xs text-muted-foreground">Role defines what the user can do; scope defines where they can do it.</p>
+                    <label className="mb-1.5 block text-sm font-medium">Can see</label>
+                    <p className="text-xs text-muted-foreground">Role defines what the user can do; this defines which residents and properties.</p>
                   </div>
-                  {canManageOrganisationAccess ? (
+                  {isSuperAdmin ? (
+                    <p className="text-sm">Super Admins can see everything.</p>
+                  ) : canAssignRoles ? (
                     <>
                       <label className="flex items-center gap-2 text-sm font-medium">
-                        <input type="checkbox" checked={isGlobalScope} onChange={(e) => setIsGlobalScope(e.target.checked)} className="h-4 w-4" />
-                        Global operational scope
+                        <input type="radio" name="can-see" checked={!limited} onChange={() => setLimited(false)} className="h-4 w-4" />
+                        Everything in {organisations[0]?.name || "the organisation"}
                       </label>
-                      {!isGlobalScope && (
+                      <label className="flex items-center gap-2 text-sm font-medium">
+                        <input type="radio" name="can-see" checked={limited} onChange={() => setLimited(true)} className="h-4 w-4" />
+                        Only these services (for outside auditors)
+                      </label>
+                      {limited && (
                         <div className="grid gap-2">
-                          {organisations.map((org) => (
-                            <label key={org.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
-                              <input type="checkbox" checked={selectedOrganisationIds.includes(org.id)} onChange={(e) => setSelectedOrganisationIds((current) => e.target.checked ? [...new Set([...current, org.id])] : current.filter((id) => id !== org.id))} className="h-4 w-4" />
-                              {org.name}
+                          {services.map((service) => (
+                            <label key={service.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+                              <input type="checkbox" checked={selectedServiceIds.includes(service.id)} onChange={(e) => setSelectedServiceIds((current) => e.target.checked ? [...new Set([...current, service.id])] : current.filter((id) => id !== service.id))} className="h-4 w-4" />
+                              {service.name}
                             </label>
                           ))}
                         </div>
                       )}
                     </>
                   ) : (
-                    <p className="text-xs text-muted-foreground">Organisation scope can only be changed by an authorised administrator.</p>
+                    <p className="text-xs text-muted-foreground">Only an authorised administrator can change this.</p>
                   )}
                 </div>
                 <div>
@@ -382,6 +417,14 @@ export default function UserEditModal({
             {form.status !== user?.status && (
               <p>
                 <b>Status:</b> {user?.status || "—"} → {form.status}
+              </p>
+            )}
+            {scopeDirty && (
+              <p>
+                <b>Can see:</b>{" "}
+                {chosenServiceIds.length
+                  ? services.filter((service) => chosenServiceIds.includes(service.id)).map((service) => `${service.name} only`).join(", ")
+                  : "Everything"}
               </p>
             )}
             {roleChanged && (

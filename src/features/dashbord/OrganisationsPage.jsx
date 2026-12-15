@@ -194,7 +194,7 @@ export default function OrganisationsPage() {
             value={data.organisations.length}
           />
           <SummaryCard icon={Building2} label="Active" value={activeOrgs} />
-          <SummaryCard icon={Globe2} label="Global scope" value={globalUsers} />
+          <SummaryCard icon={Globe2} label="Super Admins" value={globalUsers} />
           <SummaryCard icon={Users} label="Scoped users" value={scopedUsers} />
         </motion.div>
 
@@ -345,10 +345,10 @@ export default function OrganisationsPage() {
             <div>
               <p className="font-semibold">RBAC + organisation scope</p>
               <p className="mt-1 text-muted-foreground leading-6">
-                A role determines capabilities; scope determines which
-                organisation data those capabilities apply to. Global
-                operational scope is separate from the immutable Super Admin
-                role.
+                A role determines capabilities. Everyone works in one
+                organisation; outside auditors can be limited to services
+                (such as GCH or Ofsted-registered) on the Users page. Only
+                Super Admins see everything.
               </p>
               {!canManageAccess && (
                 <p className="mt-2 text-xs text-muted-foreground">

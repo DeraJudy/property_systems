@@ -175,6 +175,7 @@ export default function ServiceUserTabsForm() {
     const { data } = await supabase
       .from("organisations")
       .select("id, name")
+      .neq("status", "Inactive")
       .order("name", { ascending: true });
     if (data) setOrganisations(data);
   };

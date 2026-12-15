@@ -98,7 +98,7 @@ export default function UsersTable() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
 
-    const [profilesResult, rolesResult, membershipsResult, globalResult] = await Promise.all([
+    const [profilesResult, rolesResult, membershipsResult, globalResult, userServicesResult] = await Promise.all([
       supabase
         .from("profiles")
         .select(
@@ -108,6 +108,7 @@ export default function UsersTable() {
       supabase.from("roles").select("id,key,name,description,is_system,is_active,created_at,updated_at").order("name"),
       supabase.from("organisation_memberships").select("user_id,organisation_id,is_active,organisations(id,name,status)").eq("is_active", true),
       supabase.from("user_global_access").select("user_id,is_active").eq("is_active", true),
+      supabase.from("user_services").select("user_id,services(id,name)"),
     ]);
 
     if (profilesResult.error) {
@@ -130,11 +131,19 @@ export default function UsersTable() {
       if (m.organisations) membershipsByUser[m.user_id].push(m.organisations);
     });
     const globalUsers = new Set((globalResult.data || []).map((g) => g.user_id));
+    // Outside auditors can be limited to services (for example GCH or Ofsted-registered).
+    if (userServicesResult.error) setError((current) => current || userServicesResult.error.message);
+    const servicesByUser = {};
+    (userServicesResult.data || []).forEach((row) => {
+      if (!servicesByUser[row.user_id]) servicesByUser[row.user_id] = [];
+      if (row.services) servicesByUser[row.user_id].push(row.services);
+    });
     if (!profilesResult.error) {
       setUsers((profilesResult.data || []).map((u) => ({
         ...u,
         __organisations: membershipsByUser[u.id] || [],
         __global_scope: globalUsers.has(u.id),
+        __services: servicesByUser[u.id] || [],
       })));
     }
 
@@ -323,7 +332,7 @@ export default function UsersTable() {
                   Role
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
-                  Scope
+                  Can see
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
                   Status
@@ -372,7 +381,15 @@ export default function UsersTable() {
                     </TableCell>
                     <TableCell>
                       {user.__global_scope ? (
-                        <Badge variant="outline" className="rounded-lg">Global</Badge>
+                        <Badge variant="outline" className="rounded-lg">Everything (Super Admin)</Badge>
+                      ) : user.__services?.length ? (
+                        <div className="flex max-w-[260px] flex-wrap gap-1">
+                          {user.__services.map((service) => (
+                            <Badge key={service.id} variant="outline" className="rounded-lg font-normal">
+                              {service.name} only
+                            </Badge>
+                          ))}
+                        </div>
                       ) : (
                         <div className="flex max-w-[260px] flex-wrap gap-1">
                           {(user.__organisations || []).map((org) => (
