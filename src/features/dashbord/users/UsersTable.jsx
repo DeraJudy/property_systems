@@ -19,6 +19,7 @@ import {
   UserCheck,
   UserX,
   KeyRound,
+  Trash2,
 } from "lucide-react";
 import {
   Table,
@@ -40,6 +41,7 @@ import Link from "next/link";
 import UserViewModal from "./UserViewModal";
 import UserEditModal from "./UserEditModal";
 import PasswordDialog from "@/features/access/PasswordDialog";
+import DeleteUserDialog from "@/features/access/DeleteUserDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const PAGE_SIZE = 10;
@@ -78,6 +80,7 @@ export default function UsersTable() {
   const canEdit = hasPermission("users.edit");
   const canAssignRoles = hasPermission("role_assignments.manage");
   const canCreate = hasPermission("users.create");
+  const canDelete = hasPermission("users.delete");
 
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -92,6 +95,7 @@ export default function UsersTable() {
   const [editUserId, setEditUserId] = useState(null);
   const [statusUser, setStatusUser] = useState(null);
   const [passwordUser, setPasswordUser] = useState(null);
+  const [deleteUser, setDeleteUser] = useState(null);
 
   async function fetchData(silent = false) {
     if (!canView) {
@@ -364,12 +368,12 @@ export default function UsersTable() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            initials(user.full_name)
+                            initials(user.full_name || user.email)
                           )}
                         </div>
                         <div className="min-w-0">
                           <p className="truncate font-semibold">
-                            {user.full_name || "Unnamed user"}
+                            {user.full_name || user.email || "Unnamed user"}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
                             {user.email || " - "}
@@ -460,6 +464,18 @@ export default function UsersTable() {
                             <KeyRound className="h-4 w-4" />
                           </Button>
                         )}
+                        {canDelete && user.id !== myUserId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg text-destructive hover:text-destructive"
+                            title="Delete user"
+                            aria-label="Delete user"
+                            onClick={() => setDeleteUser(user)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -519,6 +535,13 @@ export default function UsersTable() {
         onSaved={() => { setEditUserId(null); fetchData(true); }}
       />
       <PasswordDialog key={passwordUser?.id ?? "closed"} person={passwordUser} onClose={() => setPasswordUser(null)} />
+      <DeleteUserDialog
+        key={deleteUser?.id ?? "closed-delete"}
+        person={deleteUser}
+        onClose={() => setDeleteUser(null)}
+        onDeleted={() => { setDeleteUser(null); fetchData(true); }}
+        onSetInactive={(person) => { setDeleteUser(null); setStatusUser(person); }}
+      />
 
       <AlertDialog open={!!statusUser} onOpenChange={(open) => !open && setStatusUser(null)}>
         <AlertDialogContent>

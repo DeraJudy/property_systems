@@ -110,7 +110,7 @@ export default function UserViewModal({ userId, open, onOpenChange, onEdit }) {
               </div>
               <div className="min-w-0">
                 <h2 className="truncate text-xl font-bold">
-                  {user.full_name || "Unnamed user"}
+                  {user.full_name || user.email || "Unnamed user"}
                 </h2>
                 <p className="truncate text-sm text-muted-foreground">
                   {user.email || "No email"}
