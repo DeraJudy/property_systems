@@ -130,6 +130,9 @@ export default function AddPropertyForm() {
         .select("id, name")
         .order("name");
       setServices(serviceRows || []);
+      // New properties start in Kenley General (the database does the same if none is chosen).
+      const general = (serviceRows || []).find((service) => service.name === "Kenley General");
+      if (general) setFormData((current) => (current.serviceId ? current : { ...current, serviceId: general.id }));
     }
     fetchOrgs();
     setCertificates([
@@ -505,16 +508,13 @@ export default function AddPropertyForm() {
                           <Tag className="w-3.5 h-3.5" /> Service
                         </Label>
                         <Select
-                          value={formData.serviceId || "none"}
-                          onValueChange={(val) =>
-                            setFormData({ ...formData, serviceId: val === "none" ? "" : val })
-                          }
+                          value={formData.serviceId || undefined}
+                          onValueChange={(val) => setFormData({ ...formData, serviceId: val })}
                         >
                           <SelectTrigger className="bg-card border-border h-12 focus:ring-2">
                             <SelectValue placeholder="Select Service" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border">
-                            <SelectItem value="none">None</SelectItem>
                             {services.map((service) => (
                               <SelectItem key={service.id} value={service.id}>
                                 {service.name}
