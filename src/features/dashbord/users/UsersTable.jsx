@@ -18,6 +18,7 @@ import {
   Pencil,
   UserCheck,
   UserX,
+  KeyRound,
 } from "lucide-react";
 import {
   Table,
@@ -38,6 +39,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import UserViewModal from "./UserViewModal";
 import UserEditModal from "./UserEditModal";
+import PasswordDialog from "@/features/access/PasswordDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const PAGE_SIZE = 10;
@@ -71,7 +73,7 @@ const initials = (name) =>
     .toUpperCase() || "?";
 
 export default function UsersTable() {
-  const { hasPermission, loading: authorizationLoading } = usePermissions();
+  const { hasPermission, loading: authorizationLoading, userId: myUserId } = usePermissions();
   const canView = hasPermission("users.view");
   const canEdit = hasPermission("users.edit");
   const canAssignRoles = hasPermission("role_assignments.manage");
@@ -89,6 +91,7 @@ export default function UsersTable() {
   const [viewUserId, setViewUserId] = useState(null);
   const [editUserId, setEditUserId] = useState(null);
   const [statusUser, setStatusUser] = useState(null);
+  const [passwordUser, setPasswordUser] = useState(null);
 
   async function fetchData(silent = false) {
     if (!canView) {
@@ -445,6 +448,18 @@ export default function UsersTable() {
                             {active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
                           </Button>
                         )}
+                        {canEdit && user.id !== myUserId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg"
+                            title="Password"
+                            aria-label="Password"
+                            onClick={() => setPasswordUser(user)}
+                          >
+                            <KeyRound className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -503,6 +518,8 @@ export default function UsersTable() {
         onOpenChange={(open) => !open && setEditUserId(null)}
         onSaved={() => { setEditUserId(null); fetchData(true); }}
       />
+      <PasswordDialog key={passwordUser?.id ?? "closed"} person={passwordUser} onClose={() => setPasswordUser(null)} />
+
       <AlertDialog open={!!statusUser} onOpenChange={(open) => !open && setStatusUser(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

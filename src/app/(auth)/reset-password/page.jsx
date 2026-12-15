@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { audit, auditEvent } from "@/lib/auditClient";
@@ -15,7 +15,17 @@ import {
 } from "lucide-react";
 
 export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}
+
+function ResetPasswordForm() {
   const router = useRouter();
+  // Set when an admin gave this person a temporary password (see src/proxy.js).
+  const required = useSearchParams().get("required") === "1";
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -43,10 +53,15 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    const { error } =
-      await supabase.auth.updateUser({
-        password,
-      });
+    // Saved on the server so any "must change password" mark is cleared too.
+    const response = await fetch("/api/account/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    const result = await response.json().catch(() => ({}));
+    const error = response.ok ? null : { message: result.error || "Could not update your password." };
+    if (!error) await supabase.auth.refreshSession();
 
     setLoading(false);
 
@@ -56,13 +71,13 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    await audit.passwordChanged({ source: "reset-password" });
+    await audit.passwordChanged({ source: required ? "required-change" : "reset-password" });
 
     toast.success(
       "Password updated successfully"
     );
 
-    router.push("/login");
+    router.push(required ? "/dashboard" : "/login");
   }
 
   return (
@@ -82,11 +97,13 @@ export default function ResetPasswordPage() {
         </div>
 
         <h2 className="text-3xl font-black text-black mb-2">
-          Reset Password
+          {required ? "Choose your password" : "Reset Password"}
         </h2>
 
         <p className="text-black/60 mb-8">
-          Create a new secure password for your account.
+          {required
+            ? "Your password was set by an administrator. Choose a new one that only you know to continue."
+            : "Create a new secure password for your account."}
         </p>
 
         <form

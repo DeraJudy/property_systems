@@ -113,6 +113,18 @@ export async function proxy(request) {
 
   if (!userId) return response;
 
+  // An admin set a temporary password: the person must choose their own before
+  // using anything else. The mark is cleared by /api/account/password.
+  if (isProtected && claimsData?.claims?.app_metadata?.must_change_password === true) {
+    const changeUrl = new URL("/reset-password", request.url);
+    changeUrl.searchParams.set("required", "1");
+    const redirectResponse = NextResponse.redirect(changeUrl);
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+    });
+    return redirectResponse;
+  }
+
   if (path === "/login") {
     const redirectResponse = NextResponse.redirect(
       new URL("/dashboard", request.url),
