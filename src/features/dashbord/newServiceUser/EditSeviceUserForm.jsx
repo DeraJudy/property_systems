@@ -237,7 +237,6 @@ export default function EditServiceUserForm() {
         const { data, error } = await supabase
           .from("organisations")
           .select("id, name, status")
-          .in("status", ["Active", "Onboarding"])
           .order("name", { ascending: true });
         if (error) throw error;
         setOrganisations(data || []);
@@ -366,6 +365,19 @@ export default function EditServiceUserForm() {
     // Only the Name field remains strictly compulsory
     if (!formData.service_user_name?.trim()) {
       return toast.error("Service User Name is required.");
+    }
+
+    const selectedProperty = properties.find(
+      (p) => p.id === formData.property_id,
+    );
+    if (
+      selectedProperty &&
+      selectedOrgId &&
+      selectedProperty.organisation_id !== selectedOrgId
+    ) {
+      return toast.error(
+        "The assigned property belongs to a different governing body. Please pick a property under the selected governing body.",
+      );
     }
 
     setLoading(true);

@@ -222,7 +222,6 @@ export default function ServiceUserIntakeForm() {
         const { data, error } = await supabase
           .from("organisations")
           .select("id, name, status")
-          .in("status", ["Active", "Onboarding"])
           .order("name", { ascending: true });
         if (error) throw error;
         setOrganisations(data || []);
