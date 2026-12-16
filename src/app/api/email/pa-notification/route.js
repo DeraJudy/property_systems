@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireServerPermission } from "@/lib/serverAuthorization";
-import { sendEmail, escapeHtml, isValidEmail } from "@/lib/email/resend";
+import { sendEmail, isValidEmail } from "@/lib/email/resend";
+import { buildPaEmail } from "@/lib/email/paEmail";
 import { recordPaNotification } from "@/lib/paNotifications";
 
 // Emails a support log to the service user's PA (replaces the EmailJS send).
@@ -24,31 +25,70 @@ const formatDate = (value) =>
       })
     : null;
 
-// File storage is private, so a stored public link would not open for the PA (who does
-// not sign in). Send a signed link instead, valid for a week.
+// Every file on the log is attached (up to the size limit), with a signed link as well:
+// storage is private and the PA does not sign in.
 const ATTACHMENT_LINK_DAYS = 7;
-async function emailableFileUrl(supabase, raw) {
-  const mark = "/storage/v1/object/public/";
-  const at = raw.indexOf(mark);
-  if (at < 0) return raw;
-  const rest = raw.slice(at + mark.length).split("?")[0];
-  const slash = rest.indexOf("/");
-  if (slash <= 0) return raw;
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024; // Resend allows 40 MB per email once encoded
+const MAX_FILES = 10;
+
+// Older logs have one file in file_url, newer ones a list in file_urls.
+function fileUrlsOf(log) {
+  const list = Array.isArray(log.file_urls) ? log.file_urls.map(String) : [];
+  const single = typeof log.file_url === "string" && log.file_url !== "null" ? log.file_url : "";
+  return [...new Set([single, ...list].map((u) => u.trim()).filter(Boolean))];
+}
+
+function storageLocation(raw) {
+  const match = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^?#]+)/);
+  if (!match) return null;
+  const slash = match[1].indexOf("/");
+  if (slash <= 0) return null;
   try {
-    const bucket = decodeURIComponent(rest.slice(0, slash));
-    const path = rest.slice(slash + 1).split("/").map(decodeURIComponent).join("/");
-    const { data } = await supabase.storage.from(bucket).createSignedUrl(path, ATTACHMENT_LINK_DAYS * 24 * 60 * 60);
-    return data?.signedUrl || raw;
+    return {
+      bucket: decodeURIComponent(match[1].slice(0, slash)),
+      path: match[1].slice(slash + 1).split("/").map(decodeURIComponent).join("/"),
+    };
   } catch {
-    return raw;
+    return null;
   }
 }
 
-const row = (label, valueHtml, extraStyle = "") => `
-  <tr>
-    <td style="width:30%;padding:10px;border:1px solid #d9d9d9;background-color:#f5f5f5;font-weight:bold;vertical-align:top;">${label}</td>
-    <td style="padding:10px;border:1px solid #d9d9d9;vertical-align:top;${extraStyle}">${valueHtml}</td>
-  </tr>`;
+function fileNameOf(raw, index) {
+  let last = raw.split("?")[0].split("/").pop() ?? "";
+  try {
+    last = decodeURIComponent(last);
+  } catch {}
+  const name = last.match(/^\d+_(.+)$/)?.[1] || last || `Attachment ${index + 1}`;
+  return name.replace(/[^\w.\- ()]/g, "_");
+}
+
+async function collectFiles(supabase, urls, budget) {
+  const files = [];
+  let total = 0;
+  let tooBig = false;
+  for (const [index, raw] of urls.entries()) {
+    const file = { name: fileNameOf(raw, index), link: raw, content: null };
+    const where = storageLocation(raw);
+    if (where) {
+      const bucket = supabase.storage.from(where.bucket);
+      const [{ data: signed }, { data: blob }] = await Promise.all([
+        bucket.createSignedUrl(where.path, ATTACHMENT_LINK_DAYS * 24 * 60 * 60),
+        bucket.download(where.path),
+      ]);
+      if (signed?.signedUrl) file.link = signed.signedUrl;
+      if (blob) {
+        if (total + blob.size <= budget) {
+          total += blob.size;
+          file.content = Buffer.from(await blob.arrayBuffer()).toString("base64");
+        } else {
+          tooBig = true;
+        }
+      }
+    }
+    files.push(file);
+  }
+  return { files, tooBig };
+}
 
 export async function POST(req) {
   const auth = await requireServerPermission("notifications.send");
@@ -91,8 +131,20 @@ export async function POST(req) {
     const worker = log.support_worker_name || "N/A";
     const sessionDate = formatDate(log.session_date) || formatDate(new Date());
     const followUp = log.follow_up_date && log.follow_up_date !== "null" ? formatDate(log.follow_up_date) : null;
-    const fileUrl =
-      log.file_url && log.file_url !== "null" ? await emailableFileUrl(auth.supabase, String(log.file_url)) : null;
+    const pdfBytes = pdf ? Math.ceil((pdf.base64.length * 3) / 4) : 0;
+    const { files, tooBig } = await collectFiles(
+      auth.supabase,
+      fileUrlsOf(log).slice(0, MAX_FILES),
+      MAX_ATTACHMENT_BYTES - pdfBytes,
+    );
+    const attached = files.filter((file) => file.content);
+    const filesNote = !files.length
+      ? ""
+      : tooBig
+        ? `Some files were too large to attach, so open them with the links. Links work for ${ATTACHMENT_LINK_DAYS} days.`
+        : attached.length === files.length
+          ? `Files are attached to this email, so you can keep them. The Open links work for ${ATTACHMENT_LINK_DAYS} days.`
+          : `The Open links work for ${ATTACHMENT_LINK_DAYS} days.`;
     const notes = log.notes || "No notes recorded for this session.";
     const message =
       String(customMessage || "").trim() ||
@@ -100,42 +152,31 @@ export async function POST(req) {
         ? "Hello, please find the attached official record log package below."
         : "Hello, please find the requested session updates below.");
 
-    const html = `
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#222222;line-height:1.5;">
-        <p style="white-space:pre-wrap;margin:0 0 16px;">${escapeHtml(message)}</p>
-        <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#222222;">
-          <tbody>
-            ${row("Resident", escapeHtml(residentName))}
-            ${row("Support Worker", escapeHtml(worker))}
-            ${row("Session Date", escapeHtml(sessionDate))}
-            ${row("Session Notes", escapeHtml(notes), "white-space:pre-wrap;")}
-            ${fileUrl ? row("Session Attachment", `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#206c3c;font-weight:bold;text-decoration:none;">View Session Attachment</a> <span style="color:#777777;">(link works for ${ATTACHMENT_LINK_DAYS} days)</span>`) : ""}
-            ${followUp ? row("Follow-up Date", escapeHtml(followUp)) : ""}
-          </tbody>
-        </table>
-      </div>`;
-
-    const text = [
-      message,
-      "",
-      `Resident: ${residentName}`,
-      `Support Worker: ${worker}`,
-      `Session Date: ${sessionDate}`,
-      "",
-      "Session Notes:",
+    const { html, text } = buildPaEmail({
+      residentName,
+      worker,
+      sessionDate,
+      sessionType: log.session_type,
+      sessionMode: log.session_mode,
+      duration: log.duration,
       notes,
-      fileUrl ? `\nSession Attachment: ${fileUrl}` : "",
-      followUp ? `\nFollow-up Date: ${followUp}` : "",
-    ].join("\n");
+      followUp,
+      message,
+      files: files.map((file) => ({ name: file.name, link: file.link, attached: Boolean(file.content) })),
+      filesNote,
+    });
+
+    const attachments = attached.map((file) => ({ filename: file.name, content: file.content }));
+    if (pdf) {
+      attachments.unshift({ filename: String(pdf.name || `Support_Log_${log.id}.pdf`).replace(/[^\w.\- ]/g, "_"), content: pdf.base64 });
+    }
 
     const sent = await sendEmail({
       to,
       subject: `Support Log: ${residentName} - ${sessionDate}`,
       html,
       text,
-      attachments: pdf
-        ? [{ filename: String(pdf.name || `Support_Log_${log.id}.pdf`).replace(/[^\w.\- ]/g, "_"), content: pdf.base64 }]
-        : undefined,
+      attachments: attachments.length ? attachments : undefined,
     });
 
     await recordPaNotification(auth.supabase, log.id, to);
