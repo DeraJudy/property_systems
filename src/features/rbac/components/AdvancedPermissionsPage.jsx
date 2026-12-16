@@ -5,7 +5,7 @@ import { Loader2, LockKeyhole } from "lucide-react";
 import { usePermissionsAdmin } from "@/features/rbac/usePermissionsAdmin";
 import PermissionsView from "@/features/rbac/components/PermissionsView";
 
-export default function PermissionsPage() {
+export default function AdvancedPermissionsPage() {
   const model = usePermissionsAdmin();
 
   if (model.isLoading) {

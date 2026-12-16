@@ -18,6 +18,8 @@ import {
   Pencil,
   UserCheck,
   UserX,
+  KeyRound,
+  Trash2,
 } from "lucide-react";
 import {
   Table,
@@ -38,6 +40,8 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import UserViewModal from "./UserViewModal";
 import UserEditModal from "./UserEditModal";
+import PasswordDialog from "@/features/access/PasswordDialog";
+import DeleteUserDialog from "@/features/access/DeleteUserDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const PAGE_SIZE = 10;
@@ -71,11 +75,12 @@ const initials = (name) =>
     .toUpperCase() || "?";
 
 export default function UsersTable() {
-  const { hasPermission, loading: authorizationLoading } = usePermissions();
+  const { hasPermission, loading: authorizationLoading, userId: myUserId } = usePermissions();
   const canView = hasPermission("users.view");
   const canEdit = hasPermission("users.edit");
   const canAssignRoles = hasPermission("role_assignments.manage");
   const canCreate = hasPermission("users.create");
+  const canDelete = hasPermission("users.delete");
 
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -89,6 +94,8 @@ export default function UsersTable() {
   const [viewUserId, setViewUserId] = useState(null);
   const [editUserId, setEditUserId] = useState(null);
   const [statusUser, setStatusUser] = useState(null);
+  const [passwordUser, setPasswordUser] = useState(null);
+  const [deleteUser, setDeleteUser] = useState(null);
 
   async function fetchData(silent = false) {
     if (!canView) {
@@ -98,7 +105,7 @@ export default function UsersTable() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
 
-    const [profilesResult, rolesResult, membershipsResult, globalResult] = await Promise.all([
+    const [profilesResult, rolesResult, membershipsResult, globalResult, userServicesResult] = await Promise.all([
       supabase
         .from("profiles")
         .select(
@@ -108,6 +115,7 @@ export default function UsersTable() {
       supabase.from("roles").select("id,key,name,description,is_system,is_active,created_at,updated_at").order("name"),
       supabase.from("organisation_memberships").select("user_id,organisation_id,is_active,organisations(id,name,status)").eq("is_active", true),
       supabase.from("user_global_access").select("user_id,is_active").eq("is_active", true),
+      supabase.from("user_services").select("user_id,services(id,name)"),
     ]);
 
     if (profilesResult.error) {
@@ -130,11 +138,19 @@ export default function UsersTable() {
       if (m.organisations) membershipsByUser[m.user_id].push(m.organisations);
     });
     const globalUsers = new Set((globalResult.data || []).map((g) => g.user_id));
+    // Outside auditors can be limited to services (for example GCH or Ofsted-registered).
+    if (userServicesResult.error) setError((current) => current || userServicesResult.error.message);
+    const servicesByUser = {};
+    (userServicesResult.data || []).forEach((row) => {
+      if (!servicesByUser[row.user_id]) servicesByUser[row.user_id] = [];
+      if (row.services) servicesByUser[row.user_id].push(row.services);
+    });
     if (!profilesResult.error) {
       setUsers((profilesResult.data || []).map((u) => ({
         ...u,
         __organisations: membershipsByUser[u.id] || [],
         __global_scope: globalUsers.has(u.id),
+        __services: servicesByUser[u.id] || [],
       })));
     }
 
@@ -323,7 +339,7 @@ export default function UsersTable() {
                   Role
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
-                  Scope
+                  Can see
                 </TableHead>
                 <TableHead className="text-[10px] font-black uppercase tracking-widest">
                   Status
@@ -352,12 +368,12 @@ export default function UsersTable() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            initials(user.full_name)
+                            initials(user.full_name || user.email)
                           )}
                         </div>
                         <div className="min-w-0">
                           <p className="truncate font-semibold">
-                            {user.full_name || "Unnamed user"}
+                            {user.full_name || user.email || "Unnamed user"}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
                             {user.email || " - "}
@@ -372,7 +388,15 @@ export default function UsersTable() {
                     </TableCell>
                     <TableCell>
                       {user.__global_scope ? (
-                        <Badge variant="outline" className="rounded-lg">Global</Badge>
+                        <Badge variant="outline" className="rounded-lg">Everything (Super Admin)</Badge>
+                      ) : user.__services?.length ? (
+                        <div className="flex max-w-[260px] flex-wrap gap-1">
+                          {user.__services.map((service) => (
+                            <Badge key={service.id} variant="outline" className="rounded-lg font-normal">
+                              {service.name} only
+                            </Badge>
+                          ))}
+                        </div>
                       ) : (
                         <div className="flex max-w-[260px] flex-wrap gap-1">
                           {(user.__organisations || []).map((org) => (
@@ -426,6 +450,30 @@ export default function UsersTable() {
                             onClick={() => setStatusUser(user)}
                           >
                             {active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                          </Button>
+                        )}
+                        {canEdit && user.id !== myUserId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg"
+                            title="Password"
+                            aria-label="Password"
+                            onClick={() => setPasswordUser(user)}
+                          >
+                            <KeyRound className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {canDelete && user.id !== myUserId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 rounded-lg text-destructive hover:text-destructive"
+                            title="Delete user"
+                            aria-label="Delete user"
+                            onClick={() => setDeleteUser(user)}
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         )}
                       </div>
@@ -486,6 +534,15 @@ export default function UsersTable() {
         onOpenChange={(open) => !open && setEditUserId(null)}
         onSaved={() => { setEditUserId(null); fetchData(true); }}
       />
+      <PasswordDialog key={passwordUser?.id ?? "closed"} person={passwordUser} onClose={() => setPasswordUser(null)} />
+      <DeleteUserDialog
+        key={deleteUser?.id ?? "closed-delete"}
+        person={deleteUser}
+        onClose={() => setDeleteUser(null)}
+        onDeleted={() => { setDeleteUser(null); fetchData(true); }}
+        onSetInactive={(person) => { setDeleteUser(null); setStatusUser(person); }}
+      />
+
       <AlertDialog open={!!statusUser} onOpenChange={(open) => !open && setStatusUser(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

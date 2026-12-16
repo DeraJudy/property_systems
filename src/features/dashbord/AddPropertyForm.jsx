@@ -90,13 +90,15 @@ export default function AddPropertyForm() {
   const { hasPermission } = usePermissions();
   const [loading, setLoading] = useState(false);
   const [organisations, setOrganisations] = useState([]);
+  const [services, setServices] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [imagePreview, setImagePreview] = useState(null);
   const [maintenanceLogs, setMaintenanceLogs] = useState([]);
 
   const [formData, setFormData] = useState({
     propertyName: "",
-    category: "", // New State Field
+    category: "",
+    serviceId: "",
     address: "",
     city: "",
     postcode: "",
@@ -123,6 +125,14 @@ export default function AddPropertyForm() {
       } else {
         setOrganisations(data || []);
       }
+      const { data: serviceRows } = await supabase
+        .from("services")
+        .select("id, name")
+        .order("name");
+      setServices(serviceRows || []);
+      // New properties start in Kenley General (the database does the same if none is chosen).
+      const general = (serviceRows || []).find((service) => service.name === "Kenley General");
+      if (general) setFormData((current) => (current.serviceId ? current : { ...current, serviceId: general.id }));
     }
     fetchOrgs();
     setCertificates([
@@ -225,8 +235,6 @@ export default function AddPropertyForm() {
     if (loading) return;
     if (!formData.organisationId)
       return toast.error("Please select an organisation");
-    if (!formData.category)
-      return toast.error("Please select a property category");
 
     setLoading(true);
     const toastId = toast.loading("Saving property configuration...");
@@ -252,6 +260,7 @@ export default function AddPropertyForm() {
         .insert({
           property_name: formData.propertyName,
           category: formData.category || null,
+          service_id: formData.serviceId || null,
           organisation_id: formData.organisationId || null,
           address: formData.address,
           city: formData.city,
@@ -493,24 +502,22 @@ export default function AddPropertyForm() {
                         />
                       </div>
 
-                      {/* CATEGORY DROPDOWN */}
+                      {/* SERVICE DROPDOWN: outside auditors limited to a service see only its properties */}
                       <div className="space-y-2 col-span-2 sm:col-span-1">
                         <Label className="text-foreground font-semibold flex items-center gap-2">
-                          <Tag className="w-3.5 h-3.5" /> Category
+                          <Tag className="w-3.5 h-3.5" /> Service
                         </Label>
                         <Select
-                          value={formData.category}
-                          onValueChange={(val) =>
-                            setFormData({ ...formData, category: val })
-                          }
+                          value={formData.serviceId || undefined}
+                          onValueChange={(val) => setFormData({ ...formData, serviceId: val })}
                         >
                           <SelectTrigger className="bg-card border-border h-12 focus:ring-2">
-                            <SelectValue placeholder="Select Category" />
+                            <SelectValue placeholder="Select Service" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border">
-                            {organisations.map((org) => (
-                              <SelectItem key={org.id} value={org.id}>
-                                {org.name}
+                            {services.map((service) => (
+                              <SelectItem key={service.id} value={service.id}>
+                                {service.name}
                               </SelectItem>
                             ))}
                           </SelectContent>

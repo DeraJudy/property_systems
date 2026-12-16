@@ -24,6 +24,26 @@ const formatDate = (value) =>
       })
     : null;
 
+// File storage is private, so a stored public link would not open for the PA (who does
+// not sign in). Send a signed link instead, valid for a week.
+const ATTACHMENT_LINK_DAYS = 7;
+async function emailableFileUrl(supabase, raw) {
+  const mark = "/storage/v1/object/public/";
+  const at = raw.indexOf(mark);
+  if (at < 0) return raw;
+  const rest = raw.slice(at + mark.length).split("?")[0];
+  const slash = rest.indexOf("/");
+  if (slash <= 0) return raw;
+  try {
+    const bucket = decodeURIComponent(rest.slice(0, slash));
+    const path = rest.slice(slash + 1).split("/").map(decodeURIComponent).join("/");
+    const { data } = await supabase.storage.from(bucket).createSignedUrl(path, ATTACHMENT_LINK_DAYS * 24 * 60 * 60);
+    return data?.signedUrl || raw;
+  } catch {
+    return raw;
+  }
+}
+
 const row = (label, valueHtml, extraStyle = "") => `
   <tr>
     <td style="width:30%;padding:10px;border:1px solid #d9d9d9;background-color:#f5f5f5;font-weight:bold;vertical-align:top;">${label}</td>
@@ -71,7 +91,8 @@ export async function POST(req) {
     const worker = log.support_worker_name || "N/A";
     const sessionDate = formatDate(log.session_date) || formatDate(new Date());
     const followUp = log.follow_up_date && log.follow_up_date !== "null" ? formatDate(log.follow_up_date) : null;
-    const fileUrl = log.file_url && log.file_url !== "null" ? log.file_url : null;
+    const fileUrl =
+      log.file_url && log.file_url !== "null" ? await emailableFileUrl(auth.supabase, String(log.file_url)) : null;
     const notes = log.notes || "No notes recorded for this session.";
     const message =
       String(customMessage || "").trim() ||
@@ -88,7 +109,7 @@ export async function POST(req) {
             ${row("Support Worker", escapeHtml(worker))}
             ${row("Session Date", escapeHtml(sessionDate))}
             ${row("Session Notes", escapeHtml(notes), "white-space:pre-wrap;")}
-            ${fileUrl ? row("Session Attachment", `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#206c3c;font-weight:bold;text-decoration:none;">View Session Attachment</a>`) : ""}
+            ${fileUrl ? row("Session Attachment", `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#206c3c;font-weight:bold;text-decoration:none;">View Session Attachment</a> <span style="color:#777777;">(link works for ${ATTACHMENT_LINK_DAYS} days)</span>`) : ""}
             ${followUp ? row("Follow-up Date", escapeHtml(followUp)) : ""}
           </tbody>
         </table>
