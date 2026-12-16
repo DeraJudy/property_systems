@@ -38,6 +38,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { autoTable } from "jspdf-autotable";
 import { jsPDF } from "jspdf";
+import { exportLinksUntil, firstLogFile, signExportLinks } from "@/lib/exportLinks";
 import { Separator } from "@/components/ui/separator";
 
 
@@ -257,7 +258,7 @@ export default function SupportLogsTable({ initialLogs, id }) {
     return doc.output("blob");
   };
 
-  const handleExportLogs = (type) => {
+  const handleExportLogs = async (type) => {
     let logsToExport = logs;
 
     // Filter by date range if 'custom' is selected
@@ -280,6 +281,10 @@ export default function SupportLogsTable({ initialLogs, id }) {
     if (logsToExport.length === 0) {
       return toast.error("No logs found for the selected date range.");
     }
+
+    // Storage is private: attachment links in the PDF are signed and work for 7 days.
+    const signedLink = await signExportLinks(logsToExport.map(firstLogFile));
+    const linksNote = `Attachment links work until ${exportLinksUntil()}. Export again for new links.`;
 
     // Initialize jsPDF in landscape mode
     const doc = new jsPDF("landscape");
@@ -312,12 +317,12 @@ export default function SupportLogsTable({ initialLogs, id }) {
       (log.session_type || "").toUpperCase(),
       log.duration || "",
       log.notes || "",
-      log.file_url
+      firstLogFile(log)
         ? {
             content: "View Document",
             // Make the text look like a link
             styles: { textColor: [0, 112, 201], fontStyle: "bold" },
-            url: log.file_url, // Store the URL for the hook below
+            url: signedLink(firstLogFile(log)), // Store the URL for the hook below
           }
         : "None",
     ]);
@@ -390,6 +395,9 @@ export default function SupportLogsTable({ initialLogs, id }) {
           data.settings.margin.left,
           doc.internal.pageSize.height - 10,
         );
+        doc.text(linksNote, doc.internal.pageSize.width - data.settings.margin.right, doc.internal.pageSize.height - 10, {
+          align: "right",
+        });
       },
     });
 

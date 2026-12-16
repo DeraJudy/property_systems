@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { exportLinksUntil, firstLogFile, signExportLinks } from "@/lib/exportLinks";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -795,7 +796,7 @@ export default function ViewServiceUserProfile() {
     }
   };
 
-  const handleExportLogs = (type) => {
+  const handleExportLogs = async (type) => {
     let logsToExport = logs;
 
     // Filter by date range if 'custom' is selected
@@ -818,6 +819,10 @@ export default function ViewServiceUserProfile() {
     if (logsToExport.length === 0) {
       return toast.error("No logs found for the selected date range.");
     }
+
+    // Storage is private: attachment links in the PDF are signed and work for 7 days.
+    const signedLink = await signExportLinks(logsToExport.map(firstLogFile));
+    const linksNote = `Attachment links work until ${exportLinksUntil()}. Export again for new links.`;
 
     // Initialize jsPDF in landscape mode
     const doc = new jsPDF("landscape");
@@ -850,12 +855,12 @@ export default function ViewServiceUserProfile() {
       (log.session_type || "").toUpperCase(),
       log.duration || "",
       log.notes || "",
-      log.file_url
+      firstLogFile(log)
         ? {
             content: "View Document",
             // Make the text look like a link
             styles: { textColor: [0, 112, 201], fontStyle: "bold" },
-            url: log.file_url, // Store the URL for the hook below
+            url: signedLink(firstLogFile(log)), // Store the URL for the hook below
           }
         : "None",
     ]);
@@ -928,6 +933,9 @@ export default function ViewServiceUserProfile() {
           data.settings.margin.left,
           doc.internal.pageSize.height - 10,
         );
+        doc.text(linksNote, doc.internal.pageSize.width - data.settings.margin.right, doc.internal.pageSize.height - 10, {
+          align: "right",
+        });
       },
     });
 
@@ -943,7 +951,12 @@ export default function ViewServiceUserProfile() {
   };
 
   // For Exporting both Support logs and KWS
-  const handleExportProfile = () => {
+  const handleExportProfile = async () => {
+    // Storage is private: file links in the PDF are signed and work for 7 days.
+    const signedLink = await signExportLinks([
+      ...logs.map(firstLogFile),
+      ...kwsDocs.flatMap((kws) => [kws.doc_url, kws.media_url]),
+    ]);
     const doc = new jsPDF("p", "mm", "a4");
     const userName = userData?.service_user_name || "Resident";
     const cream = [245, 240, 230]; // #f5f0e6
@@ -992,6 +1005,8 @@ export default function ViewServiceUserProfile() {
       62,
     );
     doc.text(`REPORT GENERATED: ${new Date().toLocaleDateString()}`, 15, 67);
+    doc.setFontSize(8);
+    doc.text(`File links work until ${exportLinksUntil()}. Export again for new links.`, 15, 72);
 
     // --- 3. Support Logs Table ---
     doc.setFontSize(12);
@@ -1003,7 +1018,7 @@ export default function ViewServiceUserProfile() {
       (log.session_type || "").toUpperCase(),
       log.duration || "",
       log.notes || "",
-      log.file_url ? { content: "View Document", url: log.file_url } : "NONE",
+      firstLogFile(log) ? { content: "View Document", url: signedLink(firstLogFile(log)) } : "NONE",
     ]);
 
     autoTable(doc, {
@@ -1050,8 +1065,8 @@ export default function ViewServiceUserProfile() {
 
       const kwsRows = kwsDocs.map((kws) => [
         kws.kws_name || "Untitled",
-        kws.doc_url ? { content: "VIEW DOCUMENT", url: kws.doc_url } : "N/A",
-        kws.media_url ? { content: "VIEW VIDEO", url: kws.media_url } : "N/A",
+        kws.doc_url ? { content: "VIEW DOCUMENT", url: signedLink(kws.doc_url) } : "N/A",
+        kws.media_url ? { content: "VIEW VIDEO", url: signedLink(kws.media_url) } : "N/A",
       ]);
 
       autoTable(doc, {
@@ -1098,7 +1113,7 @@ export default function ViewServiceUserProfile() {
         await generateZipExport(timeframe, startDate, endDate);
       } else {
         // PDF Only logic
-        handleExportProfile();
+        await handleExportProfile();
       }
       setIsFullExportModalOpen(false);
     } catch (error) {
@@ -1224,11 +1239,12 @@ export default function ViewServiceUserProfile() {
 
     // Naming Support Logs based on your reference[cite: 4, 5]
     logs.forEach((log, i) => {
-      if (log.file_url) {
+      const fileUrl = firstLogFile(log);
+      if (fileUrl) {
         const date = new Date(log.session_date).toISOString().split("T")[0];
-        const ext = log.file_url.split(".").pop().split("?")[0];
+        const ext = fileUrl.split(".").pop().split("?")[0];
         const name = `Support_Log_${date}_${log.staff_name || "Staff"}.${ext}`;
-        fetchPromises.push(addFileToZip(log.file_url, name));
+        fetchPromises.push(addFileToZip(fileUrl, name));
       }
     });
 
