@@ -628,7 +628,10 @@ const SupportLogNewPage = () => {
       // 1. Loop and upload each selected file
       for (const file of selectedFiles) {
         const fileExt = file.name.split(".").pop();
-        const fileName = `${id}/${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
+        // Keep the real file name (made safe for storage) so it shows in Regwell and emails.
+        const safeName =
+          file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || `file.${fileExt}`;
+        const fileName = `${id}/${Date.now()}_${safeName}`;
         const filePath = `${fileName}`;
 
         const { error: uploadError } = await supabase.storage

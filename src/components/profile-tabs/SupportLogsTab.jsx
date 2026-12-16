@@ -1518,6 +1518,7 @@ import { jsPDF } from "jspdf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { usePermissions } from "@/context/PermissionsContext";
+import { readableFileName } from "@/lib/fileNames";
 
 const supabase = createClient();
 
@@ -1557,7 +1558,7 @@ const getLogAttachments = (log) => {
       return [{
         path: legacyPath || null,
         url: fallbackUrl || null,
-        name: getAttachmentName(fallbackUrl, legacyPath),
+        name: getAttachmentName(fallbackUrl, legacyPath, 0),
       }];
     }
     return [];
@@ -1576,21 +1577,13 @@ const getLogAttachments = (log) => {
     return {
       path,
       url: url || null,
-      name: getAttachmentName(url, path),
+      name: getAttachmentName(url, path, index),
     };
   }).filter((file) => file.url || file.path);
 };
 
-const getAttachmentName = (url, path) => {
-  const source = url || path || "Attachment";
-  const withoutQuery = source.split("?")[0].split("#")[0];
-  const lastPart = withoutQuery.split("/").filter(Boolean).pop() || "Attachment";
-  try {
-    return decodeURIComponent(lastPart);
-  } catch {
-    return lastPart;
-  }
-};
+// The real file name; random upload names show as "Attachment.pdf" (see lib/fileNames.js).
+const getAttachmentName = (url, path, index = 0) => readableFileName(path || url, index);
 
 export default function DailyLogs({
   logs = [],

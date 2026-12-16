@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
+import { readFilePass } from "@/lib/fileLinks";
 
 const protectedPaths = [
   // Dashboard routes (including nested pages).
@@ -45,7 +47,39 @@ function isProtectedRoute(path) {
   );
 }
 
+// Shareable file links: /files/<pass>/<file name> (made by src/lib/fileLinks.js). Opened by
+// people who don't sign in (a PA, an auditor), so this runs before the sign-in check. The
+// pass is checked, then the file is shown from storage through a short-lived signed
+// address, rewritten so the browser's address bar stays on Regwell.
+function fileMessage(status, title, text) {
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Regwell</title></head>
+<body style="margin:0;background:#F2EFE7;font-family:Arial,Helvetica,sans-serif;color:#151412;">
+<div style="background:#151412;color:#F2EFE7;padding:22px 32px;font-family:Georgia,serif;font-size:24px;">Regwell</div>
+<div style="max-width:560px;margin:48px auto;padding:0 24px;">
+<h1 style="font-family:Georgia,serif;font-weight:normal;font-size:28px;margin:0 0 12px;">${title}</h1>
+<p style="font-size:16px;line-height:1.6;color:#5F5A52;margin:0;">${text}</p></div></body></html>`;
+  return new NextResponse(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
+async function serveFileLink(request) {
+  const token = request.nextUrl.pathname.split("/")[2] ?? "";
+  const pass = token ? readFilePass(token) : null;
+  if (pass === "expired") {
+    return fileMessage(410, "This link has expired", "File links work for 7 days. Please ask the person who sent it for a new link.");
+  }
+  if (!pass) return fileMessage(404, "Link not found", "This file link isn't valid. Please check it was copied in full.");
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return fileMessage(500, "File unavailable", "Regwell couldn't open this file just now. Please try again later.");
+  const admin = createSupabaseAdmin(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data } = await admin.storage.from(pass.bucket).createSignedUrl(pass.path, 60);
+  if (!data?.signedUrl) return fileMessage(404, "File not found", "This file is no longer available. It may have been removed.");
+  return NextResponse.rewrite(new URL(data.signedUrl));
+}
+
 export async function proxy(request) {
+  if (request.nextUrl.pathname.startsWith("/files/")) return serveFileLink(request);
+
   // Keep the request and response cookies in sync. Supabase SSR can refresh
   // an access token while processing this request; the refreshed cookies must
   // be available to both the remainder of this request and the browser.

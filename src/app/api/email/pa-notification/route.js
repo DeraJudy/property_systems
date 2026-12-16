@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireServerPermission } from "@/lib/serverAuthorization";
 import { sendEmail, isValidEmail } from "@/lib/email/resend";
 import { buildPaEmail } from "@/lib/email/paEmail";
+import { makeFileLink, storageLocation } from "@/lib/fileLinks";
+import { readableFileName } from "@/lib/fileNames";
 import { recordPaNotification } from "@/lib/paNotifications";
 
 // Emails a support log to the service user's PA (replaces the EmailJS send).
@@ -38,45 +40,20 @@ function fileUrlsOf(log) {
   return [...new Set([single, ...list].map((u) => u.trim()).filter(Boolean))];
 }
 
-function storageLocation(raw) {
-  const match = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^?#]+)/);
-  if (!match) return null;
-  const slash = match[1].indexOf("/");
-  if (slash <= 0) return null;
-  try {
-    return {
-      bucket: decodeURIComponent(match[1].slice(0, slash)),
-      path: match[1].slice(slash + 1).split("/").map(decodeURIComponent).join("/"),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function fileNameOf(raw, index) {
-  let last = raw.split("?")[0].split("/").pop() ?? "";
-  try {
-    last = decodeURIComponent(last);
-  } catch {}
-  const name = last.match(/^\d+_(.+)$/)?.[1] || last || `Attachment ${index + 1}`;
-  return name.replace(/[^\w.\- ()]/g, "_");
-}
-
-async function collectFiles(supabase, urls, budget) {
+// Downloads each file (as the signed-in person) to attach it, and makes a 7-day link on
+// Regwell's own address as well. Files over the size limit go as links only.
+async function collectFiles(supabase, urls, budget, origin) {
   const files = [];
   let total = 0;
   let tooBig = false;
   for (const [index, raw] of urls.entries()) {
-    const file = { name: fileNameOf(raw, index), link: raw, content: null };
+    const file = { name: readableFileName(raw, index), link: raw, content: null };
     const where = storageLocation(raw);
     if (where) {
-      const bucket = supabase.storage.from(where.bucket);
-      const [{ data: signed }, { data: blob }] = await Promise.all([
-        bucket.createSignedUrl(where.path, ATTACHMENT_LINK_DAYS * 24 * 60 * 60),
-        bucket.download(where.path),
-      ]);
-      if (signed?.signedUrl) file.link = signed.signedUrl;
+      const { data: blob } = await supabase.storage.from(where.bucket).download(where.path);
       if (blob) {
+        // Only files the sender can open get a link.
+        file.link = makeFileLink(origin, where.bucket, where.path, file.name, ATTACHMENT_LINK_DAYS);
         if (total + blob.size <= budget) {
           total += blob.size;
           file.content = Buffer.from(await blob.arrayBuffer()).toString("base64");
@@ -136,6 +113,7 @@ export async function POST(req) {
       auth.supabase,
       fileUrlsOf(log).slice(0, MAX_FILES),
       MAX_ATTACHMENT_BYTES - pdfBytes,
+      new URL(req.url).origin,
     );
     const attached = files.filter((file) => file.content);
     const filesNote = !files.length

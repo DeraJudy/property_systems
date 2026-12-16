@@ -39,6 +39,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { autoTable } from "jspdf-autotable";
 import { jsPDF } from "jspdf";
 import { exportLinksUntil, firstLogFile, signExportLinks } from "@/lib/exportLinks";
+import { readableFileName } from "@/lib/fileNames";
 import { Separator } from "@/components/ui/separator";
 
 
@@ -756,7 +757,7 @@ export default function SupportLogsTable({ initialLogs, id }) {
                               onClick={() => {
                                 setActivePreview({
                                   url: log.file_url,
-                                  name: log.file_path || "Attachment File",
+                                  name: readableFileName(log.file_path || log.file_url),
                                   type: getMediaType(log.file_url),
                                 });
                               }}
@@ -1241,7 +1242,7 @@ export default function SupportLogsTable({ initialLogs, id }) {
                         onClick={() => {
                           setActivePreview({
                             url: selectedLog.file_url,
-                            name: selectedLog.file_path || "Attachment File",
+                            name: readableFileName(selectedLog.file_path || selectedLog.file_url),
                             type: getMediaType(selectedLog.file_url),
                           });
                         }}

@@ -1,9 +1,8 @@
 // Links for exported PDFs. Storage is private and a PDF can be opened outside Regwell,
-// so each stored file link is swapped for a signed one that works for EXPORT_LINK_DAYS.
-// The new Regwell signs its support log exports the same way (7 days).
+// so each stored file link is swapped for a 7-day link on Regwell's own address
+// (see src/lib/fileLinks.js). The new Regwell's support log export does the same.
 
-import { supabase } from "@/lib/superbase/client";
-import { parseStorageUrl } from "@/lib/storageLinks";
+import { readableFileName } from "@/lib/fileNames";
 
 export const EXPORT_LINK_DAYS = 7;
 
@@ -17,38 +16,26 @@ export function exportLinksUntil() {
 }
 
 /**
- * Signs every storage link in `urls`. Returns a lookup that gives the signed link for a
- * stored one, or the stored link unchanged when it isn't a storage link or can't be signed.
+ * 7-day links on Regwell's own address for every storage link in `urls`. Returns a lookup
+ * that gives the shareable link for a stored one, or the stored link unchanged when it
+ * isn't a storage file or the person can't open it.
  */
 export async function signExportLinks(urls: unknown[]): Promise<(url: string) => string> {
-  const byBucket = new Map<string, Map<string, string[]>>();
-  for (const raw of urls) {
-    if (!raw) continue;
-    const text = String(raw);
-    const target = parseStorageUrl(text);
-    if (!target) continue;
-    const paths = byBucket.get(target.bucket) ?? new Map<string, string[]>();
-    paths.set(target.path, [...(paths.get(target.path) ?? []), text]);
-    byBucket.set(target.bucket, paths);
-  }
-  const links = new Map<string, string>();
-  for (const [bucket, paths] of byBucket) {
-    const all = [...paths.keys()];
-    for (let i = 0; i < all.length; i += 100) {
-      try {
-        const { data } = await supabase.storage
-          .from(bucket)
-          .createSignedUrls(all.slice(i, i + 100), EXPORT_LINK_DAYS * 24 * 60 * 60);
-        for (const row of data ?? []) {
-          if (!row.signedUrl || !row.path) continue;
-          for (const url of paths.get(row.path) ?? []) links.set(url, row.signedUrl);
-        }
-      } catch {
-        // Unsigned links stay as they were.
-      }
+  const files = [...new Set(urls.filter(Boolean).map(String))].map((url) => ({ url, name: readableFileName(url) }));
+  let links: Record<string, string> = {};
+  if (files.length) {
+    try {
+      const response = await fetch("/api/files/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ files }),
+      });
+      if (response.ok) links = ((await response.json()) as { links?: Record<string, string> }).links ?? {};
+    } catch {
+      // Links stay as they were.
     }
   }
-  return (url: string) => links.get(url) ?? url;
+  return (url: string) => links[url] ?? url;
 }
 
 /** The first file of a support log: older logs use file_url, newer ones file_urls. */
