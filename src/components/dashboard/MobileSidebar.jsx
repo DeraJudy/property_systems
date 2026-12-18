@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+import RegwellLogo from "@/components/RegwellLogo";
 import {
   LayoutDashboard,
   Users,
@@ -94,18 +95,9 @@ export default function MobileSidebar({ open, setOpen }) {
 
       <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border flex flex-col lg:hidden">
         <div className="flex h-16 items-center justify-between px-5 border-b border-sidebar-border shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-sidebar-foreground/60">
-              <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
-            </div>
-
-            <Link
-              href="/"
-              className="text-sm font-medium tracking-tight text-sidebar-foreground"
-            >
-              RegWell
-            </Link>
-          </div>
+          <Link href="/" className="text-sidebar-foreground">
+            <RegwellLogo markClassName="h-10 w-auto" textClassName="text-[20px]" />
+          </Link>
 
           <button
             type="button"

@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
 import { useOrganisation } from "@/context/OrganisationContext";
+import RegwellLogo from "@/components/RegwellLogo";
 
 export default function Header({ setSidebarOpen }) {
   const [initials, setInitials] = useState("");
@@ -147,14 +148,9 @@ export default function Header({ setSidebarOpen }) {
             : "md:translate-x-0 md:scale-100"
         }`}
       >
-        <div className="flex items-center gap-2 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sidebar-foreground/60">
-            <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground" />
-          </div>
-          <Link href="/">
-            <h2 className="text-2xl px-5 font-bold tracking-tight text-sidebar-foreground whitespace-nowrap">
-              Regwell
-            </h2>
+        <div className="flex items-center overflow-hidden">
+          <Link href="/" className="text-sidebar-foreground whitespace-nowrap">
+            <RegwellLogo markClassName="h-11 w-auto" textClassName="text-[22px]" />
           </Link>
         </div>
       </div>

@@ -171,6 +171,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { Menu, X } from "lucide-react";
+import RegwellLogo from "@/components/RegwellLogo";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -206,8 +207,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[rgba(244,239,224,0.86)] backdrop-blur-md">
       <div className="mx-auto max-w-[1140px] px-8 h-[74px] flex items-center justify-between">
         
-        <a href="#" className="font-serif text-[27px] tracking-[0.3px] text-[var(--ink)]">
-          Regwell
+        <a href="#" className="text-[var(--ink)]">
+          <RegwellLogo tone="light" markClassName="h-11 w-auto" textClassName="text-[24px]" />
         </a>
 
         {/* Desktop Links */}
