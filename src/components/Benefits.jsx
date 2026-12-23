@@ -98,7 +98,7 @@ export default function Benefits() {
                 Join leading supported housing providers who trust Kenley
                 Property Systems.
               </p>
-              <Link href="/register">
+              <Link href="/login">
                 <Button variant="secondary" size="lg">
                   Get Started Today <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>

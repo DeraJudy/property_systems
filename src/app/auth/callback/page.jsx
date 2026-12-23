@@ -32,11 +32,11 @@ export default function AuthCallback() {
         .eq("id", user.id)
         .single();
 
-      // If user does NOT exist → send to register page
+      // No Regwell account for this sign-in. Sign-up is closed: accounts come from an invite.
       if (profileError || !profile) {
-        toast("Complete your registration");
-
-        router.push(`/register?email=${user.email}`);
+        await supabase.auth.signOut();
+        toast.error("There's no Regwell account for this email. Ask your administrator to invite you.");
+        router.push("/login");
         return;
       }
 

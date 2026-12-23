@@ -244,11 +244,11 @@ export default function UsersTable() {
             Refresh
           </Button>
           {canCreate && (
-            <Link href="/users/AddUser">
+            <a href="https://www.regwell.co.uk/users" target="_blank" rel="noopener noreferrer" title="Invite people from the new Regwell's Users page">
               <Button className="h-11 rounded-xl px-5 font-bold">
-                <UserPlus className="mr-2 h-4 w-4" /> Add User
+                <UserPlus className="mr-2 h-4 w-4" /> Invite user
               </Button>
-            </Link>
+            </a>
           )}
         </div>
       </div>
