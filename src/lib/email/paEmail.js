@@ -150,7 +150,7 @@ export function buildPaEmail(input) {
           </table>
         </td></tr>
         <tr><td style="padding:20px 8px 0 8px;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED};text-align:center;">
-          Sent by Kenley Group through Regwell.<br>
+          Sent by ${escapeHtml(input.organisationName || "Regwell")} through Regwell.<br>
           This email contains confidential information about a resident. If it reached you by mistake, please delete it and let us know.
         </td></tr>
       </table>
@@ -173,7 +173,7 @@ export function buildPaEmail(input) {
             ? `\nAttachments (${input.filesNote}):\n${input.files.map((file) => `${file.name}: ${file.link}`).join("\n")}`
             : "",
         "",
-        "Sent by Kenley Group through Regwell. This email contains confidential information about a resident.",
+        `Sent by ${input.organisationName || "Regwell"} through Regwell. This email contains confidential information about a resident.`,
     ].join("\n");
     return { html, text };
 }

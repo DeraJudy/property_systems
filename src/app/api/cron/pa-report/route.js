@@ -3,28 +3,34 @@ import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
 import { requireServerPermission } from "@/lib/serverAuthorization";
 import { buildPaReportData, renderPaReportPdf } from "@/lib/reports/paNotificationReport";
+import {
+  adminEmailsByRoot,
+  callerRootIds,
+  cleanEmails,
+  emailSettingsOf,
+  loadOrganisationTree,
+} from "@/lib/reports/organisationReports";
 
 // Daily PA notification report, emailed as a PDF at 16:00 UK time.
+//
+// Each top organisation gets its own report of its own support logs (its sub-organisations
+// included), sent to its own active Admins and anyone in its pa_report_recipients setting.
+// An organisation with nobody to send to is skipped.
 //
 // Vercel crons run in UTC, so vercel.json triggers this at 15:00 and 16:00 UTC
 // and the handler only sends when it is the 16:00 hour in Europe/London
 // (15:00 UTC during BST, 16:00 UTC during GMT).
 //
 // Manual use (signed in with support_logs.export):
-//   GET /api/cron/pa-report?preview=1  -> returns the PDF, sends nothing
-//   GET /api/cron/pa-report?force=1    -> sends now, ignoring the 16:00 check
+//   GET /api/cron/pa-report?preview=1  -> returns your organisation's PDF, sends nothing
+//   GET /api/cron/pa-report?force=1    -> sends your organisation's report now
+// A signed-in person only ever gets or sends their own organisation's report.
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/London";
 const SEND_HOUR = 16;
-// Only used if no admin users with an email are found.
-const DEFAULT_RECIPIENTS = [
-  "maryam@kenleygroup.co.uk",
-  "abdul@kenleygroup.co.uk",
-  "chigoziem@kenleygroup.co.uk",
-];
 const FROM = "support@regwell.co.uk";
 const PAGE = 1000;
 
@@ -95,10 +101,12 @@ export async function GET(req) {
 
     const cronSecret = process.env.CRON_SECRET;
     const isCron = Boolean(cronSecret && req.headers.get("authorization") === `Bearer ${cronSecret}`);
+    let session = null;
     if (!isCron) {
-      const { user, allowed } = await requireServerPermission("support_logs.export");
+      const { user, allowed, supabase: sessionSupabase } = await requireServerPermission("support_logs.export");
       if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      session = sessionSupabase;
     }
 
     const now = londonNow();
@@ -112,23 +120,28 @@ export async function GET(req) {
     const days = reportDays(now.date, trackingStart);
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-    const logs = await fetchAll(() =>
+    const { roots, rootOf } = await loadOrganisationTree(supabase);
+    const allowedRoots = session ? await callerRootIds(session, rootOf) : null;
+    const reportRoots = roots.filter((root) => !allowedRoots || allowedRoots.has(root.id));
+    if (!reportRoots.length) return NextResponse.json({ error: "No organisation to report on." }, { status: 404 });
+
+    const allLogs = await fetchAll(() =>
       supabase
         .from("support_logs")
-        .select("id, session_date, support_worker_name, service_user_id, service_user_name, session_type")
+        .select("id, organisation_id, session_date, support_worker_name, service_user_id, service_user_name, session_type")
         .gte("session_date", days[0])
         .lte("session_date", days.at(-1))
         .order("session_date", { ascending: true })
         .order("id", { ascending: true }),
     );
 
-    const logIds = logs.map((l) => l.id);
+    const logIds = allLogs.map((l) => l.id);
     const notifications = logIds.length
       ? await fetchIn(supabase, "pa_notifications", "support_log_id", "support_log_id", logIds)
       : [];
     const notifiedLogIds = new Set(notifications.map((n) => n.support_log_id));
 
-    const serviceUserIds = [...new Set(logs.map((l) => l.service_user_id).filter(Boolean))];
+    const serviceUserIds = [...new Set(allLogs.map((l) => l.service_user_id).filter(Boolean))];
     const serviceUsers = serviceUserIds.length
       ? await fetchIn(supabase, "service_user_intake", "id, pa_email", "id", serviceUserIds)
       : [];
@@ -136,13 +149,16 @@ export async function GET(req) {
       serviceUsers.filter((s) => !String(s.pa_email || "").trim()).map((s) => s.id),
     );
 
-    const data = buildPaReportData({ logs, notifiedLogIds, noPaEmailServiceUserIds, days, today: now.date });
-    const pdf = renderPaReportPdf(data, {
-      generatedAt: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date()),
-    });
+    const generatedAt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date());
     const filename = `PA_Notification_Report_${now.date}.pdf`;
+    const reportFor = (root) => {
+      const logs = allLogs.filter((l) => rootOf(l.organisation_id) === root.id);
+      const data = buildPaReportData({ logs, notifiedLogIds, noPaEmailServiceUserIds, days, today: now.date });
+      return { data, pdf: renderPaReportPdf(data, { generatedAt }) };
+    };
 
     if (preview) {
+      const { pdf } = reportFor(reportRoots[0]);
       return new NextResponse(pdf, {
         headers: {
           "Content-Type": "application/pdf",
@@ -151,30 +167,27 @@ export async function GET(req) {
       });
     }
 
-    // Recipients: every user with the Admin role (profiles.role_id -> roles.key).
-    const { data: adminProfiles, error: adminErr } = await supabase
-      .from("profiles")
-      .select("email, roles!inner(key)")
-      .eq("roles.key", "admin");
-    if (adminErr) throw adminErr;
-    const recipients = [
-      ...new Set(
-        (adminProfiles || [])
-          .map((p) => String(p.email || "").trim().toLowerCase())
-          .filter((e) => e.includes("@")),
-      ),
-    ];
-    if (!recipients.length) console.warn("PA report: no admin emails found, using fallback recipient");
-
-    const pct = data.total ? Math.round((data.sent / data.total) * 100) : 0;
-    const neverList = data.neverNotified.map((w) => w.name).join(", ") || "None";
-
+    const adminEmails = await adminEmailsByRoot(supabase, rootOf);
     const resend = new Resend(resendApiKey);
-    const { data: sent, error: sendError } = await resend.emails.send({
-      from: FROM,
-      to: recipients.length ? recipients : DEFAULT_RECIPIENTS,
-      subject: `PA Notification Report — ${data.days[0]} to ${data.days.at(-1)}`,
-      html: `
+    const results = [];
+    for (const root of reportRoots) {
+      const settings = await emailSettingsOf(supabase, root.id);
+      // Its own Admins, and anyone its settings add.
+      const recipients = cleanEmails([...(adminEmails.get(root.id) || []), ...(settings?.paReportRecipients || [])]);
+      if (!recipients.length) {
+        console.warn(`PA report: nobody to send to for ${root.name}, skipped`);
+        results.push({ organisation: root.name, skipped: "no recipients" });
+        continue;
+      }
+      const { data, pdf } = reportFor(root);
+      const pct = data.total ? Math.round((data.sent / data.total) * 100) : 0;
+      const neverList = data.neverNotified.map((w) => w.name).join(", ") || "None";
+
+      const { data: sent, error: sendError } = await resend.emails.send({
+        from: FROM,
+        to: recipients,
+        subject: `PA Notification Report — ${data.days[0]} to ${data.days.at(-1)}`,
+        html: `
         <div style="font-family: Arial, sans-serif; color: #18181b; font-size: 14px; line-height: 1.5;">
           <p>Attached is the daily PA notification report for ${
             data.days.length === 7
@@ -188,17 +201,18 @@ export async function GET(req) {
           </ul>
           <p style="color: #71717a; font-size: 12px;">Automated report from Regwell.</p>
         </div>`,
-      attachments: [{ filename, content: pdf }],
-    });
-    if (sendError) throw new Error(sendError.message || "Resend rejected the email");
+        attachments: [{ filename, content: pdf }],
+      });
+      if (sendError) {
+        console.error(`PA report for ${root.name} failed:`, sendError);
+        results.push({ organisation: root.name, error: sendError.message || "Resend rejected the email" });
+        continue;
+      }
+      results.push({ organisation: root.name, id: sent?.id, recipients: recipients.length, logs: data.total, sent: data.sent });
+    }
 
-    return NextResponse.json({
-      success: true,
-      id: sent?.id,
-      recipients: (recipients.length ? recipients : DEFAULT_RECIPIENTS).length,
-      logs: data.total,
-      sent: data.sent,
-    });
+    const failed = results.filter((r) => r.error);
+    return NextResponse.json({ success: failed.length === 0, results }, { status: failed.length && failed.length === results.length ? 500 : 200 });
   } catch (err) {
     console.error("PA report error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });

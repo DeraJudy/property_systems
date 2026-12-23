@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/superbase/server";
-import { sendEmail, escapeHtml, isValidEmail } from "@/lib/email/resend";
+import { sendEmail, escapeHtml, isValidEmail, emailSettingsFor } from "@/lib/email/resend";
 
 // Emails a secure expiring link (from /links) to its allowed recipient.
 // The link row is read with the signed-in user's session, and the recipient,
@@ -21,7 +21,7 @@ export async function POST(req) {
 
     const { data: link, error } = await supabase
       .from("expiring_links")
-      .select("id, allowed_email, custom_message, expires_at")
+      .select("id, allowed_email, custom_message, expires_at, organisation_id")
       .eq("id", linkId)
       .maybeSingle();
     if (error) throw error;
@@ -53,7 +53,8 @@ export async function POST(req) {
 
     const text = `${message ? `${message}\n\n` : ""}Secure link: ${url}\nThis link only works for ${to} and expires on ${expires} (UK time).`;
 
-    const sent = await sendEmail({ to: [to], subject: "Your secure Regwell access link", html, text });
+    const sender = await emailSettingsFor(supabase, link.organisation_id);
+    const sent = await sendEmail({ to: [to], subject: "Your secure Regwell access link", html, text, from: sender, cc: sender.cc });
     return NextResponse.json({ success: true, id: sent?.id });
   } catch (err) {
     console.error("Share link email failed:", err);

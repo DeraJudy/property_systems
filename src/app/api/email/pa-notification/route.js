@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireServerPermission } from "@/lib/serverAuthorization";
-import { sendEmail, isValidEmail } from "@/lib/email/resend";
+import { sendEmail, isValidEmail, emailSettingsFor } from "@/lib/email/resend";
 import { buildPaEmail } from "@/lib/email/paEmail";
 import { makeFileLink, storageLocation } from "@/lib/fileLinks";
 import { readableFileName } from "@/lib/fileNames";
@@ -130,6 +130,9 @@ export async function POST(req) {
         ? "Hello, please find the attached official record log package below."
         : "Hello, please find the requested session updates below.");
 
+    // The email goes in the name of the log's organisation, copying whoever it chose.
+    const sender = await emailSettingsFor(auth.supabase, log.organisation_id);
+
     const { html, text } = buildPaEmail({
       residentName,
       worker,
@@ -142,6 +145,7 @@ export async function POST(req) {
       message,
       files: files.map((file) => ({ name: file.name, link: file.link, attached: Boolean(file.content) })),
       filesNote,
+      organisationName: sender.organisationName,
     });
 
     const attachments = attached.map((file) => ({ filename: file.name, content: file.content }));
@@ -155,6 +159,8 @@ export async function POST(req) {
       html,
       text,
       attachments: attachments.length ? attachments : undefined,
+      from: sender,
+      cc: sender.cc,
     });
 
     await recordPaNotification(auth.supabase, log.id, to);
