@@ -57,6 +57,11 @@ async function checkCaller(
   }
   const callerIsSuperAdmin = (myRoles ?? []).some((role) => role.key === "super_admin" && role.is_active);
 
+  // The person must be in one of the caller's organisations (Regwell staff reach everyone).
+  const { data: inScope, error: scopeError } = await supabase.rpc("user_in_my_scope" as never, { target_user_id: targetId } as never);
+  if (scopeError) return { error: NextResponse.json({ error: scopeError.message }, { status: 500 }) };
+  if (inScope !== true) return { error: NextResponse.json({ error: "This person is not in your organisation." }, { status: 403 }) };
+
   const admin = createAdminClient();
   const { data: targetRoles, error: rolesError } = await admin
     .from("user_roles")
